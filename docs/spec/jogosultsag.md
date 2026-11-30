@@ -1,6 +1,6 @@
 # Jogosultság, szerepkörök és felhasználók
 
-Ki mit láthat és tehet. A kód jogosultságokat ellenőriz, nem szerepkörneveket; a jogosultságok listája a kódban van (`lib/permissions/catalog.ts`), magyar megnevezéssel. Hogy egy-egy jogosultság pontosan mit enged, azt az érintett téma leírásának „Jogosultság” szakasza írja le.
+Ki mit láthat és tehet. A kód jogosultságokat ellenőriz, nem szerepkörneveket; a jogosultságok listája a kódban van (`lib/permissions/catalog.ts`), magyar megnevezéssel. Hogy egy-egy jogosultság pontosan mit enged, azt a szerepkörök táblázata (lent) és a téma leírása írja le; ahol a témának külön „Jogosultság” szakasza van, az az irányadó.
 
 ## Szerepkörök és jogosultsági rendszer
 
@@ -23,7 +23,6 @@ Az alábbi táblázat az első négy alapértelmezett szerepkört írja le. A sz
   - A felhasználó admin oldalán látszik a tényleges jogosultsága és hatóköre, mindegyiknél a forrásával (melyik szerepkörből vagy egyéni kiegészítésből jön).
   - Aki taskot oszthat ki, a kiosztatlan taskokat a hatókörétől függetlenül látja, különben nem tudná kiosztani őket.
   - Az Admin beépített szerepkör: nem szerkeszthető és nem törölhető, és az utolsó aktív admin nem veszítheti el.
-  - Terv: a szerepkör és az egyéni jogosultság egy állomásra vagy minden állomásra szól majd (`docs/tervek/14-tobb-allomas.md`).
 - A jogosultságot szerveroldalon is ellenőrizni kell, nem elég a felületen elrejteni.
 
 ## Alapértelmezett szerepkörök

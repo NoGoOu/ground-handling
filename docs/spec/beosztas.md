@@ -68,7 +68,6 @@ Az ügynök a telefonján látja a saját beosztását, a publikáltat és a val
   - a valós réteg az elsődleges; ahol eltér a publikálttól, kiemelve, a publikált mellette, és hogy mikor módosult (pl. „Publikált: 06:00–14:00 → Valós: 08:00–16:00, módosult: 10. 02. 07:30”). Az eltérés ugyanazzal az összevetéssel számol, mint a beosztás táblázatában. A módosulás ideje a valós műszak vagy bármely részének legutóbbi változása; ehhez a műszak módosítási ideje a részek változásakor is frissül;
   - a még nem publikált napon „Még nincs publikálva”; a nap, amelyen nincs műszakja, „Szabad”.
 - **Napi összefoglaló:** az ügynök napi taskjai fölött a napi műszak (kezdet, vég, a blokkok), az eltérés jelölésével.
-- Az éjfélen átnyúló műszak a kezdése napjánál jelenik meg.
 - **Naptár:** szabványos iCalendar (.ics), így bármelyik naptárral működik (Outlook és Microsoft 365, Google, Apple, Thunderbird stb.). Külső szolgáltatás, regisztráció és céges IT-engedély nem kell hozzá: a saját szerverünk adja, és az alkalmazás üzemeltetője kezeli. Az Outlook-kompatibilitásra külön figyelünk, mert céges környezetben gyakori.
   - **Mentés a naptárba:** a „Beosztásom” nézetből .ics fájl tölthető le a megjelenített hétre vagy egy választott időszakra (legfeljebb 31 nap), amelyet a telefon vagy a gép naptára importál. Ez egyszeri másolat, a későbbi változásokat nem követi.
   - **Feliratkozás:** az ügynök személyes feliratkozási linket kér, és a naptárában URL-ből feliratkozik rá (Outlookban: „Naptár hozzáadása → Feliratkozás a webről”); a naptár ezután magától frissíti a beosztását.

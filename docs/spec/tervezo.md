@@ -33,11 +33,11 @@ A járatok foglaltsági ablakaiból a program névtelen pozíciókat (leendő m�
 ## Jogosítások a tervezőben
 
 - A számolás bemenetében minden ablak megkapja a saját részének jogosítás-követelményét (`docs/spec/kepzes.md`). Egy pozíció követelménye a taskjai követelményeinek uniója.
-- Jelöltek: az aktív ügynökök. Egy nap pozíciói akkor tölthetők be, ha minden pozícióhoz rendelhető egy-egy különböző ügynök, akinél a pozíció minden követelménye érvényes aznap. Ezt párosítással kell ellenőrizni: nem elég jogosításonként megszámolni (pl. 3 PRM-es és 3 DG-s ember mellett, ha csak egynek van mindkettő, legfeljebb egy pozíció igényelheti mindkettőt).
+- Jelöltek: az aktív ügynökök, a beosztástól függetlenül. Egy nap pozíciói akkor tölthetők be, ha minden pozícióhoz rendelhető egy-egy különböző ügynök, akinél a pozíció minden követelménye érvényes aznap. Ezt párosítással kell ellenőrizni: nem elég jogosításonként megszámolni (pl. 3 PRM-es és 3 DG-s ember mellett, ha csak egynek van mindkettő, legfeljebb egy pozíció igényelheti mindkettőt).
 - A számolás a betölthetőségre törekszik: egy ablakot lehetőleg olyan pozícióba tesz, amelynek követelménye már lefedi az ablakét, és nem bővít úgy egy pozíciót, hogy a nap betölthetetlenné váljon. A kiegyenlítés sem ronthatja el a betölthetőséget. A cél sorrendje egyébként változatlan.
 - Ha a nap így sem tölthető be, a terv elkészül, de jelzi a hiányt: a be nem tölthető pozíciókat, és jogosításonként, hány pozíció igényli és hány ember rendelkezik vele (pl. „PRM: kell 4, van 3”).
 - Névadásnál a lista elöl a megfelelő ügynököket mutatja; a többi választható, figyelmeztetéssel.
-- **Tervező és jogosítások:** a jelöltek az aktív ügynökök, a beosztástól függetlenül. A hiányjelzés megtekintéskor számolódik, a nyilvántartás aktuális adataival, de az érvényességet mindig a terv adott napjára vizsgálja, nem a mai napra.
+- A hiányjelzés megtekintéskor számolódik, a nyilvántartás aktuális adataival, de az érvényességet mindig a terv adott napjára vizsgálja, nem a mai napra.
 
 ## Tervezési beállítások
 

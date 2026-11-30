@@ -101,7 +101,7 @@ A sorszámok a munkalap adatsoraira vonatkoznak (a fejléc nélkül). Az `OnwdEv
 
 ## Ikarus-import
 
-A projekt gazdája 2026. szeptember 28. óta félóránként menti a repülőtéri AODB járatlistáját a saját gépére. Ebből valós BUD-járatok tölthetők a helyi fejlesztői példányba, hogy a tervező (automatikus beosztás) és a létszámigény valós adatokon kipróbálható legyen. Kódja: `lib/ikarus/`, `scripts/ikarus-import.ts`, `scripts/ikarus-report.ts`.
+A projekt gazdája félóránként menti a repülőtéri AODB járatlistáját a saját gépére. Ebből valós BUD-járatok tölthetők a helyi fejlesztői példányba, hogy a tervező (automatikus beosztás) és a létszámigény valós adatokon kipróbálható legyen. Kódja: `lib/ikarus/`, `scripts/ikarus-import.ts`, `scripts/ikarus-report.ts`.
 
 ### Adatvédelem
 
@@ -121,7 +121,7 @@ A projekt gazdája 2026. szeptember 28. óta félóránként menti a repülőté
 ### Összefésülés
 
 - Rekordonként (irány + `id`) a legutolsó pillanatkép értékei számítanak. A tényleges idő és a lajstrom, ha egyszer megjelent, megmarad akkor is, ha egy későbbi pillanatképben üres, vagy a járat kiesik az ablakból.
-- A nap nélküli idő (`estimatedTime`, `actualTime`) napja: a menetrendi időhöz legközelebbi (mint az üzeneteknél, `docs/spec/uzenetek.md`).
+- A nap nélküli idő (`estimatedTime`, `actualTime`) napja: a menetrendi időhöz legközelebbi (mint az üzeneteknél, `docs/spec/uzenet-formatumok.md`, „Általános szabályok”).
 - Minden járat bekerül, ami a listán van (a `handlerCargo` értékétől függetlenül).
 - A légitársaság a járatszám légitársaság-kódjából adódik. Ha a rendszerben nincs ilyen légitársaság, létrejön (a neve a kód), az „Alap” feladattípussal és a demo sablonnal, elsődlegesként; „Ikarus-import” jelöléssel, hogy az eltávolításkor felismerhető legyen.
 - Az azonosítás a járatrend-import szabálya szerint (légitársaság + járatszám + menetrendi dátum + állomás), mellette a járatrészen tárolódik az AODB-azonosító, így az újrafuttatás nem duplikál.
@@ -154,4 +154,3 @@ A projekt gazdája 2026. szeptember 28. óta félóránként menti a repülőté
 - **Riport** (`scripts/ikarus-report.ts`) a projekt gazdájának gépére (CSV és rövid szöveges összefoglaló, a repón kívül): naponként a járatok és a fordulók száma (gyors, hosszú, egyoldalú), a tervező számolása a mostani tervezési beállításokkal (pozíciószám, összes munkaóra, betölthetőség nélkül), a létszámigény napi csúcsa és ideje; az egész időszakra a hétköznapi és a hétvégi átlag.
 - A tervező és a létszámigény felülete a valós napokon is működik, napváltóval, a meglévő számításokkal.
 - **Összevetés:** ha a terv jelentősen eltér a valóságtól (átlagos hétköznapon kb. 20–40 ügynök), a projekt gazdájával a sablon foglaltsági paramétereit (`travelMinutes`, `departureReportMinutes`, `postDepartureMinutes`, `minTurnaroundMinutes`, `minBreakMinutes`) és a tervezési beállításokat hangoljuk. Ez beállítás, nem kódváltozás; a riport újrafuttatható.
-- **Eredmény** a valódi mentésen (27 nap, ebből 22 teljes), a demo sablonnal és a helyőrző tervezési beállításokkal: hétköznap átlagosan 167 járat, 29 pozíció, 241 munkaóra, a létszámigény csúcsa 17; hétvégén 149 járat, 27 pozíció, 219 munkaóra, csúcs 16. A pozíciószám a valós 20–40-es sávon belül van. Az összevetés a valós sablonokkal (GOU, HDS) megismétlendő, mert most minden légitársaság a demo sablont kapta.

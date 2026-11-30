@@ -29,7 +29,7 @@ Ezek az értékek működnek, de valós adat alapján megerősítendők. Az ért
 | „Hamarosan lejár” napjai az eszközöknél; a dokumentumok méretkorlátja | `docs/spec/eszkozok.md` |
 | A fogadó API méretkorlátja; a slot-tűrés; a slot párosítási ablaka; a késéskód-dokumentum méretkorlátja | `docs/spec/uzenetek.md`, `docs/spec/uzenet-formatumok.md` |
 | A naptár-feliratkozás időablaka és a javasolt frissítési idő | `docs/spec/beosztas.md` |
-| A belépési kísérletek korlátja; a mentések megőrzése; a „régi mentés” és a lemez figyelmeztetési küszöbe; a képkicsinyítés mérete és minősége; a terhelési próba célja | `docs/spec/uzemeltetes.md` |
+| A belépési kísérletek, a fogadó API és a naptárvégpont kéréskorlátja; a mentések megőrzése; a „régi mentés” és a lemez figyelmeztetési küszöbe; a képkicsinyítés mérete és minősége; a terhelési próba célja | `docs/spec/uzemeltetes.md` |
 | Az Ikarus-import fordulópárosításának 24 órás határa | `docs/spec/jaratrend-import.md` |
 | A terhelési profil és a mentés gyakorisága nagy üzemben | `docs/tervek/15-skalazas.md` |
 
@@ -41,5 +41,6 @@ Ezek az értékek működnek, de valós adat alapján megerősítendők. Az ért
 - Az MVT `DL` sorában legfeljebb két késéskód van (a minta alapján).
 - Lufthansa-minta: a Q (sürgős) tétel az LDM nettó bontásában az O (other) alatt szerepel; az LDM összsúlya a konténerek önsúlyával együtt értendő.
 - Az Ikarus-mentés járatlistája a ti kiszolgálásotok egészét mutatja; a tervező eredménye (hétköznap átlagosan 29 pozíció) ezért vethető össze a nálatok dolgozó 20–40 ügynökkel. Az összevetés a valós sablonokkal megismétlendő.
-- Több állomás (terv): cégszintű a műszakrész-típus, az eszköztípus, a késéskód-tábla, a légitársaság késéskód-dokumentuma és az importprofil; a szerepkör állomásonként eltérhet; ugyanannak az embernek állomások között sem lehet átfedő műszakja.
-- A terhelési próba eredménye fejlesztői laptopról való; a bérelt szerveren élesítés előtt mérendő.
+- Több állomás (terv): cégszintű a műszakrész-típus, az eszköztípus, a késéskód-tábla, a légitársaság késéskód-dokumentuma és az importprofil; a szerepkör állomásonként eltérhet; ugyanannak az embernek állomások között sem lehet átfedő műszakja; a képzési rekordot a képzés állomása rögzíti, de az ember minden rekordja látszik.
+- A terhelési próba eredménye fejlesztői laptopról való; a bérelt szerveren élesítés előtt mérendő. A szerverigény induláshoz (2 vCPU, 4 GB, 40 GB, a `README.md`-ben) ugyanígy.
+- Az Ikarus-import eredménye (27 nap, a demo sablonnal és a helyőrző tervezési beállításokkal): hétköznap átlagosan 167 járat, 29 pozíció, 241 munkaóra, a létszámigény csúcsa 17; hétvégén 149 járat, 27 pozíció, 219 munkaóra, csúcs 16. Ez a valós 20–40-es sávon belül van; a valós sablonokkal megismétlendő.

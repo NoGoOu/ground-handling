@@ -1,6 +1,6 @@
 # Üzemeltetés: éles telepítés bérelt szerverre
 
-A projekt gazdája egy bérelt Linux szerveren (VPS) üzemelteti az alkalmazást, saját domainnel és HTTPS-sel. A cél: egy ember néhány paranccsal telepíteni, frissíteni, menteni és visszaállítani tudja, és lássa, ha baj van. A domainen és a szerveren kívül külső szolgáltatás nem kell. Helyben kipróbálva, valódi VPS-en még nem. Kód: `lib/ops/`, `ops/`, `docker/`.
+A projekt gazdája egy bérelt Linux szerveren (VPS) üzemelteti az alkalmazást, saját domainnel és HTTPS-sel. A cél: egy ember néhány paranccsal telepíteni, frissíteni, menteni és visszaállítani tudja, és lássa, ha baj van. A domainen és a szerveren kívül külső szolgáltatás nem kell. Kód: `lib/ops/`, `ops/`, `docker/`.
 
 ## Telepítés
 

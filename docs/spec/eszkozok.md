@@ -14,7 +14,6 @@ Az összes földi eszköz (motoros és nem motoros: pushback, szalagkocsi, busz,
   - Az értékek eszközönként szerkeszthetők; minden változás naplózott (ki, mikor, régi és új érték).
 - **Dokumentumok:** eszközönként feltölthető fájlok (pl. forgalmi, szervizlap, fotó; PDF, JPG, PNG, legfeljebb 10 MB, helyőrző) a közös tárhelyen; az eltávolítás naplózott.
 - **„Hamarosan lejár”** az eszközöknél: külön beállítás napokban (helyőrző: 30).
-- **Lejáró határidők listája:** két csoport (hamarosan lejár, lejárt), csak aktív, nem kivont eszközökkel.
 - **Eszköztípus mezői:** a mező fajtája csak addig módosítható, amíg nincs értéke; mező nem törölhető, csak inaktiválható.
 - **Határidő és számláló:** a határidő a lejárat napján még érvényes, kitöltetlenül „nincs megadva”; a számláló „elérte”, ha az állás eléri az esedékességet. A szerviz esedékessége egy határidő-mező és a számláló esedékessége együtt.
 - **Lejáró határidők listája:** „hamarosan lejár” és „lejárt vagy elérte” (az esedékességet elért számlálók a lejártak között); csak aktív típusú, nem kivont eszközök, aktív mezők.

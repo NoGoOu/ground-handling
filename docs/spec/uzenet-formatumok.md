@@ -66,7 +66,8 @@ Az üzenetek szövegére vonatkozó szabályok: formátumok, kódok, szétválas
 - **CPM `.TW` sor:** összsúlyként olvassuk, amíg a jelentése nem tisztázott.
 - Szakaszok (szélestörzsű, teherszállító): `M/D RIGHT SIDE`, `M/D LEFT SIDE`, `M/D CENTER`, `L/D …`.
 - Pozíciósor, két látott változat (a súly és a cél sorrendje eltér!):
-  - `-POZ/ULD/súly/cél/kontúr/kategória[.kód]`, pl. `-GR/PMC45245CZ/4765/BUD/Q5/C.ELI` (a `Q` és utána egy karakter kontúrkód; a magában álló `Q` kategória a sürgős cargo)  - `-POZ/ULD/cél/súly/kategória[.kód]`, pl. `-A9/PAG72809AGH/OSR/335/E.ELD`, `-11/AKH42390LH/BUD/565/BY0` (a kategória utáni számjegy a szabad negyedek száma)
+  - `-POZ/ULD/súly/cél/kontúr/kategória[.kód]`, pl. `-GR/PMC45245CZ/4765/BUD/Q5/C.ELI` (a `Q` és utána egy karakter kontúrkód; a magában álló `Q` kategória a sürgős cargo)
+  - `-POZ/ULD/cél/súly/kategória[.kód]`, pl. `-A9/PAG72809AGH/OSR/335/E.ELD`, `-11/AKH42390LH/BUD/565/BY0` (a kategória utáni számjegy a szabad negyedek száma)
 - A pozíció súlya bruttó (a konténer önsúlyával).
 - Bulk: `-BLK/108/BUD/C` vagy raktérszámmal `-1/OSR/50/E.FKT` (itt is eltér a sorrend). ULD nélküli pozíció szabad hellyel: `-51/BUD/30/D.VR1`.
 - **Egy pozíción több tétel:** `-52/BUD/47/BC/187/BY.VR3` = az 52-es pozíción 47 kg BC és 187 kg BY poggyász, 3 negyed szabad.
@@ -76,7 +77,7 @@ Az üzenetek szövegére vonatkozó szabályok: formátumok, kódok, szétválas
   - `LOAD IN CPTS 0/0 1/1511 3/1003 4/588 5/234` = rakomány rakterenként (a 0 a főfedélzet);
   - poggyász pozíciónként: `B11/BUD/BY/29/490` = a 11-es pozícióban BY poggyász, 29 darab, nettó 490 kg. A szóközzel kezdődő `   /BUD/BY/11/187` sor az előző pozíció (itt a 52-es) további tétele.
 - **Ellenőrzés:** a pozíciók összege a személyzet poggyásza (D) nélkül = összsúly; a rakterek és a főfedélzet súlya (D nélkül) egyezik az LDM-mel. Kézi rakodásnál (bulk) a CPM-ben nincs raktérszám, ezért ilyenkor csak az alsó fedélzet egésze vethető össze.
-- **Ellenőrzés az SI-ből (későbbi, amikor az SI feldolgozása sorra kerül):** a pozíciók raktérenkénti összege a személyzet poggyásza (D) nélkül = LOAD IN CPTS = az LDM rakterei; a B-sorok darabszáma és nettó súlya = az LDM nettó bontásának poggyásza; a B-sorok rakterenkénti darabszáma = CHECKED BAGGAGE PIECES.
+- **Az SI-ben látott összefüggések** (nem ellenőrizzük, mert az SI-t nem dolgozzuk fel): a pozíciók raktérenkénti összege a személyzet poggyásza (D) nélkül = LOAD IN CPTS = az LDM rakterei; a B-sorok darabszáma és nettó súlya = az LDM nettó bontásának poggyásza; a B-sorok rakterenkénti darabszáma = CHECKED BAGGAGE PIECES.
 - A D (crew bag) a gép üzemi tömegének része, ezért nem számít bele a rakománysúlyba.
 - A Lufthansa-mintán a Q kategóriájú (sürgős) tétel nettó súlya (110 kg) az LDM nettó bontásában az O (other) alatt szerepel.
 
@@ -86,7 +87,7 @@ Az üzenetek szövegére vonatkozó szabályok: formátumok, kódok, szétválas
 - Tételek: `.ULD/állomás/kategória`, egy sorban több is.
 - **Ellenőrzés (OUT):** az UCM E-s ULD-jei megegyeznek a CPM ELD-s pozícióinak ULD-jeivel; az X-es ULD-k nem szerepelnek a CPM-ben.
 - **UCM:** ha egy UCM-ben `IN` és `OUT` is van, az első számít, figyelmeztetéssel.
-- Az IN és OUT üzenetekből a BUD-on lévő ULD-készlet követhető (későbbi lehetőség). Példa: a PAG72809AGH 12-én érkezett RMO-ból, 16-án ment tovább OSR-be.
+- Az IN és OUT üzenetekből a BUD-on lévő ULD-készlet követhető (nem követjük; lásd a `CLAUDE.md` „Később” listáját). Példa: a PAG72809AGH 12-én érkezett RMO-ból, 16-án ment tovább OSR-be.
 
 ## PSM (utasok különleges igényei)
 

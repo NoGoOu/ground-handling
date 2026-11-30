@@ -9,11 +9,10 @@ A képzési nyilvántartásból adódnak az ügynökök jogosításai, a feladat
 - **Képzési rekord:** ügynök, képzés, teljesítés dátuma, a dolgozat eredménye százalékban (ha van dolgozat), sikeres-e, az érvényesség vége, megjegyzés, csatolt fájlok, ki és mikor rögzítette és módosította.
   - Dolgozatos képzésnél a sikeresség az eredményből és a határból számolódik; dolgozat nélkül a koordinátor jelöli.
   - Az érvényesség vége a teljesítés dátuma + a jogosítás érvényességi ideje; felülírható.
-  - A rekord javítható, de nem törölhető. A csatolt fájl eltávolítható, mert tévesen feltöltött dokumentum személyes adatot tartalmazhat; az eltávolítás naplózott.
+  - A rekord nem törölhető; az ügynök kivételével minden mezője javítható. A csatolt fájl eltávolítható, mert tévesen feltöltött dokumentum személyes adatot tartalmazhat; az eltávolítás naplózott.
 - **Az ügynök jogosításai** a rekordokból számolódnak: jogosításonként a legutolsó sikeres rekord érvényessége számít. Egy későbbi sikertelen próbálkozás nem veszi el a még érvényes jogosítást. Külön, kézzel karbantartott lista nincs.
 - **Érvényesség egy adott napon:** a jogosítás érvényes, ha az érvényesség vége nem korábbi az adott napnál (Europe/Budapest). A feladatoknál a task ablakának kezdőnapja számít.
 - **Állapot:** érvényes; hamarosan lejár (a lejáratig legfeljebb a beállított napok száma van hátra, helyőrző: 30 nap, beállítás); lejárt; hiányzik.
-- **Képzési rekord:** az ügynök kivételével minden mezője javítható; az érvényesség vége alapból számolt, kézzel felülírható.
 - **Inaktív jogosítás:** nem választható, és az ellenőrzések figyelmen kívül hagyják.
 
 ## Követelmények
@@ -60,7 +59,7 @@ A képzési nyilvántartásból adódnak az ügynökök jogosításai, a feladat
 - **Kérdésbank:** a kérdés szövege és típusa (egy helyes válasz, több helyes válasz, szöveges válasz), a válaszlehetőségek és a helyesek, pontszám, témakör (opcionális), aktív.
 - **Vizsgalap:** név, képzés, a kérdések sorrendben, időkorlát (opcionális). A kérdésbank és a vizsgalap szabadon létrehozható és szerkeszthető a „vizsgák szerkesztése” jogosultsággal.
 - **Kitöltés:** a vizsgáztató vagy a koordinátor megnyitja a kísérletet a vizsgázónak, aki a saját belépésével tölti ki, telefonon is. A kísérlet megnyitáskor elmenti a vizsgalap és a kérdések másolatát, így a későbbi szerkesztés nem változtatja meg (mint a lezárt task pillanatképe).
-- **Javítás:** a választós kérdéseket a rendszer javítja (a több helyes válaszú kérdés pontozása vizsgalaponként állítható), a szöveges válaszokat a vizsgáztató pontozza, megjegyzéssel. Amíg van javítatlan szöveges válasz, a kísérlet „javításra vár”. Az eredmény a pontok aránya százalékban; sikeres, ha eléri a határt.
+- **Javítás:** a választós kérdéseket a rendszer javítja (lásd „Pontozás”), a szöveges válaszokat a vizsgáztató pontozza, megjegyzéssel. Amíg van javítatlan szöveges válasz, a kísérlet „javításra vár”. Az eredmény a pontok aránya százalékban; sikeres, ha eléri a határt.
 - **Visszajelzés és belső megjegyzés,** két külön mező. A visszajelzést a vizsgázó is látja. A belső megjegyzést (mi nem sikerült, mire figyeljen a következő vizsgáztató) csak a vizsgáztatók, a kibocsátásra jogosultak és a koordinátor látják; a következő kísérletnél a korábbiak látszanak.
 - A vizsgázó a saját eredményét, pontjait és a visszajelzést látja, a helyes válaszokat nem, hogy a kérdésbank újrahasznosítható maradjon.
 - A vizsga ismételhető; minden kísérlet megmarad.
@@ -79,10 +78,10 @@ A képzési nyilvántartásból adódnak az ügynökök jogosításai, a feladat
 
 ## Gyakorlati vizsga
 
-- Valódi járaton, egy task részén, a vizsgáztató értékel. Értékelési szempontok képzésenként (a „vizsgák szerkesztése” jogosultsággal szerkeszthetők), mindegyik megfelelt vagy nem felelt meg, megjegyzéssel; a végeredmény sikeres vagy sikertelen; visszajelzés és belső megjegyzés, mint az e-vizsgánál.
+- Valódi járaton, egy task részén, a vizsgáztató értékel. Értékelési szempontok képzésenként (a „vizsgák szerkesztése” jogosultsággal szerkeszthetők), mindegyik megfelelt vagy nem felelt meg, megjegyzéssel; a végeredmény sikeres vagy sikertelen, a kizáró szempontok szabálya szerint; visszajelzés és belső megjegyzés, mint az e-vizsgánál.
 - Ha az OJT-követelmény még nem teljesül, figyelmeztet, de engedi.
 - **Kizáró szempontok:** az értékelési szempontnál jelölhető, hogy kizáró-e. Ha egy kizáró szempont nem felelt meg, a vizsga végeredménye automatikusan sikertelen, és a vizsgáztató nem írhatja át; ha minden kizáró szempont megfelelt, a végeredményt a vizsgáztató adja. A vizsga elmenti a szempontok akkori kizáró jelölését, így a későbbi szerkesztés nem változtatja meg.
-- **Gyakorlati vizsga:** a folyamat oldaláról indul, a vizsgázó elmúlt 14 napjának egy olyan task részén, ahol ügynök vagy gyakornok volt; rögzítés után nem módosítható. A végeredményt a vizsgáztató adja, a kizáró szempontok szabálya szerint.
+- **Gyakorlati vizsga:** a folyamat oldaláról indul, a vizsgázó elmúlt 14 napjának egy olyan task részén, ahol ügynök vagy gyakornok volt; rögzítés után nem módosítható.
 
 ## Kibocsátás
 

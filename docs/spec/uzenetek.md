@@ -53,21 +53,19 @@ Mit kezd a rendszer a beérkező és a kimenő üzenetekkel. Az üzenetek szöve
 
 ## Slotüzenetek (SAM, SRM)
 
-- ADEXP-feldolgozó a formátumleírás szerint. Más `TITLE`: felismerve, nyersen tárolva, „nem feldolgozott” jelzéssel.
+- ADEXP-feldolgozó a formátumleírás szerint. Más `TITLE`: felismerve, nyersen tárolva, „nem feldolgozott” jelzéssel; a járatra nincs hatása.
 - **Repülőtér-tábla:** IATA-kód, ICAO-kód, név; az admin kezeli. A demo adatokban BUD/LHBP és a demo- és mintajáratok repülőterei vannak.
-- **Párosítás:** a formátumleírás szerint (először az `IFPLID`, különben útvonal, nap és idő alapján, pontosan egy jelölttel). Kézi hozzárendeléskor az `IFPLID` a járatrészhez kötődik, így a későbbi SRM magától párosul.
+- **Párosítás:** a formátumleírás szerint (először az `IFPLID`, különben útvonal, nap és idő alapján, pontosan egy jelölttel). Az útvonalhoz a járat célállomása kell; célállomás nélkül a slotüzenet csak kézzel rendelhető hozzá. Kézi hozzárendeléskor az `IFPLID` a járat indulási részén tárolódik, így a későbbi SRM magától párosul.
 - **Az indulási részen:** CTOT, gurulási idő, cél off-block (CTOT − gurulási idő), a szabályozások, az ok és a késéskód. A napi listán és a járaton „Slot hh:mm” jelöléssel.
 - **Figyelmeztetés,** ha a tervezett off-block (indulási horgony) később van, mint a cél off-block + slot-tűrés (beállítás, helyőrző: 10 perc).
 - A slot nem írja át az ETD-t. A „Késés rögzítése” és az indulási MVT DL sora felajánlja a slotból adódó időt és késéskódot (pl. 81).
-- **Nem feldolgozott slot-`TITLE`:** nyersen tárolódik, a járatra nincs hatása.
-- **Slot-párosítás:** az útvonalhoz a járat célállomása kell; célállomás nélkül a slotüzenet csak kézzel rendelhető hozzá. Az `IFPLID` a járat indulási részén tárolódik.
 - **Slot-figyelmeztetés:** a task nézetben és a napi listán, az elsődleges task indulási horgonyával.
 - **Slot-felajánlás:** a „Késés rögzítése” az ETD-hez, az MVT DL sora a késéskódhoz; a felajánlott perc = cél off-block − STD.
 - A repülőtér nem törölhető.
 
 ## „Üzenetek” fül és infografika
 
-- A járaton új fül, a műszakvezető és az ügynök is látja (a jogosultság szerint): bejövő és kimenő üzenetek járatrészenként, a verziókkal; a nyers és a feldolgozott tartalom; a figyelmeztetések.
+- A járaton „Üzenetek” fül, a műszakvezető és az ügynök is látja (a jogosultság szerint): bejövő és kimenő üzenetek járatrészenként, a verziókkal; a nyers és a feldolgozott tartalom; a figyelmeztetések.
 - **Infografika, fix elrendezésben,** járatrészenként, az adott rész érvényes üzeneteiből (akár bejövők, akár a mi kimenőink), telefonon is jól olvashatóan:
   - utasok: férfi, nő, gyerek, infant és összesen;
   - rakomány: összesen, rakterenként, főfedélzet; kategóriánként, ha az üzenet megadja;
@@ -92,8 +90,8 @@ Mit kezd a rendszer a beérkező és a kimenő üzenetekkel. Az üzenetek szöve
 - **Ki rögzíthet késéskódot és küldhet MVT-t:** a járat módosítására jogosult és a rész ügynöke (bármelyik taskon).
 - **Késéskódok légitársaságonként:** a légitársasághoz feltölthető a saját késéskód-dokumentuma (PDF, legfeljebb 10 MB, helyőrző), amely a járatról megnyitható: a késésrekordoknál, a „Késés rögzítése” műveletnél és az indulási MVT DL sorának szerkesztésénél. Ha a légitársaságnak nincs dokumentuma, ugyanott a közös kódtábla nyílik meg (kód és leírás). A kódtáblában nem szereplő kód is megmarad, figyelmeztetéssel.
   - Légitársaságonként egy dokumentum. Az új feltöltés cseréli a régit, a régi fájl a tárhelyről törlődik; a dokumentum el is távolítható. A feltöltés, a csere és az eltávolítás naplózott (ki, mikor, milyen fájl).
-  - Feltölteni az „Üzenetküldés beállításai” jogosultsággal lehet; megnyitni az is, aki a járat valamelyik taskját látja. A fájl a közös tárhelyen (Docker-kötet) van, a letöltés jogosultságát a szerver ellenőrzi.
-- **Késéskód-dokumentum megnyitása:** a közös kódtábla helyben nyílik le, a légitársaság PDF-je új lapon. Megnyithatja az is, aki járatot kezel, vagy a dokumentumokat feltöltheti.
+  - Feltölteni az „Üzenetküldés beállításai” jogosultsággal lehet; megnyitni az is, aki a járat valamelyik taskját látja, aki járatot kezel, vagy aki a dokumentumokat feltöltheti. A fájl a közös tárhelyen (Docker-kötet) van, a letöltés jogosultságát a szerver ellenőrzi.
+- **Késéskód-dokumentum megnyitása:** a közös kódtábla helyben nyílik le, a légitársaság PDF-je új lapon.
 
 ## MVT előállítása és küldése
 

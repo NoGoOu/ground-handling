@@ -1,6 +1,6 @@
 # Ground Handling App
 
-*Verzió: 48 · 2026. november 11.*
+*Verzió: 49 · 2026. november 30.*
 
 Nyílt forráskódú webalkalmazás repülőtéri földi kiszolgálás (ground handling) szervezésére. Minden járatfordulóhoz feladattípusonként egy task tartozik, benne mérföldkövekkel, amelyeknek van tervezett és tényleges időpontja. A mérföldkövek légitársaságonként testreszabható sablonokból jönnek. A hozzáférés szerepkör alapú. A projekt gazdája a földi kiszolgálásban dolgozik, a domain-szabályok az ő gyakorlatából jönnek, és az alkalmazást ő üzemelteti.
 
@@ -75,7 +75,7 @@ Kód írása előtt olvasd el az érintett leírást. A leírások a mostani, eg
 
 - Több gép: az alkalmazás több szerveren, közös fájltárral (pl. S3-kompatibilis), és folyamatos működés (adatbázis-replika, automatikus átállás), ha a mentésből való visszaállítás már nem elég
 - A járatidők forrásrendje: mezőnként rögzítve, melyik forrás a mérvadó (AODB, MVT, ügynök), és a tényleges idő forrásának tárolása (a döntés a `docs/nyitott-kerdesek.md`-ben vár)
-- Személyre szabható elrendezés: az ügynök drag and droppal állítja be, mit lát és hogyan, felhasználónként mentve
+- Személyre szabható elrendezés: az ügynök drag and droppal állítja be, mit lát és hogyan, felhasználónként mentve; csak azután, hogy a fix elrendezés bevált
 - A lezárt taskok utólagos javításának külön jogosultsága
 - A beosztás TRN részének összekötése egy konkrét képzéssel
 - Földi eszközök: az eszköz hozzárendelése a taskhoz; emailes értesítés a hibajegyekről
@@ -108,7 +108,7 @@ A tervezés a Claude Projectben folyik, az építés itt, a repóban. A kettő k
 - Kis lépésekben haladj: minden lépés után legyen futtatható állapot, commit, és frissített `STATUS.md`.
 - Kódban, azonosítókban és commit üzenetekben angol nyelv; a felület szövegei magyarok, egy helyen összegyűjtve, hogy később fordíthatók legyenek.
 - A már megépített működés nem változhat észrevétlenül: a meglévő tesztek zöldek maradnak.
-- Valós adat (járatlista, járatszám, lajstrom, utasnév, a forrásrendszerek címe) és titok nem kerül a repóba, a tesztekbe és a naplóba; a tesztek kitalált mintákkal dolgoznak.
+- Az AODB-mentés (Ikarus) és minden belőle készült adat, utasnév, a forrásrendszerek címe és titok nem kerül a repóba, a tesztekbe és a naplóba; az új tesztek kitalált mintákkal dolgoznak. Kivétel: az üzenetminták (`docs/spec/uzenet-formatumok.md`) és a járatrend-import mintafájlja, amelyeket a projekt gazdája adott a repóba; utasnév ezekben sincs.
 - Az adatintegritási kiegészítések (createdAt / updatedAt, egyedi kulcsok) és az űrlapok formátum-ellenőrzései (`lib/validation/`) a kódban élnek. Nem üzleti szabályok, módosításuk nem igényel leírás-változást.
 - **Verziószám:** ennek a fájlnak a verziószáma a teljes leírásé (`CLAUDE.md`, `docs/spec/`, `docs/tervek/`, `docs/nyitott-kerdesek.md`): bármelyik módosításakor eggyel nő, a dátummal együtt.
 - A Next.js-re vonatkozó szabályok (a `next dev` tartja karban, kód írása előtt olvasd el): @AGENTS.md
