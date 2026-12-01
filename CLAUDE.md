@@ -1,6 +1,6 @@
 # Ground Handling App
 
-*Verzió: 49 · 2026. november 30.*
+*Verzió: 50 · 2026. december 1.*
 
 Nyílt forráskódú webalkalmazás repülőtéri földi kiszolgálás (ground handling) szervezésére. Minden járatfordulóhoz feladattípusonként egy task tartozik, benne mérföldkövekkel, amelyeknek van tervezett és tényleges időpontja. A mérföldkövek légitársaságonként testreszabható sablonokból jönnek. A hozzáférés szerepkör alapú. A projekt gazdája a földi kiszolgálásban dolgozik, a domain-szabályok az ő gyakorlatából jönnek, és az alkalmazást ő üzemelteti.
 
@@ -74,7 +74,7 @@ Kód írása előtt olvasd el az érintett leírást. A leírások a mostani, eg
 **Később (most ne építsd):**
 
 - Több gép: az alkalmazás több szerveren, közös fájltárral (pl. S3-kompatibilis), és folyamatos működés (adatbázis-replika, automatikus átállás), ha a mentésből való visszaállítás már nem elég
-- A járatidők forrásrendje: mezőnként rögzítve, melyik forrás a mérvadó (AODB, MVT, ügynök), és a tényleges idő forrásának tárolása (a döntés a `docs/nyitott-kerdesek.md`-ben vár)
+- A tényleges idő forrásának tárolása (MVT, AODB) és megjelenítése a járaton
 - Személyre szabható elrendezés: az ügynök drag and droppal állítja be, mit lát és hogyan, felhasználónként mentve; csak azután, hogy a fix elrendezés bevált
 - A lezárt taskok utólagos javításának külön jogosultsága
 - A beosztás TRN részének összekötése egy konkrét képzéssel

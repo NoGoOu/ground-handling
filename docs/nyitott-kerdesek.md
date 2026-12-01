@@ -4,7 +4,6 @@ Minden, ami még a projekt gazdájának döntésére, adatára vagy megerősít�
 
 ## Döntés vagy adat kell
 
-- **A tényleges idők forrása:** ha egy járat ATA-ja vagy ATD-je az AODB-ből és MVT-ből is megérkezik, és eltérnek, melyik a mérvadó? Most az üzenetből jött érték marad, és a rendszer nem tárolja, melyik forrásból van az érték.
 - **Valós sablonok:** mit csinál pontosan egy GOU- és egy HDS-ügynök a járaton, mikortól meddig? Illeszkednek-e rájuk a mostani foglaltsági képletek, vagy más paraméter kell? Amíg ez nincs meg, minden légitársaság a demo sablonnal számol.
 - **SITA-átjáró:** melyik átjárón keresztül menjenek ki a Type B üzenetek (most milyen programmal vagy átjárón küldtök)?
 - **Üzenetek, hiányzó minták és jelentések:** a várható indulást jelző (késési, `ED`) MVT, ha van ilyen; az LDM `PAD`, `CRW`, `DHC` és `TB`, a CPM-fejléc `4/1` és a `.TW` sor jelentése (addig nyersen látszanak); a Lufthansa `XOM` és `XCS` kód pontos jelentése; slottörlés és más `TITLE`-ű slotüzenet mintája.

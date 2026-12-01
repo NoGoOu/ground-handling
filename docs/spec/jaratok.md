@@ -21,7 +21,7 @@ A járat, a sablon, a feladattípus, a task és a rögzítés szabályai, az id�
   - Érkezési rész: járatszám, STA, ETA (opcionális), ATA (opcionális, rendszerből kapott érték), indulóállomás, lajstrom.
   - Indulási rész: járatszám, STD, ETD (opcionális), ATD (opcionális, rendszerből kapott érték), célállomás, lajstrom.
 - A két rész külön-külön opcionális, de legalább az egyiknek meg kell lennie. Ha csak az érkezési rész van, a gép itt marad (csak érkező járat); ha csak az indulási, a gép már itt van (csak induló járat). Lásd a 11. időszámítási szabályt.
-- **Rendszerből kapott ATA és ATD:** üzenetből (MVT, `docs/spec/uzenetek.md`) vagy az Ikarus-importból (`docs/spec/jaratrend-import.md`) érkezik; kézzel nem állítható.
+- **Rendszerből kapott ATA és ATD:** üzenetből (MVT, `docs/spec/uzenetek.md`) vagy az Ikarus-importból (`docs/spec/jaratrend-import.md`) érkezik; kézzel nem állítható. Ha mindkettőből érkezik, az üzenet a mérvadó: az MVT felülírja az Ikarusból jött értéket, az Ikarus-import az üzenetből jöttet nem.
 - **Forrás:** a járat kézzel, járatrend-importból vagy Ikarus-importból jön létre. A járat létrehozásakor a taskok automatikusan létrejönnek (lásd Feladattípusok).
 - **Járat űrlap** (aki járatot kezelhet, alapból a műszakvezető): légitársaság, járatszámok, STA, STD, állóhely, indulóállomás, célállomás, lajstrom. Ha mindkét rész megvan, az STD-nek később kell lennie az STA-nál; csak érkező vagy csak induló járat is felvehető. Sablon az űrlapon nem választható: a sablon a task tulajdonsága.
 - **A járat légitársasága** csak akkor módosítható, ha még nincs rögzítés; ilyenkor a taskok újra létrejönnek.
