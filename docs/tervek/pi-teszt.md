@@ -37,19 +37,26 @@ A mérföldköveket senki nem rögzíti; ezek üresen maradnak, és a hiányzó 
 ## 2. Kitalált személyzet
 
 - **Ügynökök:** 52 kitalált ügynök (helyőrző; a tervező hétköznap kb. 29 pozíciót számol, és 3-2 ritmusban egy napon az emberek kb. 60%-a dolgozik).
-  - Kitalált magyar nevekkel, néhány csapatban, egy-egy csapatvezetővel.
+  - **A projekt gazdája Excelben adja meg** (`docs/sablonok/szemelyzet.xlsx`): név, csapat, foglalkoztatás, ritmus, fix beosztás, napszak-preferencia, jogosítások. Ami a fájlban nincs megadva, azt a rendszer generálja (kitalált magyar nevek, néhány csapat egy-egy csapatvezetővel).
   - Valódi személy neve nem lehet.
+  - A kitöltött fájl a repóba nem kerül.
   - Nem tudnak belépni (nincs jelszavuk).
   - Beállításaik (`docs/tervek/beosztas-keszito.md`, „A dolgozó beállításai”):
     - többségük teljes, néhány részmunkaidős;
     - a legtöbben 3-2 ritmusban, elcsúsztatott ciklussal, néhányan fix beosztással;
     - a napszak-preferencia vegyes, egy részüknek nincs.
-- **Képzések és jogosítások:** néhány kitalált jogosítás (pl. „Járatkezelés”, „Indulás”, „PRM”, „DCS”), mindegyik érvényességi idővel és a hozzá tartozó képzéssel.
-  - Minden ügynöknek képzési rekordjai vannak (`docs/spec/kepzes.md`), a teljesítés dátumát a rendszer szétszórja, így az érvényesség vége is szóródik.
-  - Az állapotok aránya: a legtöbb érvényes, néhány hamarosan lejár, néhány lejárt, és van, akinél hiányzik egy-egy.
+- **Képzések és jogosítások:** a jogosítások, a hozzájuk tartozó képzések és az emberek képzési napjai az Excelből jönnek (a „Jogosítás-katalógus” és a „Jogosítások” lap). Ha üres, a rendszer néhány kitalált jogosítást generál, szórt teljesítési dátummal.
+  - Minden ügynöknek képzési rekordjai lesznek (`docs/spec/kepzes.md`), így az érvényesség vége a rekordokból számolódik.
+  - Generáláskor az állapotok aránya: a legtöbb érvényes, néhány hamarosan lejár, néhány lejárt, és van, akinél hiányzik egy-egy.
   - Lejárt jogosítás a TRN nap után újul meg (lent).
-- **Követelmények:** az Ikarus-importtal létrejött légitársaságok feladattípusai jogosítás-követelményt kapnak. Mindegyik a két alapjogosítást (érkezés, indulás); egy részük, kitalált szabály szerint, egy-egy továbbit is. Így a jogosítás-figyelmeztetések és a tervező betölthetősége is valós járatokon próbálódik.
+- **Légitársaságok feladatai:** a projekt gazdája Excelben adja meg (`docs/sablonok/legitarsasag-feladatok.xlsx`): feladattípusok, sablonok a mérföldkövekkel és az időparaméterekkel, és légitársaságonként, mely feladatok kellenek, melyik az elsődleges, és részenként milyen jogosítás kell.
+  - A beolvasás a meglévő sablonszabályokat ellenőrzi (`docs/spec/jaratok.md`), hibánál semmit nem ír, és megmondja, melyik sorban mi a baj.
+  - A beolvasás a termékben is használható (a légitársaságok tömeges beállítása, Admin).
+  - A beolvasás csak az új járatokra hat (a feladattípusok szabálya szerint).
+  - Az Excelben nem szereplő légitársaság az Ikarus-import alapbeállítását tartja.
+  - A kitöltött fájl a repóba nem kerül.
 - **Beosztás:** az automatikus havi beosztás-készítő (`docs/tervek/beosztas-keszito.md`) készíti, egy hónapra előre, a projekt gazdája helyett.
+- **Szabadság a szimulációban:** a szimuláció véletlenszerűen, de életszerűen kér szabadságot a kitalált emberek nevében (havonta átlagosan 2 nap emberenként, nyáron és az ünnepek körül több, néha egy-két hetes egyben; helyőrzők), és többnyire jóváhagyja. Így a beosztás-készítő valós helyzetben próbálódik.
 - **TRN nap a szimulációban:** a beosztás-készítő TRN napot tesz a lejáró jogosításhoz; a TRN nap végén a szimuláció sikeres képzési rekordot rögzít, így a jogosítás megújul. Ez csak a szimuláció része; élesben a rekordot a koordinátor rögzíti.
 - Egy parancs a teljes kitalált személyzetet (ügynökök, csapatok, jogosítások, képzési rekordok, beosztás, a hozzájuk tartozó kiosztások) eltávolítja, a járatok érintetlenül maradnak.
 
@@ -120,7 +127,7 @@ Feloldás után a rész a kiosztóé: a következő körben mozgathatja.
 ## Lépésterv
 
 1. Helyi teszt mód; az Ikarus-frissítés időzítve (lekérés, mentés, növekményes beolvasás, megőrzés), hibakezeléssel és az admin oldali állapottal; teszt: a növekményes beolvasás eredménye megegyezik az egyszerre beolvasottal
-2. Kitalált személyzet: ügynökök, csapatok, jogosítások, képzések és rekordok, követelmények az Ikarus-légitársaságoknál; eltávolító parancs; tesztek (csak kitalált nevek, az állapotok aránya)
+2. Kitalált személyzet és légitársaság-beállítások: beolvasás a két Excel-sablonból (soronkénti hibaüzenettel), a hiányzó rész generálása, véletlen szabadságkérések; eltávolító parancs; tesztek (a sablonszabályok ellenőrzése, a mintasorok kihagyása, csak kitalált nevek, az állapotok aránya)
 3. Az automatikus havi beosztás-készítő a saját terve szerint (`docs/tervek/beosztas-keszito.md`), és a szimuláció TRN-rekordja
 4. Kiosztó, tiszta függvények (`lib/dispatch/`): jelöltek, sorrend, gyors forduló, stabilitás, mihez nem nyúlhat; tesztek (elkezdett, zárolt, kézi, törölt rész; késés miatti ütközés; jogosítás; ugyanazon járat másik feladattípusa; determinisztikus eredmény)
 5. Kiosztó a szerveren: zárolás (adatmodell, a kézi kiosztás magától zárol), napi és napközbeni futás, „Rendszer” felhasználó, napló; tesztek

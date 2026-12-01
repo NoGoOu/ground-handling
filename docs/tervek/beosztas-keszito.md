@@ -2,12 +2,13 @@
 
 **Állapot:** a Pi-teszt 3. lépésében épül (`docs/tervek/pi-teszt.md`), a szokásos terv-jóváhagyással. A projekt gazdájának döntése (2026. december 1.). A termék része, éles használatra is; a Pi-teszt a kitalált személyzettel próbálja ki.
 
-**Cél:** a beosztás mindig egy hónapra előre elkészül, névvel együtt, a munkajogi keretek között. Szempontjai:
+**Cél:** a következő hónap beosztása minden hónap 10-éig elkészül és ki van küldve (publikálva), névvel együtt, a munkajogi keretek között. Szempontjai:
 
 - a 3-2 ritmus;
 - a fix beosztásúak;
 - a teljes és részmunkaidő;
 - az emberek napszak-preferenciája;
+- a kért és jóváhagyott szabadság;
 - a lejáró jogosítások TRN napjai;
 - az egy napon dolgozók egyenletes terhelése.
 
@@ -29,8 +30,9 @@ A Munka törvénykönyve (2012. évi I. törvény, Mt.) szerint, kollektív szer
 | Egymás utáni munkanapok | egyenlőtlen beosztásnál hat egybefüggő munkanap után legalább egy pihenőnap | Mt. 105. § (2) | kemény korlát (a 3-2 ritmus eleve teljesíti) |
 | Vasárnap | havonta legalább egy pihenőnap vasárnapra esik | Mt. 105. § | kemény korlát |
 | Munkaközi szünet | 6 óra fölött 20 perc, 9 óra fölött további 25 perc, legalább 3, legfeljebb 6 óra munka után | Mt. 103. § | a műszak szünete ennek megfelelően |
-| A beosztás közlése | legalább 168 órával (7 nappal) előre, legalább egy hétre | Mt. 97. § (4) | a havi előre publikálás teljesíti |
+| A beosztás közlése | legalább 168 órával (7 nappal) előre, legalább egy hétre | Mt. 97. § (4) | a 10-éig publikált következő hónap teljesíti |
 | A közölt beosztás módosítása | előre nem látható ok esetén legalább 96 órával előre | Mt. 97. § (5) | figyelmeztetés a valós réteg 96 órán belüli módosításakor |
+| Szabadság | évente 7 munkanapot a dolgozó kérésére kell kiadni, legfeljebb két részletben, ha a kérést legalább 15 nappal előre bejelentette (a munkaviszony első három hónapját kivéve); a kiadás időpontját legalább 15 nappal előre közölni kell | Mt. 122. § (2), (4) | a jóváhagyott szabadság kemény korlát; a 10-éig publikált következő hónap a 15 napot teljesíti |
 | Munkaidőkeret | legfeljebb 4 hónap (16 hét); több műszakos, megszakítás nélküli tevékenységnél legfeljebb 6 hónap (26 hét) | Mt. 94. § | a keret hossza beállítás, alapból 1 hónap |
 
 - A szünetszabály a tervezési beállításokban a mostani „20 perc 360 perc fölött” helyett: 20 perc 6 óra fölött, további 25 perc 9 óra fölött, a műszak kezdete után legkorábban 3, legkésőbb 6 órával. Ez a tervező meglévő számolását is érinti (`docs/spec/tervezo.md`, „Pozíció és műszak”, „Tervezési beállítások”).
@@ -46,18 +48,22 @@ A felhasználó adatlapján, az ügynököknél. Az Admin és a Tervező szerkes
 - **Ritmus:**
   - 3-2 (három munkanap, két pihenőnap), a ciklus kezdőnapjával, hogy az emberek ciklusai elcsússzanak egymáshoz képest, és minden nap nagyjából ugyanannyian dolgozzanak;
   - vagy fix beosztás: hetente ugyanazokon a napokon, ugyanabban az időben (pl. hétfőtől péntekig 08:00–16:00).
-- **Napszak-preferencia** (opcionális): a műszak kezdete szerint. Helyőrző sávok:
-  - délelőtt: 04:00–09:59;
-  - napközben: 10:00–13:59;
-  - este: 14:00–19:59;
-  - éjszaka: 20:00–03:59.
+- **Napszak-preferencia** (opcionális), a műszak kezdete szerint:
+  - reggel: 04:00–05:59;
+  - napközi: 09:00–10:59;
+  - délutános: 13:00–15:59;
+  - éjszakás: 18:00–19:59.
 - **Óraszám a keretben:**
   - teljes munkaidőben a keret munkanapjai × 8 óra (általános munkarend szerinti munkanapok, a munkaszüneti napok nélkül);
   - részmunkaidőben arányosan.
 
 ## A beosztás elkészítése
 
-- Minden nap 03:00-kor (helyi idő) a beosztás-készítő kitölti a mától számított 30 napot (helyőrző): a még nem beosztott napokat megtervezi, a tervezetbe menti és publikálja. Így a beosztás mindig egy hónapra előre közölt.
+- **Havi menet** (a dátumok helyőrzők):
+  - minden hónap 1-jén 03:00-kor (helyi idő) a beosztás-készítő elkészíti a következő hónap tervezetét, a hónap végéig beérkezett szabadságkérésekkel;
+  - 1-je és 10-e között a tervező átnézheti és módosíthatja a tervezetet, és bármikor publikálhatja;
+  - 10-én 03:00-kor, ha még nincs publikálva, a beosztás-készítő publikálja (létrejön a valós réteg is).
+- Így a következő hónap mindig legalább 20 nappal az első napja előtt ki van küldve. A már publikált napokhoz a beosztás-készítő nem nyúl; ami utána változik (pl. később kért szabadság), az a valós rétegben, kézzel módosul.
 - **Pozíciók:**
   - a tervező számolja a nap járataiból (`docs/spec/tervezo.md`);
   - a jövőbeli napokra még nincs járatlista (az AODB csak a következő órákat mutatja), ezért a legutóbbi azonos napra (az egy héttel korábbira) számol, és a járatrend-import, ha van, felülírja;
@@ -67,7 +73,8 @@ A felhasználó adatlapján, az ügynököknél. Az Admin és a Tervező szerkes
     - a munkajogi keretek;
     - a fix beosztás;
     - a pozíció jogosítás-követelménye a nap dátumán (`docs/spec/kepzes.md`);
-    - a már beosztott TRN nap.
+    - a már beosztott TRN nap;
+    - a jóváhagyott szabadság.
   - Puha szempontok, csökkenő súllyal (helyőrző):
     1. a 3-2 ritmus;
     2. a keret óraszáma felé haladás;
@@ -78,6 +85,14 @@ A felhasználó adatlapján, az ügynököknél. Az Admin és a Tervező szerkes
   - ha egy pozícióhoz nincs olyan ember, aki minden kemény korlátnak megfelel, a pozíció név nélkül marad, és a tervezői nézet jelzi (okkal);
   - ha a 3-2 ritmustól el kell térni, a beosztás-készítő eltérhet, de jelzi, kinél és melyik napon.
 - A kézzel már tervezett vagy publikált napokhoz nem nyúl. A tervező a tervezetet a publikálás előtt átírhatja, ha a beosztás-készítőt kikapcsolja, vagy a napot kézzel tervezi.
+
+## Szabadság
+
+- **Szabadságkérés:** az ügynök a „Beosztásom” nézetből kér szabadságot (első és utolsó nap, megjegyzés); a tervező jóváhagyja vagy elutasítja. A kérés állapota: kért, jóváhagyott, elutasított.
+- **A következő hónapra** a hónap végéig beérkezett kéréseket veszi figyelembe a beosztás-készítő (az 1-jei tervezetnél); a jóváhagyott szabadság napján az ember nem kap műszakot.
+- **Munkajog:** a dolgozó évente 7 munkanapot a kérésének megfelelő időpontban kaphat, ha legalább 15 nappal előre kéri (Mt. 122. § (2)); a felület jelzi, ha egy kérés ebbe a 7 napba tartozik, és az elutasítás előtt figyelmeztet.
+- **A munkaidőkeretben** a szabadság napja a napi munkaidővel számít (teljes munkaidőben 8 óra, részmunkaidőben arányosan; feltevés, ellenőrizendő).
+- Az éves szabadságkeret (alap- és pótszabadság) nyilvántartása nem része ennek a tervnek.
 
 ## TRN nap a lejáró jogosításhoz
 
@@ -101,6 +116,7 @@ A felhasználó adatlapján, az ügynököknél. Az Admin és a Tervező szerkes
 ## Lépésterv
 
 1. Adatmodell és migráció:
+   - a szabadságkérés;
    - a dolgozó beállításai (foglalkoztatás, ritmus és a ciklus kezdőnapja, fix beosztás, preferencia);
    - a TRN rész kötése képzéshez;
    - a munkajogi beállítások (napi pihenőidő, a keret hossza);
@@ -109,7 +125,7 @@ A felhasználó adatlapján, az ügynököknél. Az Admin és a Tervező szerkes
 2. Munkajogi ellenőrzés tiszta függvényként (`lib/rostering/`): napi és heti munkaidő a keret átlagában, napi pihenőidő, egymás utáni munkanapok, havi vasárnap, szünet. Tesztek a határesetekre (11 óra − 1 perc, 6. és 7. egymás utáni nap, hónap vasárnap nélkül, 12 óra fölötti műszak, óraátállítás éjszakája).
 3. Hozzárendelés tiszta függvényként: kemény korlátok, súlyozott párosítás, 3-2 ritmus, fix beosztás, részmunkaidő, preferencia, óraszám, determinisztikus eredmény, okkal jelölt hiány és eltérés. Tesztek.
 4. TRN nap: a lejárat előtti elhelyezés, a lejárt jogosítás, kötés a képzéshez. Tesztek.
-5. Napi futás 03:00-kor: a 30 napos ablak kitöltése, mentés a tervezetbe, publikálás; a figyelmeztetés a valós réteg 96 órán belüli módosításakor.
+5. Szabadságkérés (kérés, jóváhagyás, a 7 napos szabály jelzése) és a havi menet: tervezet 1-jén, publikálás 10-éig; a figyelmeztetés a valós réteg 96 órán belüli módosításakor.
 6. Felület:
    - a dolgozó beállításai az adatlapon;
    - havi áttekintés;

@@ -17,6 +17,8 @@ Minden, ami még a projekt gazdájának döntésére, adatára vagy megerősít�
 - **Munkajog:** a földi kiszolgálás több műszakos vagy megszakítás nélküli tevékenységnek számít-e (ettől függ, hogy a napi pihenőidő 8 órára csökkenthető-e, és hogy a munkaidőkeret 6 hónapig nyúlhat-e), és mi a vasárnapi rendes munkaidő jogalapja (Mt. 101. §). Munkajogásszal vagy a HR-rel ellenőrizendő; addig az általános, szigorúbb szabály érvényes.
 - **3-2 és a heti 40 óra:** 3-2 ritmusban egy teljes munkaidős ember hetente átlagosan 4,2 napot dolgozik, ehhez átlagosan kb. 9,5 órás műszak kell. Így van ez nálatok, vagy más a műszakhossz, és a különbözet máshogy jön ki?
 - **Részmunkaidősök:** hány órásak, és ők is 3-2-ben dolgoznak?
+- **Műszakkezdések:** a napszak-sávok (reggel 4–6, napközi 9–11, délutános 13–16, éjszakás 18–20 kezdés) csak a preferenciát jelentik, vagy minden műszaknak ezekben kell kezdődnie? Most a tervező a pozíciót az első feladat kezdetével indítja, bármikor.
+- **Szabadság a munkaidőkeretben:** a szabadság napja 8 órával (részmunkaidőben arányosan) számít-e, vagy a beosztás szerinti órával.
 - **A Pi memóriája:** a Pi 4 2, 4 vagy 8 GB-os? 2 GB-on az alkalmazás és az adatbázis együtt valószínűleg nem fér el.
 
 ## Helyőrző értékek
@@ -34,8 +36,8 @@ Ezek az értékek működnek, de valós adat alapján megerősítendők. Az ért
 | A naptár-feliratkozás időablaka és a javasolt frissítési idő | `docs/spec/beosztas.md` |
 | A belépési kísérletek, a fogadó API és a naptárvégpont kéréskorlátja; a mentések megőrzése; a „régi mentés” és a lemez figyelmeztetési küszöbe; a képkicsinyítés mérete és minősége; a terhelési próba célja | `docs/spec/uzemeltetes.md` |
 | Az Ikarus-import fordulópárosításának 24 órás határa | `docs/spec/jaratrend-import.md` |
-| Pi-teszt: a frissítés és a napközbeni kiosztás gyakorisága (5 perc), a pillanatképek megőrzése, a „régi lekérés” küszöbe, a kitalált ügynökök száma (52) | `docs/tervek/pi-teszt.md` |
-| Beosztás-készítő: a 30 napos ablak, a napszak-sávok, a puha szempontok súlya, a TRN nap ideje (09:00–17:00) és elhelyezése (a lejárat előtt legalább 7 nappal), a munkaidőkeret hossza (1 hónap), a napi pihenőidő (11 óra) | `docs/tervek/beosztas-keszito.md` |
+| Pi-teszt: a frissítés és a napközbeni kiosztás gyakorisága (5 perc), a pillanatképek megőrzése, a „régi lekérés” küszöbe, a kitalált ügynökök száma (52), a véletlen szabadságkérések gyakorisága | `docs/tervek/pi-teszt.md` |
+| Beosztás-készítő: a havi menet dátumai (tervezet 1-jén, publikálás 10-éig, szabadságkérés a hónap végéig), a puha szempontok súlya, a TRN nap ideje (09:00–17:00) és elhelyezése (a lejárat előtt legalább 7 nappal), a munkaidőkeret hossza (1 hónap), a napi pihenőidő (11 óra) | `docs/tervek/beosztas-keszito.md` |
 | A terhelési profil és a mentés gyakorisága nagy üzemben | `docs/tervek/15-skalazas.md` |
 
 ## Megerősítendő feltevések
