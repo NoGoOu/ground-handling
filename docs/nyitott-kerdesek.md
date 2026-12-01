@@ -13,7 +13,8 @@ Minden, ami még a projekt gazdájának döntésére, adatára vagy megerősít�
 - **OJT-követelmény:** a valós értékek képzésenként.
 - **Licenc:** milyen nyílt forráskódú licenc alatt jelenjen meg a projekt?
 - **Éles használat:** céges engedély a valós adatokhoz; szolgáltató és domain a bérelt szerverhez.
-- **Ikarus-mentés:** fusson-e tovább a 30 nap után, hogy több hét legyen összevethető?
+- **Ikarus a Pi-n:** a folyamatos, automatikus lekérés a céges AODB-ből rendben van-e a munkahely szerint.
+- **A Pi memóriája:** a Pi 4 2, 4 vagy 8 GB-os? 2 GB-on az alkalmazás és az adatbázis együtt valószínűleg nem fér el.
 
 ## Helyőrző értékek
 
@@ -30,6 +31,7 @@ Ezek az értékek működnek, de valós adat alapján megerősítendők. Az ért
 | A naptár-feliratkozás időablaka és a javasolt frissítési idő | `docs/spec/beosztas.md` |
 | A belépési kísérletek, a fogadó API és a naptárvégpont kéréskorlátja; a mentések megőrzése; a „régi mentés” és a lemez figyelmeztetési küszöbe; a képkicsinyítés mérete és minősége; a terhelési próba célja | `docs/spec/uzemeltetes.md` |
 | Az Ikarus-import fordulópárosításának 24 órás határa | `docs/spec/jaratrend-import.md` |
+| Pi-teszt: a frissítés és a napközbeni kiosztás gyakorisága (5 perc), a pillanatképek megőrzése, a „régi lekérés” küszöbe, a kitalált ügynökök száma, a rotáció szabályai | `docs/tervek/pi-teszt.md` |
 | A terhelési profil és a mentés gyakorisága nagy üzemben | `docs/tervek/15-skalazas.md` |
 
 ## Megerősítendő feltevések

@@ -1,6 +1,6 @@
 # Terv: rögzítések – csak hozzáfűzés
 
-**Állapot:** ezt építjük, a hivatkozások átírása után (`docs/tervek/hivatkozasok.md`), a szokásos terv-jóváhagyással. A projekt gazdájának döntése (2026. november 11.).
+**Állapot:** ezt építjük, a Pi-teszt után (`docs/tervek/pi-teszt.md`), a szokásos terv-jóváhagyással. A projekt gazdájának döntése (2026. november 11.).
 
 **Cél:** amit az ügynök egyszer rögzített, azt utólag senki ne tudja átírni. Javítani csak úgy lehet, hogy valaki új bejegyzést fűz a rögzítéshez; minden bejegyzésnél látszik, ki és mikor írta. Így a rögzítés egyetlen, megbízható forrás marad.
 
