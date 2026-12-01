@@ -1,6 +1,6 @@
 # Ground Handling App
 
-*Verzió: 51 · 2026. december 1.*
+*Verzió: 52 · 2026. december 1.*
 
 Nyílt forráskódú webalkalmazás repülőtéri földi kiszolgálás (ground handling) szervezésére. Minden járatfordulóhoz feladattípusonként egy task tartozik, benne mérföldkövekkel, amelyeknek van tervezett és tényleges időpontja. A mérföldkövek légitársaságonként testreszabható sablonokból jönnek. A hozzáférés szerepkör alapú. A projekt gazdája a földi kiszolgálásban dolgozik, a domain-szabályok az ő gyakorlatából jönnek, és az alkalmazást ő üzemelteti.
 
@@ -67,7 +67,7 @@ Kód írása előtt olvasd el az érintett leírást. A leírások a mostani, eg
 **Most épül, ebben a sorrendben** (mindegyik a szokásos terv-jóváhagyással):
 
 1. A kód hivatkozásainak átírása az új leírásokra: `docs/tervek/hivatkozasok.md`
-2. Folyamatos teszt valós járatokkal egy Raspberry Pi-n (helyi teszt mód, folyamatos Ikarus-frissítés, kitalált személyzet, automatikus kiosztó): `docs/tervek/pi-teszt.md`
+2. Folyamatos teszt valós járatokkal egy Raspberry Pi-n (helyi teszt mód, folyamatos Ikarus-frissítés, kitalált személyzet, automatikus kiosztó): `docs/tervek/pi-teszt.md`; a 3. lépésében az automatikus havi beosztás-készítő: `docs/tervek/beosztas-keszito.md`
 3. Rögzítések – csak hozzáfűzés: `docs/tervek/rogzites-hozzafuzes.md`
 4. 14. mérföldkő, a 2. lépéstől – több állomás egy cégen belül: `docs/tervek/14-tobb-allomas.md`
 5. 15. mérföldkő – skálázás 3000 egyidejű felhasználóra: `docs/tervek/15-skalazas.md`
@@ -78,7 +78,6 @@ Kód írása előtt olvasd el az érintett leírást. A leírások a mostani, eg
 - A tényleges idő forrásának tárolása (MVT, AODB) és megjelenítése a járaton
 - Személyre szabható elrendezés: az ügynök drag and droppal állítja be, mit lát és hogyan, felhasználónként mentve; csak azután, hogy a fix elrendezés bevált
 - A lezárt taskok utólagos javításának külön jogosultsága
-- A beosztás TRN részének összekötése egy konkrét képzéssel
 - Földi eszközök: az eszköz hozzárendelése a taskhoz; emailes értesítés a hibajegyekről
 - Naptár: a kiosztott taskok is a naptárban; értesítés a beosztás változásáról (email vagy push)
 - E-vizsga: véletlen kérdéshúzás a kérdésbankból, képek a kérdésekben

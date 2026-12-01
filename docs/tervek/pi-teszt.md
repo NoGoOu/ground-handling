@@ -36,25 +36,21 @@ A mérföldköveket senki nem rögzíti; ezek üresen maradnak, és a hiányzó 
 
 ## 2. Kitalált személyzet
 
-- **Ügynökök:** 45 kitalált ügynök (helyőrző; a tervező hétköznap kb. 29 pozíciót számol, és senki nem dolgozik minden nap).
+- **Ügynökök:** 52 kitalált ügynök (helyőrző; a tervező hétköznap kb. 29 pozíciót számol, és 3-2 ritmusban egy napon az emberek kb. 60%-a dolgozik).
   - Kitalált magyar nevekkel, néhány csapatban, egy-egy csapatvezetővel.
   - Valódi személy neve nem lehet.
   - Nem tudnak belépni (nincs jelszavuk).
+  - Beállításaik (`docs/tervek/beosztas-keszito.md`, „A dolgozó beállításai”):
+    - többségük teljes, néhány részmunkaidős;
+    - a legtöbben 3-2 ritmusban, elcsúsztatott ciklussal, néhányan fix beosztással;
+    - a napszak-preferencia vegyes, egy részüknek nincs.
 - **Képzések és jogosítások:** néhány kitalált jogosítás (pl. „Járatkezelés”, „Indulás”, „PRM”, „DCS”), mindegyik érvényességi idővel és a hozzá tartozó képzéssel.
   - Minden ügynöknek képzési rekordjai vannak (`docs/spec/kepzes.md`), a teljesítés dátumát a rendszer szétszórja, így az érvényesség vége is szóródik.
   - Az állapotok aránya: a legtöbb érvényes, néhány hamarosan lejár, néhány lejárt, és van, akinél hiányzik egy-egy.
-  - Lejárt jogosítást a szimuláció nem újít meg magától; a Képzések oldalon kézzel rögzíthető új rekord.
+  - Lejárt jogosítás a TRN nap után újul meg (lent).
 - **Követelmények:** az Ikarus-importtal létrejött légitársaságok feladattípusai jogosítás-követelményt kapnak. Mindegyik a két alapjogosítást (érkezés, indulás); egy részük, kitalált szabály szerint, egy-egy továbbit is. Így a jogosítás-figyelmeztetések és a tervező betölthetősége is valós járatokon próbálódik.
-- **Beosztás:**
-  - Minden nap 03:00-kor (helyi idő) a következő 7 nap közül a még be nem osztott napok beosztást kapnak:
-    1. a tervező az előző hét azonos napjának valós járataiból pozíciókat számol;
-    2. a pozíciókhoz a rendszer kitalált ügynököket rendel, a jogosításaik szerint, rotációval;
-    3. a tervezetbe menti, majd publikálja, így létrejön a valós réteg is.
-  - A rotáció szabályai (helyőrzők):
-    - legfeljebb 5 munkanap egymás után;
-    - két műszak között legalább 11 óra pihenő;
-    - a heti munkaórák kiegyenlítése.
-  - Ez a projekt gazdája helyett dolgozik, a meglévő tervező- és publikálási szabályokkal (`docs/spec/tervezo.md`, `docs/spec/beosztas.md`). A valós réteg kézzel tovább módosítható, a kiosztó azt veszi figyelembe.
+- **Beosztás:** az automatikus havi beosztás-készítő (`docs/tervek/beosztas-keszito.md`) készíti, egy hónapra előre, a projekt gazdája helyett.
+- **TRN nap a szimulációban:** a beosztás-készítő TRN napot tesz a lejáró jogosításhoz; a TRN nap végén a szimuláció sikeres képzési rekordot rögzít, így a jogosítás megújul. Ez csak a szimuláció része; élesben a rekordot a koordinátor rögzíti.
 - Egy parancs a teljes kitalált személyzetet (ügynökök, csapatok, jogosítások, képzési rekordok, beosztás, a hozzájuk tartozó kiosztások) eltávolítja, a járatok érintetlenül maradnak.
 
 ## 3. Automatikus kiosztó
@@ -125,7 +121,7 @@ Feloldás után a rész a kiosztóé: a következő körben mozgathatja.
 
 1. Helyi teszt mód; az Ikarus-frissítés időzítve (lekérés, mentés, növekményes beolvasás, megőrzés), hibakezeléssel és az admin oldali állapottal; teszt: a növekményes beolvasás eredménye megegyezik az egyszerre beolvasottal
 2. Kitalált személyzet: ügynökök, csapatok, jogosítások, képzések és rekordok, követelmények az Ikarus-légitársaságoknál; eltávolító parancs; tesztek (csak kitalált nevek, az állapotok aránya)
-3. Automatikus beosztás a következő 7 napra, 03:00-kor: tervező az előző hét azonos napjából, nevek rotációval, mentés, publikálás; tesztek (rotációs szabályok, jogosítások)
+3. Az automatikus havi beosztás-készítő a saját terve szerint (`docs/tervek/beosztas-keszito.md`), és a szimuláció TRN-rekordja
 4. Kiosztó, tiszta függvények (`lib/dispatch/`): jelöltek, sorrend, gyors forduló, stabilitás, mihez nem nyúlhat; tesztek (elkezdett, zárolt, kézi, törölt rész; késés miatti ütközés; jogosítás; ugyanazon járat másik feladattípusa; determinisztikus eredmény)
 5. Kiosztó a szerveren: zárolás (adatmodell, a kézi kiosztás magától zárol), napi és napközbeni futás, „Rendszer” felhasználó, napló; tesztek
 6. Felület: zárolás gyorsgombbal (jobb gomb, hosszú érintés, lakat), „Automatikus kiosztás” oldal, a kiosztó dobozainak jelölése
