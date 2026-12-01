@@ -49,12 +49,8 @@ A mérföldköveket senki nem rögzíti; ezek üresen maradnak, és a hiányzó 
   - Minden ügynöknek képzési rekordjai lesznek (`docs/spec/kepzes.md`), így az érvényesség vége a rekordokból számolódik.
   - Generáláskor az állapotok aránya: a legtöbb érvényes, néhány hamarosan lejár, néhány lejárt, és van, akinél hiányzik egy-egy.
   - Lejárt jogosítás a TRN nap után újul meg (lent).
-- **Légitársaságok feladatai:** a projekt gazdája Excelben adja meg (`docs/sablonok/legitarsasag-feladatok.xlsx`).
-  - **Előkitöltés:** egy parancs az Ikarus-mentésből előre kitölti a sablont: minden légitársaság, amely a mentésben szerepel, egy sort kap az „ALAP” feladattal, az alapidőkkel és a járatai számával (hogy lássa, melyik a fontos). A projekt gazdájának csak az időket kell átírnia.
-  - **Soronként egy task:** egy sor egy légitársaság egy feladata, a saját időivel (a sablon időparaméterei), részeivel (mindkettő, csak érkezés, csak indulás), mérföldkő-készletével és részenkénti jogosítás-követelményével. Ha egy járathoz több task jár (pl. GOU és HDS), a légitársaság annyi sort kap, ahány feladat; a járat létrehozásakor minden aktív sorból egy task lesz (`docs/spec/jaratok.md`, „Feladattípusok”). Légitársaságonként pontosan egy sor elsődleges.
-  - **Mérföldkő-készlet:** az „ALAP” a mostani alapsablon mérföldkövei; saját készlet a „Mérföldkő-készletek” lapon adható meg, és több sor is használhatja. A beolvasás soronként egy sablont hoz létre (a készlet mérföldköveivel és a sor időparamétereivel).
-  - A beolvasás a meglévő sablonszabályokat ellenőrzi (`docs/spec/jaratok.md`), hibánál semmit nem ír, és megmondja, melyik sorban mi a baj.
-  - A beolvasás a termékben is használható (a légitársaságok tömeges beállítása, Admin), és csak az új járatokra hat (a feladattípusok szabálya szerint).
+- **Légitársaságok feladatai:** a feladatszabályok szerint (`docs/tervek/feladat-szabalyok.md`), amelyeket a projekt gazdája Excelben ad meg (`docs/sablonok/legitarsasag-feladatok.xlsx`).
+  - Egy parancs az Ikarus-mentésből előre kitölti a sablont (`docs/tervek/feladat-szabalyok.md`, „Beolvasás Excelből”); a projekt gazdájának a szabályokat és az időket kell átnéznie.
   - Az Excelben nem szereplő légitársaság az Ikarus-import alapbeállítását tartja.
   - A kitöltött és az előkitöltött fájl sem kerül a repóba.
 - **Beosztás:** az automatikus havi beosztás-készítő (`docs/tervek/beosztas-keszito.md`) készíti, egy hónapra előre, a projekt gazdája helyett.
@@ -93,10 +89,11 @@ Feloldás után a rész a kiosztóé: a következő körben mozgathatja.
   - nem operatív rész blokkjában van;
   - más ablaka átfed vele (félig nyitott intervallumokkal);
   - nem érvényes nála az ablak jogosítás-követelménye az ablak kezdőnapján;
-  - ugyanazon a járaton más feladattípus taskján dolgozik.
+  - ugyanazon a járaton másik taskon dolgozik (más feladattípuson, vagy ugyanannak egy másik sorszámán, `docs/tervek/feladat-szabalyok.md`).
 
   Ezek a meglévő ütközés- és jogosítás-szabályok (`docs/spec/beosztas.md`, `docs/spec/kepzes.md`). A kiosztó csak ütközésmentes kiosztást csinál; amit ütközés nélkül nem tud kiosztani, kiosztatlanul hagyja, okkal („nincs szabad, jogosult ügynök”).
 - **Sorrend:** az ablakok kezdési idő szerint. Több jelöltnél az kapja, akinek aznap eddig a legkevesebb foglaltsági perce van; döntetlennél a név szerinti sorrend. Az eredmény determinisztikus.
+- **Jogosítástól függő task:** az elsődleges taskra a kiosztó előnyben részesíti azt a jelöltet, akinek megvan a feladatszabály feltételében szereplő jogosítás (pl. HDS), hogy ne kelljen külön task. Ha mégis kell, a kiosztás után a feladatszabályok újraértékelése létrehozza, és a kiosztó ugyanabban a körben kiosztja (`docs/tervek/feladat-szabalyok.md`, „Kiértékelés”).
 - **Gyors forduló:** egy ablak, mindkét rész ugyanahhoz az ügynökhöz (8. időszámítási szabály).
 - **Stabilitás:**
   - nap közben a kiosztó csak akkor mozgat egy már kiosztott részt, ha az ütközik, például egy késés miatt átfed az ügynök másik ablakával, vagy kicsúszott a műszakjából;
@@ -129,9 +126,9 @@ Feloldás után a rész a kiosztóé: a következő körben mozgathatja.
 ## Lépésterv
 
 1. Helyi teszt mód; az Ikarus-frissítés időzítve (lekérés, mentés, növekményes beolvasás, megőrzés), hibakezeléssel és az admin oldali állapottal; teszt: a növekményes beolvasás eredménye megegyezik az egyszerre beolvasottal
-2. Kitalált személyzet és légitársaság-beállítások: a légitársaság-sablon előkitöltése az Ikarus-mentésből; beolvasás a két Excel-sablonból (soronkénti hibaüzenettel), a hiányzó rész generálása, véletlen szabadságkérések; eltávolító parancs; tesztek (a sablonszabályok ellenőrzése, a mintasorok kihagyása, csak kitalált nevek, az állapotok aránya)
+2. Kitalált személyzet és légitársaság-beállítások (előfeltétel: a feladatszabályok, `docs/tervek/feladat-szabalyok.md`): beolvasás a személyzet-sablonból (soronkénti hibaüzenettel), a hiányzó rész generálása, véletlen szabadságkérések; eltávolító parancs; tesztek (a mintasorok kihagyása, csak kitalált nevek, az állapotok aránya)
 3. Az automatikus havi beosztás-készítő a saját terve szerint (`docs/tervek/beosztas-keszito.md`), és a szimuláció TRN-rekordja
-4. Kiosztó, tiszta függvények (`lib/dispatch/`): jelöltek, sorrend, gyors forduló, stabilitás, mihez nem nyúlhat; tesztek (elkezdett, zárolt, kézi, törölt rész; késés miatti ütközés; jogosítás; ugyanazon járat másik feladattípusa; determinisztikus eredmény)
+4. Kiosztó, tiszta függvények (`lib/dispatch/`): jelöltek, sorrend, gyors forduló, stabilitás, mihez nem nyúlhat; tesztek (elkezdett, zárolt, kézi, törölt rész; késés miatti ütközés; jogosítás; ugyanazon járat másik taskja; a HDS-jogosítás előnye az elsődleges tasknál; determinisztikus eredmény)
 5. Kiosztó a szerveren: zárolás (adatmodell, a kézi kiosztás magától zárol), napi és napközbeni futás, „Rendszer” felhasználó, napló; tesztek
 6. Felület: zárolás gyorsgombbal (jobb gomb, hosszú érintés, lakat), „Automatikus kiosztás” oldal, a kiosztó dobozainak jelölése
 7. Pi: arm64 image, Compose a helyi teszt módhoz, mentés a Pi-n kívülre; README (telepítés a Pi-re, Tailscale, SD-kártya)
