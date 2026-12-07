@@ -22,6 +22,7 @@ Minden, ami még a projekt gazdájának döntésére, adatára vagy megerősít�
 - **Híd nélküli állóhelyek:** a „220-as sor” a 220–227, a „270-es sor” a 270–279 (a mentés szerint)? A többi állóhely (pl. 37B, 9LB, 70B–78A, A1, L0–L3, a 100-as és 190-es területek, C1–C4, CL) hidas-e? Most az ismeretlen állóhely hidasnak számít.
 - **Teherjárat:** mi dönti el, hogy egy járat teherjárat: a légitársaság, vagy vegyes légitársaságnál (pl. TK, QR, CA, CZ, ET) a géptípus? A teherjárat két embere két rampás, mindkét részen (érkezés és indulás)?
 - **HDS:** a HDS task a forduló mindkét részére kell, vagy csak az egyikre? Milyen mérföldkövei vannak (a FedEx rampásának készletébe is ezek kerülnek)?
+- **Sürgős ad hoc feladat:** ha nincs szabad ember, a kiosztó elvehessen egy még el nem kezdett járatos taskot (a sajátját, nem zároltat), hogy az ad hoc feladat kiosztható legyen, vagy maradjon kiosztatlan, és a műszakvezető döntsön?
 - **A Pi memóriája:** a Pi 4 2, 4 vagy 8 GB-os? 2 GB-on az alkalmazás és az adatbázis együtt valószínűleg nem fér el.
 
 ## Helyőrző értékek
@@ -41,10 +42,14 @@ Ezek az értékek működnek, de valós adat alapján megerősítendők. Az ért
 | Az Ikarus-import fordulópárosításának 24 órás határa | `docs/spec/jaratrend-import.md` |
 | Pi-teszt: a frissítés és a napközbeni kiosztás gyakorisága (5 perc), a pillanatképek megőrzése, a „régi lekérés” küszöbe, a kitalált ügynökök száma (52), a véletlen szabadságkérések gyakorisága | `docs/tervek/pi-teszt.md` |
 | Feladatszabályok: az ismeretlen állóhely hidasnak számít; a teher-géptípusok és a teher- és vegyes légitársaságok listája (becslés az Ikarus-mentésből) | `docs/tervek/feladat-szabalyok.md`; a listák az előkitöltött légitársaság-sablonban (nem a repóban) |
+| Lefedettség és kiegyenlítés: a napközbeni kiegyenlítés küszöbe (15 százalékpont), a legkorábbi mozgatható rész (30 perc múlva kezdődik), a túlterhelt (90%) és az üresjárat (30%) határa | `docs/tervek/pi-teszt.md`, „Lefedettség” |
 | Beosztás-készítő: a havi menet dátumai (tervezet 1-jén, publikálás 10-éig, szabadságkérés a hónap végéig), a puha szempontok súlya, a TRN nap ideje (09:00–17:00) és elhelyezése (a lejárat előtt legalább 7 nappal), a munkaidőkeret hossza (1 hónap), a napi pihenőidő (11 óra) | `docs/tervek/beosztas-keszito.md` |
 | A terhelési profil és a mentés gyakorisága nagy üzemben | `docs/tervek/15-skalazas.md` |
 
 ## Megerősítendő feltevések
+
+- Lefedettség: a műszak hasznos idejéből a munkaközi szünet levonódik, a foglaltsági ablak oda- és visszaútja beleszámít (a projekt gazdája nem döntött, a javaslat szerint).
+- Ad hoc feladat: nincs mérföldköve, a „Kezdés” és a „Kész” gomb rögzíti a tényleges kezdést és befejezést; a létrehozó vagy a műszakvezető törölheti, amíg nem kezdődött el; az alap „AD HOC” feladattípus nem törölhető.
 
 - Hosszú fordulónál a szünetben az ügynök bemegy, ezért a foglaltságba beleszámít a vissza- és a kiutazás.
 - Összevonás újraimportáláskor: csak üzemi adat nélküli, importból létrejött járat kerülhet ki (a projekt gazdája nem döntött, a javaslat szerint épült meg).

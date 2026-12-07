@@ -1,6 +1,6 @@
 # Ground Handling App
 
-*Verzió: 55 · 2026. december 1.*
+*Verzió: 56 · 2026. december 7.*
 
 Nyílt forráskódú webalkalmazás repülőtéri földi kiszolgálás (ground handling) szervezésére. Minden járatfordulóhoz feladattípusonként egy task tartozik, benne mérföldkövekkel, amelyeknek van tervezett és tényleges időpontja. A mérföldkövek légitársaságonként testreszabható sablonokból jönnek. A hozzáférés szerepkör alapú. A projekt gazdája a földi kiszolgálásban dolgozik, a domain-szabályok az ő gyakorlatából jönnek, és az alkalmazást ő üzemelteti.
 
@@ -67,7 +67,7 @@ Kód írása előtt olvasd el az érintett leírást. A leírások a mostani, eg
 **Most épül, ebben a sorrendben** (mindegyik a szokásos terv-jóváhagyással):
 
 1. A kód hivatkozásainak átírása az új leírásokra: `docs/tervek/hivatkozasok.md`
-2. Folyamatos teszt valós járatokkal egy Raspberry Pi-n (helyi teszt mód, folyamatos Ikarus-frissítés, kitalált személyzet, automatikus kiosztó): `docs/tervek/pi-teszt.md`; a 2. lépése előtt a feladatszabályok (melyik járathoz milyen taskok kellenek): `docs/tervek/feladat-szabalyok.md`; a 3. lépésében az automatikus havi beosztás-készítő: `docs/tervek/beosztas-keszito.md`
+2. Folyamatos teszt valós járatokkal egy Raspberry Pi-n (helyi teszt mód, folyamatos Ikarus-frissítés, kitalált személyzet, automatikus kiosztó): `docs/tervek/pi-teszt.md`; a 2. lépése előtt a feladatszabályok (melyik járathoz milyen taskok kellenek): `docs/tervek/feladat-szabalyok.md`; a 3. lépésében az automatikus havi beosztás-készítő: `docs/tervek/beosztas-keszito.md`; a 4. lépése (kiosztó) előtt az ad hoc feladatok: `docs/tervek/adhoc-feladatok.md`
 3. Rögzítések – csak hozzáfűzés: `docs/tervek/rogzites-hozzafuzes.md`
 4. 14. mérföldkő, a 2. lépéstől – több állomás egy cégen belül: `docs/tervek/14-tobb-allomas.md`
 5. 15. mérföldkő – skálázás 3000 egyidejű felhasználóra: `docs/tervek/15-skalazas.md`
@@ -75,6 +75,8 @@ Kód írása előtt olvasd el az érintett leírást. A leírások a mostani, eg
 **Később (most ne építsd):**
 
 - Több gép: az alkalmazás több szerveren, közös fájltárral (pl. S3-kompatibilis), és folyamatos működés (adatbázis-replika, automatikus átállás), ha a mentésből való visszaállítás már nem elég
+- Havi lefedettség-összesítő: emberenként a műszakok lefedettsége a hónapban (`docs/tervek/pi-teszt.md`, „Lefedettség”), és a beosztás-készítő ezt is figyelembe veszi
+- Ismétlődő ad hoc feladatok (pl. minden nap ugyanabban az időben)
 - A tényleges idő forrásának tárolása (MVT, AODB) és megjelenítése a járaton
 - Személyre szabható elrendezés: az ügynök drag and droppal állítja be, mit lát és hogyan, felhasználónként mentve; csak azután, hogy a fix elrendezés bevált
 - A lezárt taskok utólagos javításának külön jogosultsága

@@ -89,23 +89,44 @@ Feloldás után a rész a kiosztóé: a következő körben mozgathatja.
   - nem operatív rész blokkjában van;
   - más ablaka átfed vele (félig nyitott intervallumokkal);
   - nem érvényes nála az ablak jogosítás-követelménye az ablak kezdőnapján;
-  - ugyanazon a járaton másik taskon dolgozik (más feladattípuson, vagy ugyanannak egy másik sorszámán, `docs/tervek/feladat-szabalyok.md`).
+  - ugyanazon a járaton másik taskon dolgozik (más feladattípuson, vagy ugyanannak egy másik sorszámán, `docs/tervek/feladat-szabalyok.md`);
+  - a kiosztás után a műszakjában nem maradna hely a munkaközi szünetnek (a szabály: `docs/tervek/beosztas-keszito.md`, „Munkajogi keretek”; legalább ilyen hosszú, feladatmentes rés a megengedett időszakban).
 
   Ezek a meglévő ütközés- és jogosítás-szabályok (`docs/spec/beosztas.md`, `docs/spec/kepzes.md`). A kiosztó csak ütközésmentes kiosztást csinál; amit ütközés nélkül nem tud kiosztani, kiosztatlanul hagyja, okkal („nincs szabad, jogosult ügynök”).
-- **Sorrend:** az ablakok kezdési idő szerint. Több jelöltnél az kapja, akinek aznap eddig a legkevesebb foglaltsági perce van; döntetlennél a név szerinti sorrend. Az eredmény determinisztikus.
+- **Sorrend:** az ablakok kezdési idő szerint. Több jelöltnél az kapja, aki a legjobban elmarad a saját célpercétől (lent, „Lefedettség”); döntetlennél a név szerinti sorrend. Az eredmény determinisztikus.
 - **Jogosítástól függő task:** az elsődleges taskra a kiosztó előnyben részesíti azt a jelöltet, akinek megvan a feladatszabály feltételében szereplő jogosítás (pl. HDS), hogy ne kelljen külön task. Ha mégis kell, a kiosztás után a feladatszabályok újraértékelése létrehozza, és a kiosztó ugyanabban a körben kiosztja (`docs/tervek/feladat-szabalyok.md`, „Kiértékelés”).
 - **Gyors forduló:** egy ablak, mindkét rész ugyanahhoz az ügynökhöz (8. időszámítási szabály).
 - **Stabilitás:**
-  - nap közben a kiosztó csak akkor mozgat egy már kiosztott részt, ha az ütközik, például egy késés miatt átfed az ügynök másik ablakával, vagy kicsúszott a műszakjából;
-  - kiegyenlítés miatt nap közben nem rendez át;
+  - nap közben a kiosztó egy már kiosztott részt akkor mozgat, ha az ütközik (például egy késés miatt átfed az ügynök másik ablakával, vagy kicsúszott a műszakjából), vagy kiegyenlítés miatt, a „Lefedettség” szakasz feltételeivel;
   - ha egy hosszú forduló késés miatt gyorssá válik, az indulási rész a meglévő szabály szerint az érkezési ügynökhöz kerül (8. időszámítási szabály); ha ez ütközést okoz, a kiosztó az egész ablakot rendezi.
+- **Ad hoc feladatok:** a napközben felvett, járathoz nem kötött feladatokat (`docs/tervek/adhoc-feladatok.md`) ugyanígy osztja ki: ablakuk ugyanúgy számít a jelöltekbe, az ütközésbe és a lefedettségbe.
 - Tiszta függvényként (`lib/dispatch/`), unit tesztekkel.
+
+### Lefedettség: az igazságos elosztás mércéje
+
+A projekt gazdájának döntése (2026. december 7.): egy napon az számít igazságosnak, ha minden műszakot nagyjából ugyanakkora arányban fednek le taskok.
+
+- **A műszak hasznos ideje:** a valós réteg operatív részeinek ideje aznap, levonva a nem operatív részek blokkjait és a munkaközi szünet hosszát.
+- **A műszak lefedettsége:** a kiosztott foglaltsági ablakai (`docs/spec/jaratok.md`, „Ügynök-foglaltság”, a kiutazással és a visszaúttal együtt) uniójának a műszakba eső része, osztva a hasznos idővel. A teljes műszak számít: a már elvégzett, a folyamatban lévő és a még hátralévő rész együtt. A zárolt, a kézi és az ad hoc kiosztás is beleszámít.
+- **A nap célértéke:** az aznapi összes foglaltsági idő (a kiosztott és a kiosztatlan ablakoké, amelyeket a kiosztó kioszthat) osztva az aznapi műszakok összes hasznos idejével, legfeljebb 100%. **Célperc** egy műszakra: célérték × a műszak hasznos ideje.
+- **A nap különbsége:** a legnagyobb és a legkisebb lefedettség különbsége, százalékpontban. A kiosztó célja ennek csökkentése, a korlátok megtartásával.
+- **Napi kiosztás (03:00):** időrendben kioszt (fent, „Sorrend”), utána áthelyezéssel és cserével csökkenti a különbséget, a „Mihez nyúlhat” és a jelöltszabályok szerint.
+- **Napközben:** a célérték minden körben újraszámolódik (új, késő, törölt járat, ad hoc feladat, feladatszabály-változás). Az új és a kiosztatlan ablak ahhoz kerül, aki a legjobban elmarad a célpercétől. Kiegyenlítés miatt egy már kiosztott részt csak akkor mozgat, ha:
+  - a nap különbsége legalább 15 százalékpont (helyőrző);
+  - a rész még nem kezdődött el, és legalább 30 perc múlva kezdődik (helyőrző);
+  - ezt a részt aznap még nem mozgatta kiegyenlítés miatt;
+  - és a mozgatás a különbséget csökkenti.
+- **Látszik:**
+  - a sávos nézetben minden sáv mellett a műszak lefedettsége (pl. 64%), a nap fejlécében a célérték és a különbség;
+  - az „Automatikus kiosztás” oldalon is;
+  - figyelmeztetés, ha egy műszak lefedettsége 90% fölött (túlterhelt) vagy 30% alatt (üresjárat) van (helyőrzők).
+- A lefedettség a napon belül egyenlít. A havi összesítés későbbi lépés (`CLAUDE.md`, „Később”).
 
 ### Napló és felület
 
 - Minden kiosztás, áthelyezés és visszavonás naplózott:
   - a kiosztó „Rendszer” néven szerepel;
-  - idő, task része, kitől kihez, és az ok (napi kiosztás, kiosztatlan rész, ütközés: melyik).
+  - idő, task része, kitől kihez, és az ok (napi kiosztás, kiosztatlan rész, ütközés: melyik, kiegyenlítés: a különbség előtte és utána).
 - **„Automatikus kiosztás” oldal** (Admin, illetve aki taskot oszthat ki):
   - be- és kikapcsolás, „Futtatás most”;
   - az utolsó futás ideje és eredménye;
@@ -128,7 +149,7 @@ Feloldás után a rész a kiosztóé: a következő körben mozgathatja.
 1. Helyi teszt mód; az Ikarus-frissítés időzítve (lekérés, mentés, növekményes beolvasás, megőrzés), hibakezeléssel és az admin oldali állapottal; teszt: a növekményes beolvasás eredménye megegyezik az egyszerre beolvasottal
 2. Kitalált személyzet és légitársaság-beállítások (előfeltétel: a feladatszabályok, `docs/tervek/feladat-szabalyok.md`): beolvasás a személyzet-sablonból (soronkénti hibaüzenettel), a hiányzó rész generálása, véletlen szabadságkérések; eltávolító parancs; tesztek (a mintasorok kihagyása, csak kitalált nevek, az állapotok aránya)
 3. Az automatikus havi beosztás-készítő a saját terve szerint (`docs/tervek/beosztas-keszito.md`), és a szimuláció TRN-rekordja
-4. Kiosztó, tiszta függvények (`lib/dispatch/`): jelöltek, sorrend, gyors forduló, stabilitás, mihez nem nyúlhat; tesztek (elkezdett, zárolt, kézi, törölt rész; késés miatti ütközés; jogosítás; ugyanazon járat másik taskja; a HDS-jogosítás előnye az elsődleges tasknál; determinisztikus eredmény)
+4. Kiosztó, tiszta függvények (`lib/dispatch/`): jelöltek, sorrend, gyors forduló, stabilitás, mihez nem nyúlhat, lefedettség és kiegyenlítés, munkaközi szünet; tesztek (elkezdett, zárolt, kézi, törölt rész; késés miatti ütközés; jogosítás; ugyanazon járat másik taskja; a HDS-jogosítás előnye az elsődleges tasknál; részmunkaidős és teljes műszak azonos lefedettsége; a küszöb alatti különbség nem mozgat; egy rész naponta egyszer mozdul kiegyenlítés miatt; a szünet helye megmarad; determinisztikus eredmény). Előtte az ad hoc feladatok (`docs/tervek/adhoc-feladatok.md`).
 5. Kiosztó a szerveren: zárolás (adatmodell, a kézi kiosztás magától zárol), napi és napközbeni futás, „Rendszer” felhasználó, napló; tesztek
 6. Felület: zárolás gyorsgombbal (jobb gomb, hosszú érintés, lakat), „Automatikus kiosztás” oldal, a kiosztó dobozainak jelölése
 7. Pi: arm64 image, Compose a helyi teszt módhoz, mentés a Pi-n kívülre; README (telepítés a Pi-re, Tailscale, SD-kártya)
