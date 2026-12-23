@@ -9,7 +9,10 @@ Minden, ami még a projekt gazdájának döntésére, adatára vagy megerősít�
 - **Üzenetek, hiányzó minták és jelentések:** a várható indulást jelző (késési, `ED`) MVT, ha van ilyen; az LDM `PAD`, `CRW`, `DHC` és `TB`, a CPM-fejléc `4/1` és a `.TW` sor jelentése (addig nyersen látszanak); a Lufthansa `XOM` és `XCS` kód pontos jelentése; slottörlés és más `TITLE`-ű slotüzenet mintája.
 - **Törlés:** törölhető legyen-e a légitársaság és a sablon? Most nem törölhetők.
 - **Forduló utólag:** összekapcsolható-e utólag egy csak érkező és egy későbbi csak induló járat fordulóvá a kézzel felvett és a járatrend-importból jött járatoknál (az Ikarus-import lajstrom alapján már párosít)?
-- **Megőrzési idők:** meddig őrizzük meg a képzési adatokat, a feltöltött fájlokat, a vizsgakísérleteket és az értékeléseket?
+- **Megőrzési idők:** a rendelet szerinti legrövidebb idők a tervben vannak (`docs/tervek/megfeleles-2025-20.md`, 1. rész). Előír-e magyar szabály vagy a cég hosszabbat, és mennyi idő után kell a személyes adatot törölni (GDPR)? A cég adatvédelmi felelősével egyeztetendő.
+- **Eseményjelentés:** van-e a cégnek saját jelentőrendszere? Ha van, az alkalmazás csak odairányítson, vagy legyen saját modul? Kapjon-e a névtelen bejelentő kódot a válasz megnézéséhez?
+- **Megfelelés, a cég döntései:** ki a biztonsági, a képzési és a földi eszközökért felelős ember; ki a forduló koordinátora egy járaton (az elsődleges task ügynöke?); milyen ellenőrző pontok kellenek a fordulóban.
+- **A rendelet szövege:** a terv kivonatból készült. Építés előtt az eredeti, egységes szöveggel összevetendő, éles használat előtt a cég megfelelési felelősével is.
 - **OJT-követelmény:** a valós értékek képzésenként.
 - **Licenc:** milyen nyílt forráskódú licenc alatt jelenjen meg a projekt?
 - **Éles használat:** céges engedély a valós adatokhoz; szolgáltató és domain a bérelt szerverhez.
@@ -43,6 +46,7 @@ Ezek az értékek működnek, de valós adat alapján megerősítendők. Az ért
 | Pi-teszt: a frissítés és a napközbeni kiosztás gyakorisága (5 perc), a pillanatképek megőrzése, a „régi lekérés” küszöbe, a kitalált ügynökök száma (52), a véletlen szabadságkérések gyakorisága | `docs/tervek/pi-teszt.md` |
 | Feladatszabályok: az ismeretlen állóhely hidasnak számít; a teher-géptípusok és a teher- és vegyes légitársaságok listája (becslés az Ikarus-mentésből) | `docs/tervek/feladat-szabalyok.md`; a listák az előkitöltött légitársaság-sablonban (nem a repóban) |
 | Lefedettség és kiegyenlítés: a napközbeni kiegyenlítés küszöbe (15 százalékpont), a legkorábbi mozgatható rész (30 perc múlva kezdődik), a túlterhelt (90%) és az üresjárat (30%) határa | `docs/tervek/pi-teszt.md`, „Lefedettség” |
+| Megfelelés: a tartalék csomag gyakorisága (30 perc) és időtávja (12 óra), a havi mentések száma (12) | `docs/tervek/megfeleles-2025-20.md`, 7. rész |
 | Beosztás-készítő: a havi menet dátumai (tervezet 1-jén, publikálás 10-éig, szabadságkérés a hónap végéig), a puha szempontok súlya, a TRN nap ideje (09:00–17:00) és elhelyezése (a lejárat előtt legalább 7 nappal), a munkaidőkeret hossza (1 hónap), a napi pihenőidő (11 óra) | `docs/tervek/beosztas-keszito.md` |
 | A terhelési profil és a mentés gyakorisága nagy üzemben | `docs/tervek/15-skalazas.md` |
 

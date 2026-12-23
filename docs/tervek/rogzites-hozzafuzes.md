@@ -20,7 +20,7 @@ A mostani működés (`docs/spec/jaratok.md`, „Task, státusz és rögzítés�
 - **„Most” gomb:** rögzítés után „Új érték”-re vált, amely megerősítést kér, hogy egy véletlen érintés ne fűzzön hozzá fölösleges bejegyzést.
 - **ATA és ATD sora:** a rendszerből kapott érték mellett továbbra is látszik az ügynök rögzítése, a bejegyzéseivel együtt.
 - **OJT:** a „gyakornok által rögzített mérföldkövek aránya” az első bejegyzés írója szerint számol; a mentor hozzáfűzése ezen nem változtat. A többi mutató a hatályos értékből számol.
-- **Mire nem vonatkozik:** a késésrekordokra, a képzési rekordokra és az eszközök műszaki adataira; ezek szabálya nem változik (az eszközadatok változása eddig is naplózott).
+- **Mire nem vonatkozik:** a késésrekordokra, a képzési rekordokra és az eszközök műszaki adataira; ezek szabálya nem változik (az eszközadatok változása eddig is naplózott). A képzési rekordok változásnaplója a `docs/tervek/megfeleles-2025-20.md` 1. részében szerepel.
 
 ## Adatmodell
 

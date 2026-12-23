@@ -1,6 +1,6 @@
 # Ground Handling App
 
-*Verzió: 56 · 2026. december 7.*
+*Verzió: 57 · 2026. december 23.*
 
 Nyílt forráskódú webalkalmazás repülőtéri földi kiszolgálás (ground handling) szervezésére. Minden járatfordulóhoz feladattípusonként egy task tartozik, benne mérföldkövekkel, amelyeknek van tervezett és tényleges időpontja. A mérföldkövek légitársaságonként testreszabható sablonokból jönnek. A hozzáférés szerepkör alapú. A projekt gazdája a földi kiszolgálásban dolgozik, a domain-szabályok az ő gyakorlatából jönnek, és az alkalmazást ő üzemelteti.
 
@@ -69,8 +69,9 @@ Kód írása előtt olvasd el az érintett leírást. A leírások a mostani, eg
 1. A kód hivatkozásainak átírása az új leírásokra: `docs/tervek/hivatkozasok.md`
 2. Folyamatos teszt valós járatokkal egy Raspberry Pi-n (helyi teszt mód, folyamatos Ikarus-frissítés, kitalált személyzet, automatikus kiosztó): `docs/tervek/pi-teszt.md`; a 2. lépése előtt a feladatszabályok (melyik járathoz milyen taskok kellenek): `docs/tervek/feladat-szabalyok.md`; a 3. lépésében az automatikus havi beosztás-készítő: `docs/tervek/beosztas-keszito.md`; a 4. lépése (kiosztó) előtt az ad hoc feladatok: `docs/tervek/adhoc-feladatok.md`
 3. Rögzítések – csak hozzáfűzés: `docs/tervek/rogzites-hozzafuzes.md`
-4. 14. mérföldkő, a 2. lépéstől – több állomás egy cégen belül: `docs/tervek/14-tobb-allomas.md`
-5. 15. mérföldkő – skálázás 3000 egyidejű felhasználóra: `docs/tervek/15-skalazas.md`
+4. Megfelelés az uniós földi kiszolgálási rendeletnek ((EU) 2025/20, 2028. március 27-től): `docs/tervek/megfeleles-2025-20.md`
+5. 14. mérföldkő, a 2. lépéstől – több állomás egy cégen belül: `docs/tervek/14-tobb-allomas.md`
+6. 15. mérföldkő – skálázás 3000 egyidejű felhasználóra: `docs/tervek/15-skalazas.md`
 
 **Később (most ne építsd):**
 
