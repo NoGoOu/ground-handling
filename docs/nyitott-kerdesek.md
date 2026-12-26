@@ -43,7 +43,7 @@ Ezek az értékek működnek, de valós adat alapján megerősítendők. Az ért
 | A naptár-feliratkozás időablaka és a javasolt frissítési idő | `docs/spec/beosztas.md` |
 | A belépési kísérletek, a fogadó API és a naptárvégpont kéréskorlátja; a mentések megőrzése; a „régi mentés” és a lemez figyelmeztetési küszöbe; a képkicsinyítés mérete és minősége; a terhelési próba célja | `docs/spec/uzemeltetes.md` |
 | Az Ikarus-import fordulópárosításának 24 órás határa | `docs/spec/jaratrend-import.md` |
-| Pi-teszt: a frissítés és a napközbeni kiosztás gyakorisága (5 perc), a pillanatképek megőrzése, a „régi lekérés” küszöbe, a kitalált ügynökök száma (52), a véletlen szabadságkérések gyakorisága | `docs/tervek/pi-teszt.md` |
+| Pi-teszt: a frissítés és a napközbeni kiosztás gyakorisága (5 perc), a pillanatképek megőrzése, a „régi lekérés” küszöbe, a véletlen szabadságkérések gyakorisága | `docs/tervek/pi-teszt.md` |
 | Feladatszabályok: az ismeretlen állóhely hidasnak számít; a teher-géptípusok és a teher- és vegyes légitársaságok listája (becslés az Ikarus-mentésből) | `docs/tervek/feladat-szabalyok.md`; a listák az előkitöltött légitársaság-sablonban (nem a repóban) |
 | Lefedettség és kiegyenlítés: a napközbeni kiegyenlítés küszöbe (15 százalékpont), a legkorábbi mozgatható rész (30 perc múlva kezdődik), a túlterhelt (90%) és az üresjárat (30%) határa | `docs/tervek/pi-teszt.md`, „Lefedettség” |
 | Megfelelés: a tartalék csomag gyakorisága (30 perc) és időtávja (12 óra), a havi mentések száma (12) | `docs/tervek/megfeleles-2025-20.md`, 7. rész |

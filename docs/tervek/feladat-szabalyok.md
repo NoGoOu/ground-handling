@@ -44,8 +44,9 @@ A pontos szabályokat és időket a projekt gazdája a légitársaság-sablonban
     - feladattípus, létszám, elsődleges-e;
     - részek, mérföldkő-készlet, az öt időparaméter;
     - jogosítás-követelmény részenként.
-- **Légitársaságonkénti idők:** légitársaság × feladattípus. A mérföldkő-készlet, az öt időparaméter és a jogosítás-követelmény itt légitársaságonként felülírja a szabály értékét. Így a szabály mondja meg, milyen task kell, az idők pedig légitársaságonként adhatók meg.
-- **Sablon:** légitársaság × feladattípus párosonként a mérföldkő-készletből és az időkből áll össze, a meglévő sablonszabályok szerint (`docs/spec/jaratok.md`, „Sablon és mérföldkövek”).
+- **Légitársaságonkénti idők:** légitársaság × jelleg (mind, utas, teher) × feladattípus; a jelleghez kötött sor erősebb, mint a „mind”. A jelleg azért kell, mert ugyanannak a légitársaságnak az utas- és a teherjárata más jogosítást kérhet. A mérföldkő-készlet, az öt időparaméter és a jogosítás-követelmény itt légitársaságonként felülírja a szabály értékét. Így a szabály mondja meg, milyen task kell, az idők pedig légitársaságonként adhatók meg.
+- **Jogosítás légitársaságonként:** a legtöbb légitársaság járatához külön jogosítás kell (a projekt gazdája, 2026. december 26.). Egy jogosítás több légitársaságra is szólhat, egy embernek több is lehet. A kódok a személyzet-sablon katalógusából jönnek.
+- **Sablon:** légitársaság × jelleg × feladattípus szerint a mérföldkő-készletből és az időkből áll össze, a meglévő sablonszabályok szerint (`docs/spec/jaratok.md`, „Sablon és mérföldkövek”).
 
 ## Kiértékelés
 

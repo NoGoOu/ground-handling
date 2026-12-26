@@ -36,7 +36,7 @@ A mérföldköveket senki nem rögzíti; ezek üresen maradnak, és a hiányzó 
 
 ## 2. Kitalált személyzet
 
-- **Ügynökök:** 52 kitalált ügynök (helyőrző; a tervező hétköznap kb. 29 pozíciót számol, és 3-2 ritmusban egy napon az emberek kb. 60%-a dolgozik).
+- **Ügynökök:** 63 kitalált ügynök 8 csoportban (a projekt gazdája adta meg, 2026. december 24.; a tervező hétköznap kb. 29 pozíciót számol, és 3-2 ritmusban egy napon az emberek kb. 60%-a dolgozik).
   - **A projekt gazdája Excelben adja meg** (`docs/sablonok/szemelyzet.xlsx`): név, csapat, foglalkoztatás, ritmus, fix beosztás, napszak-preferencia, jogosítások. Ami a fájlban nincs megadva, azt a rendszer generálja (kitalált magyar nevek, néhány csapat egy-egy csapatvezetővel).
   - Valódi személy neve nem lehet.
   - A kitöltött fájl a repóba nem kerül.
