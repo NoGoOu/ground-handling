@@ -67,7 +67,7 @@ const snapshotSchema = z.object({
 
 /**
  * The four window values of a snapshot made before them, giving the same
- * windows (docs/tervek/feladat-idovonal.md, "Átállás"). The migration does the same
+ * windows (docs/spec/jaratok.md, "Ügynök-foglaltság"). The migration did the same
  * to the templates; the snapshots stay as they were saved.
  */
 export function windowParams(

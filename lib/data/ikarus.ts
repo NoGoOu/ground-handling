@@ -4,6 +4,8 @@ import { prisma } from "@/lib/db";
 import { DEFAULT_TEMPLATE_PARAMS, DEMO_MILESTONES } from "@/lib/demo-template";
 import { IKARUS_PROFILE, type LiveState } from "@/lib/ikarus/convert";
 import { BUILT_IN_ADMIN_ROLE } from "@/lib/permissions";
+import { starterSegments } from "@/lib/timeline/starter";
+import { BOTH_PARTS } from "@/lib/turnaround";
 
 // The database side of the Ikarus import (docs/spec/jaratrend-import.md,
 // "Ikarus-import"), for scripts/ikarus-import.ts. Only on a development or demo
@@ -41,7 +43,7 @@ export async function createIkarusAirlines(codes: readonly string[]): Promise<nu
     for (const code of missing) {
       const airline = await tx.airline.create({ data: { name: code, iataCode: code, ikarusImport: true }, select: { id: true } });
       const template = await tx.turnaroundTemplate.create({
-        data: { name: BASE_TASK_TYPE.name, ...DEFAULT_TEMPLATE_PARAMS, airlineId: airline.id, taskTypeId: taskType.id, milestones: { create: DEMO_MILESTONES } },
+        data: { name: BASE_TASK_TYPE.name, ...DEFAULT_TEMPLATE_PARAMS, airlineId: airline.id, taskTypeId: taskType.id, milestones: { create: DEMO_MILESTONES }, segments: { create: starterSegments(code, BOTH_PARTS) } },
         select: { id: true },
       });
       await tx.airlineTaskType.create({ data: { airlineId: airline.id, taskTypeId: taskType.id, templateId: template.id, isPrimary: true } });

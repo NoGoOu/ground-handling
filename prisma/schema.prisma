@@ -414,8 +414,7 @@ model TurnaroundTemplate {
   departurePart          Boolean  @default(true)
   name                   String
   minTurnaroundMinutes   Int
-  /// The occupancy windows (docs/tervek/feladat-idovonal.md, "Foglaltsági ablak:
-  /// három eset"): from this long before the arrival anchor…
+  /// The occupancy windows (docs/spec/jaratok.md, "Ügynök-foglaltság"): from this long before the arrival anchor…
   beforeArrivalMinutes   Int
   /// …to this long after it, when the arrival part has a window of its own;
   afterArrivalMinutes    Int

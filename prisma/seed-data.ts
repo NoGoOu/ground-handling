@@ -1,5 +1,6 @@
-import { DEMO_MILESTONES, DEMO_TEMPLATE_PARAMS } from "@/lib/demo-template";
+import { DEFAULT_TEMPLATE_PARAMS, DEMO_MILESTONES, DEMO_TEMPLATE_PARAMS } from "@/lib/demo-template";
 import { localToUtc, parseLocalDate } from "@/lib/time";
+import { RYANAIR_CODE } from "@/lib/timeline/starter";
 import type { MilestoneDef } from "@/lib/turnaround";
 
 // Demo data for one day. Pure, so it can be tested without a database.
@@ -26,8 +27,12 @@ export type SeedUsername = (typeof SEED_USERS)[number]["username"];
 
 export const SEED_AIRLINE = { name: "Demo Fapados", iataCode: "ZZ" };
 export const SEED_TEMPLATE = { name: "Alap", ...DEMO_TEMPLATE_PARAMS };
-/** The airline of the schedule import sample (README), with a copy of the demo template. */
-export const SEED_IMPORT_AIRLINE = { name: "Ryanair", iataCode: "FR" };
+/**
+ * The airline of the schedule import sample (README), with its own times
+ * (docs/tervek/feladat-idovonal.md, "Ryanair induló sablonja") and the demo milestones.
+ */
+export const SEED_IMPORT_AIRLINE = { name: "Ryanair", iataCode: RYANAIR_CODE };
+export const SEED_IMPORT_TEMPLATE = { name: "Alap", ...DEFAULT_TEMPLATE_PARAMS };
 export const SEED_MILESTONES = DEMO_MILESTONES;
 
 /**

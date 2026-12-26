@@ -92,7 +92,7 @@ A válasz üzenetenként megadja a típust, az állapotot (tárolva, duplikátum
 
 A mintafájl: [`tests/fixtures/schedule/ryanair-netline-bud-sample.xlsx`](tests/fixtures/schedule/ryanair-netline-bud-sample.xlsx) (Ryanair NetLine-export, 2024. szeptember – 2025. január; a sorok várt eredménye: [`docs/spec/jaratrend-import.md`](docs/spec/jaratrend-import.md)).
 
-A seed felveszi a Ryanairt (`FR`, a demo sablon másolatával mint alapértelmezett sablonnal) és a „Ryanair NetLine” párosítási profilt, így a próbához nem kell semmit beállítani.
+A seed felveszi a Ryanairt (`FR`, a saját időivel és szakaszaival, a demo mérföldkövekkel) és a „Ryanair NetLine” párosítási profilt, így a próbához nem kell semmit beállítani.
 
 1. A `Járatrend-import` oldalon (`admin` vagy `tervezo`) töltsd fel a fájlt. A rendszer felajánlja a „Ryanair NetLine” profilt, és betölti a párosítást (munkalap: `Template_Auto_Export(netline)`, fejlécsor: 1., UTC idők).
 2. Próbafuttatás: 50 új járat (27 forduló, 1 csak érkező, 22 csak induló), 2 kiszűrt, nem BUD-os sor. Utána mentés.

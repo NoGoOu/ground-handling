@@ -3,8 +3,7 @@ import { DEFAULT_TEMPLATE_PARAMS, DEMO_MILESTONES, DEMO_TEMPLATE_PARAMS } from "
 import { parseTemplateSnapshot, windowParams } from "@/lib/snapshot";
 import { addMinutes, computeTimeline, diffMinutes, type FlightTimes, type MilestoneDef, type OccupancyWindow } from "@/lib/turnaround";
 
-// The four window values (docs/tervek/feladat-idovonal.md, "Foglaltsági ablak:
-// három eset"), and that the templates from before them keep their windows.
+// The four window values (docs/spec/jaratok.md, "Ügynök-foglaltság"), and that the templates from before them keep their windows.
 
 const demo: MilestoneDef[] = DEMO_MILESTONES.map((m) => ({ ...m, id: m.code }));
 const sta = new Date("2026-10-01T10:00:00Z");

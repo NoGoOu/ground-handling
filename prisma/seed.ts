@@ -14,12 +14,15 @@ import { DEFAULT_ROLES } from "@/lib/permissions";
 import { SETTINGS_ID } from "@/lib/settings";
 import { BUD_STATION_ID } from "@/lib/stations";
 import { templateSnapshotJson } from "@/lib/snapshot";
+import { starterSegments } from "@/lib/timeline/starter";
+import { BOTH_PARTS } from "@/lib/turnaround";
 import { localDayRange, addDays, toLocalDate } from "@/lib/time";
 import {
   buildSeedFlights,
   DEMO_PASSWORD,
   SEED_AIRLINE,
   SEED_IMPORT_AIRLINE,
+  SEED_IMPORT_TEMPLATE,
   SEED_MILESTONES,
   SEED_PLACEHOLDER_MILESTONES,
   SEED_PLACEHOLDER_TASK_TYPE,
@@ -261,15 +264,16 @@ async function main() {
       if (record.withFile) certificateRecordId = created.id;
     }
 
-    // The schedule import sample works right away: Ryanair with a copy of the
-    // demo template as its default, and the NetLine profile (README).
+    // The schedule import sample works right away: Ryanair with its own template
+    // as its default, and the NetLine profile (README).
     const importAirline = await tx.airline.create({ data: SEED_IMPORT_AIRLINE });
     const importTemplate = await tx.turnaroundTemplate.create({
       data: {
-        ...SEED_TEMPLATE,
+        ...SEED_IMPORT_TEMPLATE,
         airlineId: importAirline.id,
         taskTypeId: baseType.id,
         milestones: { create: SEED_MILESTONES },
+        segments: { create: starterSegments(importAirline.iataCode, BOTH_PARTS) },
       },
     });
     await tx.airlineTaskType.create({

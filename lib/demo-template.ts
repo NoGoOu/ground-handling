@@ -4,7 +4,7 @@ import type { MilestoneDef, TemplateParams } from "@/lib/turnaround";
 
 /**
  * What a new template starts with: the Ryanair ramp agent's values
- * (docs/tervek/feladat-idovonal.md, "Foglaltsági ablak: három eset").
+ * (docs/spec/jaratok.md, "Sablon és mérföldkövek").
  */
 export const DEFAULT_TEMPLATE_PARAMS: TemplateParams = {
   minTurnaroundMinutes: 25,

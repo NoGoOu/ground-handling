@@ -1,3 +1,4 @@
+import { RYANAIR_CODE } from "@/lib/timeline/starter";
 import type { IkarusLeg } from "./merge";
 
 // The airlines whose flights the Ikarus import and refresh take. Only
@@ -5,7 +6,7 @@ import type { IkarusLeg } from "./merge";
 // the airline's own "kezeljük-e" setting takes this over
 // (docs/tervek/feladat-szabalyok.md, "Adatok").
 
-export const HANDLED_AIRLINES: ReadonlySet<string> = new Set(["FR"]);
+export const HANDLED_AIRLINES: ReadonlySet<string> = new Set([RYANAIR_CODE]);
 
 /** The legs of the handled airlines; the rest is left out, not an error. */
 export function handledLegs(

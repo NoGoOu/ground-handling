@@ -14,7 +14,7 @@ export const MAX_TEMPLATE_MINUTES = 1440;
 
 export interface TemplateParams {
   minTurnaroundMinutes: number;
-  /** The four window values: docs/tervek/feladat-idovonal.md, "Foglaltsági ablak: három eset". */
+  /** The four window values: docs/spec/jaratok.md, "Sablon és mérföldkövek". */
   beforeArrivalMinutes: number;
   afterArrivalMinutes: number;
   beforeDepartureMinutes: number;

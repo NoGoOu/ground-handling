@@ -9,6 +9,7 @@ import { DEFAULT_TEMPLATE_PARAMS, DEMO_MILESTONES } from "@/lib/demo-template";
 import { messages } from "@/lib/messages";
 import { canManageAirlines } from "@/lib/permissions";
 import { getCurrentUser } from "@/lib/session";
+import { starterSegments } from "@/lib/timeline/starter";
 import { ATA_CODE, ATD_CODE } from "@/lib/turnaround";
 import { fieldErrors, formValues, type FormState } from "@/lib/validation/form";
 import {
@@ -60,6 +61,8 @@ export async function createTemplate(
     ? await prisma.taskType.findUnique({ where: { id: values.taskTypeId }, select: { id: true } })
     : null;
   if (!taskType) return { errors: { taskTypeId: e.taskType }, values };
+  const airline = await prisma.airline.findUnique({ where: { id: airlineId }, select: { iataCode: true } });
+  if (!airline) return { message: messages.errors.notFound };
   const parts = TEMPLATE_PARTS[partsChoice.data];
 
   // A new template starts with the default parameters and the system milestones
@@ -78,6 +81,7 @@ export async function createTemplate(
         name: name.data,
         ...DEFAULT_TEMPLATE_PARAMS,
         milestones: { create: systemMilestones },
+        segments: { create: starterSegments(airline.iataCode, parts) },
       },
     });
     templateId = template.id;
