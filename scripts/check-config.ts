@@ -1,11 +1,11 @@
 import { messages } from "@/lib/messages";
-import { productionConfigProblems } from "@/lib/ops/config";
+import { configProblems } from "@/lib/ops/config";
 
-// Run before the migrations when the app starts in production mode
-// (docs/spec/uzemeltetes.md, "Telepítés"): it stops the start while a setting
-// is missing or wrong, and names the settings, never their values.
+// Run before the migrations when the app starts (docs/spec/uzemeltetes.md,
+// "Telepítés"): it stops the start while a setting of the mode is missing or
+// wrong, and names the settings, never their values.
 
-const problems = productionConfigProblems(process.env);
+const problems = configProblems(process.env);
 if (problems.length > 0) {
   console.error(messages.ops.config.failed);
   for (const problem of problems) console.error(`  - ${problem}`);

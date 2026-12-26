@@ -18,8 +18,31 @@ const DEMO_DB_PASSWORD = "ground_handling";
 export const MIN_AUTH_SECRET_LENGTH = 32;
 export const MIN_DB_PASSWORD_LENGTH = 16;
 
+/**
+ * How the app runs. "local-test" is the continuous test with real flights and
+ * made-up staff on the owner's own machine (docs/tervek/pi-teszt.md, "Helyi
+ * teszt mód"): no demo data and own secrets as in production, but neither a
+ * domain nor HTTPS.
+ */
+export type AppMode = "development" | "local-test" | "production";
+
+/** The mode APP_ENV gives, development when it is not set; null for a value we do not know. */
+export function appMode(env: Env): AppMode | null {
+  switch (env.APP_ENV ?? "") {
+    case "":
+    case "development":
+      return "development";
+    case "local-test":
+      return "local-test";
+    case "production":
+      return "production";
+    default:
+      return null;
+  }
+}
+
 export function isProduction(env: Env): boolean {
-  return env.APP_ENV === "production";
+  return appMode(env) === "production";
 }
 
 const value = (env: Env, name: string) => env[name]?.trim() ?? "";
@@ -27,10 +50,49 @@ const value = (env: Env, name: string) => env[name]?.trim() ?? "";
 /** A host name like "beosztas.example.com": no scheme, no port, no path. */
 const HOST_RE = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$/i;
 
+function collector() {
+  const problems: string[] = [];
+  return { problems, add: (name: string, text: string) => void problems.push(fmt(c.problem, { name, text })) };
+}
+
+/**
+ * Every problem with the settings of the mode, checked before the app starts;
+ * an unknown APP_ENV is one, so that a typo never ends up in the demo mode.
+ */
+export function configProblems(env: Env): string[] {
+  const mode = appMode(env);
+  if (mode === "production") return productionConfigProblems(env);
+  if (mode === "local-test") return localTestConfigProblems(env);
+  return mode ? [] : [fmt(c.problem, { name: "APP_ENV", text: c.appEnv })];
+}
+
+/** The local test mode wants its own secrets; it needs no domain and no public address. */
+export function localTestConfigProblems(env: Env): string[] {
+  const { problems, add } = collector();
+  checkSecrets(env, add, c.demoValueLocalTest);
+  return problems;
+}
+
+/** The secret of the sessions and the database's password and address. */
+function checkSecrets(env: Env, add: (name: string, text: string) => void, demoValue: string) {
+  const secret = value(env, "AUTH_SECRET");
+  if (!secret) add("AUTH_SECRET", c.missing);
+  else if (secret === DEMO_AUTH_SECRET) add("AUTH_SECRET", demoValue);
+  else if (secret.length < MIN_AUTH_SECRET_LENGTH) add("AUTH_SECRET", fmt(c.tooShort, { min: MIN_AUTH_SECRET_LENGTH }));
+
+  const dbPassword = value(env, "POSTGRES_PASSWORD");
+  if (!dbPassword) add("POSTGRES_PASSWORD", c.missing);
+  else if (dbPassword === DEMO_DB_PASSWORD) add("POSTGRES_PASSWORD", demoValue);
+  else if (dbPassword.length < MIN_DB_PASSWORD_LENGTH) add("POSTGRES_PASSWORD", fmt(c.tooShort, { min: MIN_DB_PASSWORD_LENGTH }));
+  // It goes into DATABASE_URL as it is, so it must not need escaping there.
+  else if (!/^[A-Za-z0-9._~-]+$/.test(dbPassword)) add("POSTGRES_PASSWORD", c.urlSafe);
+
+  if (!value(env, "DATABASE_URL")) add("DATABASE_URL", c.missing);
+}
+
 /** Every problem with the production settings, as "NAME: what is wrong"; empty when all is well. */
 export function productionConfigProblems(env: Env): string[] {
-  const problems: string[] = [];
-  const add = (name: string, text: string) => problems.push(fmt(c.problem, { name, text }));
+  const { problems, add } = collector();
 
   const domain = value(env, "DOMAIN");
   if (!domain) add("DOMAIN", c.missing);
@@ -42,19 +104,7 @@ export function productionConfigProblems(env: Env): string[] {
   else if (!base || !base.startsWith("https://")) add("APP_PUBLIC_URL", c.publicUrl);
   else if (domain && new URL(base).hostname !== domain.toLowerCase()) add("APP_PUBLIC_URL", c.publicUrlDomain);
 
-  const secret = value(env, "AUTH_SECRET");
-  if (!secret) add("AUTH_SECRET", c.missing);
-  else if (secret === DEMO_AUTH_SECRET) add("AUTH_SECRET", c.demoValue);
-  else if (secret.length < MIN_AUTH_SECRET_LENGTH) add("AUTH_SECRET", fmt(c.tooShort, { min: MIN_AUTH_SECRET_LENGTH }));
-
-  const dbPassword = value(env, "POSTGRES_PASSWORD");
-  if (!dbPassword) add("POSTGRES_PASSWORD", c.missing);
-  else if (dbPassword === DEMO_DB_PASSWORD) add("POSTGRES_PASSWORD", c.demoValue);
-  else if (dbPassword.length < MIN_DB_PASSWORD_LENGTH) add("POSTGRES_PASSWORD", fmt(c.tooShort, { min: MIN_DB_PASSWORD_LENGTH }));
-  // It goes into DATABASE_URL as it is, so it must not need escaping there.
-  else if (!/^[A-Za-z0-9._~-]+$/.test(dbPassword)) add("POSTGRES_PASSWORD", c.urlSafe);
-
-  if (!value(env, "DATABASE_URL")) add("DATABASE_URL", c.missing);
+  checkSecrets(env, add, c.demoValue);
 
   // SMTP is optional: without it nothing is sent, only logged
   // (docs/spec/uzenetek.md, "MVT előállítása és küldése").
@@ -67,7 +117,13 @@ export function productionConfigProblems(env: Env): string[] {
   return problems;
 }
 
-/** The demo seed replaces every row with demo data, so production refuses it. */
+/** The demo seed replaces every row with demo data, so it runs in development only. */
 export function seedAllowed(env: Env): boolean {
-  return !isProduction(env);
+  return appMode(env) === "development";
+}
+
+/** The Ikarus import and refresh: never in production (docs/spec/jaratrend-import.md, "Adatvédelem"). */
+export function ikarusAllowed(env: Env): boolean {
+  const mode = appMode(env);
+  return mode === "development" || mode === "local-test";
 }

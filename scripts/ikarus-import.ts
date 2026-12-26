@@ -12,7 +12,7 @@ import { diffImport, type AirlineInfo, type ImportDiff } from "@/lib/import/diff
 import type { ImportedTurnaround } from "@/lib/import/pairing";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
-import { isProduction } from "@/lib/ops/config";
+import { ikarusAllowed } from "@/lib/ops/config";
 import { addDays, localDayRange, parseLocalDate, toLocalDate } from "@/lib/time";
 
 // Real flights from the AODB backup into a development or demo instance
@@ -194,7 +194,7 @@ async function remove() {
 }
 
 async function main() {
-  if (isProduction(process.env)) throw new Error(t.refusedInProduction);
+  if (!ikarusAllowed(process.env)) throw new Error(t.refused);
   if (process.argv[2] === "remove") return remove();
   return importBackup();
 }

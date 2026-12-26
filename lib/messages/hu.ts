@@ -2303,7 +2303,9 @@ export const hu = {
       domain: "a szerver domainneve kell, séma és útvonal nélkül (pl. beosztas.example.com)",
       publicUrl: "https:// kezdetű nyilvános cím kell (pl. https://beosztas.example.com)",
       publicUrlDomain: "a gépneve nem egyezik a DOMAIN-nel",
+      appEnv: "ismeretlen érték; production, local-test vagy development lehet (üresen: fejlesztői mód)",
       demoValue: "a demo értéke; éles módban saját érték kell",
+      demoValueLocalTest: "a demo értéke; helyi teszt módban is saját érték kell",
       tooShort: "legalább {min} karakter kell",
       urlSafe: "csak betű, számjegy és a - _ . ~ jelek lehetnek benne (pl. openssl rand -hex 24)",
       port: "1 és 65535 közötti szám kell",
@@ -2311,7 +2313,7 @@ export const hu = {
       failed: "Az alkalmazás nem indul el, mert hiányzik vagy hibás egy beállítás (.env):",
       ok: "A beállítások rendben.",
     },
-    seedRefused: "Éles módban (APP_ENV=production) a demo adat nem tölthető be: minden adatot lecserélne.",
+    seedRefused: "A demo adat csak fejlesztői módban tölthető be (a beállított APP_ENV ezt nem engedi): minden adatot lecserélne.",
     admin: {
       title: "Az első admin felhasználó létrehozása",
       exists: "Már van aktív admin felhasználó; ez a parancs csak az elsőt hozza létre. A többit az admin a felületen veszi fel.",
@@ -2329,7 +2331,7 @@ export const hu = {
   ikarus: {
     usage:
       "Használat:\n  npx tsx scripts/ikarus-import.ts --dir <mappa> [--from ÉÉÉÉ-HH-NN] [--to ÉÉÉÉ-HH-NN] [--apply] [--user <felhasználónév>]\n  npx tsx scripts/ikarus-import.ts remove",
-    refusedInProduction: "Éles módban (APP_ENV=production) az Ikarus-import nem fut: a valós adatforrás éles bekötése külön döntés.",
+    refused: "Az Ikarus-import és a frissítése csak fejlesztői és helyi teszt (APP_ENV=local-test) módban fut: a valós adatforrás éles bekötése külön döntés.",
     noDir: "Nincs ilyen mappa: {dir}",
     badDate: "{option}: ÉÉÉÉ-HH-NN alakú nap kell.",
     badRange: "A --from nem lehet későbbi a --to-nál.",

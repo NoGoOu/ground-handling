@@ -9,7 +9,7 @@ import { readSnapshotDir } from "@/lib/ikarus/read";
 import { coverageOf, isCompleteDay, reportCsv, reportText, type ReportDay } from "@/lib/ikarus/report";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
-import { isProduction } from "@/lib/ops/config";
+import { ikarusAllowed } from "@/lib/ops/config";
 import { metricsOf, planDay } from "@/lib/planning/balance";
 import { staffingDay } from "@/lib/staffing/day";
 import { demandWindows } from "@/lib/staffing/demand";
@@ -59,7 +59,7 @@ async function templatesInUse(): Promise<{ params: string; tasks: number }[]> {
 }
 
 async function main() {
-  if (isProduction(process.env)) throw new Error(t.refusedInProduction);
+  if (!ikarusAllowed(process.env)) throw new Error(t.refused);
   const dir = option("dir");
   const out = option("out");
   if (!dir || !out) throw new Error(t.reportUsage);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isProduction, productionConfigProblems, seedAllowed } from "@/lib/ops/config";
+import { appMode, configProblems, ikarusAllowed, isProduction, productionConfigProblems, seedAllowed } from "@/lib/ops/config";
 import { appVersion, formatVersion } from "@/lib/ops/version";
 import { parseFirstAdmin } from "@/lib/ops/first-admin";
 
@@ -79,6 +79,40 @@ describe("the production settings", () => {
     expect(seedAllowed(good)).toBe(false);
     expect(seedAllowed({})).toBe(true);
     expect(seedAllowed({ APP_ENV: "development" })).toBe(true);
+  });
+});
+
+describe("the local test mode", () => {
+  const local = {
+    APP_ENV: "local-test",
+    AUTH_SECRET: good.AUTH_SECRET,
+    POSTGRES_PASSWORD: good.POSTGRES_PASSWORD,
+    DATABASE_URL: good.DATABASE_URL,
+  };
+
+  it("needs its own secrets, but no domain and no public address", () => {
+    expect(configProblems(local)).toEqual([]);
+    expect(configProblems({ APP_ENV: "local-test" })).toEqual(["AUTH_SECRET: hiányzik", "POSTGRES_PASSWORD: hiányzik", "DATABASE_URL: hiányzik"]);
+    expect(configProblems({ ...local, AUTH_SECRET: "insecure-demo-secret-change-me", POSTGRES_PASSWORD: "ground_handling" })).toEqual([
+      "AUTH_SECRET: a demo értéke; helyi teszt módban is saját érték kell",
+      "POSTGRES_PASSWORD: a demo értéke; helyi teszt módban is saját érték kell",
+    ]);
+  });
+
+  it("takes the Ikarus import but no demo data; production takes neither", () => {
+    expect([seedAllowed(local), ikarusAllowed(local)]).toEqual([false, true]);
+    expect([seedAllowed(good), ikarusAllowed(good)]).toEqual([false, false]);
+    expect([seedAllowed({}), ikarusAllowed({})]).toEqual([true, true]);
+  });
+
+  it("is not reached by a typo, and neither is the demo mode", () => {
+    for (const APP_ENV of ["local_test", "prod", "Production", "production "]) {
+      expect(appMode({ APP_ENV })).toBeNull();
+      expect(configProblems({ APP_ENV })).toHaveLength(1);
+      expect([seedAllowed({ APP_ENV }), ikarusAllowed({ APP_ENV })]).toEqual([false, false]);
+    }
+    expect(configProblems({ APP_ENV: "" })).toEqual([]);
+    expect(configProblems(good)).toEqual([]);
   });
 });
 
