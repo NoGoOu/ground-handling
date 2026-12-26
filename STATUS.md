@@ -1,35 +1,32 @@
 # STATUS
 
-*Frissítve: 2026. október 24. · CLAUDE.md 46. verzió*
+*Frissítve: 2026. december 26. · CLAUDE.md 63. verzió*
 
 ## Mi készült el
 
-- Ikarus-import, 5. lépés: README („Valós járatok helyi kipróbáláshoz”: a parancsok, a működés és a riport, a forrás címe nélkül; a `lib/ikarus/` a felépítésben). A közbeiktatott rész ezzel kész.
-- Ikarus-import, 4. lépés: kiértékelő riport (`scripts/ikarus-report.ts`, `lib/ikarus/report.ts`): CSV naponként (járatok, gyors, hosszú és egyoldalú fordulók, a tervező pozíciószáma és munkaórája a mostani beállításokkal, betölthetőség nélkül, a létszámigény csúcsa és ideje) és szöveges összefoglaló (hétköznapi és hétvégi átlag, a beállítások). Csak a repón kívülre ír; a hiányos napokat (hézag a mentésben, vagy a nap még nem ért véget) jelöli, és kihagyja az átlagból. Futása kb. 2 perc a 27 napra, főleg a napi járatlista lekérdezései miatt (a 15. mérföldkő gyorsítja).
-- Az eredmény a valódi mentésen (27 nap, ebből 22 teljes): hétköznap átlagosan 167 járat, 29,2 pozíció, 241 munkaóra, a létszámigény csúcsa 16,6; hétvégén 149 járat, 27,3 pozíció, 219 munkaóra, csúcs 15,8. A valóság hétköznap kb. 20–40 ügynök: a pozíciószám ezen belül van, a mostani sablon- és tervezési paraméterekkel.
-- A tervező és a létszámigény felülete valós napokon kipróbálva (háromnapos terv, napi nézet, heti áttekintés): működik, a számok egyeznek a riporttal. A betölthetőségi figyelmeztetés várható, mert a demo adatbázisban kevés az ügynök.
-- (1–3. lépés: beolvasás, összefésülés, fordulók lajstrom alapján, írás az adatbázisba.)
+- Ütemterv 1. pont (hivatkozások), 1. lépés: a megjegyzések a leírás fájljára és szakaszára mutatnak a kódban, a tesztekben (a nevükben is), a szkriptekben, a Docker-, env- és shell-fájlokban és a sémában. Az időszámítási szabályokra „time rule N” hivatkozik (`docs/spec/jaratok.md`).
+- 2. lépés: a README „Mit tud” része rövid lista a `docs/spec/` fájljaira, a „Felépítés” a `docs/` szerkezetét is mutatja.
+- 4. lépés: a `docs/tervek/hivatkozasok.md` törölve. (A 3. lépés kimaradt, lásd lent.)
+- Külön: csomagfrissítés (`b8ddef9`): Next.js 16.5.3 és a sérülékeny csomagok. A 24 figyelmeztetésből 4 magas maradt (prisma, @prisma/config, effect, mysql2); ezekhez Prisma 8 kell.
 
 ## Állapot
 
-- Utolsó commit: lásd `git log -1` (docs: describe the Ikarus import and its report)
-- Tesztek: 902 zöld; tsc és lint tiszta.
+- Utolsó commit: `215765e` (docs: point code comments and the README to docs/spec and docs/tervek), utána csak ez a fájl és a tervfájl törlése.
+- Tesztek: 902 zöld; tsc, lint és build tiszta.
+- A működés nem változott: a megjegyzések nélküli összevetésben csak 50 tesztnév és 3 súgószöveg tér el.
 
-## Eltérések a CLAUDE.md-től
+## Eltérések a leírástól
 
-- A jóváhagyott terv szerint: hárombetűs légitársaság-kód is (a légitársaság-űrlap formátum-ellenőrzése is elfogadja); a forduló párja a gép következő érkezése előtti indulás lehet; az érkezési rész üzemnapja az STA budapesti napja (42. szabály).
-- A mentésben az útvonal több állomás is lehet, repülési sorrendben: a járatrész állomása az érkezésnél az utolsó, az indulásnál az első (a Budapest melletti). Az általános repülésnél az útvonal szám (pl. „016”), ez is bekerül.
-- Az Ikarus-becslés csak akkor írja felül a kézi vagy üzenetből jött ETA/ETD-t, ha az régebbi a rekord utolsó pillanatképénél (a legutóbbi érték szabálya); az üzenetből jött ATA/ATD marad. Az állóhelyet felülírja, ha a mentés ad egyet.
-- „Az utolsó importból hiányzik” jelölést az Ikarus-import nem állít: a mentés gördülő ablak, nem menetrend.
-- A `remove` a járatokhoz párosított üzeneteket párosítatlanná teszi (nem törli), az importnaplót megtartja; ha Ikarus-járat taskján gyakorlati vizsga van, semmit nem távolít el.
-- Az új „Ikarus” forrás a késésrekordokkal közös felsorolásba került (a késésrekord forrása sosem Ikarus).
-- A 14. mérföldkő 1. lépésének átmeneti BUD-alapértékei (`lib/stations.ts`) a 4. lépésig maradnak.
+- A már lefutott migrációk (`prisma/migrations/`, 13 fájl) megjegyzései a régiek maradtak: ha egy lefutott migráció szövege változik, a `prisma migrate dev` az adatbázis teljes törlését kéri (kipróbálva; a `migrate deploy`-t nem érinti).
+- Az alapértékek egy helyre vonása (a terv 3. lépése) nem készült el, mert kódot is érint, ez a feladat pedig csak megjegyzést és dokumentációt változtathatott.
+- Az `Admin → Beállítások` három súgószövegéből kikerült a „(6. / 11. / 12. mérföldkő)” utalás (`lib/messages/hu.ts`).
 
 ## Kérdések a tervezéshez
 
-- nincs
+- Alapértékek: a séma `@default` értékei a kódban is szerepelnek (`lib/settings.ts`, `lib/planning/settings.ts`, `lib/turnaround.ts`, `lib/exams/defaults.ts`). Melyik legyen a forrás, és mikor készüljön el? Ha a kód, a sémából a `@default` kikerül, és ehhez migráció kell.
+- A `CLAUDE.md` ütemtervének 1. pontja és a `docs/tervek/pi-teszt.md` 3. sora még a törölt `docs/tervek/hivatkozasok.md`-re mutat.
+- Prisma 8: mikor frissítsünk rá (a maradék 4 figyelmeztetés miatt)?
 
 ## Következő lépés
 
-- A tervezés döntése az Ikarus-eredmény alapján (kell-e hangolás; a pozíciószám most a 20–40-es sávon belül van).
-- 14. mérföldkő, 2. lépés: az időzóna kötelező paraméter a `lib/time.ts`-ben és minden napfüggő függvényben, Europe/Istanbul és óraátállítási tesztekkel.
+- Ütemterv 2. pont: folyamatos teszt valós járatokkal egy Raspberry Pi-n (`docs/tervek/pi-teszt.md`), az 1. lépéssel. A 2. lépése előtt a feladatszabályok és a feladat idővonala.
