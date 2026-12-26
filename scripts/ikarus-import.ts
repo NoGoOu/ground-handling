@@ -1,15 +1,13 @@
 import "dotenv/config";
 import { existsSync, statSync } from "node:fs";
-import { createIkarusAirlines, defaultImportUser, ikarusProfileId, loadLiveStates, removeIkarusData } from "@/lib/data/ikarus";
-import { applyImport, loadAirlines, loadExistingFlights, type ImportSummary } from "@/lib/data/imports";
+import { createIkarusAirlines, defaultImportUser, ikarusProfileId, removeIkarusData } from "@/lib/data/ikarus";
+import { extraFor, importCounts, MARGIN_DAYS, prepareImport } from "@/lib/data/ikarus-import";
+import { applyImport, type ImportSummary } from "@/lib/data/imports";
 import { prisma } from "@/lib/db";
-import { liveChanges, liveData, planIkarus, type LiveState } from "@/lib/ikarus/convert";
+import { planIkarus } from "@/lib/ikarus/convert";
 import { errorCounts, mergeSnapshots } from "@/lib/ikarus/merge";
-import type { IkarusTurnaround } from "@/lib/ikarus/pairing";
 import { readSnapshotDir } from "@/lib/ikarus/read";
 import type { RecordError } from "@/lib/ikarus/snapshot";
-import { diffImport, type AirlineInfo, type ImportDiff } from "@/lib/import/diff";
-import type { ImportedTurnaround } from "@/lib/import/pairing";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 import { ikarusAllowed } from "@/lib/ops/config";
@@ -36,70 +34,6 @@ function day(name: string): string | null {
   return value;
 }
 
-/** The days around the range read too, so turnarounds across its edges pair and departures still in the window count. */
-const MARGIN_DAYS = 2;
-
-interface Prepared {
-  turnarounds: { ikarus: IkarusTurnaround; imported: ImportedTurnaround }[];
-  diff: ImportDiff;
-  live: Map<string, LiveState>;
-  newAirlineCodes: string[];
-}
-
-/** The dry run against the database as it is now. */
-async function prepare(plan: ReturnType<typeof planIkarus>, range: { start: string; end: string }): Promise<Prepared> {
-  const airlines = await loadAirlines();
-  const known = new Set(airlines.map((a) => a.code));
-  const newAirlineCodes = [...new Set(plan.turnarounds.map((x) => x.imported.airline))].filter((code) => !known.has(code)).sort();
-  // In the dry run an unknown airline stands for the one the import would make.
-  const withNew: AirlineInfo[] = [...airlines, ...newAirlineCodes.map((code) => ({ id: `new:${code}`, code, defaultTemplateId: "new" }))];
-  const window = { start: localDayRange(addDays(range.start, -MARGIN_DAYS)).start, end: localDayRange(addDays(range.end, MARGIN_DAYS)).end };
-  const existing = await loadExistingFlights(window, { ikarus: true });
-  const diff = diffImport({
-    plan: { turnarounds: plan.turnarounds.map((x) => x.imported) },
-    existing,
-    airlines: withNew,
-    profileId: await ikarusProfileId(null),
-    // The backup is a rolling window, not a schedule: nothing is marked missing.
-    period: null,
-  });
-  const flightIds = diff.entries.flatMap((e) => (e.kind === "changed" || e.kind === "unchanged" ? [e.flightId] : []));
-  return { turnarounds: plan.turnarounds, diff, live: await loadLiveStates(flightIds), newAirlineCodes };
-}
-
-/** For the save: the Ikarus fields per turnaround; on an unchanged flight only when something differs. */
-function extraFor(prepared: Prepared) {
-  const ikarusOf = new Map(prepared.turnarounds.map((x) => [x.imported, x.ikarus]));
-  const changed = new Set(prepared.diff.entries.flatMap((e) => (e.kind === "changed" ? [e.flightId] : [])));
-  return (turnaround: ImportedTurnaround, flightId: string | null) => {
-    const ikarus = ikarusOf.get(turnaround)!;
-    const current = flightId ? (prepared.live.get(flightId) ?? null) : null;
-    const data = liveData(ikarus, current);
-    if (!flightId || changed.has(flightId)) return data;
-    return current && liveChanges(data, current).length > 0 ? data : null;
-  };
-}
-
-function counts(prepared: Prepared) {
-  const { entries } = prepared.diff;
-  const count = (kind: string) => entries.filter((e) => e.kind === kind).length;
-  const extra = extraFor(prepared);
-  const conflicts = entries.flatMap((e) => (e.kind === "conflict" ? [e.reason] : []));
-  return {
-    new: count("new"),
-    changed: count("changed"),
-    live: entries.filter((e) => e.kind === "unchanged" && extra(e.turnaround, e.flightId) !== null).length,
-    unchanged: entries.filter((e) => e.kind === "unchanged" && extra(e.turnaround, e.flightId) === null).length,
-    repaired: entries.filter((e) => e.kind === "changed" && e.repair).length,
-    merged: entries.filter((e) => e.kind === "changed" && !!e.merges).length,
-    conflicts: conflicts.length,
-    operational: conflicts.filter((r) => r === "operational").length,
-    merge: conflicts.filter((r) => r === "merge").length,
-    lostLeg: conflicts.filter((r) => r === "lostLeg").length,
-    errors: count("error"),
-  };
-}
-
 async function importBackup() {
   const dir = option("dir");
   if (!dir) throw new Error(t.usage);
@@ -118,7 +52,7 @@ async function importBackup() {
 
   const merged = mergeSnapshots(read.snapshots);
   const plan = planIkarus(merged.legs, range);
-  let prepared = await prepare(plan, range);
+  let prepared = await prepareImport(plan, merged.legs, range);
 
   const kinds = { TURNAROUND: 0, ARRIVAL_ONLY: 0, DEPARTURE_ONLY: 0 };
   for (const x of plan.turnarounds) kinds[x.imported.kind]++;
@@ -133,8 +67,8 @@ async function importBackup() {
     newAirlines = await createIkarusAirlines(prepared.newAirlineCodes);
     const profileId = await ikarusProfileId(user.id);
     // Again with the airlines made and the profile there.
-    prepared = await prepare(plan, range);
-    const c = counts(prepared);
+    prepared = await prepareImport(plan, merged.legs, range);
+    const c = importCounts(prepared);
     const summary: ImportSummary & Record<string, number> = {
       new: c.new,
       changed: c.changed + c.live,
@@ -161,7 +95,7 @@ async function importBackup() {
     });
   }
 
-  const c = counts(prepared);
+  const c = importCounts(prepared);
   const lines = [
     runId ? fmt(t.appliedTitle, { run: runId }) : t.dryRunTitle,
     fmt(t.period, range),

@@ -85,6 +85,8 @@ export type DiffEntry =
       kept?: Part;
       /** On a merge, the one-sided flight that gives its leg to this one and is deleted. */
       merges?: string;
+      /** When turnarounds are rearranged, the flight that gives its departure to this one and keeps its arrival. */
+      takesDepartureOf?: string;
     }
   | { kind: "conflict"; turnaround: ImportedTurnaround; flightIds: string[]; reason: ConflictReason }
   | { kind: "error"; turnaround: ImportedTurnaround; reason: "unknownAirline" | "noTemplate" };
@@ -175,6 +177,7 @@ export function diffImport({
   airlines,
   profileId,
   period,
+  rearrange = false,
 }: {
   plan: Pick<ImportPlan, "turnarounds">;
   existing: readonly ExistingFlight[];
@@ -183,6 +186,12 @@ export function diffImport({
   profileId: string | null;
   /** Budapest days the file covers; the missing check stays inside. */
   period: { start: string; end: string } | null;
+  /**
+   * The Ikarus import: when the aircraft change, imported turnarounds without
+   * operational data swap their departures (docs/spec/jaratrend-import.md,
+   * "Fordulók lajstrom alapján"), instead of "párosítás változott".
+   */
+  rearrange?: boolean;
 }): ImportDiff {
   const byKey = new Map<string, ExistingFlight>();
   for (const flight of existing) {
@@ -260,6 +269,27 @@ export function diffImport({
     const dropped = otherKeys.length > 0 && !otherKeys.some((key) => wantedKeys.includes(key)) ? otherKeys : null;
     if (byArrival && byDeparture && byArrival !== byDeparture) {
       const merge = mergeOf(byArrival, byDeparture, claimed);
+      const free = (flight: ExistingFlight) => flight.source === "IMPORT" && !flight.operational && !claimed.has(flight.id);
+      if (!merge && rearrange && free(byArrival) && free(byDeparture) && !(dropped && !dropped.some((key) => plannedKeys.has(key)))) {
+        claimed.add(byArrival.id);
+        for (const key of [...(dropped ?? []), ...existingDepartureKeys(byDeparture)]) released.add(key);
+        // A departure-only flight has nothing left without its departure.
+        const emptied = !byDeparture.inboundFlightNumber;
+        if (emptied) {
+          claimed.add(byDeparture.id);
+          merged.add(byDeparture.id);
+        }
+        entries.push({
+          kind: "changed",
+          turnaround,
+          flightId: byArrival.id,
+          changes: scheduleChanges(byArrival, turnaround),
+          repair: true,
+          kept: "ARRIVAL_PART",
+          ...(emptied ? { merges: byDeparture.id } : { takesDepartureOf: byDeparture.id }),
+        });
+        continue;
+      }
       if (!merge) {
         entries.push({ kind: "conflict", turnaround, flightIds, reason: "merge" });
         continue;

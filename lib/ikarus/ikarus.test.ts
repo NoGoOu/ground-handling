@@ -147,6 +147,19 @@ describe("merging the snapshots", () => {
     expect(legs[0]).toMatchObject({ actual: at("2026-10-01T07:28:00Z"), registration: "XXQAA", stand: "14" });
   });
 
+  it("keeps the stand once given, and tells since when the estimate holds", () => {
+    const seen = (time: string, estimatedTime: string | null, standExt: string) => snapshot(`2026-10-01T${time}:00Z`, [sampleRecord({ estimatedTime, standExt })]);
+    const since = (...snapshots: Snapshot[]) => mergeSnapshots(snapshots).legs[0].estimatedSince?.toISOString().slice(11, 16) ?? null;
+    const first = seen("06:11", "07:25", "10");
+    const repeated = seen("06:16", "07:25", "");
+    expect(mergeSnapshots([first, repeated]).legs[0].stand).toBe("10");
+    expect(since(first, repeated)).toBe("06:11");
+    expect(since(first, repeated, seen("06:21", "07:30", ""))).toBe("06:21");
+    expect(since(first, seen("06:16", null, ""))).toBeNull();
+    // Gone, then the same again: a new estimate.
+    expect(since(first, seen("06:16", null, ""), seen("06:21", "07:25", ""))).toBe("06:21");
+  });
+
   it("takes a later registration and actual time over an earlier one", () => {
     const { legs } = mergeSnapshots([
       snapshot("2026-10-01T05:11:00Z", [sampleRecord({ registration: "XXQAA" })]),

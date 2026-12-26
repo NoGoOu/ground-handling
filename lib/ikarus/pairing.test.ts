@@ -21,6 +21,7 @@ function leg(direction: IkarusLeg["direction"], scheduled: string, registration:
     aircraftType: "320",
     firstSeen: at,
     lastSeen: at,
+    estimatedSince: null,
   };
 }
 const arrival = (scheduled: string, registration: string | null, flightNumber?: string) => leg("ARRIVAL", scheduled, registration, flightNumber);

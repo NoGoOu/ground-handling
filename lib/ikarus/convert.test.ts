@@ -22,6 +22,8 @@ function leg(direction: IkarusLeg["direction"], scheduled: string, overrides: Pa
     aircraftType: "320",
     firstSeen: at(scheduled),
     lastSeen: at(scheduled),
+    // Seen once: the estimate came with the last snapshot.
+    estimatedSince: overrides.estimated ? (overrides.lastSeen ?? at(scheduled)) : null,
     ...overrides,
   };
 }
@@ -113,6 +115,20 @@ describe("the fields Ikarus writes besides the schedule", () => {
     expect(liveData(turnaround(arrival, null), later)).not.toHaveProperty("eta");
     const earlier = { ...later, etaRecordedAt: at("2026-10-01T09:00:00Z") };
     expect(liveData(turnaround(arrival, null), earlier)).toMatchObject({ eta: at("2026-10-01T10:20:00Z"), etaSource: "IKARUS" });
+  });
+
+  it("leaves an estimate given by hand while Ikarus only repeats its earlier one", () => {
+    const byHand = { ...nothing, eta: at("2026-10-01T10:45:00Z"), etaSource: "MANUAL" as const, etaRecordedAt: at("2026-10-01T10:30:00Z") };
+    const repeated = { ...arrival, estimatedSince: at("2026-10-01T09:11:00Z") };
+    expect(liveData(turnaround(repeated, null), byHand)).not.toHaveProperty("eta");
+    const renewed = { ...arrival, estimatedSince: at("2026-10-01T10:41:00Z") };
+    expect(liveData(turnaround(renewed, null), byHand)).toMatchObject({ eta: at("2026-10-01T10:20:00Z"), etaRecordedAt: at("2026-10-01T10:41:00Z") });
+  });
+
+  it("changes nothing on its own estimate when a later snapshot repeats it", () => {
+    const current = { ...nothing, eta: arrival.estimated, etaSource: "IKARUS" as const, etaRecordedAt: at("2026-10-01T10:41:00Z"), ata: arrival.actual, stand: "12", arrivalAodbId: 21 };
+    const seenAgain = { ...arrival, lastSeen: at("2026-10-01T10:46:00Z") };
+    expect(liveChanges(liveData(turnaround(seenAgain, null), current), current)).toEqual([]);
   });
 
   it("takes an estimate away that came from Ikarus when the backup has none any more, but not one given by hand", () => {

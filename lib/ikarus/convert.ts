@@ -105,7 +105,7 @@ export interface LiveState {
 }
 
 export interface LiveData {
-  stand?: string;
+  stand?: string | null;
   eta?: Date | null;
   etaSource?: "IKARUS" | null;
   etaNote?: null;
@@ -125,20 +125,20 @@ export interface LiveData {
 type EstimateFields = Pick<LiveData, "eta" | "etaSource" | "etaNote" | "etaRecordedById" | "etaRecordedAt">;
 
 /**
- * An estimate from the backup, as of the last snapshot the leg was in. The
- * latest estimate counts ("Késés és törlés"): Ikarus does not overwrite a
- * later one given by hand or by a message. When the backup no longer has an
- * estimate, one that came from it goes; any other stays.
+ * An estimate from the backup, as of the snapshot that first gave it. The
+ * latest estimate counts ("Késés és törlés"): one given by hand or by a message
+ * stays until Ikarus gives a new one, not just the same again. When the backup
+ * no longer has an estimate, one that came from it goes; any other stays.
  */
 function estimate(
   leg: IkarusLeg,
   current: { source: LiveState["etaSource"]; recordedAt: Date | null } | null,
 ): EstimateFields {
   const ours = !current || current.source === null || current.source === "IKARUS";
-  const older = !current?.recordedAt || +current.recordedAt < +leg.lastSeen;
+  const older = !current?.recordedAt || (!!leg.estimatedSince && +current.recordedAt < +leg.estimatedSince);
   if (!ours && !older) return {};
   if (leg.estimated) {
-    return { eta: leg.estimated, etaSource: "IKARUS", etaNote: null, etaRecordedById: null, etaRecordedAt: leg.lastSeen };
+    return { eta: leg.estimated, etaSource: "IKARUS", etaNote: null, etaRecordedById: null, etaRecordedAt: leg.estimatedSince };
   }
   if (current?.source === "IKARUS") return { eta: null, etaSource: null, etaNote: null, etaRecordedById: null, etaRecordedAt: null };
   return {};

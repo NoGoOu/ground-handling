@@ -2,15 +2,18 @@ import { readRecord, type Direction, type RecordError, type Snapshot, type Snaps
 
 // Merging the snapshots (docs/spec/jaratrend-import.md, "Összefésülés"). A
 // flight is in many snapshots in a row; per record (direction + AODB id) the
-// last snapshot it was in gives the values. An actual time and a registration,
-// once given, stay even when a later snapshot has them empty or the flight
-// leaves the window.
+// last snapshot it was in gives the values. An actual time, a registration and
+// a stand, once given, stay even when a later snapshot has them empty or the
+// flight leaves the window. The snapshots fold one by one, in time order, so
+// the continuous refresh gets what reading them all at once gives.
 
 export interface IkarusLeg extends SnapshotRecord {
   direction: Direction;
   /** The first and the last snapshot it was in. */
   firstSeen: Date;
   lastSeen: Date;
+  /** The snapshot that first gave the present estimate; null without one. */
+  estimatedSince: Date | null;
 }
 
 export interface MergeError {
@@ -31,48 +34,67 @@ export interface MergeResult {
 
 const legKey = (direction: Direction, aodbId: number) => `${direction}|${aodbId}`;
 
-export function mergeSnapshots(snapshots: readonly Snapshot[]): MergeResult {
-  const legs = new Map<string, IkarusLeg>();
+/** The legs known so far, by direction and AODB id. */
+export type LegState = Map<string, IkarusLeg>;
+
+/** One more snapshot, not older than the ones before it, onto the legs known so far. */
+export function foldSnapshot(legs: LegState, snapshot: Snapshot): { errors: MergeError[]; occurrences: number } {
   const errors: MergeError[] = [];
   let occurrences = 0;
-  const ordered = [...snapshots].sort((a, b) => +a.takenAt - +b.takenAt);
-
-  for (const snapshot of ordered) {
-    const lists: [Direction, readonly unknown[]][] = [
-      ["ARRIVAL", snapshot.arrivals],
-      ["DEPARTURE", snapshot.departures],
-    ];
-    for (const [direction, records] of lists) {
-      for (const raw of records) {
-        occurrences++;
-        const read = readRecord(raw, direction);
-        if (!read.ok) {
-          errors.push({ direction, aodbId: read.aodbId, error: read.error, snapshot: snapshot.takenAt });
-          continue;
-        }
-        const { record } = read;
-        for (const error of read.errors) errors.push({ direction, aodbId: record.aodbId, error, snapshot: snapshot.takenAt });
-        const key = legKey(direction, record.aodbId);
-        const earlier = legs.get(key);
-        legs.set(key, {
-          ...record,
-          direction,
-          actual: record.actual ?? earlier?.actual ?? null,
-          registration: record.registration ?? earlier?.registration ?? null,
-          firstSeen: earlier?.firstSeen ?? snapshot.takenAt,
-          lastSeen: snapshot.takenAt,
-        });
+  const lists: [Direction, readonly unknown[]][] = [
+    ["ARRIVAL", snapshot.arrivals],
+    ["DEPARTURE", snapshot.departures],
+  ];
+  for (const [direction, records] of lists) {
+    for (const raw of records) {
+      occurrences++;
+      const read = readRecord(raw, direction);
+      if (!read.ok) {
+        errors.push({ direction, aodbId: read.aodbId, error: read.error, snapshot: snapshot.takenAt });
+        continue;
       }
+      const { record } = read;
+      for (const error of read.errors) errors.push({ direction, aodbId: record.aodbId, error, snapshot: snapshot.takenAt });
+      const key = legKey(direction, record.aodbId);
+      const earlier = legs.get(key);
+      const sameEstimate = !!record.estimated && +record.estimated === (earlier?.estimated ? +earlier.estimated : null);
+      legs.set(key, {
+        ...record,
+        direction,
+        actual: record.actual ?? earlier?.actual ?? null,
+        registration: record.registration ?? earlier?.registration ?? null,
+        stand: record.stand ?? earlier?.stand ?? null,
+        firstSeen: earlier?.firstSeen ?? snapshot.takenAt,
+        lastSeen: snapshot.takenAt,
+        estimatedSince: !record.estimated ? null : sameEstimate ? earlier!.estimatedSince : snapshot.takenAt,
+      });
     }
   }
+  return { errors, occurrences };
+}
 
-  return {
-    legs: [...legs.values()].sort(
-      (a, b) => a.direction.localeCompare(b.direction) || +a.scheduled - +b.scheduled || a.aodbId - b.aodbId,
-    ),
-    errors,
-    occurrences,
-  };
+/** The legs by direction, then scheduled time. */
+export function legsOf(state: LegState): IkarusLeg[] {
+  return [...state.values()].sort(
+    (a, b) => a.direction.localeCompare(b.direction) || +a.scheduled - +b.scheduled || a.aodbId - b.aodbId,
+  );
+}
+
+/** Forgets the legs scheduled before the given time. */
+export function forgetLegsBefore(state: LegState, time: Date): void {
+  for (const [key, leg] of state) if (leg.scheduled < time) state.delete(key);
+}
+
+export function mergeSnapshots(snapshots: readonly Snapshot[]): MergeResult {
+  const state: LegState = new Map();
+  const errors: MergeError[] = [];
+  let occurrences = 0;
+  for (const snapshot of [...snapshots].sort((a, b) => +a.takenAt - +b.takenAt)) {
+    const folded = foldSnapshot(state, snapshot);
+    errors.push(...folded.errors);
+    occurrences += folded.occurrences;
+  }
+  return { legs: legsOf(state), errors, occurrences };
 }
 
 /** How many errors there were of each kind. */

@@ -280,11 +280,8 @@ export async function applyImport({
   fileSize: number;
   period: { start: string; end: string };
   summary: ImportSummary;
-  extra?: (turnaround: ImportedTurnaround, flightId: string | null) => FlightExtra | null;
+  extra?: FlightExtraOf;
 }): Promise<string> {
-  const imported = { source: "IMPORT" as const, ...(profileId ? { importProfileId: profileId } : {}) };
-  const found = { arrivalMissing: false, departureMissing: false, missingImportRunId: null };
-
   return prisma.$transaction(
     async (tx) => {
       const run = await tx.importRun.create({
@@ -300,84 +297,114 @@ export async function applyImport({
         select: { id: true },
       });
 
-      // 0. A merge deletes the one-sided flight that gives its leg away (its task goes with it).
-      const mergedAway = diff.entries.flatMap((e) => (e.kind === "changed" && e.merges ? [e.merges] : []));
-      if (mergedAway.length > 0) await tx.flight.deleteMany({ where: { id: { in: mergedAway } } });
-
-      // 1. A re-paired flight gives up the leg it loses, so another flight may take it.
-      for (const entry of diff.entries) {
-        if (entry.kind !== "changed" || !entry.repair) continue;
-        await tx.flight.update({
-          where: { id: entry.flightId },
-          data: entry.kept === "ARRIVAL_PART" ? NO_DEPARTURE : NO_ARRIVAL,
-        });
-      }
-
-      // 2. Matched flights: the schedule fields, the profile, and "found again".
-      for (const entry of diff.entries) {
-        if (entry.kind !== "changed") continue;
-        await tx.flight.update({
-          where: { id: entry.flightId },
-          data: { ...scheduleData(entry.turnaround), ...imported, ...found, ...extra?.(entry.turnaround, entry.flightId) },
-        });
-      }
-      const unchanged: string[] = [];
-      for (const entry of diff.entries) {
-        if (entry.kind !== "unchanged") continue;
-        const own = extra?.(entry.turnaround, entry.flightId);
-        if (own) await tx.flight.update({ where: { id: entry.flightId }, data: { ...own, ...imported, ...found } });
-        else unchanged.push(entry.flightId);
-      }
-      if (unchanged.length > 0) {
-        await tx.flight.updateMany({ where: { id: { in: unchanged } }, data: { ...imported, ...found } });
-      }
-
-      // 3. New flights, each with its task (docs/spec/jaratok.md, "Feladattípusok").
-      // The ids are made here, so each task finds its flight without relying
-      // on the order the database returns the rows in.
-      const created = diff.entries.flatMap((e) =>
-        e.kind === "new" ? [{ id: randomUUID(), entry: e }] : [],
-      );
-      if (created.length > 0) {
-        await tx.flight.createMany({
-          data: created.map(({ id, entry }) => ({
-            id,
-            airlineId: entry.airlineId,
-            ...scheduleData(entry.turnaround),
-            ...extra?.(entry.turnaround, null),
-            ...imported,
-          })),
-        });
-        // One task per active task type of the airline (docs/spec/jaratok.md, "Feladattípusok").
-        const tasksByAirline = await newFlightTasksByAirline();
-        await tx.task.createMany({
-          data: created.flatMap(({ id, entry }) =>
-            (tasksByAirline.get(entry.airlineId) ?? []).map((task) => ({ flightId: id, ...task })),
-          ),
-        });
-      }
-
-      // 4. "Az utolsó importból hiányzik": marked, never deleted or cancelled.
-      for (const part of ["ARRIVAL_PART", "DEPARTURE_PART"] as const) {
-        const ids = diff.missing.filter((m) => m.parts.includes(part)).map((m) => m.flightId);
-        if (ids.length > 0) {
-          await tx.flight.updateMany({
-            where: { id: { in: ids } },
-            data: {
-              ...(part === "ARRIVAL_PART" ? { arrivalMissing: true } : { departureMissing: true }),
-              missingImportRunId: run.id,
-            },
-          });
-        }
-      }
-      if (diff.present.length > 0) {
-        await tx.flight.updateMany({ where: { id: { in: diff.present } }, data: found });
-      }
+      await writeDiff(tx, { diff, profileId, runId: run.id, extra });
       return run.id;
     },
     // A full season is thousands of flights.
     { timeout: 120_000, maxWait: 10_000 },
   );
+}
+
+type FlightExtraOf = (turnaround: ImportedTurnaround, flightId: string | null) => FlightExtra | null;
+
+/**
+ * Writes only what the dry run found different, without an entry in the import
+ * log: the continuous Ikarus refresh, every few minutes (docs/tervek/pi-teszt.md,
+ * "Folyamatos frissítés"). Nothing at all is written when nothing changed.
+ */
+export async function applyRefresh({ diff, profileId, extra }: { diff: ImportDiff; profileId: string | null; extra: FlightExtraOf }): Promise<void> {
+  const entries = diff.entries.filter(
+    (e) => e.kind === "new" || e.kind === "changed" || (e.kind === "unchanged" && extra(e.turnaround, e.flightId) !== null),
+  );
+  if (entries.length === 0) return;
+  await prisma.$transaction((tx) => writeDiff(tx, { diff: { entries, missing: [], present: [] }, profileId, runId: null, extra }), {
+    timeout: 120_000,
+    maxWait: 10_000,
+  });
+}
+
+/** The writes of an import, in its transaction; without a run nothing is marked missing. */
+async function writeDiff(
+  tx: Prisma.TransactionClient,
+  { diff, profileId, runId, extra }: { diff: ImportDiff; profileId: string | null; runId: string | null; extra?: FlightExtraOf },
+): Promise<void> {
+  const imported = { source: "IMPORT" as const, ...(profileId ? { importProfileId: profileId } : {}) };
+  const found = { arrivalMissing: false, departureMissing: false, missingImportRunId: null };
+
+  // 0. A merge deletes the one-sided flight that gives its leg away (its task goes with it).
+  const mergedAway = diff.entries.flatMap((e) => (e.kind === "changed" && e.merges ? [e.merges] : []));
+  if (mergedAway.length > 0) await tx.flight.deleteMany({ where: { id: { in: mergedAway } } });
+
+  // 1. A re-paired flight gives up the leg it loses, so another flight may take it.
+  for (const entry of diff.entries) {
+    if (entry.kind !== "changed" || !entry.repair) continue;
+    await tx.flight.update({
+      where: { id: entry.flightId },
+      data: entry.kept === "ARRIVAL_PART" ? NO_DEPARTURE : NO_ARRIVAL,
+    });
+    if (entry.takesDepartureOf) await tx.flight.update({ where: { id: entry.takesDepartureOf }, data: NO_DEPARTURE });
+  }
+
+  // 2. Matched flights: the schedule fields, the profile, and "found again".
+  for (const entry of diff.entries) {
+    if (entry.kind !== "changed") continue;
+    await tx.flight.update({
+      where: { id: entry.flightId },
+      data: { ...scheduleData(entry.turnaround), ...imported, ...found, ...extra?.(entry.turnaround, entry.flightId) },
+    });
+  }
+  const unchanged: string[] = [];
+  for (const entry of diff.entries) {
+    if (entry.kind !== "unchanged") continue;
+    const own = extra?.(entry.turnaround, entry.flightId);
+    if (own) await tx.flight.update({ where: { id: entry.flightId }, data: { ...own, ...imported, ...found } });
+    else unchanged.push(entry.flightId);
+  }
+  if (unchanged.length > 0) {
+    await tx.flight.updateMany({ where: { id: { in: unchanged } }, data: { ...imported, ...found } });
+  }
+
+  // 3. New flights, each with its task (docs/spec/jaratok.md, "Feladattípusok").
+  // The ids are made here, so each task finds its flight without relying
+  // on the order the database returns the rows in.
+  const created = diff.entries.flatMap((e) =>
+    e.kind === "new" ? [{ id: randomUUID(), entry: e }] : [],
+  );
+  if (created.length > 0) {
+    await tx.flight.createMany({
+      data: created.map(({ id, entry }) => ({
+        id,
+        airlineId: entry.airlineId,
+        ...scheduleData(entry.turnaround),
+        ...extra?.(entry.turnaround, null),
+        ...imported,
+      })),
+    });
+    // One task per active task type of the airline (docs/spec/jaratok.md, "Feladattípusok").
+    const tasksByAirline = await newFlightTasksByAirline();
+    await tx.task.createMany({
+      data: created.flatMap(({ id, entry }) =>
+        (tasksByAirline.get(entry.airlineId) ?? []).map((task) => ({ flightId: id, ...task })),
+      ),
+    });
+  }
+
+  // 4. "Az utolsó importból hiányzik": marked, never deleted or cancelled.
+  for (const part of ["ARRIVAL_PART", "DEPARTURE_PART"] as const) {
+    const ids = diff.missing.filter((m) => m.parts.includes(part)).map((m) => m.flightId);
+    if (ids.length > 0) {
+      await tx.flight.updateMany({
+        where: { id: { in: ids } },
+        data: {
+          ...(part === "ARRIVAL_PART" ? { arrivalMissing: true } : { departureMissing: true }),
+          missingImportRunId: runId,
+        },
+      });
+    }
+  }
+  if (diff.present.length > 0) {
+    await tx.flight.updateMany({ where: { id: { in: diff.present } }, data: found });
+  }
 }
 
 /** The import log, newest first. */
