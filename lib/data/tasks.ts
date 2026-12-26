@@ -23,7 +23,10 @@ import {
 
 const personSelect = { select: { id: true, name: true } } as const;
 
-/** The primary task's ATA/ATD records: the flight's actuals when the system has none (5. mérföldkő). */
+/**
+ * The primary task's ATA/ATD records: the flight's actuals when the system has
+ * none (docs/spec/jaratok.md, "Feladattípusok").
+ */
 const primaryActualsInclude = {
   where: { isPrimary: true },
   select: {
@@ -50,7 +53,7 @@ const taskInclude = {
   arrivalAgent: personSelect,
   departureAgent: personSelect,
   records: { include: { recordedBy: personSelect, updatedBy: personSelect } },
-  // Trainees next to the agents (10. mérföldkő).
+  // Trainees next to the agents (docs/spec/kepzes.md, "On the job gyakorlás (OJT)").
   ojtSessions: {
     include: {
       trainee: personSelect,
@@ -89,12 +92,15 @@ export interface RecordInfo {
   recordedAt: Date;
   updatedBy: PersonRef | null;
   updatedAt: Date | null;
-  /** Recorded, or last corrected, by the trainee of the part (10. mérföldkő). */
+  /** Recorded, or last corrected, by the trainee of the part (docs/spec/kepzes.md, "On the job gyakorlás (OJT)"). */
   byTrainee: boolean;
   updatedByTrainee: boolean;
 }
 
-/** A trainee next to the agent of a part, with the mentor's evaluation (10. mérföldkő). */
+/**
+ * A trainee next to the agent of a part, with the mentor's evaluation
+ * (docs/spec/kepzes.md, "On the job gyakorlás (OJT)").
+ */
 export interface OjtSessionView {
   id: string;
   part: Part;
@@ -137,7 +143,7 @@ export interface Cancellation {
 export interface TaskView {
   id: string;
   status: TaskStatus;
-  /** The kind of work (5. mérföldkő). */
+  /** The kind of work (docs/spec/jaratok.md, "Feladattípusok"). */
   taskType: { id: string; name: string; code: string };
   /** Its ATA/ATD records are the flight's when the external system has none. */
   isPrimary: boolean;
@@ -145,11 +151,11 @@ export interface TaskView {
   templateParts: TemplateParts;
   flight: {
     id: string;
-    /** With the task type, it gives the qualifications the task needs (6. mérföldkő). */
+    /** With the task type, it gives the qualifications the task needs (docs/spec/kepzes.md, "Követelmények"). */
     airlineId: string;
-    /** The arrival part; null on a departure-only flight (rule 11). */
+    /** The arrival part; null on a departure-only flight (time rule 11). */
     inboundFlightNumber: string | null;
-    /** The departure part; null on an arrival-only flight (rule 11). */
+    /** The departure part; null on an arrival-only flight (time rule 11). */
     outboundFlightNumber: string | null;
     /** Null until the shift lead sets it. */
     stand: string | null;
@@ -206,7 +212,7 @@ function templateFor(task: TaskWithRelations): {
   };
 }
 
-/** For a task that is not primary, the primary task's ATA/ATD records (5. mérföldkő). */
+/** For a task that is not primary, the primary task's ATA/ATD records (docs/spec/jaratok.md, "Feladattípusok"). */
 function primaryRecordsFor(task: TaskWithRelations): { ata: Date | null; atd: Date | null } | undefined {
   const primary = task.flight.tasks[0];
   if (task.isPrimary || !primary) return undefined;
@@ -309,7 +315,10 @@ function toTaskView(task: TaskWithRelations, thresholds: DeviationThresholds): T
   };
 }
 
-/** The inputs of the permission rules for a task, its trainees too (10. mérföldkő). */
+/**
+ * The inputs of the permission rules for a task, its trainees too
+ * (docs/spec/kepzes.md, "On the job gyakorlás (OJT)").
+ */
 export function taskAssignment(task: TaskView) {
   const traineeOf = (part: Part) => task.ojt.find((session) => session.part === part)?.trainee.id ?? null;
   return {
@@ -330,13 +339,14 @@ export async function getTaskView(id: string): Promise<TaskView | null> {
 }
 
 /**
- * Turnarounds that show on the given Budapest day (decision 1): the day their
- * arrival anchor or effective departure falls on, ordered by the arrival anchor.
- * With several tasks per flight (5. mérföldkő) the day and the order are the
+ * Turnarounds that show on the given Budapest day (docs/spec/jaratok.md,
+ * "Nézetek"): the day their arrival anchor or effective departure falls on,
+ * ordered by the arrival anchor. With several tasks per flight
+ * (docs/spec/jaratok.md, "Feladattípusok") the day and the order are the
  * flight's, from its primary task, and a flight's tasks come together. The
- * database fetches a wider set by the stored times; tasksForDay decides.
- * `keep` narrows the result after the day is decided, so a flight still counts
- * by its primary task when that is not among the ones kept.
+ * database fetches a wider set by the stored times; tasksForDay decides. `keep`
+ * narrows the result after the day is decided, so a flight still counts by its
+ * primary task when that is not among the ones kept.
  */
 export async function listTaskViewsForDay(
   localDate: string,
@@ -360,7 +370,7 @@ export async function listTaskViewsForDay(
               { std: inWindow },
               { etd: inWindow },
               { atd: inWindow },
-              // An agent's ATA or ATD record can be the effective actual (rule 9).
+              // An agent's ATA or ATD record can be the effective actual (time rule 9).
               {
                 tasks: {
                   some: {
@@ -373,8 +383,9 @@ export async function listTaskViewsForDay(
             ],
           },
         },
-        // Only the flights the person works on, with all their tasks (13. mérföldkő,
-        // utómunka, 6. pont): the same as flightsWorkedOn, in the database.
+        // Only the flights the person works on, with all their tasks
+        // (docs/spec/jaratok.md, "Nézetek"): the same as flightsWorkedOn, in
+        // the database.
         ...(options.personId
           ? [
               {
@@ -405,7 +416,7 @@ export async function listTaskViewsForDay(
   ).filter(keep);
 }
 
-/** The other tasks of a flight (5. mérföldkő), with what the permission rules need. */
+/** The other tasks of a flight (docs/spec/jaratok.md, "Feladattípusok"), with what the permission rules need. */
 export async function listFlightTasks(flightId: string) {
   const tasks = await prisma.task.findMany({
     where: { flightId },
@@ -421,8 +432,9 @@ export async function listFlightTasks(flightId: string) {
 }
 
 /**
- * The day's tasks per flight, in list order (5. mérföldkő). listTaskViewsForDay
- * keeps a flight's tasks together with the primary one first, so it leads.
+ * The day's tasks per flight, in list order (docs/spec/jaratok.md,
+ * "Feladattípusok"). listTaskViewsForDay keeps a flight's tasks together with
+ * the primary one first, so it leads.
  */
 export function groupByFlight(tasks: readonly TaskView[]): { primary: TaskView; tasks: TaskView[] }[] {
   const groups: { primary: TaskView; tasks: TaskView[] }[] = [];
@@ -436,8 +448,8 @@ export function groupByFlight(tasks: readonly TaskView[]): { primary: TaskView; 
 
 /**
  * The agents actually working each part of a flight, over all its tasks
- * (7. mérföldkő: who sees and sends its messages). A quick turnaround's
- * departure is its arrival agent's (rule 8).
+ * (who sees and sends its messages: docs/spec/uzenetek.md, "Jogosultságok"). A
+ * quick turnaround's departure is its arrival agent's (time rule 8).
  */
 export async function flightPartAgents(flightId: string): Promise<{ arrival: string[]; departure: string[] }> {
   const tasks = await prisma.task.findMany({ where: { flightId }, select: { id: true } });
@@ -449,7 +461,7 @@ export async function flightPartAgents(flightId: string): Promise<{ arrival: str
   };
 }
 
-/** The primary task of a flight (rule 30: flight-level display follows it). */
+/** The primary task of a flight (docs/spec/jaratok.md, "Feladattípusok": flight-level display follows it). */
 export async function primaryTaskView(flightId: string): Promise<TaskView | null> {
   const primary = await prisma.task.findFirst({ where: { flightId, isPrimary: true }, select: { id: true } });
   return primary ? getTaskView(primary.id) : null;

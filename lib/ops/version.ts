@@ -1,7 +1,7 @@
 import { messages } from "@/lib/messages";
 import { formatDateTime } from "@/lib/time";
 
-// The running version (CLAUDE.md, 13. mérföldkő, "Frissítés"): the commit and
+// The running version (docs/spec/uzemeltetes.md, "Frissítés"): the commit and
 // the build date, baked into the image when it is built. "unknown" outside a
 // production build.
 

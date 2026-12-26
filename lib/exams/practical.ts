@@ -1,7 +1,6 @@
-// The verdict of a practical exam (CLAUDE.md, 10. mérföldkő, "Gyakorlati
-// vizsga" and its follow-up): the examiner judges each criterion and gives the
-// verdict, but a failed knock-out criterion fails the exam, and the examiner
-// cannot turn that around.
+// The verdict of a practical exam (docs/spec/kepzes.md, "Gyakorlati vizsga"):
+// the examiner judges each criterion and gives the verdict, but a failed
+// knock-out criterion fails the exam, and the examiner cannot turn that around.
 
 export type Verdict = "PASS" | "FAIL";
 

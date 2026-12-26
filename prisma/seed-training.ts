@@ -4,7 +4,7 @@ import { resolveRecord } from "@/lib/training";
 import { SEED_PLACEHOLDER_TASK_TYPE, type SeedUsername } from "./seed-data";
 import { textPdf } from "./seed-pdf";
 
-// Training demo data (CLAUDE.md, 6. mérföldkő, 8. lépés). The qualifications,
+// Training demo data (docs/spec/kepzes.md). The qualifications,
 // trainings and requirements are placeholders: the real GOU and HDS
 // requirements come from the owner of the project. The records are relative to
 // the run day, so the demo agents show every status on any day: valid,

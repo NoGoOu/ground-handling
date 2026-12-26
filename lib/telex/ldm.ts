@@ -1,8 +1,9 @@
 import { splitSi } from "./si";
 import { warn, type TelexWarning } from "./warnings";
 
-// LDM, the load message (docs/messages.md, "LDM"). Header fields:
-// configuration and crew ("Y150.2/3", "C20M138.2/4"). Per destination:
+// LDM, the load message (docs/spec/uzenet-formatumok.md, "LDM (terhelési
+// üzenet)"). Header fields: configuration and crew ("Y150.2/3", "C20M138.2/4").
+// Per destination:
 // "-OSR.0/0/0/0.T1983.MD1305.1/50.2/0.3/351.4/277.PAX/0.PAD/0", or in the
 // Lufthansa variant the main deck without a prefix:
 // "-BUD.96/48/2/1.0.T3336.1/1511.…PAX/12/134". Then special items

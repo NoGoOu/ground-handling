@@ -1,4 +1,4 @@
-// SI is free text (CLAUDE.md, 8. mérföldkő: "Az SI-t nem dolgozzuk fel").
+// SI is free text (docs/spec/uzenetek.md, "Feldolgozás és ellenőrzés").
 // From the first SI line to the end of the message (for a CPM to CPM END)
 // every line is kept verbatim and shown as it is, without warnings; it may
 // carry a framed operating instruction or a DAA line.

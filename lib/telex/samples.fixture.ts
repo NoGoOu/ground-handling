@@ -1,4 +1,4 @@
-// The samples of docs/messages.md ("Minták"), verbatim with their trailing
+// The samples of docs/spec/uzenet-formatumok.md ("Minták"), verbatim with their trailing
 // spaces; samples.test.ts keeps them in step with the document. Names in the
 // PSM and PTM samples were replaced by the owner of the project.
 
@@ -38,7 +38,7 @@ export const SRM = "-TITLE SRM\n-ARCID RYR516\n-IFPLID AA87996388\n-ADEP LHBP\n-
 
 export const SAMPLES = { UCM_P7_OUT, LDM_P7, CPM_P7, MVT_P7, UCM_P7_IN, MVT_ET, LDM_EW, CPM_CZ, MVT_LH_AA, LDM_LH, PSM_LH, CPM_LH, MVT_TK_COR, PSM_TK, PTM_TK, SAM, SRM };
 
-/** The eight samples of the 7. mérföldkő. */
+/** The first eight samples. */
 export const FIRST_SAMPLES = [UCM_P7_OUT, LDM_P7, CPM_P7, MVT_P7, UCM_P7_IN, MVT_ET, LDM_EW, CPM_CZ];
 
 /** The sample pack of 27 September 2026, in the order of the document. */

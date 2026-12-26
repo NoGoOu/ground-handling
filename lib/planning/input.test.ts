@@ -4,7 +4,7 @@ import { sameWindows, windowsOfDay, type PlanningTask } from "@/lib/planning/inp
 import { computeTimeline, type FlightTimes, type MilestoneDef } from "@/lib/turnaround";
 
 // The input of the plan: the occupancy windows of the tasks, by the Budapest
-// day they start on (CLAUDE.md, 4. mérföldkő, "Folyamat" 2).
+// day they start on (docs/spec/tervezo.md, "Folyamat" 2).
 
 const milestones: MilestoneDef[] = DEMO_MILESTONES.map((m) => ({ ...m, id: m.code }));
 /** Budapest is UTC+2 in September. */

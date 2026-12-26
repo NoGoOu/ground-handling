@@ -1,11 +1,11 @@
-// Limits against guessing and flooding (CLAUDE.md, 13. mérföldkő,
-// "Biztonság"). Pure functions; the numbers are placeholders.
+// Limits against guessing and flooding (docs/spec/uzemeltetes.md, "Biztonság").
+// Pure functions; the numbers are placeholders.
 
 const MINUTE_MS = 60_000;
 
 /**
  * Sign-in: at most this many failures within the window, per user name and
- * per address (approved decision 1: an address gets more, as many agents sign
+ * per address (an address gets more, as many agents sign
  * in from the airport's one public address).
  */
 export const LOGIN_LIMITS = { windowMinutes: 15, perUsername: 5, perIp: 20 } as const;

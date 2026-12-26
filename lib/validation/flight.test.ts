@@ -46,7 +46,7 @@ describe("flight form validation", () => {
   });
 });
 
-describe("one-sided flights (rule 11)", () => {
+describe("one-sided flights (time rule 11)", () => {
   it("accepts an arrival-only flight", () => {
     const data = flightSchema.parse({ ...valid, ...noDeparture });
     expect(data.outboundFlightNumber).toBeNull();
@@ -72,7 +72,7 @@ describe("one-sided flights (rule 11)", () => {
   });
 });
 
-describe("what messages are matched by (7. mérföldkő)", () => {
+describe("what messages are matched by (docs/spec/uzenetek.md)", () => {
   it("normalises stations and registrations", () => {
     const data = flightSchema.parse({
       ...valid,

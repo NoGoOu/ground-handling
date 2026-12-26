@@ -76,7 +76,7 @@ describe("times", () => {
     expect(parseTime(45545.302083333336)).toBe(7 * 60 + 15);
   });
 
-  it("reads text times and cuts written seconds off (rule 10)", () => {
+  it("reads text times and cuts written seconds off (time rule 10)", () => {
     expect(parseTime("07:15")).toBe(435);
     expect(parseTime("7:15")).toBe(435);
     expect(parseTime("0715")).toBe(435);

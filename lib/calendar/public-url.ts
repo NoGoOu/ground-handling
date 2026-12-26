@@ -1,7 +1,7 @@
 // The subscription link is made from the server's public address, which the
-// operator gives in APP_PUBLIC_URL (CLAUDE.md, 12. mérföldkő, "Üzemeltetés").
-// Calendars fetch it from their own servers, so it has to be HTTPS; plain HTTP
-// is accepted on this machine only, for development.
+// operator gives in APP_PUBLIC_URL (docs/spec/beosztas.md, "Az ügynök saját
+// beosztása és a naptár"). Calendars fetch it from their own servers, so it has
+// to be HTTPS; plain HTTP is accepted on this machine only, for development.
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 

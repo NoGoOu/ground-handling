@@ -1,13 +1,13 @@
-// Whether a flight has operational data (CLAUDE.md, 3. mérföldkő,
-// "Összevonás újraimportáláskor"): records, estimates, actuals, cancellations,
+// Whether a flight has operational data (docs/spec/jaratrend-import.md,
+// "Érvényesség és felülírás"): records, estimates, actuals, cancellations,
 // assignments or log entries. Such a flight keeps its pairing, and a merge
 // never deletes it.
 //
-// The Ikarus import writes estimates and actuals itself (CLAUDE.md,
-// "Közbeiktatva: valós járatok az Ikarus-mentésből"). For its re-runs those do
+// The Ikarus import writes estimates and actuals itself
+// (docs/spec/jaratrend-import.md, "Ikarus-import"). For its re-runs those do
 // not count, so a pairing it made can still change: an estimate from Ikarus,
-// and an actual time on a part it knows by its AODB id. Anything from a
-// message leaves a log entry, so it still counts.
+// and an actual time on a part it knows by its AODB id. Anything from a message
+// leaves a log entry, so it still counts.
 
 export interface OperationalFacts {
   /** Entries in the flight's log. */

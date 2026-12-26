@@ -2,7 +2,7 @@ import { DEMO_MILESTONES, DEMO_TEMPLATE_PARAMS } from "@/lib/demo-template";
 import { localToUtc, parseLocalDate } from "@/lib/time";
 import type { MilestoneDef } from "@/lib/turnaround";
 
-// Demo data for one day (CLAUDE.md, MVP point 3). Pure, so it can be tested without a database.
+// Demo data for one day. Pure, so it can be tested without a database.
 
 export const DEMO_PASSWORD = "demo1234";
 
@@ -10,12 +10,12 @@ export const SEED_USERS = [
   { username: "admin", name: "Admin Adél", roles: ["Admin"], agent: false },
   { username: "vezeto", name: "Vezető Viktor", roles: ["Műszakvezető"], agent: false },
   { username: "tervezo", name: "Tervező Tamás", roles: ["Tervező"], agent: false },
-  // Kiss Péter also mentors trainees (10. mérföldkő).
+  // Kiss Péter also mentors trainees (docs/spec/kepzes.md, "On the job gyakorlás (OJT)").
   { username: "ugynok1", name: "Kiss Péter", roles: ["Ügynök", "Mentor"], agent: true },
   { username: "ugynok2", name: "Nagy Eszter", roles: ["Ügynök"], agent: true },
   { username: "koordinator", name: "Oktató Olga", roles: ["Oktatási koordinátor"], agent: false },
   { username: "vizsgaztato", name: "Vizsga Vera", roles: ["Vizsgáztató"], agent: false },
-  // The technical staff: ground equipment and faults (11. mérföldkő).
+  // The technical staff: ground equipment and faults (docs/spec/eszkozok.md).
   { username: "muszaki", name: "Műszaki Márton", roles: ["Műszaki"], agent: false },
 ] as const;
 
@@ -31,9 +31,10 @@ export const SEED_IMPORT_AIRLINE = { name: "Ryanair", iataCode: "FR" };
 export const SEED_MILESTONES = DEMO_MILESTONES;
 
 /**
- * A second task type of the demo airline (5. mérföldkő), so that several tasks
- * per flight can be tried. A placeholder, departure part only: the real GOU and
- * HDS templates come from the owner of the project.
+ * A second task type of the demo airline (docs/spec/jaratok.md,
+ * "Feladattípusok"), so that several tasks per flight can be tried. A
+ * placeholder, departure part only: the real GOU and HDS templates come from
+ * the owner of the project.
  */
 export const SEED_PLACEHOLDER_TASK_TYPE = { name: "Helyőrző", code: "HLY" };
 export const SEED_PLACEHOLDER_TEMPLATE = {
@@ -48,9 +49,9 @@ export const SEED_PLACEHOLDER_MILESTONES: Omit<MilestoneDef, "id">[] = [
 ];
 
 export interface SeedFlight {
-  /** Null on a departure-only flight (rule 11). */
+  /** Null on a departure-only flight (time rule 11). */
   inboundFlightNumber: string | null;
-  /** Null on an arrival-only flight (rule 11). */
+  /** Null on an arrival-only flight (time rule 11). */
   outboundFlightNumber: string | null;
   stand: string;
   sta: Date | null;
@@ -66,7 +67,11 @@ export interface SeedFlight {
   records: { code: string; time: Date; by: SeedUsername }[];
   /** Source note of the ETA/ETD, recorded with "Késés rögzítése" by the shift lead. */
   estimateNote?: string;
-  /** Where the arrival comes from and where the departure goes (8. mérföldkő: slot messages match by it). */
+  /**
+   * Where the arrival comes from and where the departure goes
+   * (docs/spec/uzenetek.md, "Slotüzenetek (SAM, SRM)": slot messages match by
+   * it).
+   */
   origin: string | null;
   destination: string | null;
 }
@@ -174,7 +179,7 @@ export function buildSeedFlights(localDate: string): SeedFlight[] {
       records: [],
     },
     {
-      // Departure-only: the aircraft stayed here overnight (rule 11).
+      // Departure-only: the aircraft stayed here overnight (time rule 11).
       inboundFlightNumber: null,
       outboundFlightNumber: "ZZ1612",
       origin: null,
@@ -192,7 +197,7 @@ export function buildSeedFlights(localDate: string): SeedFlight[] {
       records: [],
     },
     {
-      // Arrival-only: the aircraft stays here (rule 11).
+      // Arrival-only: the aircraft stays here (time rule 11).
       inboundFlightNumber: "ZZ1511",
       outboundFlightNumber: null,
       origin: "STN",

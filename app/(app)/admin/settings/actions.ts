@@ -47,7 +47,10 @@ export async function updateSettings(
 
 export type ExpirySettingsFormState = FormState<ExpirySettingsFormInput>;
 
-/** How many days before the end a qualification is "hamarosan lejár" (6. mérföldkő). */
+/**
+ * How many days before the end a qualification is "hamarosan lejár"
+ * (docs/spec/kepzes.md, "Jogosítás, képzés, képzési rekord").
+ */
 export async function updateExpirySettings(
   _previous: ExpirySettingsFormState,
   formData: FormData,
@@ -70,7 +73,7 @@ export async function updateExpirySettings(
 
 export type EquipmentExpirySettingsFormState = FormState<EquipmentExpirySettingsFormInput>;
 
-/** How many days before a deadline of ground equipment it is "hamarosan lejár" (11. mérföldkő). */
+/** How many days before a deadline of ground equipment it is "hamarosan lejár" (docs/spec/eszkozok.md, "Eszközök"). */
 export async function updateEquipmentExpirySettings(
   _previous: EquipmentExpirySettingsFormState,
   formData: FormData,
@@ -93,7 +96,10 @@ export async function updateEquipmentExpirySettings(
 
 export type CalendarSettingsFormState = FormState<CalendarSettingsFormInput>;
 
-/** The refresh suggested to the calendars subscribed to a roster (12. mérföldkő). */
+/**
+ * The refresh suggested to the calendars subscribed to a roster
+ * (docs/spec/beosztas.md, "Az ügynök saját beosztása és a naptár").
+ */
 export async function updateCalendarSettings(
   _previous: CalendarSettingsFormState,
   formData: FormData,

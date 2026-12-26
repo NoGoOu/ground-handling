@@ -14,9 +14,10 @@ import { addDays, formatDateTime, formatDayShort, startOfWeek, toLocalDate } fro
 import { createFeedAction, revokeFeedAction } from "./actions";
 import { CalendarPanel } from "./calendar-panel";
 
-// "Beosztásom" (CLAUDE.md, 12. mérföldkő): the agent's own week on the phone.
-// The actual layer leads; where it differs from the published one, both show,
-// with the time of the change. The draft never shows.
+// "Beosztásom" (docs/spec/beosztas.md, "Az ügynök saját beosztása és a
+// naptár"): the agent's own week on the phone. The actual layer leads; where it
+// differs from the published one, both show, with the time of the change. The
+// draft never shows.
 
 const r = messages.myRoster;
 const c = messages.calendar;

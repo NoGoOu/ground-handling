@@ -1,5 +1,6 @@
-// Times in messages are UTC, "ddhhmm" or "hhmm" (docs/messages.md). The day,
-// when given, is the day of the month; the matching resolves it to a date.
+// Times in messages are UTC, "ddhhmm" or "hhmm"
+// (docs/spec/uzenet-formatumok.md). The day, when given, is the day of the
+// month; the matching resolves it to a date.
 
 export interface DayTime {
   /** Day of the month; null when only "hhmm" was given. */
@@ -53,7 +54,8 @@ function datesWithDay(day: number, reference: Date): number[] {
 
 /**
  * A header's day of the month as a date "YYYY-MM-DD": the date with that day
- * nearest to when the message came in (docs/messages.md, "Üzemnap").
+ * nearest to when the message came in (docs/spec/uzenet-formatumok.md,
+ * "Párosítás és a járat része").
  */
 export function resolveOperatingDay(day: number, receivedAt: Date): string {
   const receivedDay = Date.UTC(receivedAt.getUTCFullYear(), receivedAt.getUTCMonth(), receivedAt.getUTCDate());

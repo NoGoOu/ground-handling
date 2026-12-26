@@ -1,12 +1,13 @@
 import type { Part, TurnaroundType } from "@/lib/turnaround";
 import type { WindowPart } from "./input";
 
-// "Kiosztás átvétele" (CLAUDE.md, 4. mérföldkő): the plan's agents go onto the
-// tasks, but only onto parts nobody works yet; the assigned ones are skipped
-// and listed. A quick turnaround is one piece of work, both parts go to the
-// same agent (rule 8). The task's current shape counts, so a stale plan still
-// lands right: a window of a turnaround that has since turned quick or long
-// sets the parts the task has now. Pure; the action loads and writes.
+// "Kiosztás átvétele" (docs/spec/tervezo.md, "Kiosztás átvétele"): the plan's
+// agents go onto the tasks, but only onto parts nobody works yet; the assigned
+// ones are skipped and listed. A quick turnaround is one piece of work, both
+// parts go to the same agent (time rule 8). The task's current shape counts, so
+// a stale plan still lands right: a window of a turnaround that has since
+// turned quick or long sets the parts the task has now. Pure; the action loads
+// and writes.
 
 export interface TakeoverItem {
   taskId: string;

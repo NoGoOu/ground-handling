@@ -4,10 +4,10 @@ import { compareWindows, sameWindows, windowId, type PlanWindow, type WindowPart
 import { breakOf, shiftOf, violations, type Violation } from "./position";
 import type { PlanningSettings } from "./settings";
 
-// What the planner view shows of one plan day (CLAUDE.md, 4. mérföldkő,
-// "Folyamat" 4): a lane per position with its shift, break and broken rules,
-// the boxes of its windows as calculated, the indicators, and whether the day
-// is stale. Pure; the data layer passes in the stored day.
+// What the planner view shows of one plan day (docs/spec/tervezo.md, "Folyamat"
+// 4): a lane per position with its shift, break and broken rules, the boxes of
+// its windows as calculated, the indicators, and whether the day is stale.
+// Pure; the data layer passes in the stored day.
 
 export interface StoredPosition {
   id: string;
@@ -20,7 +20,7 @@ export interface StoredItem {
   id: string;
   positionId: string;
   taskId: string;
-  /** The task's flight, for the rule on two task types of a flight (5. mérföldkő). */
+  /** The task's flight, for the rule on two task types of a flight (docs/spec/jaratok.md, "Feladattípusok"). */
   flightId?: string;
   part: WindowPart;
   start: Date;
@@ -32,7 +32,7 @@ export interface StoredItem {
 export interface TaskLabel {
   flightLabel: string;
   stand: string;
-  /** The task type code (5. mérföldkő). */
+  /** The task type code (docs/spec/jaratok.md, "Feladattípusok"). */
   taskTypeCode?: string;
 }
 

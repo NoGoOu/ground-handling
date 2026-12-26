@@ -9,7 +9,7 @@ import { requireCapability } from "@/lib/session";
 import { addFieldAction, moveFieldAction, saveFieldAction, saveTypeAction } from "../actions";
 import { FieldForm, TypeForm } from "../forms";
 
-// One equipment type and its fields (CLAUDE.md, 11. mérföldkő, "Műszaki adatok").
+// One equipment type and its fields (docs/spec/eszkozok.md, "Eszközök").
 
 const t = messages.equipmentTypes;
 

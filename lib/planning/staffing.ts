@@ -1,11 +1,12 @@
 import { shortfalls, usableOn, type QualificationRecord, type Shortfall } from "@/lib/qualifications";
 
-// Whether a plan day's positions can be staffed (CLAUDE.md, 6. mérföldkő,
-// "Tervező"): every position needs its own agent who holds all the
-// qualifications the position needs on that day. That is a bipartite matching
-// between positions and agents; counting the people per qualification is not
-// enough (3 with PRM and 3 with DG, only one with both: at most one position
-// may need both). Pure and deterministic: positions and agents in the given order.
+// Whether a plan day's positions can be staffed (docs/spec/tervezo.md,
+// "Jogosítások a tervezőben"): every position needs its own agent who holds all
+// the qualifications the position needs on that day. That is a bipartite
+// matching between positions and agents; counting the people per qualification
+// is not enough (3 with PRM and 3 with DG, only one with both: at most one
+// position may need both). Pure and deterministic: positions and agents in the
+// given order.
 
 /** The agents of the day: the ids of each one's usable qualifications. */
 export interface Staffing {
@@ -79,8 +80,9 @@ export interface DayStaffing extends Shortage {
 
 /**
  * The staffing report of a plan day: which positions stay empty and who fits
- * each one. Validity is checked on the plan day, never on today (CLAUDE.md,
- * rule 39). A position without windows (null) needs nobody.
+ * each one. Validity is checked on the plan day, never on today
+ * (docs/spec/tervezo.md, "Jogosítások a tervezőben"). A position without
+ * windows (null) needs nobody.
  */
 export function dayStaffing(
   needs: readonly (readonly string[] | null)[],

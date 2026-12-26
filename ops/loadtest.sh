@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Terhelési próba az éles összeállításon, élesítés előtt (CLAUDE.md, 13.
-# mérföldkő, utómunka, "Terhelési próba"):
+# Terhelési próba az éles összeállításon, élesítés előtt
+# (docs/spec/uzemeltetes.md, "Terhelési próba"):
 #   ops/loadtest.sh [ügynökök száma, alapból 200] [a terhelő további kapcsolói]
 #   pl. ops/loadtest.sh 1000 --stages 50,100,200,400,800
 # Létrehozza a próbaadatokat (ügynökök, műszakvezetők, mai járatok, beosztás),

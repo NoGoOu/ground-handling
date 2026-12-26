@@ -8,8 +8,8 @@ import { isPublished } from "@/lib/roster";
 import { BUD_STATION_ID } from "@/lib/stations";
 import { localDayRange, localToUtc, parseLocalDate, toLocalDate } from "@/lib/time";
 
-// The test data of the load test (CLAUDE.md, 13. mérföldkő, utómunka,
-// "Terhelési próba"), on the production setup, before going live:
+// The test data of the load test (docs/spec/uzemeltetes.md, "Terhelési próba"),
+// on the production setup, before going live:
 //   npx tsx scripts/loadtest-data.ts create [--agents 200] [--leads 10] [--force]
 //   npx tsx scripts/loadtest-data.ts remove
 // "create" makes agents (lt-agent-0001 …) and shift leads (lt-lead-01 …) with

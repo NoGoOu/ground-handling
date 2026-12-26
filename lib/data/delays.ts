@@ -2,9 +2,9 @@ import { prisma } from "@/lib/db";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 
-// Delay codes and the delay records of a flight's departure part (CLAUDE.md,
-// 7. mérföldkő, "Késéskód"). The records of the newest departure MVT come
-// from the message (lib/data/messages.ts); these are the ones by hand.
+// Delay codes and the delay records of a flight's departure part
+// (docs/spec/uzenetek.md, "Késéskód"). The records of the newest departure MVT
+// come from the message (lib/data/messages.ts); these are the ones by hand.
 
 export async function listDelayCodes(onlyActive = false) {
   return prisma.delayCode.findMany({ where: onlyActive ? { active: true } : {}, orderBy: { code: "asc" } });
@@ -20,7 +20,10 @@ export async function listDelayRecords(flightId: string) {
 
 export type DelayRecordRow = Awaited<ReturnType<typeof listDelayRecords>>[number];
 
-/** Adds a record by hand and logs it; false when the departure part is missing or cancelled (rule 17). */
+/**
+ * Adds a record by hand and logs it; false when the departure part is missing
+ * or cancelled (docs/spec/jaratok.md, "Késés és törlés").
+ */
 export async function addDelayRecord(flightId: string, code: string, minutes: number, userId: string): Promise<boolean> {
   const flight = await prisma.flight.findUnique({ where: { id: flightId }, select: { std: true, departureCancelled: true } });
   if (!flight?.std || flight.departureCancelled) return false;

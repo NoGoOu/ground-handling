@@ -2,7 +2,7 @@ import type { DelayCodeReference as Reference } from "@/lib/data/delay-documents
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 
-// "Késéskódok" on a flight (CLAUDE.md, 8. mérföldkő, utómunka): the airline's
+// "Késéskódok" on a flight (docs/spec/uzenetek.md, "Késéskód"): the airline's
 // own document opens in a new tab; without one the common table opens in
 // place, so that a half-filled form is not lost.
 

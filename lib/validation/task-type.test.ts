@@ -44,7 +44,7 @@ describe("an airline's task types", () => {
   });
 });
 
-describe("the requirements of an airline's task types (6. mérföldkő)", () => {
+describe("the requirements of an airline's task types (docs/spec/kepzes.md)", () => {
   it("are read per task type and part", () => {
     const form = new FormData();
     form.append("req:gou:ARRIVAL_PART", "prm");

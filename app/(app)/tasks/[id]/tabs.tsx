@@ -3,7 +3,10 @@ import { messages } from "@/lib/messages";
 
 const t = messages.flightMessages;
 
-/** The task view's tabs: its milestones, and the messages of its flight (7. mérföldkő). */
+/**
+ * The task view's tabs: its milestones, and the messages of its flight
+ * (docs/spec/uzenetek.md, "„Üzenetek” fül és infografika").
+ */
 export function TaskTabs({ taskId, active }: { taskId: string; active: "task" | "messages" }) {
   const tabs = [
     { key: "task", href: `/tasks/${taskId}`, label: t.tabTask },

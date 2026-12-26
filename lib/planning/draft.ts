@@ -4,11 +4,12 @@ import type { PlanWindow } from "./input";
 import { shiftOf } from "./position";
 import type { PlanningSettings } from "./settings";
 
-// "Mentés a tervezetbe" (CLAUDE.md, 4. mérföldkő, "Nevek és tervezet"): a draft
+// "Mentés a tervezetbe" (docs/spec/tervezo.md, "Nevek és tervezet"): a draft
 // shift for every named position, one operative segment from the start of its
 // first window to the end of its shift. Published days are locked and skipped.
 // Nothing is saved while any shift would overlap another draft shift of the
-// same agent (2. mérföldkő). Pure; the data layer loads and writes.
+// same agent (docs/spec/beosztas.md, "Műszak és műszakrészek"). Pure; the data
+// layer loads and writes.
 
 export interface DraftPosition {
   dayId: string;

@@ -5,8 +5,9 @@ import { dayRosterLayer, rosterSegments, type RosterSource, type StaffShift } fr
 import { isShort, summaryOf } from "@/lib/staffing/summary";
 import { formatTime } from "@/lib/time";
 
-// The draft in the staffing demand (CLAUDE.md, 9. mérföldkő, utómunka): on a
-// day not yet published the draft gives the roster, for whoever may see it.
+// The draft in the staffing demand (docs/spec/letszamigeny.md, "Tervezet a nem
+// publikált napokon"): on a day not yet published the draft gives the roster,
+// for whoever may see it.
 
 /** Budapest is UTC+2 in September; hours past 24 run into the next day. */
 const local = (hhmm: string, day: string) => {

@@ -11,9 +11,9 @@ import { addSheetQuestionAction, moveSheetQuestionAction, removeSheetQuestionAct
 import { RowButton } from "@/components/row-button";
 import { AddSheetQuestionForm, SheetForm } from "../../forms";
 
-// One exam sheet: its settings and its questions in order (CLAUDE.md,
-// 10. mérföldkő). An attempt takes a copy when it is opened, so changes here
-// only reach the attempts opened later.
+// One exam sheet: its settings and its questions in order (docs/spec/kepzes.md,
+// "Elméleti e-vizsga"). An attempt takes a copy when it is opened, so changes
+// here only reach the attempts opened later.
 
 const e = messages.exams;
 const s = e.sheets;

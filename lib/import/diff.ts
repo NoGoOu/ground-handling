@@ -3,15 +3,16 @@ import type { Part } from "@/lib/turnaround";
 import type { Leg } from "./mapping";
 import type { ImportedTurnaround, ImportPlan } from "./pairing";
 
-// Dry run of an import (3. mérföldkő, 6. lépés): the planned turnarounds
-// against the flights in the database. Pure; the save (7. lépés) writes
+// Dry run of an import (docs/spec/jaratrend-import.md, "Folyamat"): the planned
+// turnarounds against the flights in the database. Pure; the save writes
 // exactly what this decides. A leg is identified by airline + flight number +
 // operating date + station; a flight typed in by hand, which has no operating
 // date, by its flight number and the Budapest day of its STA or STD.
 //
-// Merging (CLAUDE.md, 3. mérföldkő): when the file pairs two earlier one-sided
-// flights into a turnaround, one of them takes both legs and the other is
-// deleted, but only a flight the import created and nobody has worked on.
+// Merging (docs/spec/jaratrend-import.md, "Érvényesség és felülírás"): when the
+// file pairs two earlier one-sided flights into a turnaround, one of them takes
+// both legs and the other is deleted, but only a flight the import created and
+// nobody has worked on.
 
 export interface ExistingFlight {
   id: string;
@@ -47,9 +48,9 @@ export interface AirlineInfo {
   id: string;
   code: string;
   /**
-   * The template of the primary task type (5. mérföldkő); null when the
-   * airline has no active task type and so takes no flight. The save makes a
-   * task for every active task type.
+   * The template of the primary task type (docs/spec/jaratok.md,
+   * "Feladattípusok"); null when the airline has no active task type and so
+   * takes no flight. The save makes a task for every active task type.
    */
   defaultTemplateId: string | null;
 }
@@ -158,7 +159,8 @@ export function scheduleChanges(flight: ExistingFlight, turnaround: ImportedTurn
     destination: departure?.destination ?? null,
     aircraftType: departure?.aircraftType ?? arrival?.aircraftType ?? null,
     aircraftConfig: departure?.aircraftConfig ?? arrival?.aircraftConfig ?? null,
-    // Written only when the file gives one; a message may have filled it (7. mérföldkő).
+    // Written only when the file gives one; a message may have filled it
+    // (docs/spec/uzenetek.md, "Párosítás a járattal").
     arrivalRegistration: arrival?.registration ?? flight.arrivalRegistration,
     departureRegistration: departure?.registration ?? flight.departureRegistration,
   };

@@ -1,7 +1,8 @@
-// A minimal iCalendar writer (RFC 5545) for the roster calendar (CLAUDE.md,
-// 12. mérföldkő, "Naptár"). Pure functions: the text is the same for the same
-// input, so it can be tested on its own. Written for wide compatibility,
-// Outlook included: times in UTC, CRLF line ends, lines folded at 75 octets.
+// A minimal iCalendar writer (RFC 5545) for the roster calendar
+// (docs/spec/beosztas.md, "Az ügynök saját beosztása és a naptár"). Pure
+// functions: the text is the same for the same input, so it can be tested on
+// its own. Written for wide compatibility, Outlook included: times in UTC, CRLF
+// line ends, lines folded at 75 octets.
 
 export interface CalendarEvent {
   /** Stable across changes, so a calendar updates the event instead of adding another. */

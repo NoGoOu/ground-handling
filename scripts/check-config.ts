@@ -1,9 +1,9 @@
 import { messages } from "@/lib/messages";
 import { productionConfigProblems } from "@/lib/ops/config";
 
-// Run before the migrations when the app starts in production mode (CLAUDE.md,
-// 13. mérföldkő): it stops the start while a setting is missing or wrong, and
-// names the settings, never their values.
+// Run before the migrations when the app starts in production mode
+// (docs/spec/uzemeltetes.md, "Telepítés"): it stops the start while a setting
+// is missing or wrong, and names the settings, never their values.
 
 const problems = productionConfigProblems(process.env);
 if (problems.length > 0) {

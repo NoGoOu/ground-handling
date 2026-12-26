@@ -1,4 +1,4 @@
-// Sending a message (CLAUDE.md, 7. mérföldkő, "Küldés"): per recipient,
+// Sending a message (docs/spec/uzenetek.md, "MVT előállítása és küldése"): per recipient,
 // whether a real channel is set up. The safe default: without one nothing
 // leaves the system, the delivery is only logged. Pure.
 

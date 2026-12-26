@@ -26,7 +26,7 @@ import {
   type SenderFormInput,
 } from "@/lib/validation/messaging";
 
-// Messaging settings (CLAUDE.md, 7. mérföldkő): the keys of the receiving API,
+// Messaging settings (docs/spec/uzenetek.md): the keys of the receiving API,
 // the delay code table, the address book, the sender, the airports and the
 // slot tolerance.
 
@@ -152,7 +152,7 @@ export async function saveSender(_previous: SenderFormState, formData: FormData)
 
 export type AirportFormState = FormState<AirportFormInput>;
 
-/** Creates or updates an airport; airports are never deleted (8. mérföldkő). */
+/** Creates or updates an airport; airports are never deleted (docs/spec/uzenetek.md, "Slotüzenetek (SAM, SRM)"). */
 async function saveAirport(id: string | null, formData: FormData): Promise<AirportFormState> {
   const user = await getCurrentUser();
   if (!user || !canManageMessaging(user)) return { message: messages.errors.forbidden };
@@ -193,7 +193,7 @@ export async function saveSlotTolerance(_previous: SlotToleranceFormState, formD
   return { notice: messages.slotTolerance.saved };
 }
 
-// The airlines' delay code documents (8. mérföldkő, utómunka): one PDF per
+// The airlines' delay code documents (docs/spec/uzenetek.md, "Késéskód"): one PDF per
 // airline; a new upload replaces the old one.
 
 export async function uploadDelayDocument(airlineId: string, _previous: ActionResult | null, formData: FormData): Promise<ActionResult> {

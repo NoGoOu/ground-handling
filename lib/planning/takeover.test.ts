@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { takeOver, type TakeoverTask } from "@/lib/planning/takeover";
 
-// "Kiosztás átvétele" (CLAUDE.md, 4. mérföldkő): only unassigned parts are filled.
+// "Kiosztás átvétele" (docs/spec/tervezo.md, "Kiosztás átvétele"): only
+// unassigned parts are filled.
 
 const task = (id: string, overrides: Partial<TakeoverTask> = {}): TakeoverTask => ({
   id,

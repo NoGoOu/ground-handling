@@ -3,7 +3,7 @@ import { swapWithNeighbour } from "@/lib/data/order";
 import { prisma } from "@/lib/db";
 import { buildSnapshot, maxPointsOf, sheetProblems, type SheetProblem } from "@/lib/exams/snapshot";
 
-// The exams' data (CLAUDE.md, 10. mérföldkő): the question bank, the exam
+// The exams' data (docs/spec/kepzes.md, "Elméleti e-vizsga"): the question bank, the exam
 // sheets, and per training its parts, OJT requirement and practical criteria.
 // Questions and criteria are never deleted, only made inactive: attempts and
 // practical exams keep their own copies.

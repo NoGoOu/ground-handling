@@ -26,9 +26,9 @@ import {
 } from "@/lib/validation/exams";
 import { fieldErrors, formValues, type FormState } from "@/lib/validation/form";
 
-// Editing the exams (CLAUDE.md, 10. mérföldkő): the question bank, the exam
-// sheets, the parts of a training with its OJT requirement, and the criteria
-// of the practical exam. All need "Vizsgák szerkesztése".
+// Editing the exams (docs/spec/kepzes.md, "Elméleti e-vizsga"): the question
+// bank, the exam sheets, the parts of a training with its OJT requirement, and
+// the criteria of the practical exam. All need "Vizsgák szerkesztése".
 
 const e = messages.exams;
 

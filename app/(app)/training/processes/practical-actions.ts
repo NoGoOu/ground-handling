@@ -13,7 +13,7 @@ import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 import { addDays, toLocalDate } from "@/lib/time";
 
-// The practical exam (CLAUDE.md, 10. mérföldkő, "Gyakorlati vizsga"): the
+// The practical exam (docs/spec/kepzes.md, "Gyakorlati vizsga"): the
 // examiner judges a task part the examinee worked, per criterion. It warns,
 // but allows, when the OJT requirement is not met yet.
 
@@ -53,7 +53,7 @@ export async function recordPracticalExamAction(processId: string, _previous: Ac
     for (const criterion of await activeCriteria(process.trainingId)) {
       const verdict = formData.get(`criterion_${criterion.id}`);
       if (!isVerdict(verdict)) throw new ActionError(x.errors.criterion);
-      // The knock-out mark of now is kept with the exam (10. mérföldkő, utómunka).
+      // The knock-out mark of now is kept with the exam (docs/spec/kepzes.md, "Gyakorlati vizsga").
       results.push({
         criterionId: criterion.id,
         text: criterion.text,

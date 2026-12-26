@@ -5,9 +5,9 @@ import { DEMO_MILESTONES, DEMO_TEMPLATE_PARAMS } from "@/lib/demo-template";
 import { IKARUS_PROFILE, type LiveState } from "@/lib/ikarus/convert";
 import { BUILT_IN_ADMIN_ROLE } from "@/lib/permissions";
 
-// The database side of the Ikarus import (CLAUDE.md, "Közbeiktatva: valós
-// járatok az Ikarus-mentésből"), for scripts/ikarus-import.ts. Only on a
-// development or demo instance: the script refuses in production.
+// The database side of the Ikarus import (docs/spec/jaratrend-import.md,
+// "Ikarus-import"), for scripts/ikarus-import.ts. Only on a development or demo
+// instance: the script refuses in production.
 
 /** Its flights are the ones with an AODB id. */
 export const IKARUS_FLIGHTS: Prisma.FlightWhereInput = {

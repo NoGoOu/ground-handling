@@ -4,8 +4,8 @@ import { parseLocalDateTime } from "@/lib/time";
 
 const e = messages.shiftForm.errors;
 
-// A shift is made of segments; the segment carries the times (CLAUDE.md,
-// "Műszak és műszakrészek").
+// A shift is made of segments; the segment carries the times
+// (docs/spec/beosztas.md, "Műszak és műszakrészek").
 
 export const SEGMENT_FIELDS = [
   "segmentTypeId",
@@ -68,7 +68,7 @@ export interface Interval {
   end: Date;
 }
 
-/** Half-open intervals: touching segments do not overlap (CLAUDE.md). */
+/** Half-open intervals: touching segments do not overlap (docs/spec/beosztas.md, "Műszak és műszakrészek"). */
 export function intervalsOverlap(a: Interval, b: Interval): boolean {
   return a.start.getTime() < b.end.getTime() && b.start.getTime() < a.end.getTime();
 }

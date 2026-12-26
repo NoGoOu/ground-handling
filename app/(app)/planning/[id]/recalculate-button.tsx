@@ -5,7 +5,7 @@ import { ActionFeedback } from "@/components/action-feedback";
 import type { ActionResult } from "@/lib/action";
 import { messages } from "@/lib/messages";
 
-/** Recalculating overwrites manual moves and names, so it asks first (CLAUDE.md, "A terv"). */
+/** Recalculating overwrites manual moves and names, so it asks first (docs/spec/tervezo.md, "A terv"). */
 export function RecalculateButton({
   action,
   label,

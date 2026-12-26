@@ -8,8 +8,9 @@ import { messages } from "@/lib/messages";
 import { canAssignTask } from "@/lib/permissions";
 import type { Part } from "@/lib/turnaround";
 
-// On the job training on a task (CLAUDE.md, 10. mérföldkő): whoever may assign
-// the task adds or removes a trainee; the mentor evaluates the practice.
+// On the job training on a task (docs/spec/kepzes.md, "On the job gyakorlás
+// (OJT)"): whoever may assign the task adds or removes a trainee; the mentor
+// evaluates the practice.
 
 const o = messages.ojt;
 

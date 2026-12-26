@@ -5,9 +5,9 @@ import { isShort } from "@/lib/staffing/summary";
 import { balanceText } from "@/lib/staffing/texts";
 import { formatTime } from "@/lib/time";
 
-// The table under the chart of the daily staffing view (CLAUDE.md, 9.
-// mérföldkő, "Nézet"): per band the time, the demand per task type and in
-// total, the roster, and the shortage or the surplus.
+// The table under the chart of the daily staffing view
+// (docs/spec/letszamigeny.md, "Nézet"): per band the time, the demand per task
+// type and in total, the roster, and the shortage or the surplus.
 
 const t = messages.staffing;
 

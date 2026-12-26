@@ -19,7 +19,7 @@ import {
 } from "./seed-exams";
 import { SEED_COURSES, SEED_QUALIFICATIONS } from "./seed-training";
 
-// Writes the exam demo data (CLAUDE.md, 10. mérföldkő, 9. lépés) through the
+// Writes the exam demo data (docs/spec/kepzes.md) through the
 // same data functions the pages use, after the rest of the seed: the parts of
 // the trainings, the question bank, the sheets, the criteria, the examiner's
 // qualifications, a half-way process and one ready for release.

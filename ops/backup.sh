@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Kézi mentés (CLAUDE.md, 13. mérföldkő), pl. frissítés előtt:
+# Kézi mentés (docs/spec/uzemeltetes.md, "Mentés és visszaállítás"), pl. frissítés előtt:
 #   ops/backup.sh
 # Ugyanaz, mint a napi mentés: az adatbázis egy időbélyeges csomagba, a
 # feltöltött fájlok növekményesen a közös tárba (./backups, ./backups/files).

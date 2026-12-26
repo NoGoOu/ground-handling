@@ -5,7 +5,7 @@ import { optionalTime } from "@/lib/validation/flight";
 const e = messages.delay.errors;
 
 // "Késés rögzítése": a new estimated arrival and/or departure with a note on
-// its source (CLAUDE.md, "Késés és törlés").
+// its source (docs/spec/jaratok.md, "Késés és törlés").
 
 export const DELAY_FIELDS = ["eta", "etd", "note"] as const;
 export type DelayFormInput = Record<(typeof DELAY_FIELDS)[number], string>;

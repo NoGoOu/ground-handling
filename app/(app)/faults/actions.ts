@@ -11,7 +11,7 @@ import { getCurrentUser } from "@/lib/session";
 import { FAULT_FIELDS, faultSchema, photosOf, type FaultFormInput } from "@/lib/validation/faults";
 import { fieldErrors, formValues, type FormState } from "@/lib/validation/form";
 
-// Reporting a fault (CLAUDE.md, 11. mérföldkő): anyone with "Hiba jelentése".
+// Reporting a fault (docs/spec/eszkozok.md, "Hibajegy"): anyone with "Hiba jelentése".
 
 const f = messages.faults.errors;
 
@@ -34,7 +34,7 @@ export async function reportFaultAction(_previous: FaultFormState, formData: For
   redirect(`/faults/${reported.id}?sent=1`);
 }
 
-// Handling a fault (CLAUDE.md, 11. mérföldkő): with "Hibajegyek kezelése".
+// Handling a fault (docs/spec/eszkozok.md, "Hibajegy"): with "Hibajegyek kezelése".
 
 export async function takeFaultAction(id: string): Promise<ActionResult> {
   return runAction(async () => {

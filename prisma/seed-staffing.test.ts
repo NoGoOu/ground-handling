@@ -15,7 +15,7 @@ import {
 } from "./seed-data";
 import { SEED_SEGMENT_TYPES, SEED_SHIFTS, segmentTimes } from "./seed-roster";
 
-// The staffing demand of the demo day (CLAUDE.md, 9. mérföldkő, 7. lépés):
+// The staffing demand of the demo day (docs/spec/letszamigeny.md, "Számítás"):
 // the seed must show at least one short band, so that the view can be tried.
 
 const DAY = "2026-09-22";
@@ -32,7 +32,8 @@ function seedTasks(): DemandTask[] {
       milestones: withIds(SEED_PLACEHOLDER_MILESTONES),
       recorded: new Map(),
       templateParts: { arrival: SEED_PLACEHOLDER_TEMPLATE.arrivalPart, departure: SEED_PLACEHOLDER_TEMPLATE.departurePart },
-      // The primary task's ATA/ATD records are the flight's (5. mérföldkő).
+      // The primary task's ATA/ATD records are the flight's
+      // (docs/spec/jaratok.md, "Feladattípusok").
       primaryRecords: { ata: recorded.get("ATA") ?? null, atd: recorded.get("ATD") ?? null },
     });
     return [

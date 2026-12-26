@@ -1,14 +1,13 @@
 import { addMinutes, MAX_TEMPLATE_MINUTES, type Timeline, type TimeWindow } from "@/lib/turnaround";
 
-// Which Budapest day a turnaround shows on (CLAUDE.md, "További eldöntött
-// szabályok" 1, modified 2026-09-24). Pure functions: the caller passes the UTC
-// bounds of the day. The same rule serves the daily list, the agent view and the
-// band view.
+// Which Budapest day a turnaround shows on (docs/spec/jaratok.md, "Nézetek").
+// Pure functions: the caller passes the UTC bounds of the day. The same rule
+// serves the daily list, the agent view and the band view.
 
 export interface DayAnchors {
-  /** Rule 1: effective ATA, else ETA, else STA. None on a departure-only flight. */
+  /** Time rule 1: effective ATA, else ETA, else STA. None on a departure-only flight. */
   arrival: Date | null;
-  /** The effective ATD, else the departure anchor (rule 2). None on an arrival-only flight. */
+  /** The effective ATD, else the departure anchor (time rule 2). None on an arrival-only flight. */
   departure: Date | null;
   /** The list order: the arrival anchor, or the departure anchor when there is no arrival. */
   order: Date;
@@ -31,7 +30,7 @@ function within(instant: Date | null, day: TimeWindow): boolean {
  * A turnaround shows on the day its arrival anchor or its effective departure
  * falls on, so one that runs over midnight shows on both days, and one that is
  * days late shows on its actual day only. A one-sided flight has only one of
- * the two times (rule 11).
+ * the two times (time rule 11).
  */
 export function showsOnDay(anchors: DayAnchors, day: TimeWindow): boolean {
   return within(anchors.arrival, day) || within(anchors.departure, day);
@@ -57,7 +56,7 @@ export function candidateWindow(day: TimeWindow): TimeWindow {
   return { start: addMinutes(day.start, -MAX_TEMPLATE_MINUTES), end: day.end };
 }
 
-/** What the flight-level day filter needs of a task (5. mérföldkő). */
+/** What the flight-level day filter needs of a task (docs/spec/jaratok.md, "Feladattípusok"). */
 export interface FlightTaskKey {
   flightId: string;
   isPrimary: boolean;
@@ -66,10 +65,10 @@ export interface FlightTaskKey {
 }
 
 /**
- * Several tasks per flight (5. mérföldkő): the day and the order are the
- * flight's, taken from its primary task, and all the tasks of a flight show
- * together, the primary one first. A flight without a primary task leads with
- * its first task by sort key.
+ * Several tasks per flight (docs/spec/jaratok.md, "Feladattípusok"): the day
+ * and the order are the flight's, taken from its primary task, and all the
+ * tasks of a flight show together, the primary one first. A flight without a
+ * primary task leads with its first task by sort key.
  */
 export function tasksForDay<T>(
   tasks: readonly T[],
@@ -94,10 +93,11 @@ export function tasksForDay<T>(
 }
 
 /**
- * Only the flights someone works on, with all their tasks (13. mérföldkő,
- * utómunka, 6. pont): a flight's day and order come from its primary task,
- * so a flight is kept or dropped as a whole. What the person's own view then
- * picks from the day stays the same as from every flight of the day.
+ * Only the flights someone works on, with all their tasks
+ * (docs/spec/jaratok.md, "Nézetek"): a flight's day and order come from its
+ * primary task, so a flight is kept or dropped as a whole. What the person's
+ * own view then picks from the day stays the same as from every flight of the
+ * day.
  */
 export function flightsWorkedOn<T>(tasks: readonly T[], flightIdOf: (task: T) => string, worksOn: (task: T) => boolean): T[] {
   const flights = new Set(tasks.filter(worksOn).map(flightIdOf));

@@ -7,7 +7,7 @@ import { summaryOf } from "@/lib/staffing/summary";
 import { balanceText, rosterNote } from "@/lib/staffing/texts";
 import { formatDayShort, formatTime, weekdayIndex } from "@/lib/time";
 
-// The overview of several days (CLAUDE.md, 9. mérföldkő, "Nézet"): a day ×
+// The overview of several days (docs/spec/letszamigeny.md, "Nézet"): a day ×
 // band table of the total demand, coloured by how high it is, with the short
 // bands in red; per day the peak with its time and the largest shortage.
 
@@ -31,7 +31,7 @@ function cellTitle(day: StaffingDay, cell: OverviewCell): string {
 const HOURS = Array.from({ length: 24 }, (_, hour) => String(hour).padStart(2, "0"));
 /** Narrow enough for the 96 quarter hours of a day to fit the page without scrolling sideways. */
 const CELL = "h-6 w-[9px] min-w-[9px] p-0 text-center text-[8px] leading-6 tracking-tighter";
-/** The mark of a day whose roster is the draft (9. mérföldkő, utómunka). */
+/** The mark of a day whose roster is the draft (docs/spec/letszamigeny.md, "Tervezet a nem publikált napokon"). */
 const DRAFT_MARK = "ml-1 inline-block rounded bg-violet-100 px-1 text-[10px] leading-4 font-semibold text-violet-800";
 
 /** A line between the hours, so that the eye finds its way along a row. */

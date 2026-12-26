@@ -2,10 +2,11 @@ import { isNil } from "./header";
 import { splitSi } from "./si";
 import { warn, type TelexWarning } from "./warnings";
 
-// CPM, the container/pallet distribution message (docs/messages.md, "CPM").
-// The order of the fields in a position line differs by system, so they are
-// told apart by their pattern: ULD id, weight, station, contour, category
-// with its free quarters and special codes. A position may hold several items
+// CPM, the container/pallet distribution message
+// (docs/spec/uzenet-formatumok.md, "CPM (rakodási üzenet)"). The order of the
+// fields in a position line differs by system, so they are told apart by their
+// pattern: ULD id, weight, station, contour, category with its free quarters
+// and special codes. A position may hold several items
 // ("-52/BUD/47/BC/187/BY.VR3"): the weights and the categories pair up in
 // order. The SI is free text, up to CPM END.
 
@@ -40,7 +41,10 @@ export interface CpmPosition {
 }
 
 export interface CpmData {
-  /** From the header, or the ".TW" line (read as the total weight, rule 53). */
+  /**
+   * From the header, or the ".TW" line (read as the total weight,
+   * docs/spec/uzenet-formatumok.md, "CPM (rakodási üzenet)").
+   */
   totalWeight: number | null;
   from: string | null;
   to: string | null;
@@ -59,7 +63,7 @@ export const CREW_BAGS = "D";
 const ULD = /^[A-Z]{3}\d{4,5}[A-Z0-9]{2,3}$/;
 /** A category with its class letter (BC, BY), its free quarters and its codes: "BY0", "C.ELI", "D.VR1", "Q.XOM". */
 const CATEGORY = /^(B[A-Z]?|C|M|E|X|D|Q)(\d)?((?:\.[A-Z0-9]{2,3})*)$/;
-/** A contour: Q and one character ("Q5", "QM"); a lone Q is urgent cargo (approved decision). */
+/** A contour: Q and one character ("Q5", "QM"); a lone Q is urgent cargo. */
 const CONTOUR = /^Q[A-Z0-9]$/;
 
 /** Header fields after the registration: "1983.BUD" or "4/1.CANBUD"; none at all in "LH1338/27.DAIQT". */
@@ -165,7 +169,7 @@ export function parseCpm(fields: readonly string[], body: readonly string[]): { 
   return { data, warnings };
 }
 
-/** The items of a position; a CPM stored before the 8. mérföldkő has one item at most. */
+/** The items of a position; an older stored CPM has one item at most. */
 export const itemsOf = (position: CpmPosition): CpmItem[] =>
   position.items ?? (position.weight !== null || position.category ? [{ weight: position.weight, category: position.category }] : []);
 

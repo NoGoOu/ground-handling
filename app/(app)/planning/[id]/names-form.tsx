@@ -11,18 +11,18 @@ const t = messages.planning;
 export interface NameOption {
   id: string;
   name: string;
-  /** Holds every qualification the position needs on the day (6. mérföldkő). */
+  /** Holds every qualification the position needs on the day (docs/spec/tervezo.md, "Jogosítások a tervezőben"). */
   fits: boolean;
   /** What they lack, named, when they do not fit. */
   missing: string | null;
 }
 
-/** One agent per position of the day (CLAUDE.md, "Nevek és tervezet"). */
+/** One agent per position of the day (docs/spec/tervezo.md, "Nevek és tervezet"). */
 export function NamesForm({
   positions,
   action,
 }: {
-  /** Per position its agents, those who fit first (CLAUDE.md, 6. mérföldkő: a névadás sorrendje). */
+  /** Per position its agents, those who fit first (docs/spec/tervezo.md, "Jogosítások a tervezőben"). */
   positions: { id: string; number: number; userId: string | null; shift: string; options: NameOption[] }[];
   action: (state: ActionResult | null, formData: FormData) => Promise<ActionResult>;
 }) {

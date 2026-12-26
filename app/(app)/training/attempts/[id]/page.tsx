@@ -12,7 +12,7 @@ import { gradeAnswerAction, saveNotesAction } from "../actions";
 import { GradeForm, NotesForm } from "../forms";
 
 // One e-exam attempt for the examiners, the releasers and the coordinator
-// (CLAUDE.md, 10. mérföldkő, "Javítás"): the answers next to the right ones,
+// (docs/spec/kepzes.md, "Elméleti e-vizsga"): the answers next to the right ones,
 // the scoring of written answers, the feedback and the internal note, and the
 // internal notes of the earlier attempts.
 

@@ -8,9 +8,9 @@ import { getCurrentUser } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
 import { toLocalDate } from "@/lib/time";
 
-// "Mentés a naptárba" (CLAUDE.md, 12. mérföldkő): one's own roster as an .ics
-// file for the shown week or a chosen period of at most 31 days. A one-off
-// copy: later changes do not follow it.
+// "Mentés a naptárba" (docs/spec/beosztas.md, "Az ügynök saját beosztása és a
+// naptár"): one's own roster as an .ics file for the shown week or a chosen
+// period of at most 31 days. A one-off copy: later changes do not follow it.
 export async function GET(request: NextRequest) {
   const user = await getCurrentUser();
   if (!user) return new Response(null, { status: 401 });

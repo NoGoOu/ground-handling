@@ -2,7 +2,7 @@ import { publicBaseUrl } from "@/lib/calendar/public-url";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 
-// Production mode (CLAUDE.md, 13. mérföldkő, "Telepítés"): the settings are
+// Production mode (docs/spec/uzemeltetes.md, "Telepítés"): the settings are
 // checked before the app starts, and nothing starts while one is missing or
 // wrong. Pure functions over the environment; a problem names the setting,
 // never its value, so no secret reaches the log.
@@ -56,7 +56,8 @@ export function productionConfigProblems(env: Env): string[] {
 
   if (!value(env, "DATABASE_URL")) add("DATABASE_URL", c.missing);
 
-  // SMTP is optional: without it nothing is sent, only logged (7. mérföldkő).
+  // SMTP is optional: without it nothing is sent, only logged
+  // (docs/spec/uzenetek.md, "MVT előállítása és küldése").
   if (value(env, "SMTP_HOST")) {
     const port = value(env, "SMTP_PORT");
     if (port && !(/^\d+$/.test(port) && Number(port) >= 1 && Number(port) <= 65535)) add("SMTP_PORT", c.port);

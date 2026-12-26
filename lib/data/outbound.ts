@@ -12,7 +12,7 @@ import { parseMessage, type ParsedMessage } from "@/lib/telex/parse";
 import { splitMessages, type SupportedType } from "@/lib/telex/split";
 import type { TelexWarning } from "@/lib/telex/warnings";
 
-// Messages we send (CLAUDE.md, 7. mérföldkő, "MVT előállítása és küldése"):
+// Messages we send (docs/spec/uzenetek.md, "MVT előállítása és küldése"):
 // stored on the flight's "Üzenetek" tab with a status per recipient. Sending
 // goes through a replaceable channel; without a real one set up, it is only
 // logged and nothing leaves the system. An outbound MVT does not change the
@@ -21,7 +21,8 @@ import type { TelexWarning } from "@/lib/telex/warnings";
 const json = (value: unknown) => value as Prisma.InputJsonValue;
 
 export async function channelSetup(): Promise<{ setup: ChannelSetup; smtp: SmtpSettings | null }> {
-  // The sender is the station's setting (14. mérföldkő); BUD until the station context comes.
+  // The sender is the station's setting (docs/tervek/14-tobb-allomas.md); BUD
+  // until the station context comes.
   const setting = await prisma.stationSetting.findUnique({ where: { stationId: BUD_STATION_ID }, select: { senderEmail: true, senderTypeB: true } });
   const smtp = smtpFromEnv(process.env);
   return {

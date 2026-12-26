@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { failedKnockOuts, practicalVerdict, type CriterionResult } from "@/lib/exams/practical";
 
-// Knock-out criteria of the practical exam (CLAUDE.md, 10. mérföldkő, utómunka).
+// Knock-out criteria of the practical exam (docs/spec/kepzes.md, "Gyakorlati vizsga").
 
 const result = (text: string, verdict: "PASS" | "FAIL", knockOut?: boolean): CriterionResult => ({
   criterionId: text,

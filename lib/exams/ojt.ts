@@ -1,12 +1,12 @@
 import type { DeviationLevel, Part, TimelineRow, TurnaroundType } from "@/lib/turnaround";
 
-// On the job training (CLAUDE.md, 10. mérföldkő, "On the job gyakorlás"): a
+// On the job training (docs/spec/kepzes.md, "On the job gyakorlás (OJT)"): a
 // trainee works a task part next to its agent, the mentor. After the task the
 // mentor says pass or fail; beside it stand metrics from the part's records.
 // A practice is suitable when the mentor passed it and its metrics reach the
 // training's thresholds; the requirement is met with enough suitable ones.
 
-/** The parts a session covers: on a quick turnaround the arrival one is the whole task (rule 8). */
+/** The parts a session covers: on a quick turnaround the arrival one is the whole task (time rule 8). */
 export function sessionParts(part: Part, type: TurnaroundType | null): Part[] | null {
   if (type !== "QUICK") return [part];
   return part === "ARRIVAL_PART" ? ["ARRIVAL_PART", "DEPARTURE_PART"] : null;

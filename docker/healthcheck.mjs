@@ -1,8 +1,8 @@
-// Docker's health check of the app in production (CLAUDE.md, 13. mérföldkő,
-// "Állapotfigyelés"). Plain Docker Compose marks a container unhealthy but
-// does not restart it (only Swarm does), so after three failures in a row this
-// stops the app, and the "unless-stopped" restart policy starts it again.
-// No extra container and no access to the Docker socket is needed.
+// Docker's health check of the app in production (docs/spec/uzemeltetes.md,
+// "Állapotfigyelés"). Plain Docker Compose marks a container unhealthy but does
+// not restart it (only Swarm does), so after three failures in a row this stops
+// the app, and the "unless-stopped" restart policy starts it again. No extra
+// container and no access to the Docker socket is needed.
 
 import { readFileSync, writeFileSync } from "node:fs";
 

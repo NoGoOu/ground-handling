@@ -43,7 +43,7 @@ describe("MVT", () => {
     expect(data.si).toEqual(["LATE ORDER OF CATERING"]);
   });
 
-  it("reads an arrival like a departure: touchdown and on-block (approved decision)", () => {
+  it("reads an arrival like a departure: touchdown and on-block", () => {
     const { data, warnings } = mvt("MVT\nP75536/16.URNPA.BUD\nAA162310/162318");
     expect(warnings).toEqual([]);
     expect(data.arrival).toEqual({ touchdown: { day: 16, hour: 23, minute: 10 }, onBlock: { day: 16, hour: 23, minute: 18 } });
@@ -89,7 +89,7 @@ describe("LDM", () => {
       { code: "FKT", position: "3", weight: 351 },
       { code: "FKT", position: "4", weight: 277 },
     ]);
-    // The SI is free text since the 8. mérföldkő.
+    // The SI is free text (docs/spec/uzenetek.md, "Feldolgozás és ellenőrzés").
     expect(data.si).toBe("SI OSR C/0.E/1983.M/0");
   });
 

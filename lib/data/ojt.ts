@@ -11,10 +11,10 @@ import { loadUser } from "@/lib/session";
 import { toLocalDate } from "@/lib/time";
 import { hasPart, isPartCancelled, type Part } from "@/lib/turnaround";
 
-// On the job training on a task (CLAUDE.md, 10. mérföldkő, "On the job
-// gyakorlás"): a trainee next to the agent of a part, the mentor. Only a part
-// whose agent may mentor takes a trainee; after the task the mentor evaluates
-// the practice, and its metrics are frozen then.
+// On the job training on a task (docs/spec/kepzes.md, "On the job gyakorlás
+// (OJT)"): a trainee next to the agent of a part, the mentor. Only a part whose
+// agent may mentor takes a trainee; after the task the mentor evaluates the
+// practice, and its metrics are frozen then.
 
 type TaskAssignmentLike = Parameters<typeof agentOfPart>[0];
 

@@ -2,10 +2,10 @@ import type { ParsedMessage } from "./parse";
 import { derivedText } from "./psm";
 import { normaliseForHash, type RawMessage } from "./split";
 
-// What a received message is stored as (CLAUDE.md, 8. mérföldkő). The raw
-// text always stays, with its envelope, except for the PSM and the PTM: they
-// carry names, so in place of the raw text and its hash there are the counts
-// derived from them, and no envelope. Pure.
+// What a received message is stored as (docs/spec/uzenetek.md, "PSM és PTM, név
+// nélkül"). The raw text always stays, with its envelope, except for the PSM
+// and the PTM: they carry names, so in place of the raw text and its hash there
+// are the counts derived from them, and no envelope. Pure.
 
 export interface StoredForm {
   rawText: string;

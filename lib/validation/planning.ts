@@ -2,7 +2,7 @@ import { z } from "zod";
 import { messages } from "@/lib/messages";
 import { parseLocalDate } from "@/lib/time";
 
-// Form of the planning settings (CLAUDE.md, 4. mérföldkő, "Tervezési beállítások").
+// Form of the planning settings (docs/spec/tervezo.md, "Tervezési beállítások").
 
 const e = { ...messages.planning.settings.errors, ...messages.planning.create.errors };
 

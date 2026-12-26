@@ -1,9 +1,9 @@
 import { swapWithNeighbour } from "@/lib/data/order";
 import { prisma } from "@/lib/db";
 
-// Equipment types and their field lists (CLAUDE.md, 11. mérföldkő,
-// "Eszközök"). A field is never deleted, only made inactive; its kind is fixed
-// once a piece of equipment has a value for it.
+// Equipment types and their field lists (docs/spec/eszkozok.md, "Eszközök"). A
+// field is never deleted, only made inactive; its kind is fixed once a piece of
+// equipment has a value for it.
 
 export async function listEquipmentTypes() {
   return prisma.equipmentType.findMany({

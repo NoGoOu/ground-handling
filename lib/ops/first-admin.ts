@@ -7,9 +7,10 @@ import { BUILT_IN_ADMIN_ROLE } from "@/lib/permissions";
 import { BUD_STATION_ID } from "@/lib/stations";
 import { newUserSchema } from "@/lib/validation/user";
 
-// The first admin of a production server (CLAUDE.md, 13. mérföldkő): there is
-// no demo data there, so a one-off command makes the first user. It refuses
-// once an active admin exists; the rest are made on the admin pages.
+// The first admin of a production server (docs/spec/uzemeltetes.md,
+// "Telepítés"): there is no demo data there, so a one-off command makes the
+// first user. It refuses once an active admin exists; the rest are made on the
+// admin pages.
 
 const firstAdminSchema = newUserSchema.pick({ name: true, username: true, password: true });
 
@@ -33,7 +34,8 @@ export async function createFirstAdmin(input: FirstAdminInput): Promise<{ ok: tr
   if (await prisma.user.findUnique({ where: { username }, select: { id: true } })) return { ok: false, error: messages.ops.admin.taken };
   const role = await prisma.role.findFirstOrThrow({ where: { name: BUILT_IN_ADMIN_ROLE, builtIn: true }, select: { id: true } });
   await prisma.user.create({
-    // The first admin is for every station (no station on the role, 14. mérföldkő).
+    // The first admin is for every station (no station on the role,
+    // docs/tervek/14-tobb-allomas.md).
     data: {
       name,
       username,

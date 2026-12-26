@@ -1,9 +1,9 @@
 import { normaliseFlightNumber } from "@/lib/import/transform";
 
-// One snapshot of the AODB flight list (CLAUDE.md, "Közbeiktatva: valós
-// járatok az Ikarus-mentésből", "A mentés formátuma"): a rolling window of the
-// arrivals and departures, saved every half hour. Every time in it is UTC.
-// Pure; the files are read in ./read.ts.
+// One snapshot of the AODB flight list (docs/spec/jaratrend-import.md, "A
+// mentés formátuma"): a rolling window of the arrivals and departures, saved
+// every half hour. Every time in it is UTC. Pure; the files are read in
+// ./read.ts.
 
 export type Direction = "ARRIVAL" | "DEPARTURE";
 
@@ -70,8 +70,9 @@ export function parseScheduled(text: unknown): Date | null {
 
 /**
  * A time without a day ("hh:mm", UTC) on the day that puts it nearest to the
- * scheduled time (rule 51), e.g. 00:10 of a flight scheduled for 23:50 is the
- * next day. Exactly twelve hours either way: the later one.
+ * scheduled time (docs/spec/uzenet-formatumok.md, "Általános szabályok"), e.g.
+ * 00:10 of a flight scheduled for 23:50 is the next day. Exactly twelve hours
+ * either way: the later one.
  */
 export function nearestTime(text: string, scheduled: Date): Date | null {
   const match = text.trim().match(/^(\d{2}):(\d{2})$/);

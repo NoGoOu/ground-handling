@@ -5,7 +5,7 @@ import { canMoveFault, isReportable, statusOnReport } from "@/lib/equipment/faul
 import { prepareUpload } from "@/lib/data/uploads";
 import type { UploadProblem, UploadType } from "@/lib/training";
 
-// Faults on ground equipment (CLAUDE.md, 11. mérföldkő, "Hibajegy"): anyone
+// Faults on ground equipment (docs/spec/eszkozok.md, "Hibajegy"): anyone
 // reports one, from a phone too, with photos; one marked out of service sets
 // the equipment out of service at once.
 
@@ -32,7 +32,8 @@ async function checkPhotos(files: readonly File[]): Promise<{ bytes: Uint8Array;
   if (files.reduce((sum, file) => sum + file.size, 0) > MAX_FAULT_PHOTOS_BYTES) return "tooLarge";
   const checked: { bytes: Uint8Array; type: UploadType; name: string }[] = [];
   for (const file of files) {
-    // Checked, and a photo shrunk without its metadata, e.g. the GPS place (13. mérföldkő, utómunka).
+    // Checked, and a photo shrunk without its metadata, e.g. the GPS place
+    // (docs/spec/uzemeltetes.md, "Feltöltött képek").
     const prepared = await prepareUpload(file, "foto");
     if ("problem" in prepared) return { photo: prepared.problem };
     checked.push(prepared);
@@ -104,7 +105,7 @@ export async function takeFault(id: string, actorId: string): Promise<boolean> {
 /**
  * Closes a fault, fixed or not a fault, logged. Setting the equipment back to
  * operational is the technical staff's own step: here only when they tick it
- * (approved decision 5).
+ * (docs/spec/eszkozok.md, "Hibajegy").
  */
 export async function closeFault(id: string, actorId: string, resolution: "FIXED" | "NOT_A_FAULT", restore: boolean): Promise<boolean> {
   const closed = await prisma.$transaction(async (tx) => {

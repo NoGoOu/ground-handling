@@ -9,8 +9,8 @@ import { getCurrentUser } from "@/lib/session";
 import { fieldErrors, formValues, type FormState } from "@/lib/validation/form";
 import { TASK_TYPE_FIELDS, taskTypeSchema, type TaskTypeFormInput } from "@/lib/validation/task-type";
 
-// Task types (CLAUDE.md, 5. mérföldkő): the admin creates and renames them.
-// They are never deleted: tasks and templates point at them.
+// Task types (docs/spec/jaratok.md, "Feladattípusok"): the admin creates and
+// renames them. They are never deleted: tasks and templates point at them.
 
 export type TaskTypeFormState = FormState<TaskTypeFormInput>;
 

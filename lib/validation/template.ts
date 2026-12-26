@@ -12,7 +12,7 @@ import {
   type TemplateParts,
 } from "@/lib/turnaround";
 
-// Template editing rules: CLAUDE.md "MilestoneDefinition" and decision 4.
+// Template editing rules: docs/spec/jaratok.md, "Sablon és mérföldkövek".
 
 const e = messages.templateForm.errors;
 
@@ -46,7 +46,7 @@ export const templateSchema = z.object({
   travelMinutes: minutes,
   postDepartureMinutes: minutes,
   departureReportMinutes: minutes,
-  // "Nem lehet negatív" (CLAUDE.md).
+  // "Nem lehet negatív" (docs/spec/jaratok.md, "Sablon és mérföldkövek").
   minBreakMinutes: minutes,
 });
 
@@ -82,9 +82,9 @@ type StructureItem = Pick<MilestoneDef, "order" | "code" | "anchor" | "offsetMin
 
 /**
  * Checks a whole milestone list; returns an error message or null. Since the
- * task types (5. mérföldkő) a template may have one part only: ATA is required
- * with an arrival part, ATD with a departure part, and no milestone may belong
- * to a part the template does not have.
+ * task types (docs/spec/jaratok.md, "Feladattípusok") a template may have one
+ * part only: ATA is required with an arrival part, ATD with a departure part,
+ * and no milestone may belong to a part the template does not have.
  */
 export function templateStructureError(
   milestones: readonly StructureItem[],

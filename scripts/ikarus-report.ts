@@ -16,8 +16,8 @@ import { demandWindows } from "@/lib/staffing/demand";
 import { summaryOf } from "@/lib/staffing/summary";
 import { addDays, parseLocalDate, toLocalDate } from "@/lib/time";
 
-// The evaluation of the Ikarus flights in the database (CLAUDE.md,
-// "Közbeiktatva: valós járatok az Ikarus-mentésből", "Kiértékelés"):
+// The evaluation of the Ikarus flights in the database
+// (docs/spec/jaratrend-import.md, "Kiértékelés"):
 //   npx tsx scripts/ikarus-report.ts --dir <a mentés mappája> --out <mappa a repón kívül> [--from ÉÉÉÉ-HH-NN] [--to ÉÉÉÉ-HH-NN]
 // A CSV per day and a short summary, written outside the repository only.
 // The backup folder is read for which days it saw whole.

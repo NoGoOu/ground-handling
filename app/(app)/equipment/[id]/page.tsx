@@ -16,7 +16,7 @@ import { formatDateTime, toLocalDate } from "@/lib/time";
 import { changeStatusAction, removeDocumentAction, saveEquipmentAction, saveValueAction, uploadDocumentAction } from "../actions";
 import { DocumentUploadForm, EquipmentForm, StatusForm, ValueForm } from "../forms";
 
-// The data sheet of a piece of equipment (CLAUDE.md, 11. mérföldkő): its data,
+// The data sheet of a piece of equipment (docs/spec/eszkozok.md, "Eszközök"): its data,
 // its status with the log, its technical data with the log of every change,
 // and its documents.
 

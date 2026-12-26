@@ -3,9 +3,9 @@ import { diffMinutes, type Timeline } from "@/lib/turnaround";
 // Small display rules for a flight.
 
 export interface FlightNumbers {
-  /** Null on a departure-only flight (rule 11). */
+  /** Null on a departure-only flight (time rule 11). */
   inboundFlightNumber: string | null;
-  /** Null on an arrival-only flight (rule 11). */
+  /** Null on an arrival-only flight (time rule 11). */
   outboundFlightNumber: string | null;
 }
 

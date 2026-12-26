@@ -42,7 +42,8 @@ export async function getBoardForDay(localDate: string): Promise<Board> {
     ...shifts.map((shift) => shift.user.id),
   ]);
 
-  // The qualifications each box needs, against its lane's agent (6. mérföldkő).
+  // The qualifications each box needs, against its lane's agent
+  // (docs/spec/kepzes.md, "Követelmények").
   const context = await loadQualificationContext(agents.map((agent) => agent.id));
   const byId = new Map(tasks.map((task) => [task.id, task]));
   const qualificationGaps = (box: BoardBox, agentId: string) => {
@@ -77,7 +78,7 @@ export async function getBoardForDay(localDate: string): Promise<Board> {
   });
 }
 
-/** The conflicts of a box as one line; a missing qualification is named (6. mérföldkő). */
+/** The conflicts of a box as one line; a missing qualification is named (docs/spec/kepzes.md, "Figyelmeztetések"). */
 export function describeBoxConflicts(box: Pick<BoardBox, "conflicts" | "qualificationGaps">): string {
   return box.conflicts
     .map((kind) =>

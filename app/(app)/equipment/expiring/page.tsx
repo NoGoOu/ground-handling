@@ -9,9 +9,8 @@ import { requireCapability } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
 import { toLocalDate } from "@/lib/time";
 
-// The expiring deadlines of ground equipment (CLAUDE.md, 11. mérföldkő): two
-// groups, the counters that reached their due value with the expired ones
-// (approved decision 2).
+// The expiring deadlines of ground equipment (docs/spec/eszkozok.md, "Eszközök"): two
+// groups, the counters that reached their due value with the expired ones.
 
 const e = messages.equipment;
 const x = e.expiring;

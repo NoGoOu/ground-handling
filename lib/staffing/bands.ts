@@ -1,7 +1,7 @@
 import { localDayRange } from "@/lib/time";
 import type { TimeWindow } from "@/lib/turnaround";
 
-// The bands of the staffing demand (CLAUDE.md, 9. mérföldkő, "Számítás"):
+// The bands of the staffing demand (docs/spec/letszamigeny.md, "Számítás"):
 // 15 minutes each, on the calendar day (00:00–24:00, Europe/Budapest), counted
 // from the start of the day. On the day the clocks change the bands follow
 // real time, so there are 92 or 100 of them instead of 96.

@@ -5,8 +5,9 @@ import { fmt } from "@/lib/messages/format";
 import { canEditExams } from "@/lib/permissions";
 import { requireCapability } from "@/lib/session";
 
-// The exams (CLAUDE.md, 10. mérföldkő): the question bank, the exam sheets,
-// and per training its parts, OJT requirement and practical criteria.
+// The exams (docs/spec/kepzes.md, "Elméleti e-vizsga"): the question bank, the
+// exam sheets, and per training its parts, OJT requirement and practical
+// criteria.
 
 const e = messages.exams;
 

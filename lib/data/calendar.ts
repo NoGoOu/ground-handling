@@ -5,9 +5,10 @@ import { listOwnRoster } from "@/lib/data/shifts";
 import { prisma } from "@/lib/db";
 import { toLocalDate } from "@/lib/time";
 
-// The roster calendar (CLAUDE.md, 12. mérföldkő, "Naptár"): the .ics text,
-// and the personal subscription links. A link carries a secret key because a
-// calendar cannot sign in; only its hash is kept, and it is seen only once.
+// The roster calendar (docs/spec/beosztas.md, "Az ügynök saját beosztása és a
+// naptár"): the .ics text, and the personal subscription links. A link carries
+// a secret key because a calendar cannot sign in; only its hash is kept, and it
+// is seen only once.
 
 const hashKey = (key: string) => createHash("sha256").update(key).digest("hex");
 

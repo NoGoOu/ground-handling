@@ -1,7 +1,7 @@
 import type { StaffingDay } from "@/lib/staffing/day";
 import { shortageOf, type StaffingBand } from "@/lib/staffing/roster";
 
-// The day in a few numbers (CLAUDE.md, 9. mérföldkő, "Nézet"): the peak of
+// The day in a few numbers (docs/spec/letszamigeny.md, "Nézet"): the peak of
 // the day and its time, and the largest shortage.
 
 /**

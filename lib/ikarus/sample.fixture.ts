@@ -1,7 +1,7 @@
 // Made-up AODB records for the tests, in the shape of the real files
-// (CLAUDE.md: the real snapshots never go into the repository). The flight
-// numbers (QQ…, QQX…), airports (AAA, BBB) and registrations (XXQ…) are
-// invented.
+// (the real ones never go into the repository: docs/spec/jaratrend-import.md,
+// "Adatvédelem"). The flight numbers (QQ…, QQX…), airports (AAA, BBB) and
+// registrations (XXQ…) are invented.
 
 export interface SampleRecord {
   id: number;

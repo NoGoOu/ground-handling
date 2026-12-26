@@ -1,5 +1,6 @@
-// Qualifications of the agents (CLAUDE.md, 6. mérföldkő). Pure functions on
-// Budapest days ("YYYY-MM-DD"); the data layer passes in the records.
+// Qualifications of the agents (docs/spec/kepzes.md, "Jogosítás, képzés,
+// képzési rekord"). Pure functions on Budapest days ("YYYY-MM-DD"); the data
+// layer passes in the records.
 //
 // - A pass is valid until the completion day + the qualification's months,
 //   unless the record says otherwise; a qualification without months does not
@@ -175,7 +176,7 @@ export interface AgentShortfall {
 }
 
 /**
- * What the agents of a task lack for its windows (CLAUDE.md, 6. mérföldkő,
+ * What the agents of a task lack for its windows (docs/spec/kepzes.md,
  * "Követelmények"): each window is done by the agent of its part (a quick
  * turnaround's by the arrival agent), who needs the window's qualifications on
  * the day the window starts. Only the windows with something missing.

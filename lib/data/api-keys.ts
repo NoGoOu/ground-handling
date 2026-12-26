@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { prisma } from "@/lib/db";
 import { API_KEY_PREFIX } from "@/lib/telex/api-request";
 
-// Keys of the receiving API (CLAUDE.md, 7. mérföldkő, "API-kulcsok"): the
+// Keys of the receiving API (docs/spec/uzenetek.md, "Fogadás"): the
 // admin makes them, the key is shown once, only its hash is stored, and it
 // can be revoked. Every call is logged.
 

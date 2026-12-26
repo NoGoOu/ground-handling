@@ -22,7 +22,7 @@ function everything(text: string, envelope: string | null = null): string {
 // The names, seats and connections of the samples (replaced by the owner, still personal in kind).
 const PERSONAL = ["MINTA", "ELEK", "TESZT", "ANNA", "003C", "27A", "TK0399", "26LED", "KOVACS", "JANOS"];
 
-describe("PSM (8. mérföldkő)", () => {
+describe("PSM (docs/spec/uzenetek.md)", () => {
   it("keeps the counts per destination, code and class of the Lufthansa PSM", () => {
     const { parsed } = parse(PSM_LH);
     expect(parsed.warnings).toEqual([]);
@@ -77,7 +77,7 @@ describe("PSM (8. mérföldkő)", () => {
   });
 });
 
-describe("PTM (8. mérföldkő)", () => {
+describe("PTM (docs/spec/uzenetek.md)", () => {
   it("keeps passengers, bags and kg per onward flight, destination and class", () => {
     const { parsed } = parse(PTM_TK);
     expect(parsed.warnings).toEqual([]);

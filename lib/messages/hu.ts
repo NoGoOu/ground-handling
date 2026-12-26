@@ -178,7 +178,7 @@ export const hu = {
     TURNAROUND: "Forduló",
     ARRIVAL_ONLY: "Csak érkező",
     DEPARTURE_ONLY: "Csak induló",
-    /** A task that shares no part with its flight (5. mérföldkő). */
+    /** A task that shares no part with its flight (docs/spec/jaratok.md, "Feladattípusok"). */
     NONE: "Nincs teendő",
   },
   part: {
@@ -1081,14 +1081,14 @@ export const hu = {
     minutesUnit: "perc",
     example: "Mostani szabály: legfeljebb {green} perc zöld, {yellowFrom}–{yellow} perc sárga, {yellow} perc fölött piros.",
     expiryTitle: "Lejáró jogosítások",
-    expiryHint: "Ennyi nappal a lejárat előtt „hamarosan lejár” állapotú egy jogosítás (6. mérföldkő).",
+    expiryHint: "Ennyi nappal a lejárat előtt „hamarosan lejár” állapotú egy jogosítás.",
     expiryDays: "Figyelmeztetés a lejárat előtt",
     calendarTitle: "Naptár-feliratkozás",
-    calendarHint: "A beosztásra feliratkozott naptáraknak javasolt frissítési idő (12. mérföldkő). A naptárprogram figyelmen kívül hagyhatja: az Outlook a weben nagyjából 3 óránként, a Google akár csak naponta frissít.",
+    calendarHint: "A beosztásra feliratkozott naptáraknak javasolt frissítési idő. A naptárprogram figyelmen kívül hagyhatja: az Outlook a weben nagyjából 3 óránként, a Google akár csak naponta frissít.",
     calendarRefresh: "Javasolt frissítés",
     equipmentExpiryTitle: "Lejáró eszköz-határidők",
     equipmentExpiryHint:
-      "Ennyi nappal a lejárat előtt „hamarosan lejár” állapotú egy földi eszköz határideje, pl. a műszaki vizsga (11. mérföldkő).",
+      "Ennyi nappal a lejárat előtt „hamarosan lejár” állapotú egy földi eszköz határideje, pl. a műszaki vizsga.",
     daysUnit: "nap",
     errors: {
       minutes: "0 és 1440 közötti egész szám.",
@@ -2222,7 +2222,7 @@ export const hu = {
     kg: "{kg} kg",
     pieces: "{count} db",
   },
-  // 7. mérföldkő: messages (MVT, LDM, CPM, UCM).
+  // Messages (docs/spec/uzenetek.md).
   telex: {
     warnings: {
       noHeader: "Hiányzik a fejléc sor.",
@@ -2282,7 +2282,7 @@ export const hu = {
       noAirport: "a célrepülőtér nincs a repülőtér-táblában",
     },
   },
-  // Operating the production server (13. mérföldkő): texts of the console scripts.
+  // Operating the production server (docs/spec/uzemeltetes.md): texts of the console scripts.
   ops: {
     adminPage: {
       title: "Üzemeltetés",
@@ -2325,7 +2325,7 @@ export const hu = {
       cancelled: "Megszakítva.",
     },
   },
-  // The Ikarus import's command (CLAUDE.md, "Közbeiktatva: valós járatok az Ikarus-mentésből").
+  // The Ikarus import's command (docs/spec/jaratrend-import.md, "Ikarus-import").
   ikarus: {
     usage:
       "Használat:\n  npx tsx scripts/ikarus-import.ts --dir <mappa> [--from ÉÉÉÉ-HH-NN] [--to ÉÉÉÉ-HH-NN] [--apply] [--user <felhasználónév>]\n  npx tsx scripts/ikarus-import.ts remove",

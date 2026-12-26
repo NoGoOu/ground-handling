@@ -1,4 +1,4 @@
-// The body of POST /api/messages (CLAUDE.md, 7. mérföldkő, "Fogadás"): raw
+// The body of POST /api/messages (docs/spec/uzenetek.md, "Fogadás"): raw
 // text, or JSON with "text" and optionally "source" and "receivedAt". Pure.
 
 /** Per request (placeholder). */

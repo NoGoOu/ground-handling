@@ -2,9 +2,9 @@ import { prisma } from "@/lib/db";
 import { BUILT_IN_ADMIN_ROLE } from "@/lib/permissions";
 
 /**
- * Agents for assignment pickers. Every agent belongs to a team (CLAUDE.md,
- * "Team"), so team members are the assignable people; anyone already assigned
- * stays in the list even without a team.
+ * Agents for assignment pickers. Every agent belongs to a team
+ * (docs/spec/jogosultsag.md, "Csapatok"), so team members are the assignable
+ * people; anyone already assigned stays in the list even without a team.
  */
 export async function listAgentOptions(assignedIds: (string | null)[] = []) {
   const ids = assignedIds.filter((id): id is string => !!id);

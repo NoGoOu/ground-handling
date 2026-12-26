@@ -2,7 +2,7 @@ import { z } from "zod";
 import { messages } from "@/lib/messages";
 import { DELAY_CODE } from "@/lib/telex/mvt";
 
-// Delay codes and delay records (CLAUDE.md, 7. mérföldkő, "Késéskód").
+// Delay codes and delay records (docs/spec/uzenetek.md, "Késéskód").
 
 const e = messages.delayCodes.errors;
 

@@ -22,7 +22,7 @@ describe("template snapshot", () => {
   });
 });
 
-describe("the parts in a snapshot (5. mérföldkő)", () => {
+describe("the parts in a snapshot (docs/spec/jaratok.md)", () => {
   it("keeps the template's parts, and reads an older snapshot without them", () => {
     const template = { ...DEMO_TEMPLATE_PARAMS, milestones: [], parts: { arrival: false, departure: true } };
     const snapshot = buildTemplateSnapshot(template);

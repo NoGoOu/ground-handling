@@ -1,7 +1,8 @@
-// The files of the backup (CLAUDE.md, "A mentés formátuma"): day folders
-// "YYYY-MM-DD", in them one file every half hour, "aodb_YYYYMMDD_hhmmZ.json"
-// (UTC). There are gaps (machine off, network error, a missing day); anything
-// else in the folder is left alone. Pure: the listing comes from ./read.ts.
+// The files of the backup (docs/spec/jaratrend-import.md, "A mentés
+// formátuma"): day folders "YYYY-MM-DD", in them one file every half hour,
+// "aodb_YYYYMMDD_hhmmZ.json" (UTC). There are gaps (machine off, network error,
+// a missing day); anything else in the folder is left alone. Pure: the listing
+// comes from ./read.ts.
 
 const DAY_FOLDER = /^\d{4}-\d{2}-\d{2}$/;
 const SNAPSHOT_FILE = /^aodb_(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})Z\.json$/;

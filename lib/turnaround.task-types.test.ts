@@ -10,9 +10,10 @@ import {
   type TimelineInput,
 } from "@/lib/turnaround";
 
-// Tasks per task type (CLAUDE.md, 5. mérföldkő): a task's parts are those its
-// template and its flight both have; the anchors are the flight's; the primary
-// task's ATA/ATD records are the flight's when the system has none.
+// Tasks per task type (docs/spec/jaratok.md, "Feladattípusok"): a task's parts
+// are those its template and its flight both have; the anchors are the
+// flight's; the primary task's ATA/ATD records are the flight's when the system
+// has none.
 
 const milestones: MilestoneDef[] = DEMO_MILESTONES.map((m) => ({ ...m, id: m.code }));
 const at = (hhmm: string) => new Date(`2026-09-24T${hhmm}:00Z`);
@@ -40,7 +41,7 @@ describe("the parts of a task", () => {
 });
 
 describe("a departure-only template on a turnaround", () => {
-  // The aircraft arrives late: ETA 10:20, so the departure anchor is 10:45 (rule 2).
+  // The aircraft arrives late: ETA 10:20, so the departure anchor is 10:45 (time rule 2).
   const late = { ...quick, eta: at("10:20") };
   const t = timeline(late, { templateParts: DEPARTURE_ONLY_TEMPLATE });
 
@@ -117,7 +118,7 @@ describe("the flight's ATA and ATD with several tasks", () => {
     expect(isRequiredMissing(other.rows[0], { now: at("12:00"), completed: true })).toBe(false);
   });
 
-  it("are the system's values first, on every task (rule 9)", () => {
+  it("are the system's values first, on every task (time rule 9)", () => {
     const system = { ...quick, ata: at("10:02"), atd: at("10:30") };
     const other = timeline(system, { primaryRecords: { ata: at("10:01"), atd: at("10:29") } });
     expect(other.effectiveAta).toEqual(at("10:02"));

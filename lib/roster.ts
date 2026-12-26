@@ -1,6 +1,6 @@
 import { formatDayShort, formatTime, localDayRange, toLocalDate } from "@/lib/time";
 
-// Pure roster helpers (CLAUDE.md, "2. mérföldkő"). No database access, so they
+// Pure roster helpers (docs/spec/beosztas.md). No database access, so they
 // can be unit tested on their own.
 
 export interface PublishedRange {
@@ -32,8 +32,9 @@ const segmentKey = (segment: MatchSegment) => `${segment.typeId} ${segment.start
 
 /**
  * Whether the published and the actual layer of one roster cell match: the
- * same segments, by type and times (CLAUDE.md, "Beosztás felülete"). The roster
- * table, the agent's own roster and the calendar all compare this way.
+ * same segments, by type and times (docs/spec/beosztas.md, "Beosztás
+ * felülete"). The roster table, the agent's own roster and the calendar all
+ * compare this way.
  */
 export function sameSegments(a: readonly MatchSegment[], b: readonly MatchSegment[]): boolean {
   const key = (segments: readonly MatchSegment[]) => segments.map(segmentKey).sort().join(" | ");
@@ -42,8 +43,8 @@ export function sameSegments(a: readonly MatchSegment[], b: readonly MatchSegmen
 
 /**
  * Which segments the published and the actual layer do not share, so the cell
- * can highlight the differences (CLAUDE.md, "Beosztás felülete"). Segments match
- * by type and times; equal segments pair up one by one.
+ * can highlight the differences (docs/spec/beosztas.md, "Beosztás felülete").
+ * Segments match by type and times; equal segments pair up one by one.
  */
 export function segmentDifferences(
   published: readonly ComparableSegment[],
@@ -99,8 +100,8 @@ export interface OwnRosterDay<S extends DayShift> {
   differs: boolean;
   /**
    * When the actual layer last changed, shown with a difference. Null when the
-   * actual shift was removed: nothing is left to tell the time by (approved
-   * decision 1 of milestone 12).
+   * actual shift was removed: nothing is left to tell the time by
+   * (docs/spec/beosztas.md, "Az ügynök saját beosztása és a naptár").
    */
   changedAt: Date | null;
 }
@@ -109,9 +110,9 @@ const matchSegments = (shifts: readonly DayShift[]): MatchSegment[] =>
   shifts.flatMap((shift) => shift.segments.map((s) => ({ typeId: s.type.id, start: s.start, end: s.end })));
 
 /**
- * The agent's own roster day by day (CLAUDE.md, 12. mérföldkő): the published
- * and the actual shifts that start on each day, whether they differ, and when
- * the actual one changed.
+ * The agent's own roster day by day (docs/spec/beosztas.md, "Az ügynök saját
+ * beosztása és a naptár"): the published and the actual shifts that start on
+ * each day, whether they differ, and when the actual one changed.
  */
 export function ownRosterDays<S extends DayShift>(
   days: readonly string[],

@@ -61,9 +61,9 @@ async function wouldRemoveLastAdmin(userId: string, roleIds: string[], active: b
 }
 
 /**
- * The station of a role assignment (14. mérföldkő): the Admin role is for every
- * station (no station), any other for BUD until the admin pages give the
- * station (14. mérföldkő, 5. lépés).
+ * The station of a role assignment (docs/tervek/14-tobb-allomas.md): the Admin
+ * role is for every station (no station), any other for BUD until the admin
+ * pages give the station (docs/tervek/14-tobb-allomas.md, step 5).
  */
 async function assignmentStation(roleId: string): Promise<string | null> {
   const role = await prisma.role.findUnique({ where: { id: roleId }, select: { name: true, builtIn: true } });
@@ -118,7 +118,8 @@ export async function saveUserPermissions(
     await prisma.$transaction(async (tx) => {
       await tx.userPermission.deleteMany({ where: { userId, permission: { notIn: [...grants.keys()] } } });
       for (const [permission, scope] of grants) {
-        // A grant kept is kept on its station (14. mérföldkő); a new one is BUD's for now.
+        // A grant kept is kept on its station (docs/tervek/14-tobb-allomas.md);
+        // a new one is BUD's for now.
         const kept = await tx.userPermission.updateMany({ where: { userId, permission }, data: { scope } });
         if (kept.count === 0) await tx.userPermission.create({ data: { userId, permission, scope, stationId: BUD_STATION_ID } });
       }
@@ -153,7 +154,8 @@ export async function updateUser(userId: string, _previous: UserFormState, formD
       });
       await tx.userRole.deleteMany({ where: { userId, roleId: { notIn: roleIds.length > 0 ? roleIds : ["-"] } } });
       for (const roleId of roleIds) {
-        // A role kept is kept on its station (14. mérföldkő); a new one gets the default.
+        // A role kept is kept on its station (docs/tervek/14-tobb-allomas.md);
+        // a new one gets the default.
         if (!(await tx.userRole.findFirst({ where: { userId, roleId }, select: { id: true } }))) {
           await tx.userRole.create({ data: { userId, roleId, stationId: await assignmentStation(roleId) } });
         }
@@ -166,7 +168,7 @@ export async function updateUser(userId: string, _previous: UserFormState, formD
   redirect("/admin/users");
 }
 
-/** The admin revokes a user's roster calendar link (12. mérföldkő). */
+/** The admin revokes a user's roster calendar link (docs/spec/beosztas.md, "Az ügynök saját beosztása és a naptár"). */
 export async function revokeUserCalendarFeed(userId: string): Promise<ActionResult> {
   return runAction(async () => {
     await actionUser(canManageUsers);

@@ -1,7 +1,7 @@
 import type { QuestionData } from "@/lib/data/exams";
 import type { SeedQualificationCode } from "./seed-training";
 
-// Exam demo data (CLAUDE.md, 10. mérföldkő, 9. lépés): a training with both
+// Exam demo data (docs/spec/kepzes.md): a training with both
 // parts and a short question bank, a theory-only refresher, and the answers of
 // the demo attempts. Pure, so it can be tested without a database. The
 // questions are placeholders, written for the demo.
@@ -98,7 +98,7 @@ export const SEED_CRITERIA = {
     "A mérföldkövek pontos és időben történő rögzítése",
     "Kommunikáció a személyzettel és az utasokkal",
   ],
-  /** Failing these fails the exam (10. mérföldkő, utómunka). */
+  /** Failing these fails the exam (docs/spec/kepzes.md, "Gyakorlati vizsga"). */
   knockOut: ["Biztonságos munkavégzés az előtéren"],
 } as const;
 

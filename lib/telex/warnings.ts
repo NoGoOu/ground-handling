@@ -1,6 +1,7 @@
-// Warnings of the message processing (7. mérföldkő). They never stop the
-// processing; the texts are in lib/messages/hu.ts (telex.warnings), so a
-// warning is stored as its code and parameters.
+// Warnings of the message processing (docs/spec/uzenetek.md, "Feldolgozás és
+// ellenőrzés"). They never stop the processing; the texts are in
+// lib/messages/hu.ts (telex.warnings), so a warning is stored as its code and
+// parameters.
 
 export const WARNING_CODES = [
   // The header line is missing or not "flight/date.registration…".
@@ -21,7 +22,7 @@ export const WARNING_CODES = [
   "noDirection",
   // The flight part has another registration (e.g. an aircraft change).
   "registrationMismatch",
-  // Checks (docs/messages.md): sums, LDM–CPM, UCM–CPM, delays.
+  // Checks (docs/spec/uzenet-formatumok.md): sums, LDM–CPM, UCM–CPM, delays.
   "ldmLoadSum",
   "ldmPaxSum",
   "cpmWeightSum",
@@ -33,7 +34,7 @@ export const WARNING_CODES = [
   "cpmStackNotInUcm",
   "ucmEmptyInCpm",
   "delaySum",
-  // Rule 17: a cancelled part takes nothing from a message.
+  // docs/spec/jaratok.md, "Késés és törlés": a cancelled part takes nothing from a message.
   "partCancelled",
   // A version received later already counts.
   "olderVersion",

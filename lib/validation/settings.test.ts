@@ -49,7 +49,7 @@ describe("colouring follows the configured thresholds", () => {
   });
 });
 
-describe("expiry warning form (6. mérföldkő)", () => {
+describe("expiry warning form (docs/spec/kepzes.md)", () => {
   it("takes whole days up to a year", () => {
     expect(expirySettingsSchema.parse({ expiryWarningDays: "30" })).toEqual({ expiryWarningDays: 30 });
     expect(expirySettingsSchema.safeParse({ expiryWarningDays: "366" }).success).toBe(false);
@@ -57,7 +57,7 @@ describe("expiry warning form (6. mérföldkő)", () => {
   });
 });
 
-describe("equipment expiry warning form (11. mérföldkő)", () => {
+describe("equipment expiry warning form (docs/spec/eszkozok.md)", () => {
   it("takes whole days up to a year", () => {
     expect(equipmentExpirySettingsSchema.parse({ equipmentWarningDays: "0" })).toEqual({ equipmentWarningDays: 0 });
     expect(equipmentExpirySettingsSchema.parse({ equipmentWarningDays: " 45 " })).toEqual({ equipmentWarningDays: 45 });
@@ -66,7 +66,7 @@ describe("equipment expiry warning form (11. mérföldkő)", () => {
   });
 });
 
-describe("calendar refresh form (12. mérföldkő)", () => {
+describe("calendar refresh form (docs/spec/beosztas.md)", () => {
   it("takes whole minutes from a quarter of an hour to a day", () => {
     expect(calendarSettingsSchema.parse({ calendarRefreshMinutes: "60" })).toEqual({ calendarRefreshMinutes: 60 });
     expect(calendarSettingsSchema.parse({ calendarRefreshMinutes: "1440" })).toEqual({ calendarRefreshMinutes: 1440 });

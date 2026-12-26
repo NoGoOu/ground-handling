@@ -27,7 +27,7 @@ export async function updatePlanningSettings(
   const parsed = planningSettingsSchema.safeParse(values);
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values };
 
-  // The saved shift is one operative segment (CLAUDE.md, "Pozíció és műszak").
+  // The saved shift is one operative segment (docs/spec/tervezo.md, "Pozíció és műszak").
   const types = await listShiftSegmentTypes();
   if (!types.some((type) => type.id === parsed.data.segmentTypeId)) {
     return { errors: { segmentTypeId: messages.planning.settings.errors.segmentType }, values };

@@ -2,7 +2,7 @@ import type { TimeWindow } from "@/lib/turnaround";
 import { compareWindows, type PlanWindow } from "./input";
 import type { PlanningSettings } from "./settings";
 
-// One position of the plan (CLAUDE.md, 4. mérföldkő, "Pozíció és műszak"): a
+// One position of the plan (docs/spec/tervezo.md, "Pozíció és műszak"): a
 // series of windows that makes one future shift. Pure functions; the windows
 // are half-open intervals.
 //
@@ -15,7 +15,7 @@ import type { PlanningSettings } from "./settings";
 //   the break length; that gap is marked as the break. Free time at the end of
 //   a shift pushed out to its minimum length counts as such a gap.
 // - Two tasks of one flight (different task types) are for different people,
-//   so they never share a position (5. mérföldkő).
+//   so they never share a position (docs/spec/jaratok.md, "Feladattípusok").
 
 const MINUTE_MS = 60_000;
 

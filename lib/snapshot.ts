@@ -2,7 +2,8 @@ import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import type { MilestoneDef, TemplateParams, TemplateParts } from "@/lib/turnaround";
 
-// A completed task keeps the template as it was at completion (CLAUDE.md, "Lezárt task pillanatképe").
+// A completed task keeps the template as it was at completion
+// (docs/spec/jaratok.md, "Sablon és mérföldkövek").
 
 const minutes = z.number().int();
 
@@ -26,7 +27,7 @@ const snapshotSchema = z.object({
       part: z.enum(["ARRIVAL_PART", "DEPARTURE_PART"]),
     }),
   ),
-  /** The template's parts (5. mérföldkő); older snapshots have both. */
+  /** The template's parts (docs/spec/jaratok.md, "Feladattípusok"); older snapshots have both. */
   parts: z.object({ arrival: z.boolean(), departure: z.boolean() }).optional(),
 });
 

@@ -5,7 +5,7 @@ import { NETLINE_MAPPING, netlineTable } from "@/lib/import/netline.fixture";
 const table = netlineTable();
 const resolved = resolveMapping(NETLINE_MAPPING, table.headers);
 
-/** Data rows are numbered from 1, as in docs/schedule-import.md. */
+/** Data rows are numbered from 1, as in docs/spec/jaratrend-import.md. */
 const legsOf = (rowNumber: number, range?: { start: string; end: string }) =>
   legsFromRow(table.rows[rowNumber - 1], rowNumber, resolved, range);
 
@@ -105,7 +105,7 @@ describe("row errors", () => {
   });
 });
 
-describe("registration (7. mérföldkő)", () => {
+describe("registration (docs/spec/uzenetek.md)", () => {
   it("reads a registration column when the mapping has one, without separators", () => {
     const withReg = {
       headers: [...table.headers, "Reg"],

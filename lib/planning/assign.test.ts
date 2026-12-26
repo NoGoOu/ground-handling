@@ -5,7 +5,7 @@ import type { PlanWindow } from "@/lib/planning/input";
 import { breakOf, freeGaps, shiftOf, violations } from "@/lib/planning/position";
 import { DEFAULT_PLANNING_SETTINGS, type PlanningSettings } from "@/lib/planning/settings";
 
-// Step 1 of the algorithm and the rules of a position (CLAUDE.md, 4. mérföldkő).
+// Step 1 of the algorithm and the rules of a position (docs/spec/tervezo.md, "Cél és algoritmus").
 
 const DAY = Date.UTC(2026, 8, 24, 4, 0);
 /** A window from minute `from` to minute `to` of the day. */
@@ -172,7 +172,7 @@ describe("with the default settings", () => {
   });
 });
 
-describe("two task types of one flight (5. mérföldkő)", () => {
+describe("two task types of one flight (docs/spec/jaratok.md)", () => {
   // GOU and HDS of flight f1 follow each other; a free position could take both.
   const gou: PlanWindow = { ...w("gou", 0, 45), flightId: "f1" };
   const hds: PlanWindow = { ...w("hds", 60, 100), flightId: "f1" };

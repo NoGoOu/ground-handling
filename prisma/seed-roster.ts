@@ -1,7 +1,7 @@
 import { addDays, localToUtc, parseLocalDate } from "@/lib/time";
 import type { SeedUsername } from "./seed-data";
 
-// Roster demo data (CLAUDE.md, 2. mérföldkő, 3. lépés): a published and an
+// Roster demo data (docs/spec/beosztas.md, "Beosztás rétegei"): a published and an
 // actual layer, a training segment with travel time, and a day where the actual
 // roster differs from the published one.
 

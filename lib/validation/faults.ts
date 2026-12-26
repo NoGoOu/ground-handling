@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { messages } from "@/lib/messages";
 
-// The fault report form (CLAUDE.md, 11. mérföldkő, "Hibajegy"). The photos
+// The fault report form (docs/spec/eszkozok.md, "Hibajegy"). The photos
 // come apart, as files.
 
 const f = messages.faults.errors;

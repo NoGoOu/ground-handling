@@ -1,7 +1,7 @@
 import { headerFingerprint } from "./fingerprint";
 import type { ImportMapping } from "./mapping";
 
-// The Ryanair NetLine export (docs/schedule-import.md): the profile the seed
+// The Ryanair NetLine export (docs/spec/jaratrend-import.md): the profile the seed
 // saves, so the README's walk-through needs no setup. The tests check it
 // against the sample file.
 

@@ -1,9 +1,9 @@
 import { daysBetween } from "@/lib/qualifications";
 
-// The technical data of ground equipment (CLAUDE.md, 11. mérföldkő,
-// "Műszaki adatok"): a deadline is watched like a qualification (valid,
-// expiring soon, expired), a counter warns once it reaches its due value.
-// Pure functions on Budapest days ("YYYY-MM-DD").
+// The technical data of ground equipment (docs/spec/eszkozok.md, "Eszközök"): a
+// deadline is watched like a qualification (valid, expiring soon, expired), a
+// counter warns once it reaches its due value. Pure functions on Budapest days
+// ("YYYY-MM-DD").
 
 export type DeadlineStatus = "VALID" | "EXPIRING" | "EXPIRED" | "MISSING";
 
@@ -41,8 +41,8 @@ export type Alert =
 
 /**
  * What needs attention on a piece of equipment: deadlines expiring soon or
- * expired, and counters that reached their due value (approved decision 2:
- * they go with the expired ones). Inactive fields are passed over.
+ * expired, and counters that reached their due value (they go with the expired
+ * ones). Inactive fields are passed over.
  */
 export function equipmentAlerts(values: readonly FieldValue[], today: string, warningDays: number): Alert[] {
   const alerts: Alert[] = [];
@@ -79,9 +79,9 @@ export interface ExpiringRow<E> {
 }
 
 /**
- * The expiring deadlines list (CLAUDE.md, 11. mérföldkő): two groups. Expiring
+ * The expiring deadlines list (docs/spec/eszkozok.md, "Eszközök"): two groups. Expiring
  * soon by date; expired by date (the longest expired first), then the counters
- * that reached their due value (approved decision 2), by identifier.
+ * that reached their due value, by identifier.
  */
 export function expiringGroups<E extends { identifier: string }>(
   items: readonly { equipment: E; alerts: readonly Alert[] }[],

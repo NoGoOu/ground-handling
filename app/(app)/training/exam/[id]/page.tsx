@@ -11,7 +11,7 @@ import { saveAnswerAction, startAttemptAction, submitAttemptAction } from "../ac
 import { ExamFill } from "./exam-fill";
 import { StartButton } from "./start-button";
 
-// The examinee's own e-exam (CLAUDE.md, 10. mérföldkő, "Kitöltés"), made for
+// The examinee's own e-exam (docs/spec/kepzes.md, "Elméleti e-vizsga"), made for
 // a phone. Only the examinee opens it. The right answers and the internal
 // notes never reach this page: it gets the questions without them.
 

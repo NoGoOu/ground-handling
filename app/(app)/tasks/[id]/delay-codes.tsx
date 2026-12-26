@@ -61,7 +61,7 @@ export function RemoveDelayCodeButton({ action }: { action: () => Promise<Action
   );
 }
 
-/** The delay code a slot offers, one click to add (8. mérföldkő). */
+/** The delay code a slot offers, one click to add (docs/spec/uzenetek.md, "Slotüzenetek (SAM, SRM)"). */
 export function SlotOfferButton({ label, action }: { label: string; action: () => Promise<ActionResult> }) {
   const [result, formAction, pending] = useActionState(action, null);
   return (

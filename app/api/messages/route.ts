@@ -7,7 +7,7 @@ import { clientIp } from "@/lib/ops/rate-limit";
 import { bearerKey, MAX_API_BYTES, readApiBody } from "@/lib/telex/api-request";
 import { resultSummary, unmatchedText, warningText } from "@/lib/telex/describe";
 
-// The receiving API (CLAUDE.md, 7. mérföldkő, "Fogadás"): external sources
+// The receiving API (docs/spec/uzenetek.md, "Fogadás"): external sources
 // post messages with an API key; the same processing as pasting by hand.
 // Every call is logged with its key, time and outcome.
 
@@ -53,8 +53,8 @@ function apiResult(result: ProcessedMessage) {
 }
 
 export async function POST(request: NextRequest) {
-  // Too many requests (13. mérföldkő): an address guessing keys is held back,
-  // and so is a key sending too much.
+  // Too many requests (docs/spec/uzemeltetes.md, "Biztonság"): an address
+  // guessing keys is held back, and so is a key sending too much.
   const ip = clientIp(request.headers);
   const held = limiters.messagesBadKeyPerIp.retryAfter(ip);
   if (held) return fail(null, "tooMany", held);

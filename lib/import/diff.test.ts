@@ -234,7 +234,7 @@ describe("two one-sided flights the file pairs into a turnaround", () => {
   });
 });
 
-describe("registration from the file (7. mérföldkő)", () => {
+describe("registration from the file (docs/spec/uzenetek.md)", () => {
   it("is written only when the file gives one", () => {
     const flight = saved(full, "f", { arrivalRegistration: "HALYB" });
     expect(scheduleChanges(flight, full)).toEqual([]);

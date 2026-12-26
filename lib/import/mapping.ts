@@ -16,7 +16,7 @@ import {
 } from "./transform";
 
 // A column mapping and what it makes of a row: flight legs, one per operating
-// date (3. mérföldkő, 3. lépés). A profile stores this mapping.
+// date (docs/spec/jaratrend-import.md, "Célmezők"). A profile stores this mapping.
 
 export const TARGET_FIELDS = [
   "airline",
@@ -93,7 +93,7 @@ export interface Leg {
   sta: Date;
   aircraftType: string | null;
   aircraftConfig: string | null;
-  /** The planned registration, if the file says (7. mérföldkő). */
+  /** The planned registration, if the file says (docs/spec/uzenetek.md, "Hatás a járatra"). */
   registration: string | null;
   /** The aircraft's next flight, if the file says. */
   next: string | null;

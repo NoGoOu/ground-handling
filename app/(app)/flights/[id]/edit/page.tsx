@@ -42,17 +42,18 @@ export default async function EditFlightPage(props: PageProps<"/flights/[id]/edi
     }),
   ]);
   if (!flight) notFound();
-  // The slot offers its target off-block for the ETD (8. mérföldkő).
+  // The slot offers its target off-block for the ETD (docs/spec/uzenetek.md,
+  // "Slotüzenetek (SAM, SRM)").
   const slot = flight.std ? (await currentSlots([flight.id])).get(flight.id) : undefined;
 
-  // The delay codes to look up while the delay is recorded (8. mérföldkő, utómunka).
+  // The delay codes to look up while the delay is recorded (docs/spec/uzenetek.md, "Késéskód").
   const reference = await delayCodeReference(flight.airlineId);
 
   const input = (d: Date | null) => (d ? toLocalDateTimeInput(d) : "");
   const current = (time: Date | null, info: Parameters<typeof estimateText>[0]) =>
     time ? fmt(messages.delay.current, { time: formatDateTime(time), info: estimateText(info) }) : messages.delay.none;
 
-  // Only the parts the flight has can be cancelled or restored (rule 11).
+  // Only the parts the flight has can be cancelled or restored (time rule 11).
   const parts: { part: Part; cancelled: boolean; by: string | null; at: Date | null }[] = [];
   if (flight.sta) {
     parts.push({

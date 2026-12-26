@@ -12,7 +12,7 @@ import { formatDateTime } from "@/lib/time";
 import { addCommentAction, closeFaultAction, takeFaultAction } from "../actions";
 import { CloseFaultForm, CommentForm } from "./forms";
 
-// One fault (CLAUDE.md, 11. mérföldkő, "Hibajegy"): its reporter always sees
+// One fault (docs/spec/eszkozok.md, "Hibajegy"): its reporter always sees
 // it, the others by the scope of viewing faults; the technical staff take it
 // over, comment on it and close it.
 

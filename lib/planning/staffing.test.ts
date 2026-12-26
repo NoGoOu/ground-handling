@@ -12,7 +12,7 @@ import {
   type Staffing,
 } from "@/lib/planning/staffing";
 
-// Whether a day's positions can be staffed (CLAUDE.md, 6. mérföldkő, "Tervező").
+// Whether a day's positions can be staffed (docs/spec/tervezo.md, "Jogosítások a tervezőben").
 
 const people = (...agents: string[][]): Staffing => ({ agents: agents.map((ids) => new Set(ids)) });
 
@@ -137,7 +137,7 @@ describe("the staffing report of a plan day", () => {
   ];
   const anna = records("HA", "2025-10-10", "2026-10-10");
 
-  it("checks validity on the plan day, not on today (rule 39)", () => {
+  it("checks validity on the plan day, not on today (docs/spec/tervezo.md)", () => {
     // Still valid on the day the plan is made, expired by the plan day.
     const before = dayStaffing([["HA"]], [anna], "2026-10-10");
     expect(before.unfilled).toEqual([]);

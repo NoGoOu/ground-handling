@@ -7,7 +7,10 @@ import type { MvtKind, MvtValues, PreviewState, SendState } from "./actions";
 
 const t = messages.outbound;
 
-/** Preview, edit, then send an MVT we make (7. and 8. mérföldkő): departure (AD), arrival (AA), or a correction of one. */
+/**
+ * Preview, edit, then send an MVT we make (docs/spec/uzenetek.md, "MVT
+ * előállítása és küldése"): departure (AD), arrival (AA), or a correction of one.
+ */
 export function MvtPanel({
   kind,
   previewAction,
@@ -126,7 +129,7 @@ export function MvtPanel({
   );
 }
 
-/** A correction of an MVT we sent, opened from its card (8. mérföldkő). */
+/** A correction of an MVT we sent, opened from its card (docs/spec/uzenetek.md, "MVT előállítása és küldése"). */
 export function CorrectionToggle(props: Parameters<typeof MvtPanel>[0]) {
   const [open, setOpen] = useState(false);
   return open ? (

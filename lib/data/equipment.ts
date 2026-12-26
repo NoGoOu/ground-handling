@@ -7,7 +7,7 @@ import { prepareUpload } from "@/lib/data/uploads";
 import type { UploadProblem } from "@/lib/training";
 import type { FieldValueData } from "@/lib/validation/equipment";
 
-// Ground equipment (CLAUDE.md, 11. mérföldkő, "Eszközök"): the register, the
+// Ground equipment (docs/spec/eszkozok.md, "Eszközök"): the register, the
 // technical data with the log of every change, the status changes and the
 // documents. Equipment is never deleted, only retired.
 
@@ -59,7 +59,7 @@ export async function listEquipment(options: { retired: boolean }, today: string
 }
 
 /**
- * The expiring deadlines list (CLAUDE.md, 11. mérföldkő): only equipment of an
+ * The expiring deadlines list (docs/spec/eszkozok.md, "Eszközök"): only equipment of an
  * active type that is not retired; inactive fields are passed over.
  */
 export async function listExpiringEquipment(today: string, warningDays: number) {
@@ -151,7 +151,8 @@ export async function changeEquipmentStatus(
 }
 
 export async function saveEquipmentDocument(equipmentId: string, file: File, userId: string): Promise<{ ok: true } | { ok: false; problem: UploadProblem }> {
-  // Checked, and an image shrunk without its metadata (13. mérföldkő, utómunka).
+  // Checked, and an image shrunk without its metadata
+  // (docs/spec/uzemeltetes.md, "Feltöltött képek").
   const prepared = await prepareUpload(file, "dokumentum");
   if ("problem" in prepared) return { ok: false, problem: prepared.problem };
   const storageKey = await storage.storeFile(FOLDER, prepared.bytes, prepared.type);

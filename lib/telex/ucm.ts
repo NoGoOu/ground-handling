@@ -1,9 +1,10 @@
 import { splitSi } from "./si";
 import { warn, type TelexWarning } from "./warnings";
 
-// UCM, the ULD control message (docs/messages.md, "UCM"): "IN" lists the ULDs
-// that came in (the station is where from), "OUT" those that go out (the
-// station is where to); items ".PAG72809AGH/OSR/X", several on a line.
+// UCM, the ULD control message (docs/spec/uzenet-formatumok.md, "UCM
+// (ULD-mozgás)"): "IN" lists the ULDs that came in (the station is where from),
+// "OUT" those that go out (the station is where to); items
+// ".PAG72809AGH/OSR/X", several on a line.
 
 export interface UcmItem {
   uld: string;

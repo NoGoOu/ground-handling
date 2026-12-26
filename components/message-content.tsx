@@ -5,8 +5,9 @@ import { fmt } from "@/lib/messages/format";
 import { slotOf } from "@/lib/telex/slot";
 import { formatDateTime } from "@/lib/time";
 
-// The parsed content of a message, in short (7. mérföldkő, "Üzenetek" fül).
-// Times are shown in local time; the raw text keeps them in UTC.
+// The parsed content of a message, in short (docs/spec/uzenetek.md, "„Üzenetek”
+// fül és infografika"). Times are shown in local time; the raw text keeps them
+// in UTC.
 
 const t = messages.flightMessages;
 
@@ -87,7 +88,7 @@ export function MessageContent({ message }: { message: FlightMessage }) {
         </Row>,
       );
     }
-    // Messages stored before the 8. mérföldkő have a parsed SI; only a text is shown.
+    // Older stored messages have a parsed SI; only a text is shown.
     if (typeof data.si === "string") rows.push(<Row key="si" label={t.fields.si}><span className="whitespace-pre-wrap font-mono text-xs">{data.si}</span></Row>);
   }
 
@@ -95,7 +96,7 @@ export function MessageContent({ message }: { message: FlightMessage }) {
     const { data } = parsed;
     if (data.from || data.to) rows.push(<Row key="route" label={t.fields.route}>{[data.from, data.to].filter(Boolean).join(" → ")}</Row>);
     if (data.totalWeight !== null) rows.push(<Row key="total" label={t.fields.totalWeight}>{fmt(t.values.kg, { kg: data.totalWeight })}</Row>);
-    // Messages stored before the 8. mérföldkő have a parsed SI; only a text is shown.
+    // Older stored messages have a parsed SI; only a text is shown.
     if (typeof data.si === "string") rows.push(<Row key="si" label={t.fields.si}><span className="whitespace-pre-wrap font-mono text-xs">{data.si}</span></Row>);
     rows.push(
       <Row key="positions" label={t.fields.positions}>

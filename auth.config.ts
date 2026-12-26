@@ -5,7 +5,7 @@ import type { NextAuthConfig } from "next-auth";
 export const authConfig = {
   pages: { signIn: "/login" },
   session: { strategy: "jwt" },
-  // In production only secure (HTTPS-only) cookies (13. mérföldkő).
+  // In production only secure (HTTPS-only) cookies (docs/spec/uzemeltetes.md, "Biztonság").
   useSecureCookies: process.env.APP_ENV === "production",
   providers: [],
   callbacks: {

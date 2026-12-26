@@ -25,7 +25,7 @@ function assertLayerEditable(actor: CurrentUser, layer: RosterLayer) {
   if (!canEditLayer(actor, layer)) throw new ActionError(layer === "PUBLISHED" ? messages.shiftForm.locked : e.layerLocked);
 }
 
-/** Only a non-operative segment can turn into a block (CLAUDE.md). */
+/** Only a non-operative segment can turn into a block (docs/spec/beosztas.md, "Nem operatív részek blokkja"). */
 async function assertBlockAllowed(segment: SegmentData) {
   const type = await prisma.segmentType.findUnique({
     where: { id: segment.segmentTypeId },
@@ -191,7 +191,8 @@ export async function removeSegment(segmentId: string): Promise<ActionResult> {
     assertLayerEditable(actor, shift.layer);
     if (shift.segments.length <= 1) throw new ActionError(e.lastSegment);
 
-    // The shift changes with its segment, so the agent sees when (12. mérföldkő).
+    // The shift changes with its segment, so the agent sees when
+    // (docs/spec/beosztas.md, "Az ügynök saját beosztása és a naptár").
     await prisma.$transaction([
       prisma.shiftSegment.delete({ where: { id: segmentId } }),
       prisma.shift.update({ where: { id: shift.id }, data: { updatedAt: new Date() } }),

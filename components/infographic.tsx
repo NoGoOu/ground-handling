@@ -6,10 +6,10 @@ import type { Infographic, InfographicSource } from "@/lib/telex/infographic";
 import { siLines, type SiLineKind } from "@/lib/telex/si";
 import { formatDateTime, formatTime } from "@/lib/time";
 
-// The infographic of a flight part (CLAUDE.md, 7. and 8. mérföldkő), in a
-// fixed layout that reads well on a phone: one column there, more on a wider
-// screen. On top the SI of the latest LDM and CPM as it came, so that a framed
-// operating instruction and a DAA are seen first.
+// The infographic of a flight part (docs/spec/uzenetek.md, "„Üzenetek” fül és
+// infografika"), in a fixed layout that reads well on a phone: one column
+// there, more on a wider screen. On top the SI of the latest LDM and CPM as it
+// came, so that a framed operating instruction and a DAA are seen first.
 
 const t = messages.infographic;
 const kg = (value: number) => fmt(t.kg, { kg: value.toLocaleString("hu-HU") });

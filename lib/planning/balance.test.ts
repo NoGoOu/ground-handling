@@ -6,7 +6,7 @@ import { violations } from "@/lib/planning/position";
 import { DEFAULT_PLANNING_SETTINGS, type PlanningSettings } from "@/lib/planning/settings";
 
 // Steps 2–3 of the algorithm: balancing, tie-breaks and the indicators
-// (CLAUDE.md, 4. mérföldkő, "Cél és algoritmus").
+// (docs/spec/tervezo.md, "Cél és algoritmus").
 
 const DAY = Date.UTC(2026, 8, 24, 4, 0);
 const w = (id: string, from: number, to: number): PlanWindow => ({

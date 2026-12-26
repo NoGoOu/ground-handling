@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import { DEMO_MILESTONES, DEMO_TEMPLATE_PARAMS } from "@/lib/demo-template";
 import { activeKind, computeTimeline, isRequiredMissing, type FlightTimes, type MilestoneDef } from "@/lib/turnaround";
 
-// "Késés és törlés" (CLAUDE.md): a cancelled part stays visible, but leaves the
-// occupancy, the turnaround type and the missing-milestone flags.
+// Cancelling (docs/spec/jaratok.md, "Késés és törlés"): a cancelled part stays
+// visible, but leaves the occupancy, the turnaround type and the
+// missing-milestone flags.
 
 const milestones: MilestoneDef[] = DEMO_MILESTONES.map((m) => ({ ...m, id: m.code }));
 const at = (hhmm: string) => new Date(`2026-09-24T${hhmm}:00Z`);

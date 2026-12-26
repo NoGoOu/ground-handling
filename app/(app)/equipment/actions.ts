@@ -13,7 +13,7 @@ import { getCurrentUser } from "@/lib/session";
 import { EQUIPMENT_FIELDS, equipmentSchema, parseValue, VALUE_FIELDS, type EquipmentFormInput, type ValueFormInput } from "@/lib/validation/equipment";
 import { fieldErrors, formValues, type FormState } from "@/lib/validation/form";
 
-// Ground equipment (CLAUDE.md, 11. mérföldkő): the register and its technical
+// Ground equipment (docs/spec/eszkozok.md, "Eszközök"): the register and its technical
 // data with "Eszközök kezelése"; setting out of service and back with
 // "Hibajegyek kezelése", retiring and bringing back with "Eszközök kezelése".
 

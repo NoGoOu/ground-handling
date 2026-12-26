@@ -35,8 +35,9 @@ const FIELD_GROUPS: TargetField[][] = [
 const stationOf = (cell: Cell) => String(cell ?? "").trim().toUpperCase();
 
 /**
- * The column mapping of the import (3. mérföldkő, 5. lépés). The preview runs
- * the same pure transformations as the server, on the first rows of the file.
+ * The column mapping of the import (docs/spec/jaratrend-import.md, "Folyamat").
+ * The preview runs the same pure transformations as the server, on the first
+ * rows of the file.
  */
 export function MappingForm({
   headers,

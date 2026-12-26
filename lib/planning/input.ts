@@ -1,7 +1,7 @@
 import { localDayRange } from "@/lib/time";
 import type { OccupancyWindow, TimeWindow } from "@/lib/turnaround";
 
-// Input of the automatic plan (CLAUDE.md, 4. mérföldkő, "Folyamat" 2): the
+// Input of the automatic plan (docs/spec/tervezo.md, "Folyamat" 2): the
 // occupancy windows of the tasks. A quick turnaround has one window, a long one
 // two (they may land in different positions), a one-sided flight one; a
 // cancelled part has none. A day's tasks are the windows that start on it
@@ -16,10 +16,13 @@ export interface PlanWindow extends TimeWindow {
   part: WindowPart;
   /**
    * The task's flight: two tasks of one flight (different task types) never
-   * share a position (5. mérföldkő). Without it the rule is not checked.
+   * share a position (docs/spec/jaratok.md, "Feladattípusok"). Without it the rule is not checked.
    */
   flightId?: string;
-  /** The qualifications the window needs (6. mérföldkő), sorted; none when not given. */
+  /**
+   * The qualifications the window needs (docs/spec/tervezo.md, "Jogosítások a
+   * tervezőben"), sorted; none when not given.
+   */
   requires?: string[];
 }
 
@@ -28,7 +31,7 @@ export interface PlanningTask {
   id: string;
   flightId?: string;
   windows: readonly OccupancyWindow[];
-  /** The qualifications a window of the given part needs (6. mérföldkő). */
+  /** The qualifications a window of the given part needs (docs/spec/tervezo.md, "Jogosítások a tervezőben"). */
   requires?: (part: WindowPart) => string[];
 }
 

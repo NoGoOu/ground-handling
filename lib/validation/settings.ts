@@ -28,19 +28,25 @@ export const settingsSchema = z
 
 export type SettingsData = z.output<typeof settingsSchema>;
 
-/** "Hamarosan lejár" (6. mérföldkő): a form of its own on the settings page. */
+/**
+ * "Hamarosan lejár" (docs/spec/kepzes.md, "Jogosítás, képzés, képzési rekord"):
+ * a form of its own on the settings page.
+ */
 export const EXPIRY_SETTINGS_FIELDS = ["expiryWarningDays"] as const;
 export type ExpirySettingsFormInput = Record<(typeof EXPIRY_SETTINGS_FIELDS)[number], string>;
 
 export const expirySettingsSchema = z.object({ expiryWarningDays: intField(0, 365, e.days) });
 
-/** "Hamarosan lejár" of the deadlines of ground equipment (11. mérföldkő), a form of its own. */
+/** "Hamarosan lejár" of the deadlines of ground equipment (docs/spec/eszkozok.md, "Eszközök"), a form of its own. */
 export const EQUIPMENT_EXPIRY_SETTINGS_FIELDS = ["equipmentWarningDays"] as const;
 export type EquipmentExpirySettingsFormInput = Record<(typeof EQUIPMENT_EXPIRY_SETTINGS_FIELDS)[number], string>;
 
 export const equipmentExpirySettingsSchema = z.object({ equipmentWarningDays: intField(0, 365, e.days) });
 
-/** The refresh suggested to subscribed roster calendars (12. mérföldkő), a form of its own. */
+/**
+ * The refresh suggested to subscribed roster calendars (docs/spec/beosztas.md,
+ * "Az ügynök saját beosztása és a naptár"), a form of its own.
+ */
 export const CALENDAR_SETTINGS_FIELDS = ["calendarRefreshMinutes"] as const;
 export type CalendarSettingsFormInput = Record<(typeof CALENDAR_SETTINGS_FIELDS)[number], string>;
 

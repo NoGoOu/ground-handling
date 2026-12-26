@@ -2,7 +2,7 @@ import { readdir, stat, statfs } from "node:fs/promises";
 import path from "node:path";
 import { uploadDir } from "@/lib/data/storage";
 
-// Watching the disk (CLAUDE.md, 13. mérföldkő, utómunka, "Lemezfigyelés"):
+// Watching the disk (docs/spec/uzemeltetes.md, "Állapotfigyelés"):
 // how full the disk of the uploaded files and of the backups is, and how
 // much the backups take. Over the limit the admin page warns and the health
 // endpoint says so, but the app is not taken for sick.

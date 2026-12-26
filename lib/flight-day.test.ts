@@ -48,7 +48,7 @@ describe("which day a turnaround shows on", () => {
   });
 
   it("follows the effective ATA past midnight, and the departure anchor with it", () => {
-    // Late evening arrival that lands after midnight: rule 2 pushes the departure too.
+    // Late evening arrival that lands after midnight: time rule 2 pushes the departure too.
     const anchors = anchorsOf({
       sta: at("2026-09-24T23:00"),
       std: at("2026-09-24T23:50"),
@@ -142,7 +142,7 @@ describe("the database window", () => {
   });
 });
 
-describe("the day of a flight with several tasks (5. mérföldkő)", () => {
+describe("the day of a flight with several tasks (docs/spec/jaratok.md)", () => {
   const day = { start: new Date("2026-09-24T22:00:00Z"), end: new Date("2026-09-25T22:00:00Z") };
   const anchors = (arrival: string, departure: string) => ({
     arrival: new Date(arrival),
@@ -176,7 +176,7 @@ describe("the day of a flight with several tasks (5. mérföldkő)", () => {
   });
 });
 
-describe("only the flights someone works on (13. mérföldkő, utómunka, 6. pont)", () => {
+describe("only the flights someone works on (docs/spec/jaratok.md)", () => {
   const day = { start: new Date("2026-09-24T22:00:00Z"), end: new Date("2026-09-25T22:00:00Z") };
   type Item = { id: string; key: { flightId: string; isPrimary: boolean; sortKey: string }; anchors: DayAnchors; people: string[] };
   const item = (flightId: string, code: string, isPrimary: boolean, arrival: string, departure: string | null, people: string[]): Item => ({

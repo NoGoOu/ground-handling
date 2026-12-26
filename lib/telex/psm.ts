@@ -1,8 +1,9 @@
 import { warn, type TelexWarning } from "./warnings";
 
-// PSM and PTM carry names (docs/messages.md, "PSM", "PTM"). Only the counts
-// derived from them are kept: names, seats and the connections of single
-// passengers are skipped, never copied, and a warning never quotes a line.
+// PSM and PTM carry names (docs/spec/uzenetek.md, "PSM és PTM, név nélkül").
+// Only the counts derived from them are kept: names, seats and the connections
+// of single passengers are skipped, never copied, and a warning never quotes a
+// line.
 
 /** "LH1338/27SEP FRA PART1" or "TK1034/26SEP BUDIST PART2". */
 export interface PersonalHeader {
@@ -149,8 +150,9 @@ export function parsePtm(header: PersonalHeader, body: readonly string[]): { dat
 }
 
 /**
- * What is stored in place of the raw text (CLAUDE.md, 8. mérföldkő): the
- * header and the counts, rendered. It is also what a duplicate is known by.
+ * What is stored in place of the raw text (docs/spec/uzenetek.md, "PSM és PTM,
+ * név nélkül"): the header and the counts, rendered. It is also what a
+ * duplicate is known by.
  */
 export function derivedText(
   type: "PSM" | "PTM",

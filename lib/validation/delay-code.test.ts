@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { delayCodeSchema, delayRecordSchema } from "@/lib/validation/delay-code";
 import { fieldErrors } from "@/lib/validation/form";
 
-describe("delay codes (7. mérföldkő)", () => {
+describe("delay codes (docs/spec/uzenetek.md)", () => {
   it("takes a code as the MVT writes it, with an optional description", () => {
     expect(delayCodeSchema.parse({ code: " 93 ", description: " ", active: "on" })).toEqual({ code: "93", description: null, active: true });
     expect(delayCodeSchema.parse({ code: "36a", description: "Catering", active: "" })).toEqual({ code: "36A", description: "Catering", active: false });

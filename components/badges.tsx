@@ -18,8 +18,9 @@ export function StatusBadge({ status }: { status: TaskStatus }) {
 }
 
 /**
- * Quick or long turnaround; a one-sided flight (rule 11) shows its kind
- * instead, a task without a part of the flight (5. mérföldkő) that it has nothing to do.
+ * Quick or long turnaround; a one-sided flight (time rule 11) shows its kind
+ * instead, a task without a part of the flight (docs/spec/jaratok.md,
+ * "Feladattípusok") that it has nothing to do.
  */
 export function TypeBadge({ type, kind }: { type: TurnaroundType | null; kind: FlightKind | null }) {
   if (!kind) return <span className={`${base} bg-neutral-100 text-neutral-600`}>{messages.flightKind.NONE}</span>;
@@ -49,7 +50,10 @@ export function DelayBadge({ minutes }: { minutes: number | null }) {
 }
 
 /** "Késik", with the original scheduled day and time ("Késés és törlés"). */
-/** "Slot hh:mm" (8. mérföldkő); orange when the planned off-block is too late for it. */
+/**
+ * "Slot hh:mm" (docs/spec/uzenetek.md, "Slotüzenetek (SAM, SRM)"); orange when
+ * the planned off-block is too late for it.
+ */
 export function SlotBadge({ ctot, target, late }: { ctot: Date; target: Date; late: boolean }) {
   return (
     <span
@@ -86,7 +90,10 @@ export function CancelBadges({ arrival, departure }: { arrival: boolean; departu
   );
 }
 
-/** "Az utolsó importból hiányzik" (3. mérföldkő): the planner decides about the flight. */
+/**
+ * "Az utolsó importból hiányzik" (docs/spec/jaratrend-import.md, "Érvényesség
+ * és felülírás"): the planner decides about the flight.
+ */
 export function MissingBadge({ arrival, departure }: { arrival: boolean; departure: boolean }) {
   if (!arrival && !departure) return null;
   const parts = [
@@ -100,7 +107,7 @@ export function MissingBadge({ arrival, departure }: { arrival: boolean; departu
   );
 }
 
-/** The task type of a task (5. mérföldkő): its short code, the name on hover. */
+/** The task type of a task (docs/spec/jaratok.md, "Feladattípusok"): its short code, the name on hover. */
 export function TaskTypeBadge({ taskType }: { taskType: { name: string; code: string } }) {
   return (
     <span className={`${base} bg-violet-100 font-mono text-violet-900`} title={taskType.name}>
@@ -116,7 +123,7 @@ const qualificationStyle = {
   MISSING: "bg-neutral-100 text-neutral-600",
 } as const;
 
-/** The status of a qualification on a day (6. mérföldkő). */
+/** The status of a qualification on a day (docs/spec/kepzes.md, "Jogosítás, képzés, képzési rekord"). */
 export function QualificationStatusBadge({ status }: { status: keyof typeof qualificationStyle }) {
   return <span className={`${base} ${qualificationStyle[status]}`}>{messages.training.status[status]}</span>;
 }
@@ -128,7 +135,7 @@ const processStyle = {
   ABORTED: "bg-neutral-100 text-neutral-600",
 } as const;
 
-/** The state of a training process (10. mérföldkő); "kibocsátható" stands out. */
+/** The state of a training process (docs/spec/kepzes.md, "Képzési folyamat"); "kibocsátható" stands out. */
 export function ProcessStateBadge({ state }: { state: keyof typeof processStyle }) {
   return <span className={`${base} ${processStyle[state]}`}>{messages.processes.states[state]}</span>;
 }
@@ -148,7 +155,7 @@ export function PartStateBadge({ label, state }: { label: string; state: keyof t
   );
 }
 
-/** A task with on the job training on it (10. mérföldkő). */
+/** A task with on the job training on it (docs/spec/kepzes.md, "On the job gyakorlás (OJT)"). */
 export function OjtBadge() {
   return (
     <span className={`${base} bg-fuchsia-100 font-semibold text-fuchsia-800`} title={messages.ojt.title}>
@@ -163,7 +170,7 @@ const equipmentStyle = {
   RETIRED: "bg-neutral-100 text-neutral-500",
 } as const;
 
-/** The state of a piece of ground equipment (11. mérföldkő). */
+/** The state of a piece of ground equipment (docs/spec/eszkozok.md, "Eszközök"). */
 export function EquipmentStatusBadge({ status }: { status: keyof typeof equipmentStyle }) {
   return <span className={`${base} ${equipmentStyle[status]}`}>{messages.equipment.statuses[status]}</span>;
 }
@@ -175,7 +182,7 @@ const deadlineStyle = {
   MISSING: "bg-neutral-100 text-neutral-600",
 } as const;
 
-/** A deadline of ground equipment, like the status of a qualification (11. mérföldkő). */
+/** A deadline of ground equipment, like the status of a qualification (docs/spec/eszkozok.md, "Eszközök"). */
 export function DeadlineBadge({ status, label }: { status: keyof typeof deadlineStyle; label?: string }) {
   return <span className={`${base} ${deadlineStyle[status]}`}>{label ?? messages.equipment.deadlineStates[status]}</span>;
 }
@@ -186,7 +193,7 @@ const faultStyle = {
   CLOSED: "bg-neutral-100 text-neutral-600",
 } as const;
 
-/** The state of a fault (11. mérföldkő). */
+/** The state of a fault (docs/spec/eszkozok.md, "Hibajegy"). */
 export function FaultStatusBadge({ status }: { status: keyof typeof faultStyle }) {
   return <span className={`${base} ${faultStyle[status]}`}>{messages.faults.statuses[status]}</span>;
 }

@@ -7,7 +7,7 @@ import { requireCapability } from "@/lib/session";
 import { reportFaultAction } from "../actions";
 import { ReportForm } from "./report-form";
 
-// Reporting a fault (CLAUDE.md, 11. mérföldkő, "Hibajegy"), from a phone too.
+// Reporting a fault (docs/spec/eszkozok.md, "Hibajegy"), from a phone too.
 // ?equipment= picks the equipment, e.g. from its data sheet.
 
 const f = messages.faults;

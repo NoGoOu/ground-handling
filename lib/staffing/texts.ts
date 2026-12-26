@@ -3,7 +3,7 @@ import { fmt } from "@/lib/messages/format";
 import type { StaffingDay } from "@/lib/staffing/day";
 import { shortageOf, surplusOf, type StaffingBand } from "@/lib/staffing/roster";
 
-// The words of the staffing views (CLAUDE.md, 9. mérföldkő, "Nézet"), kept
+// The words of the staffing views (docs/spec/letszamigeny.md, "Nézet"), kept
 // apart from the components so that they can be tested.
 
 const t = messages.staffing;
@@ -18,8 +18,8 @@ export function balanceText(day: Pick<StaffingDay, "hasRoster">, band: Pick<Staf
 
 /**
  * What the roster of the day is, when it is not simply the actual one: the
- * draft of a day not yet published (9. mérföldkő, utómunka), or why there is
- * nothing to set the demand against.
+ * draft of a day not yet published (docs/spec/letszamigeny.md, "Tervezet a nem
+ * publikált napokon"), or why there is nothing to set the demand against.
  */
 export function rosterNote(day: Pick<StaffingDay, "rosterLayer" | "hasRoster">): string | null {
   if (day.rosterLayer === null) return t.unpublished;

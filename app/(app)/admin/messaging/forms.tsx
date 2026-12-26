@@ -277,7 +277,7 @@ export function SlotToleranceForm({
   );
 }
 
-/** The airline's delay code document: a new file takes the place of the old one (8. mérföldkő, utómunka). */
+/** The airline's delay code document: a new file takes the place of the old one (docs/spec/uzenetek.md, "Késéskód"). */
 export function DelayDocumentForm({
   action,
   hasDocument,

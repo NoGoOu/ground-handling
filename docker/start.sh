@@ -2,7 +2,7 @@
 set -e
 
 if [ "$APP_ENV" = "production" ]; then
-  # Production (CLAUDE.md, 13. mérföldkő): the settings first, then the
+  # Production (docs/spec/uzemeltetes.md, "Telepítés"): the settings first, then the
   # migrations; either failing stops the start. No demo data, ever.
   npx tsx scripts/check-config.ts
   npx prisma migrate deploy

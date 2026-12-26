@@ -49,7 +49,7 @@ export async function updateAirline(
 }
 
 /**
- * An airline's task types (CLAUDE.md, 5. mérföldkő): per task type a
+ * An airline's task types (docs/spec/jaratok.md, "Feladattípusok"): per task type a
  * template, active, and one primary. A task type without a template is not
  * used. The change only reaches new flights.
  */
@@ -81,8 +81,9 @@ export async function saveAirlineTaskTypes(
       throw new ActionError(messages.taskTypes.errors.templateNotOwn);
     }
 
-    // The requirements of each part (6. mérföldkő): active qualifications only;
-    // a requirement of an inactive one is left as it is (approved decision 1).
+    // The requirements of each part (docs/spec/kepzes.md, "Követelmények"):
+    // active qualifications only; a requirement of an inactive one is left as
+    // it is (docs/spec/kepzes.md, "Jogosítás, képzés, képzési rekord").
     const requirements = requirementsFrom(
       formData,
       taskTypes.map((type) => type.id),

@@ -4,7 +4,7 @@ import { addressSchema, senderSchema } from "@/lib/validation/messaging";
 
 const base = { airlineId: "a1", messageType: "MVT", channel: "EMAIL", address: " Ops@Example.INVALID " };
 
-describe("the address book (7. mérföldkő)", () => {
+describe("the address book (docs/spec/uzenetek.md)", () => {
   it("takes an email address or a SITA Type B address", () => {
     expect(addressSchema.parse(base)).toEqual({ airlineId: "a1", messageType: "MVT", channel: "EMAIL", address: "ops@example.invalid" });
     expect(addressSchema.parse({ ...base, channel: "SITA", address: "budxxzz" }).address).toBe("BUDXXZZ");

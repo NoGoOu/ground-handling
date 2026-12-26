@@ -10,7 +10,7 @@ import { fmt } from "@/lib/messages/format";
 import type { PlanBox, PlanLane } from "@/lib/planning/view";
 import { formatTime, formatTimeOnDay } from "@/lib/time";
 
-// The plan day on the band view (CLAUDE.md, 4. mérföldkő, "Folyamat" 4): a
+// The plan day on the band view (docs/spec/tervezo.md, "Folyamat" 4): a
 // lane per position. A box dragged onto another lane moves the task there;
 // the "Új pozíció" lane opens a new position.
 

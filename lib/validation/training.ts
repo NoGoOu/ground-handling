@@ -2,7 +2,7 @@ import { z } from "zod";
 import { messages } from "@/lib/messages";
 import { parseLocalDate } from "@/lib/time";
 
-// Forms of the training data (CLAUDE.md, 6. mérföldkő).
+// Forms of the training data (docs/spec/kepzes.md).
 
 const q = messages.training.qualifications.errors;
 const c = messages.training.courses.errors;

@@ -21,7 +21,7 @@ export default async function AdminPage() {
     { href: "/admin/settings", title: t.settings, hint: t.settingsHint },
     ...(canManageMessaging(user) ? [{ href: "/admin/messaging", title: t.messaging, hint: t.messagingHint }] : []),
   ];
-  // Operating the server (13. mérföldkő): the running version and the latest backup.
+  // Operating the server (docs/spec/uzemeltetes.md): the running version and the latest backup.
   const ops = canManageSettings(user);
   const [backup, disks, sizes] = ops ? await Promise.all([latestBackupState(), watchedDisks(), backupSizes()]) : [null, [], null];
   const o = messages.ops.adminPage;

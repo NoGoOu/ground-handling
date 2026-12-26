@@ -20,7 +20,10 @@ export function DelayForm({
   action: (state: DelayFormState, formData: FormData) => Promise<DelayFormState>;
   withEta: boolean;
   withEtd: boolean;
-  /** The slot's target off-block (8. mérföldkő): offered for the ETD, never set by itself. */
+  /**
+   * The slot's target off-block (docs/spec/uzenetek.md, "Slotüzenetek (SAM,
+   * SRM)"): offered for the ETD, never set by itself.
+   */
   slotTarget?: { input: string; shown: string } | null;
 }) {
   const [state, formAction, pending] = useActionState(action, {});

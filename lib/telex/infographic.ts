@@ -7,13 +7,13 @@ import { slotOf } from "./slot";
 import type { UcmData } from "./ucm";
 import type { TelexWarning } from "./warnings";
 
-// The infographic of a flight part (CLAUDE.md, 7. and 8. mérföldkő): a fixed
-// summary of its current messages, inbound or ours. On top the SI of the
-// latest LDM and CPM as it came (a framed instruction, a DAA); then the
-// passengers, the load, the positions with their items and free quarters,
-// urgent cargo and crew bags apart, the special needs (PSM), the transfers
-// (PTM) and the slot. Each block names the message it comes from and when
-// that came in. Pure.
+// The infographic of a flight part (docs/spec/uzenetek.md, "„Üzenetek” fül és
+// infografika"): a fixed summary of its current messages, inbound or ours. On
+// top the SI of the latest LDM and CPM as it came (a framed instruction, a
+// DAA); then the passengers, the load, the positions with their items and free
+// quarters, urgent cargo and crew bags apart, the special needs (PSM), the
+// transfers (PTM) and the slot. Each block names the message it comes from and
+// when that came in. Pure.
 
 export interface InfographicSource {
   messageId: string;
@@ -97,7 +97,8 @@ function latest<T extends CurrentMessage["type"]>(messages: readonly CurrentMess
 function loadFromLdm(ldm: LdmData) {
   const holds = new Map<string, number>();
   for (const h of ldm.legs.flatMap((leg) => leg.holds)) holds.set(h.hold, (holds.get(h.hold) ?? 0) + h.weight);
-  // The LDM gives the categories only in its SI, which is not parsed (8. mérföldkő).
+  // The LDM gives the categories only in its SI, which is not parsed
+  // (docs/spec/uzenetek.md, "Feldolgozás és ellenőrzés").
   const byCategory = new Map<string, number>();
   const totals = ldm.legs.map((leg) => leg.totalLoad).filter((t): t is number => t !== null);
   const mainDecks = ldm.legs.map((leg) => leg.mainDeck).filter((t): t is number => t !== null);
@@ -243,7 +244,7 @@ export function buildInfographic(current: readonly CurrentMessage[]): Infographi
   const seen = new Set<string>();
 
   return {
-    // Messages stored before the 8. mérföldkő have a parsed SI: only a text goes on top.
+    // Older stored messages have a parsed SI: only a text goes on top.
     si: [ldm, cpm].flatMap((m) => (m && typeof m.data.si === "string" ? [{ type: m.type, text: m.data.si, source: sourceOf(m) }] : [])),
     passengers,
     load,

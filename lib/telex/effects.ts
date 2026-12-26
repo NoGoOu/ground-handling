@@ -6,24 +6,29 @@ import { HOME_STATION, type Part } from "./match";
 import type { ParsedMessage } from "./parse";
 import { warn, type TelexWarning } from "./warnings";
 
-// What a matched message does to its flight (CLAUDE.md, 7. mérföldkő, "Hatás
-// a járatra"): the BUD departure MVT gives the ATD and the delay codes, the
-// BUD arrival MVT the ATA, another station's MVT with EA for BUD the ETA.
-// LDM, CPM and UCM only feed the flight part's infographic. Pure: the data
-// layer applies the result.
+// What a matched message does to its flight (docs/spec/uzenetek.md, "Hatás a
+// járatra"): the BUD departure MVT gives the ATD and the delay codes, the BUD
+// arrival MVT the ATA, another station's MVT with EA for BUD the ETA. LDM, CPM
+// and UCM only feed the flight part's infographic. Pure: the data layer applies
+// the result.
 
-/** The version kind (docs/messages.md, "Verziók"): AD, AA or EA for an MVT, IN or OUT for an UCM, else the type. */
+/**
+ * The version kind (docs/spec/uzenet-formatumok.md, "Verziók"): AD, AA or EA
+ * for an MVT, IN or OUT for an UCM, else the type.
+ */
 export function versionKind(message: ParsedMessage): string {
   if (message.type === "MVT") {
     const { station, departure, arrival } = message.data;
     if (station === HOME_STATION && departure) return "AD";
     if (station === HOME_STATION && arrival) return "AA";
-    // The destination's arrival of a flight from BUD (8. mérföldkő): for information only.
+    // The destination's arrival of a flight from BUD (docs/spec/uzenetek.md,
+    // "Hatás a járatra"): for information only.
     if (arrival && message.data.estimatedArrival?.destination !== HOME_STATION) return "AA_DEST";
     return "EA";
   }
   if (message.type === "UCM") return message.data.direction ?? "UCM";
-  // SAM and SRM of one flight plan are versions of each other (docs/messages.md, "Verziók").
+  // SAM and SRM of one flight plan are versions of each other
+  // (docs/spec/uzenet-formatumok.md, "Verziók").
   if (message.type === "SLOT") return slotVersionKind(message.data);
   // Each part of a PSM or PTM is a version of its own; together they give the state.
   if (message.type === "PSM" || message.type === "PTM") return `PART${message.data.part}`;
@@ -100,7 +105,7 @@ export function messageEffects(message: ParsedMessage, part: Part, flight: Effec
   const warnings: TelexWarning[] = [];
   if (message.type === "LDM") warnings.push(...checkLdm(message.data));
   if (message.type === "CPM") warnings.push(...checkCpm(message.data));
-  // Rule 17: nothing is recorded on a cancelled part.
+  // docs/spec/jaratok.md, "Késés és törlés": nothing is recorded on a cancelled part.
   const cancelled = part === "ARRIVAL_PART" ? flight.arrivalCancelled : flight.departureCancelled;
   if (message.type !== "MVT") return { times, warnings };
   if (cancelled) return { times, warnings: [...warnings, warn("partCancelled")] };
@@ -110,7 +115,7 @@ export function messageEffects(message: ParsedMessage, part: Part, flight: Effec
   if (kind === "AD" && part === "DEPARTURE_PART" && times.offBlock) {
     effects.atd = times.offBlock;
     effects.delays = message.data.delays.flatMap((d) => (d.minutes === null ? [] : [{ code: d.code, minutes: d.minutes }]));
-    // Rule 7 with the ATD of this message.
+    // Time rule 7 with the ATD of this message.
     warnings.push(...checkDelays(message.data.delays, delayMinutes(flight.std, times.offBlock)));
   } else if (kind === "AA" && part === "ARRIVAL_PART" && times.onBlock) {
     effects.ata = times.onBlock;

@@ -1,10 +1,10 @@
 import type { StaffSegment } from "@/lib/staffing/roster";
 import { toLocalDate } from "@/lib/time";
 
-// Which roster the staffing demand is set against (CLAUDE.md, 9. mérföldkő,
-// utómunka): on a published day the actual layer, on a day not yet published
-// the draft, for whoever may see the draft. The others see only the demand
-// there, as before.
+// Which roster the staffing demand is set against (docs/spec/letszamigeny.md,
+// "Tervezet a nem publikált napokon"): on a published day the actual layer, on
+// a day not yet published the draft, for whoever may see the draft. The others
+// see only the demand there, as before.
 
 export type RosterSource = "ACTUAL" | "DRAFT";
 

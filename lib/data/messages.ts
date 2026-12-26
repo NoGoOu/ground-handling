@@ -10,7 +10,7 @@ import { isSupported, normaliseForHash, splitMessages, TYPE_B_TYPES, type Messag
 import { storedForm } from "@/lib/telex/stored";
 import { warn, type TelexWarning } from "@/lib/telex/warnings";
 
-// Receiving messages (CLAUDE.md, 7. mérföldkő): every message goes through
+// Receiving messages (docs/spec/uzenetek.md, "Fogadás"): every message goes through
 // processText, whether it came through the API or was pasted by hand. It is
 // stored with its raw text, matched to a flight part, versioned, and a new
 // version acts on the flight; each change goes into the flight's log.
@@ -116,7 +116,7 @@ async function applyToFlight(
   fillRegistration: string | null,
   /** The warnings the message already has. */
   earlier: TelexWarning[],
-  /** A COR message: its changes are logged as a correction (8. mérföldkő). */
+  /** A COR message: its changes are logged as a correction (docs/spec/uzenetek.md, "Hatás a járatra"). */
   correction = false,
 ): Promise<{ current: boolean; warnings: TelexWarning[] }> {
   const key = versionKey(flight.id, part, parsed.type, versionKind(parsed));
@@ -200,7 +200,7 @@ async function candidates(parsed: ParsedMessage, airlines: { id: string; code: s
   });
 }
 
-/** The ICAO → IATA table of the airports (8. mérföldkő). */
+/** The ICAO → IATA table of the airports (docs/spec/uzenetek.md, "Slotüzenetek (SAM, SRM)"). */
 async function airportTable(): Promise<(icao: string) => string | null> {
   const airports = await prisma.airport.findMany({ select: { iataCode: true, icaoCode: true } });
   const byIcao = new Map(airports.map((a) => [a.icaoCode, a.iataCode]));
@@ -305,7 +305,8 @@ async function receiveOne(
   airlines: { id: string; code: string }[],
 ): Promise<ProcessedMessage> {
   const parsed = parseMessage(raw);
-  // PSM and PTM: their counts in place of the raw text and its hash (8. mérföldkő).
+  // PSM and PTM: their counts in place of the raw text and its hash
+  // (docs/spec/uzenetek.md, "PSM és PTM, név nélkül").
   const stored = storedForm(raw, parsed, envelope);
   const hash = createHash("sha256").update(stored.hashSource).digest("hex");
   const duplicate = await prisma.message.findUnique({ where: { textHash: hash }, select: { id: true } });

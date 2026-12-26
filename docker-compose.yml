@@ -22,9 +22,10 @@ services:
       # Override in production, e.g. AUTH_SECRET=... docker compose up
       AUTH_SECRET: ${AUTH_SECRET:-insecure-demo-secret-change-me}
       AUTH_TRUST_HOST: "true"
-      # Files of the training records (6. mérföldkő), on their own volume.
+      # Files of the training records (docs/spec/kepzes.md, "Fájlok"), on their own volume.
       UPLOAD_DIR: /app/uploads
-      # The public HTTPS address, for the roster calendar links (12. mérföldkő).
+      # The public HTTPS address, for the roster calendar links
+      # (docs/spec/beosztas.md, "Az ügynök saját beosztása és a naptár").
       # Left empty, only the download works: APP_PUBLIC_URL=https://... docker compose up
       APP_PUBLIC_URL: ${APP_PUBLIC_URL:-}
     volumes:

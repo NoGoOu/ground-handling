@@ -10,7 +10,7 @@ import { getCurrentUser } from "@/lib/session";
 import { toLocalDate } from "@/lib/time";
 
 // Starting and aborting a training process with "Képzések kezelése", and its
-// release with "Kibocsátás" (CLAUDE.md, 10. mérföldkő).
+// release with "Kibocsátás" (docs/spec/kepzes.md).
 
 const p = messages.processes;
 
@@ -22,7 +22,7 @@ export async function startProcessAction(_previous: ActionResult | null, formDat
   redirect(`/training/processes/${started.id}`);
 }
 
-/** Releases a ready process: the passed record is made (10. mérföldkő, "Kibocsátás"). */
+/** Releases a ready process: the passed record is made (docs/spec/kepzes.md, "Kibocsátás"). */
 export async function releaseProcessAction(id: string): Promise<ActionResult> {
   return runAction(async () => {
     const actor = await actionUser(canRelease);

@@ -7,8 +7,9 @@ import type { Leg } from "@/lib/import/mapping";
 import { localDayRange } from "@/lib/time";
 import { turnaroundShape } from "@/lib/turnaround";
 
-// The expected results of docs/schedule-import.md, "Tesztadat", on the sample
-// file tests/fixtures/schedule/ryanair-netline-bud-sample.xlsx (times in UTC).
+// The expected results of docs/spec/jaratrend-import.md, "Tesztadat:
+// `ryanair-netline-bud-sample.xlsx`", on the sample file
+// tests/fixtures/schedule/ryanair-netline-bud-sample.xlsx (times in UTC).
 
 const plan = planImport(netlineTable(), NETLINE_MAPPING);
 

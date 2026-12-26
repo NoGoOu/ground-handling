@@ -7,7 +7,7 @@ import { canOpenFaults, canReportFault, faultVisibleReporterIds } from "@/lib/pe
 import { requireCapability } from "@/lib/session";
 import { formatDateTime } from "@/lib/time";
 
-// The faults the user may see (CLAUDE.md, 11. mérföldkő, "Hibajegy"): the
+// The faults the user may see (docs/spec/eszkozok.md, "Hibajegy"): the
 // technical staff and the shift lead everyone's, a reporter their own. Open
 // ones first; the closed ones on request.
 

@@ -13,8 +13,8 @@ import { fmt } from "@/lib/messages/format";
 import { canAssignTasks, canAssignToAgent } from "@/lib/permissions";
 import type { Part } from "@/lib/turnaround";
 
-// Dropping a box on a lane. Conflicts only warn, they never block (CLAUDE.md,
-// "Kiosztás és ütközés").
+// Dropping a box on a lane. Conflicts only warn, they never block
+// (docs/spec/beosztas.md, "Kiosztás és ütközés").
 
 const t = messages.board;
 
@@ -61,7 +61,8 @@ export async function assignBox(localDate: string, _previous: ActionResult | nul
     await prisma.task.update({ where: { id: taskId }, data: update });
     refresh();
 
-    // A trainee on a part whose new agent may not mentor (10. mérföldkő).
+    // A trainee on a part whose new agent may not mentor (docs/spec/kepzes.md,
+    // "On the job gyakorlás (OJT)").
     const updated = await getTaskView(taskId);
     const mentor = updated ? await mentorWarnings(updated, taskAssignment(updated)) : [];
     const conflicts = agentId ? await conflictWarning(localDate, `${taskId}:${part}`) : undefined;

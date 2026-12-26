@@ -1,11 +1,11 @@
 import sharp from "sharp";
 import { checkUpload, type UploadProblem, type UploadType } from "@/lib/training";
 
-// Every uploaded file goes through here (CLAUDE.md, 13. mérföldkő, utómunka,
-// "Képek kicsinyítése"): first the check of the type and the size (10 MB,
-// before any shrinking), then a JPG or PNG becomes a JPEG of at most 1600
-// pixels on its longer side, turned by its orientation, without its metadata
-// (e.g. the GPS place). The original is not kept. A PDF stays as it is.
+// Every uploaded file goes through here (docs/spec/uzemeltetes.md, "Feltöltött
+// képek"): first the check of the type and the size (10 MB, before any
+// shrinking), then a JPG or PNG becomes a JPEG of at most 1600 pixels on its
+// longer side, turned by its orientation, without its metadata (e.g. the GPS
+// place). The original is not kept. A PDF stays as it is.
 
 /** Placeholders. */
 export const IMAGE_MAX_SIDE = 1600;

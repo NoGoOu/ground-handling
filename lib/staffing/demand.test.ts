@@ -5,7 +5,7 @@ import { demandOfBands, demandWindows, peakWithin, taskTypesOf, type DemandTask,
 import { formatTime } from "@/lib/time";
 import { computeTimeline, type FlightTimes, type MilestoneDef, type TimeWindow } from "@/lib/turnaround";
 
-// The staffing demand (CLAUDE.md, 9. mérföldkő, "Számítás"): 15-minute bands
+// The staffing demand (docs/spec/letszamigeny.md, "Számítás"): 15-minute bands
 // of the Budapest day, and in each the most occupancy windows running at once.
 
 /** Budapest is UTC+2 in September: 08:00 local is 06:00 UTC. */

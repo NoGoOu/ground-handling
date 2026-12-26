@@ -1,10 +1,10 @@
 import { readRecord, type Direction, type RecordError, type Snapshot, type SnapshotRecord } from "./snapshot";
 
-// Merging the snapshots (CLAUDE.md, "Közbeiktatva: valós járatok az
-// Ikarus-mentésből", "Összefésülés"). A flight is in many snapshots in a row;
-// per record (direction + AODB id) the last snapshot it was in gives the
-// values. An actual time and a registration, once given, stay even when a
-// later snapshot has them empty or the flight leaves the window.
+// Merging the snapshots (docs/spec/jaratrend-import.md, "Összefésülés"). A
+// flight is in many snapshots in a row; per record (direction + AODB id) the
+// last snapshot it was in gives the values. An actual time and a registration,
+// once given, stay even when a later snapshot has them empty or the flight
+// leaves the window.
 
 export interface IkarusLeg extends SnapshotRecord {
   direction: Direction;

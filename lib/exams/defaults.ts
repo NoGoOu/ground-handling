@@ -1,6 +1,6 @@
-// The placeholder values of the 10. mérföldkő in one place. They are only the
-// defaults: every one of them is a parameter saved with its training or exam
-// sheet and can be changed there.
+// The placeholder values of the exams and the OJT (docs/spec/kepzes.md, "A
+// képzés részei") in one place. They are only the defaults: every one of them
+// is a parameter saved with its training or exam sheet and can be changed there.
 
 /** The OJT requirement of a new training. */
 export const DEFAULT_OJT_REQUIREMENT = {

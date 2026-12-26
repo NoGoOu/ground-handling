@@ -25,7 +25,7 @@ import {
   type RecordFormInput,
 } from "@/lib/validation/training";
 
-// The coordinator's actions (CLAUDE.md, 6. mérföldkő): qualifications,
+// The coordinator's actions (docs/spec/kepzes.md): qualifications,
 // trainings, records and their files. All need "Képzések kezelése".
 
 const t = messages.training;
@@ -73,8 +73,9 @@ export async function saveCourse(id: string | null, _previous: CourseFormState, 
   const parsed = courseSchema.safeParse(values);
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values };
 
-  // The exam and the parts of a process go together (10. mérföldkő): a theory
-  // part needs the exam, and an exam needs the theory part next to practice.
+  // The exam and the parts of a process go together (docs/spec/kepzes.md, "A
+  // képzés részei"): a theory part needs the exam, and an exam needs the theory
+  // part next to practice.
   if (id) {
     const parts = await prisma.training.findUnique({ where: { id }, select: { theoryPart: true, practicalPart: true } });
     const problem = parts && partsProblem(parts, parsed.data);
@@ -82,7 +83,8 @@ export async function saveCourse(id: string | null, _previous: CourseFormState, 
     if (problem === "examNeedsTheory") return { errors: { hasExam: t.courses.errors.examNeedsTheory }, values };
   }
 
-  // An inactive qualification is not given out any more (approved decision 1); a course may keep its own.
+  // An inactive qualification is not given out any more (docs/spec/kepzes.md,
+  // "Jogosítás, képzés, képzési rekord"); a course may keep its own.
   if (parsed.data.qualificationId) {
     const current = id ? await prisma.training.findUnique({ where: { id }, select: { qualificationId: true } }) : null;
     const qualification = await prisma.qualification.findUnique({
@@ -159,7 +161,10 @@ export async function createRecord(_previous: RecordFormState, formData: FormDat
   redirect(`/training/records/${record.id}`);
 }
 
-/** Corrects a record: everything but the person (approved decision 5). Records are never deleted. */
+/**
+ * Corrects a record: everything but the person (docs/spec/kepzes.md,
+ * "Jogosítás, képzés, képzési rekord"). Records are never deleted.
+ */
 export async function updateRecord(id: string, _previous: RecordFormState, formData: FormData): Promise<RecordFormState> {
   const actor = await coordinator();
   if (!actor) return { message: messages.errors.forbidden };

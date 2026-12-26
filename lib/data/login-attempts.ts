@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db";
 import { LOGIN_LIMITS, loginKey, type LoginAttemptRow } from "@/lib/ops/rate-limit";
 
-// The log of sign-in attempts (CLAUDE.md, 13. mérföldkő, "Biztonság"); the
+// The log of sign-in attempts (docs/spec/uzemeltetes.md, "Biztonság"); the
 // lock is decided from it by a pure function.
 
 /** How long the log is kept (placeholder). */

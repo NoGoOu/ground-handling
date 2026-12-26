@@ -25,10 +25,10 @@ import { TaskTabs } from "../tabs";
 import { previewMvt, sendMvt, type MvtKind, type MvtValues } from "./actions";
 import { CorrectionToggle, MvtPanel } from "./mvt-panel";
 
-// The "Üzenetek" tab (CLAUDE.md, 7. and 8. mérföldkő): the messages of the
-// task's flight per part, with their versions, raw and parsed, and their
-// warnings; the MVTs we send and their corrections. The shift lead and the
-// agent see it by the message viewing permission.
+// The "Üzenetek" tab (docs/spec/uzenetek.md, "„Üzenetek” fül és infografika"):
+// the messages of the task's flight per part, with their versions, raw and
+// parsed, and their warnings; the MVTs we send and their corrections. The shift
+// lead and the agent see it by the message viewing permission.
 
 const t = messages.flightMessages;
 
@@ -174,20 +174,23 @@ export default async function TaskMessagesPage(props: PageProps<"/tasks/[id]/mes
     select: { arrivalRegistration: true, departureRegistration: true, destination: true },
   });
 
-  // The MVTs we send: whoever may send on the part (7. and 8. mérföldkő).
+  // The MVTs we send: whoever may send on the part (docs/spec/uzenetek.md, "MVT
+  // előállítása és küldése").
   const canSend: Record<Part, boolean> = {
     ARRIVAL_PART: !!task.flight.sta && !task.flight.arrivalCancelled && canSendPartMessage(user, agents.arrival),
     DEPARTURE_PART: !!task.flight.std && !task.flight.departureCancelled && canSendPartMessage(user, agents.departure),
   };
   const kindOf: Record<Part, MvtKind> = { ARRIVAL_PART: "AA", DEPARTURE_PART: "AD" };
-  // The DL line comes from the delay records; the slot's delay is offered there (8. mérföldkő).
+  // The DL line comes from the delay records; the slot's delay is offered there
+  // (docs/spec/uzenetek.md, "Slotüzenetek (SAM, SRM)").
   const slot = canSend.DEPARTURE_PART ? (await currentSlots([task.flight.id])).get(task.flight.id) : undefined;
   const slotOffer = slot ? slotDelay(slot, task.flight.std) : null;
   const slotHint =
     slotOffer?.code && !(await listDelayRecords(task.flight.id)).some((r) => r.code === slotOffer.code)
       ? fmt(messages.slot.offerMvt, { code: slotOffer.code, minutes: slotOffer.minutes })
       : null;
-  // The codes of the DL line: the airline's document, or the common table (8. mérföldkő, utómunka).
+  // The codes of the DL line: the airline's document, or the common table
+  // (docs/spec/uzenetek.md, "Késéskód").
   const reference = canSend.DEPARTURE_PART ? await delayCodeReference(task.flight.airlineId) : null;
   const actual: Record<Part, string | null> = {
     ARRIVAL_PART: task.timeline.effectiveAta ? formatDateTime(task.timeline.effectiveAta) : null,

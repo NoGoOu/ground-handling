@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { messages } from "@/lib/messages";
 
-// Task types and an airline's task types (CLAUDE.md, 5. mérföldkő).
+// Task types and an airline's task types (docs/spec/jaratok.md, "Feladattípusok").
 
 const e = messages.taskTypes.errors;
 
@@ -60,7 +60,7 @@ export function airlineTaskTypesError(rows: readonly AirlineTaskTypeRow[], prima
 export type RequirementPart = "ARRIVAL_PART" | "DEPARTURE_PART";
 
 /**
- * The qualifications each part of each task type needs (6. mérföldkő), as the
+ * The qualifications each part of each task type needs (docs/spec/kepzes.md), as the
  * form sends them: checkboxes named "req:<taskTypeId>:<part>" with the
  * qualification ids as values.
  */

@@ -5,8 +5,8 @@ import { ActionError, actionUser, runAction, type ActionResult } from "@/lib/act
 import { finalize, getAttempt, saveAnswer, startAttempt } from "@/lib/data/attempts";
 import { messages } from "@/lib/messages";
 
-// The examinee's actions on their e-exam (CLAUDE.md, 10. mérföldkő,
-// "Kitöltés"): only on their own attempt, with their own login.
+// The examinee's actions on their e-exam (docs/spec/kepzes.md, "Elméleti
+// e-vizsga"): only on their own attempt, with their own login.
 
 const a = messages.attempts;
 

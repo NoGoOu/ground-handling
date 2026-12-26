@@ -1,9 +1,10 @@
 import { parseDayTime, parseDuration, type DayTime } from "./day-time";
 import { warn, type TelexWarning } from "./warnings";
 
-// MVT, the movement message (docs/messages.md, "MVT"): AD off-block/airborne,
-// AA touchdown/on-block (read like AD, approved decision), EA estimated
-// arrival and its destination, DL delay codes and their durations, SI.
+// MVT, the movement message (docs/spec/uzenet-formatumok.md, "MVT
+// (mozgásüzenet)"): AD off-block/airborne, AA touchdown/on-block (read like
+// AD), EA estimated arrival and its destination, DL delay codes and their
+// durations, SI.
 
 export interface MvtData {
   /** The header's station: where the movement happened. */

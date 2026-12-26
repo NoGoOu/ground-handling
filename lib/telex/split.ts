@@ -1,9 +1,9 @@
-// Splitting a received text into messages (docs/messages.md, "Fogadás és
-// szétválasztás"). A new message starts where a line is exactly a known Type B
-// type code, with a "COR" line right before it belonging to it as a
-// correction, or where a line starts with "-TITLE" (an Eurocontrol slot
-// message in ADEXP). The lines before the first one (Type B header, email
-// text) are the envelope. Pure: the raw text always stays as it came.
+// Splitting a received text into messages (docs/spec/uzenet-formatumok.md,
+// "Fogadás és szétválasztás"). A new message starts where a line is exactly a
+// known Type B type code, with a "COR" line right before it belonging to it as
+// a correction, or where a line starts with "-TITLE" (an Eurocontrol slot
+// message in ADEXP). The lines before the first one (Type B header, email text)
+// are the envelope. Pure: the raw text always stays as it came.
 
 /** Type B types we recognise; a message starts at a line that is exactly one of them. */
 export const TYPE_B_TYPES = ["MVT", "LDM", "CPM", "UCM", "PSM", "PTM"] as const;

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Frissítés (CLAUDE.md, 13. mérföldkő):
+# Frissítés (docs/spec/uzemeltetes.md, "Frissítés"):
 #   ops/update.sh            # mentés, letöltés (git), építés, újraindítás, állapotellenőrzés
 #   ops/update.sh --force    # akkor is újraépít, ha nincs új verzió
 # Az első indításra is jó: ha még nem fut semmi, a mentést kihagyja.

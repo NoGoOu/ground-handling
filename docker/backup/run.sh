@@ -1,7 +1,7 @@
 #!/bin/sh
-# The daily backup (CLAUDE.md, 13. mérföldkő): the backup container runs this
-# loop, so the server's crontab is not needed. Once a day at BACKUP_TIME
-# (HH:MM, Budapest time, placeholder 03:30) it calls backup.sh.
+# The daily backup (docs/spec/uzemeltetes.md, "Mentés és visszaállítás"): the
+# backup container runs this loop, so the server's crontab is not needed. Once a
+# day at BACKUP_TIME (HH:MM, Budapest time, placeholder 03:30) it calls backup.sh.
 set -eu
 
 TIME="${BACKUP_TIME:-03:30}"

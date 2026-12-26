@@ -1,4 +1,4 @@
-// The copy an e-exam attempt keeps (CLAUDE.md, 10. mérföldkő, "Kitöltés"):
+// The copy an e-exam attempt keeps (docs/spec/kepzes.md, "Elméleti e-vizsga"):
 // the sheet and its questions as they were when the attempt was opened, so
 // that later edits of the question bank do not change it. The pass mark is
 // copied too, so a result never moves.
@@ -91,7 +91,7 @@ export function sheetProblems(snapshot: Pick<ExamSnapshot, "questions">): SheetP
 
 /**
  * What the examinee may see: the questions and the options, never which
- * option is right (CLAUDE.md: the question bank must stay reusable).
+ * option is right (docs/spec/kepzes.md, "Elméleti e-vizsga").
  */
 export interface ExamineeQuestion {
   text: string;

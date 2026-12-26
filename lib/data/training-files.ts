@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db";
 import { prepareUpload } from "@/lib/data/uploads";
 import type { UploadProblem, UploadType } from "@/lib/training";
 
-// Files of the training records (CLAUDE.md, 6. mérföldkő, "Fájlok"): kept in
+// Files of the training records (docs/spec/kepzes.md, "Fájlok"): kept in
 // our own storage, a Docker volume in production. A removed file is deleted
 // from the disk; its row stays as the log of who removed it and when.
 
@@ -24,7 +24,8 @@ export async function saveTrainingFile(
   file: File,
   userId: string,
 ): Promise<{ ok: true } | { ok: false; problem: UploadProblem }> {
-  // Checked, and an image shrunk without its metadata (13. mérföldkő, utómunka).
+  // Checked, and an image shrunk without its metadata
+  // (docs/spec/uzemeltetes.md, "Feltöltött képek").
   const prepared = await prepareUpload(file, "fajl");
   if ("problem" in prepared) return { ok: false, problem: prepared.problem };
 

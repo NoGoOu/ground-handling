@@ -3,9 +3,9 @@ import { eligibility, type EligibilityProblem } from "@/lib/exams/eligibility";
 import { canExamine, type Actor } from "@/lib/permissions";
 import { toLocalDate } from "@/lib/time";
 
-// Whether the actor may judge an exam today (CLAUDE.md, 10. mérföldkő, "Mentor
-// és vizsgáztató"): the examining permission and the training's
-// qualification valid on the day of the exam (approved decision 5).
+// Whether the actor may judge an exam today (docs/spec/kepzes.md, "Mentor és
+// vizsgáztató"): the examining permission and the training's qualification
+// valid on the day of the exam.
 
 export async function examinerProblem(
   actor: Actor,

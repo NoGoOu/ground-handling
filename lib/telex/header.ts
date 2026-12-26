@@ -1,4 +1,4 @@
-// The header line of a message (docs/messages.md, "Általános szabályok"):
+// The header line of a message (docs/spec/uzenet-formatumok.md, "Általános szabályok"):
 // "flight/date.registration" and then fields that differ by type, e.g.
 // "P75535/16.URNPA.BUD" or "CZ2557/19SEP26.B2041.4/1.CANBUD".
 

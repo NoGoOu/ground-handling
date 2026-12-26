@@ -1,7 +1,7 @@
 import { localParts } from "@/lib/time";
 import type { TimeWindow } from "@/lib/turnaround";
 
-// The geometry of the step chart of the daily view (CLAUDE.md, 9. mérföldkő,
+// The geometry of the step chart of the daily view (docs/spec/letszamigeny.md,
 // "Nézet"): the value of a band is constant through it, so every series is a
 // line of steps. Pure functions; the component only draws them.
 

@@ -23,7 +23,7 @@ import { usableOn, windowRequirement } from "@/lib/qualifications";
 import { addDays, localDayRange } from "@/lib/time";
 import { hasPart } from "@/lib/turnaround";
 
-// Data side of the planner view (4. mérföldkő). The calculations are pure
+// Data side of the planner view (docs/spec/tervezo.md). The calculations are pure
 // (lib/planning); this file only loads and saves.
 
 /** Every Budapest day from start to end, both included. */
@@ -46,7 +46,7 @@ export async function listPlanningTasks(start: string, end: string): Promise<Tas
   return [...byId.values()];
 }
 
-/** The input of each day of the period (CLAUDE.md, "Folyamat" 2). */
+/** The input of each day of the period (docs/spec/tervezo.md, "Folyamat" 2). */
 export function windowsByDay(
   tasks: readonly TaskView[],
   days: readonly string[],
@@ -56,7 +56,8 @@ export function windowsByDay(
     id: task.id,
     flightId: task.flight.id,
     windows: task.timeline.shape.windows,
-    // What each window needs (6. mérföldkő), when the qualifications are loaded.
+    // What each window needs (docs/spec/tervezo.md, "Jogosítások a
+    // tervezőben"), when the qualifications are loaded.
     ...(context
       ? {
           requires: (part: WindowPart) =>
@@ -67,7 +68,10 @@ export function windowsByDay(
   return new Map(days.map((day) => [day, windowsOfDay(planning, day)]));
 }
 
-/** The station's planning settings (14. mérföldkő; BUD for now), and the segment type the draft shifts get. */
+/**
+ * The station's planning settings (docs/tervek/14-tobb-allomas.md; BUD for
+ * now), and the segment type the draft shifts get.
+ */
 export async function getPlanningSettings(): Promise<{ settings: PlanningSettings; segmentTypeId: string | null }> {
   const row = await prisma.planningSetting.findUnique({ where: { stationId: BUD_STATION_ID } });
   return row
@@ -127,7 +131,8 @@ export async function calculatePlanDays(planId: string, days: readonly string[])
   if (days.length === 0) return;
   const sorted = [...days].sort();
   const { settings } = await getPlanningSettings();
-  // The requirements of the windows and the candidates (6. mérföldkő): the active agents.
+  // The requirements of the windows and the candidates (docs/spec/tervezo.md,
+  // "Jogosítások a tervezőben"): the active agents.
   const [context, agents] = await Promise.all([loadQualificationContext(null), listRosterAgents(null)]);
   const byDay = windowsByDay(await listPlanningTasks(sorted[0], sorted.at(-1)!), sorted, context);
   const calculatedAt = new Date();
@@ -165,7 +170,11 @@ export async function createPlan(userId: string, start: string, end: string): Pr
   return plan.id;
 }
 
-/** Whether the day can be staffed with the current records, valid on the plan day (rule 39), and who fits each position. */
+/**
+ * Whether the day can be staffed with the current records, valid on the plan
+ * day (docs/spec/tervezo.md, "Jogosítások a tervezőben"), and who fits each
+ * position.
+ */
 export interface PlanStaffing {
   /** The numbers of the positions a best staffing leaves empty. */
   unfilled: number[];
@@ -221,7 +230,8 @@ export async function getPlanDayView(
     current,
   });
 
-  // Staffing with the current records and requirements (rule 39).
+  // Staffing with the current records and requirements (docs/spec/tervezo.md,
+  // "Jogosítások a tervezőben").
   const [context, agents] = await Promise.all([loadQualificationContext(null), listRosterAgents(null)]);
   const taskOf = new Map(labelled.map((task) => [task.id, task]));
   const laneNeeds = view.lanes.map((lane) =>
@@ -234,7 +244,8 @@ export async function getPlanDayView(
       ),
     ].sort(),
   );
-  // On the plan day (rule 39); a position emptied by hand needs nobody.
+  // On the plan day (docs/spec/tervezo.md, "Jogosítások a tervezőben"); a
+  // position emptied by hand needs nobody.
   const found = dayStaffing(
     view.lanes.map((lane, index) => (lane.boxes.length > 0 ? laneNeeds[index] : null)),
     agents.map((agent) => context.recordsOf(agent.id)),
@@ -251,7 +262,7 @@ export async function getPlanDayView(
           missing: missing.length > 0 ? describeShortfalls(missing, context.codeOf) : null,
         };
       });
-      // Those who fit first (CLAUDE.md, "Tervező": a névadás sorrendje), each group by name.
+      // Those who fit first (docs/spec/tervezo.md, "Jogosítások a tervezőben"), each group by name.
       const ordered = [...options.filter((o) => o.fits), ...options.filter((o) => !o.fits)];
       return [lane.positionId, ordered] as [string, typeof options];
     }),
@@ -266,7 +277,7 @@ export async function getPlanDayView(
 
 /**
  * Moves a window to another position of its day, or to a new one, by hand
- * (CLAUDE.md, "Folyamat" 4). A position left empty goes. Returns the windows
+ * (docs/spec/tervezo.md, "Folyamat" 4). A position left empty goes. Returns the windows
  * of the target position, to warn about the rules it breaks.
  */
 export async function movePlanItem(
@@ -465,8 +476,9 @@ export async function applyTakeover(updates: TakeoverResult["updates"]) {
 }
 
 /**
- * The qualifications each position of a plan day needs (6. mérföldkő): the
- * union of its windows' requirements, with the agent named for it.
+ * The qualifications each position of a plan day needs (docs/spec/tervezo.md,
+ * "Jogosítások a tervezőben"): the union of its windows' requirements, with the
+ * agent named for it.
  */
 export async function positionRequirements(planId: string, day: string, context: QualificationContext) {
   const planDay = await prisma.planDay.findUnique({

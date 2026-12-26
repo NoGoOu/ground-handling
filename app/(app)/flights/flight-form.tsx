@@ -53,7 +53,7 @@ export function FlightForm({
       <p className="text-sm text-neutral-600">
         {t.timeHint} {t.partsHint} {t.messagesHint}
       </p>
-      {/* Rule 11: either part may be left empty, but not both. */}
+      {/* Time rule 11: either part may be left empty, but not both. */}
       <div className="grid gap-4 sm:grid-cols-2">
         <fieldset className="flex flex-col gap-4 rounded-lg border border-neutral-200 p-4">
           <legend className="px-1 font-semibold">{t.arrivalPart}</legend>

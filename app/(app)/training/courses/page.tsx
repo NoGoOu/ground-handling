@@ -42,7 +42,8 @@ export default async function CoursesPage() {
                   hasExam: course.hasExam ? "on" : "",
                   passPercent: course.passPercent === null ? "" : String(course.passPercent),
                 }}
-                // An inactive qualification stays on the course that has it (approved decision 1).
+                // An inactive qualification stays on the course that has it
+                // (docs/spec/kepzes.md, "Jogosítás, képzés, képzési rekord").
                 qualifications={
                   course.qualification && !course.qualification.active ? [...active, course.qualification] : active
                 }

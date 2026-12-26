@@ -3,7 +3,7 @@ import { isProduction, productionConfigProblems, seedAllowed } from "@/lib/ops/c
 import { appVersion, formatVersion } from "@/lib/ops/version";
 import { parseFirstAdmin } from "@/lib/ops/first-admin";
 
-// Production mode (CLAUDE.md, 13. mérföldkő, "Telepítés").
+// Production mode (docs/spec/uzemeltetes.md, "Telepítés").
 
 const good = {
   APP_ENV: "production",

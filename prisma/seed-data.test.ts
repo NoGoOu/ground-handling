@@ -117,7 +117,7 @@ describe("seed roster", () => {
       const recorded = new Map(flight.records.map((r) => [r.code, r.time]));
       const { shape } = computeTimeline({ flight, params: SEED_TEMPLATE, milestones, recorded });
       for (const window of shape.windows) {
-        // A quick turnaround's single window is the arrival agent's (rule 8).
+        // A quick turnaround's single window is the arrival agent's (time rule 8).
         const agent = window.part === "DEPARTURE_PART" ? flight.departureAgent : flight.arrivalAgent;
         if (!agent) continue;
         const covering = actual.find(

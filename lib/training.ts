@@ -1,6 +1,6 @@
 import { defaultValidUntil } from "@/lib/qualifications";
 
-// Training records and their files (CLAUDE.md, 6. mérföldkő). Pure rules; the
+// Training records and their files (docs/spec/kepzes.md). Pure rules; the
 // data layer stores what they decide.
 
 export interface TrainingRule {
@@ -48,7 +48,7 @@ export function resolveRecord(
   };
 }
 
-/** The file types a record takes (CLAUDE.md, "Fájlok"), known by their first bytes, not their name. */
+/** The file types a record takes (docs/spec/kepzes.md, "Fájlok"), known by their first bytes, not their name. */
 export const UPLOAD_TYPES = {
   "application/pdf": { extension: "pdf", magic: [[0x25, 0x50, 0x44, 0x46, 0x2d]] },
   "image/png": { extension: "png", magic: [[0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]] },
@@ -57,7 +57,7 @@ export const UPLOAD_TYPES = {
 
 export type UploadType = keyof typeof UPLOAD_TYPES;
 
-/** A placeholder limit (CLAUDE.md): 10 MB per file. */
+/** A placeholder limit (docs/spec/kepzes.md, "Fájlok"): 10 MB per file. */
 export const MAX_TRAINING_FILE_BYTES = 10 * 1024 * 1024;
 
 export function detectUploadType(bytes: Uint8Array): UploadType | null {

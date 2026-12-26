@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { canMoveEquipment, canMoveFault, equipmentStepNeeds, isOpenFault, isReportable, statusOnReport } from "@/lib/equipment/faults";
 import { counterStatus, deadlineStatus, equipmentAlerts, expiringGroups, nearestDeadline, type Alert, type FieldValue } from "@/lib/equipment/status";
 
-// Ground equipment and faults (CLAUDE.md, 11. mérföldkő).
+// Ground equipment and faults (docs/spec/eszkozok.md).
 
 describe("a deadline", () => {
   it("is valid, expiring soon, expired, or not given", () => {

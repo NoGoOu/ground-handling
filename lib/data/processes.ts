@@ -7,7 +7,7 @@ import { percentOf } from "@/lib/exams/scoring";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 
-// Training processes (CLAUDE.md, 10. mérföldkő, "Képzési folyamat"): one agent
+// Training processes (docs/spec/kepzes.md, "Képzési folyamat"): one agent
 // going through the parts of one training, started and aborted by the
 // coordinator. The database keeps one open process per agent and training
 // (openKey). "Kibocsátható" is worked out from the parts, never stored.
@@ -89,7 +89,7 @@ export async function startProcess(userId: string, trainingId: string, actorId: 
   ]);
   if (!training) return { problem: "training" };
   if (!hasParts(training)) return { problem: "noParts" };
-  // A process is for an agent: an active member of a team (rule 12).
+  // A process is for an agent: an active member of a team (docs/spec/jogosultsag.md, "Csapatok").
   if (!user?.active || !user.teamId) return { problem: "user" };
   try {
     const process = await prisma.trainingProcess.create({

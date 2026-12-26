@@ -1,4 +1,4 @@
-// The planner's rules (CLAUDE.md, 4. mérföldkő, "Tervezési beállítások"). The
+// The planner's rules (docs/spec/tervezo.md, "Tervezési beállítások"). The
 // values are placeholders; the break rule still has to be checked against the
 // labour code. A plan day keeps a copy from its calculation.
 

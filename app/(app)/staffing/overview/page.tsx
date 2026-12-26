@@ -10,7 +10,7 @@ import { overviewPeriod, shiftPeriod } from "@/lib/staffing/overview";
 import { toLocalDate } from "@/lib/time";
 import { StaffingViews } from "../views";
 
-// The overview of the staffing demand (CLAUDE.md, 9. mérföldkő, "Nézet"): at
+// The overview of the staffing demand (docs/spec/letszamigeny.md, "Nézet"): at
 // most 31 days, a row per day. The period is a plain GET form, so it works
 // without JavaScript and can be linked to.
 

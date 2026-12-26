@@ -32,16 +32,18 @@ enum TaskStatus {
   COMPLETED
 }
 
-/// Global settings, a single row with id "global" (decision 7).
-/// The company's own settings, one row (14. mérföldkő: the station's are in StationSetting).
+/// Global settings, a single row with id "global".
+/// The company's own settings, one row (the station's are in StationSetting:
+/// docs/tervek/14-tobb-allomas.md).
 model Setting {
   id                     String   @id @default("global")
-  /// The refresh time suggested to the calendars subscribed to a roster, in minutes (12. mérföldkő).
+  /// The refresh time suggested to the calendars subscribed to a roster, in
+  /// minutes (docs/spec/beosztas.md, "Az ügynök saját beosztása és a naptár").
   calendarRefreshMinutes Int      @default(60)
   updatedAt              DateTime @updatedAt
 }
 
-/// A station's own settings (CLAUDE.md, 14. mérföldkő), one row per station.
+/// A station's own settings (docs/tervek/14-tobb-allomas.md), one row per station.
 model StationSetting {
   stationId                 String   @id
   station                   Station  @relation(fields: [stationId], references: [id])
@@ -49,19 +51,22 @@ model StationSetting {
   deviationGreenMaxMinutes  Int      @default(0)
   /// Deviation up to this many minutes is yellow, above it red.
   deviationYellowMaxMinutes Int      @default(5)
-  /// A qualification expiring within this many days is "hamarosan lejár" (6. mérföldkő).
+  /// A qualification expiring within this many days is "hamarosan lejár"
+  /// (docs/spec/kepzes.md, "Jogosítás, képzés, képzési rekord").
   expiryWarningDays         Int      @default(30)
-  /// A deadline of ground equipment within this many days is "hamarosan lejár" (11. mérföldkő).
+  /// A deadline of ground equipment within this many days is "hamarosan lejár"
+  /// (docs/spec/eszkozok.md, "Eszközök").
   equipmentWarningDays      Int      @default(30)
-  /// The sender of the messages we send (7. mérföldkő).
+  /// The sender of the messages we send (docs/spec/uzenetek.md, "MVT előállítása és küldése").
   senderEmail               String?
   senderTypeB               String?
-  /// A slot warning when the planned off-block is later than the target off-block by more (8. mérföldkő).
+  /// A slot warning when the planned off-block is later than the target
+  /// off-block by more (docs/spec/uzenetek.md, "Slotüzenetek (SAM, SRM)").
   slotToleranceMinutes      Int      @default(10)
   updatedAt                 DateTime @updatedAt
 }
 
-/// A station of the company (CLAUDE.md, 14. mérföldkő): an airport of the
+/// A station of the company (docs/tervek/14-tobb-allomas.md): an airport of the
 /// airport table with its time zone. Not deleted; an inactive one cannot be
 /// chosen, its data stay.
 model Station {
@@ -135,7 +140,7 @@ model User {
   apiKeys            ApiKey[]
   delayDocsUploaded  DelayCodeDocument[] @relation("DelayCodeDocumentsUploaded")
   delayDocsRemoved   DelayCodeDocument[] @relation("DelayCodeDocumentsRemoved")
-  // Training with e-exams, OJT and release (10. mérföldkő).
+  // Training with e-exams, OJT and release (docs/spec/kepzes.md).
   trainingProcesses  TrainingProcess[]   @relation("TrainingProcesses")
   processesStarted   TrainingProcess[]   @relation("TrainingProcessesStarted")
   processesAborted   TrainingProcess[]   @relation("TrainingProcessesAborted")
@@ -147,7 +152,7 @@ model User {
   ojtAdded           OjtSession[]        @relation("OjtAdded")
   ojtAsMentor        OjtSession[]        @relation("OjtMentor")
   practicalExams     PracticalExam[]     @relation("PracticalExaminer")
-  // Ground equipment and faults (11. mérföldkő).
+  // Ground equipment and faults (docs/spec/eszkozok.md).
   equipmentValues    EquipmentValue[]    @relation("EquipmentValuesUpdated")
   equipmentChanges   EquipmentValueLog[] @relation("EquipmentValueChanges")
   equipmentEvents    EquipmentEvent[]    @relation("EquipmentEvents")
@@ -160,12 +165,13 @@ model User {
   faultComments      FaultComment[]      @relation("FaultComments")
   faultEvents        FaultEvent[]        @relation("FaultEvents")
   calendarFeed       CalendarFeed?
-  /// The station a user starts on (14. mérföldkő).
+  /// The station a user starts on (docs/tervek/14-tobb-allomas.md).
   defaultStationId   String?
   defaultStation     Station?            @relation("DefaultStation", fields: [defaultStationId], references: [id])
 }
 
-/// A role is a name plus the permissions ticked for it (CLAUDE.md, "Jogosultsági rendszer").
+/// A role is a name plus the permissions ticked for it
+/// (docs/spec/jogosultsag.md, "Szerepkörök és jogosultsági rendszer").
 model Role {
   id        String   @id @default(cuid())
   name      String   @unique
@@ -190,7 +196,7 @@ model RolePermission {
 }
 
 /// A role of a user on one station, or on every station when the station is
-/// empty (14. mérföldkő); "every station" covers the later ones too.
+/// empty (docs/tervek/14-tobb-allomas.md); "every station" covers the later ones too.
 model UserRole {
   id        String   @id @default(cuid())
   userId    String
@@ -206,7 +212,7 @@ model UserRole {
 
 /// Extra permission given to one user on top of their roles. There is no individual revoke.
 /// An individual permission of a user on one station, or on every station when
-/// the station is empty (14. mérföldkő).
+/// the station is empty (docs/tervek/14-tobb-allomas.md).
 model UserPermission {
   id         String          @id @default(cuid())
   userId     String
@@ -231,15 +237,16 @@ model Team {
 
   members User[] @relation("TeamMembers")
 
-  /// The station it belongs to (14. mérföldkő). BUD by default only until every
-  /// page and action gives the station (14. mérföldkő, 4. lépés).
+  /// The station it belongs to (docs/tervek/14-tobb-allomas.md). BUD by default
+  /// only until every page and action gives the station
+  /// (docs/tervek/14-tobb-allomas.md, step 4).
   stationId String  @default("station-bud")
   station   Station @relation(fields: [stationId], references: [id])
 
   @@index([stationId])
 }
 
-/// The three layers of the roster (CLAUDE.md, "Beosztás rétegei").
+/// The three layers of the roster (docs/spec/beosztas.md, "Beosztás rétegei").
 enum RosterLayer {
   DRAFT
   PUBLISHED
@@ -272,8 +279,9 @@ model Publication {
 
   shifts Shift[]
 
-  /// The station it belongs to (14. mérföldkő). BUD by default only until every
-  /// page and action gives the station (14. mérföldkő, 4. lépés).
+  /// The station it belongs to (docs/tervek/14-tobb-allomas.md). BUD by default
+  /// only until every page and action gives the station
+  /// (docs/tervek/14-tobb-allomas.md, step 4).
   stationId String  @default("station-bud")
   station   Station @relation(fields: [stationId], references: [id])
 
@@ -299,8 +307,9 @@ model Shift {
   planDayId String?
   planDay   PlanDay?       @relation(fields: [planDayId], references: [id], onDelete: SetNull)
 
-  /// The station it belongs to (14. mérföldkő). BUD by default only until every
-  /// page and action gives the station (14. mérföldkő, 4. lépés).
+  /// The station it belongs to (docs/tervek/14-tobb-allomas.md). BUD by default
+  /// only until every page and action gives the station
+  /// (docs/tervek/14-tobb-allomas.md, step 4).
   stationId String  @default("station-bud")
   station   Station @relation(fields: [stationId], references: [id])
 
@@ -337,18 +346,20 @@ model Airline {
   iataCode           String               @unique
   templates          TurnaroundTemplate[] @relation("AirlineTemplates")
   flights            Flight[]
-  /// The task types its flights get (5. mérföldkő); replaces the default template.
+  /// The task types its flights get (docs/spec/jaratok.md, "Feladattípusok");
+  /// replaces the default template.
   taskTypes          AirlineTaskType[]
-  /// Who gets its messages (7. mérföldkő).
+  /// Who gets its messages (docs/spec/uzenetek.md, "MVT előállítása és küldése").
   addresses          AddressBookEntry[]
-  /// Its own delay code document and the log of the earlier ones (8. mérföldkő, utómunka).
+  /// Its own delay code document and the log of the earlier ones
+  /// (docs/spec/uzenetek.md, "Késéskód").
   delayCodeDocuments DelayCodeDocument[]
   /// Made by the Ikarus import for an unknown code; "remove" takes it away again.
   ikarusImport       Boolean              @default(false)
 }
 
-/// A kind of work on a flight, e.g. GOU or HDS (5. mérföldkő). Every flight has
-/// one task per task type of its airline.
+/// A kind of work on a flight, e.g. GOU or HDS (docs/spec/jaratok.md,
+/// "Feladattípusok"). Every flight has one task per task type of its airline.
 model TaskType {
   id        String   @id @default(cuid())
   name      String   @unique
@@ -377,11 +388,12 @@ model AirlineTaskType {
   createdAt  DateTime           @default(now())
   updatedAt  DateTime           @updatedAt
 
-  /// The qualifications its parts need (6. mérföldkő).
+  /// The qualifications its parts need (docs/spec/kepzes.md, "Követelmények").
   requirements TaskRequirement[]
 
-  /// The station it belongs to (14. mérföldkő). BUD by default only until every
-  /// page and action gives the station (14. mérföldkő, 4. lépés).
+  /// The station it belongs to (docs/tervek/14-tobb-allomas.md). BUD by default
+  /// only until every page and action gives the station
+  /// (docs/tervek/14-tobb-allomas.md, step 4).
   stationId String  @default("station-bud")
   station   Station @relation(fields: [stationId], references: [id])
 
@@ -393,10 +405,10 @@ model TurnaroundTemplate {
   id                     String   @id @default(cuid())
   airlineId              String
   airline                Airline  @relation("AirlineTemplates", fields: [airlineId], references: [id])
-  /// The task type the template is for (5. mérföldkő).
+  /// The task type the template is for (docs/spec/jaratok.md, "Feladattípusok").
   taskTypeId             String
   taskType               TaskType @relation(fields: [taskTypeId], references: [id])
-  /// The parts the template has; at least one (5. mérföldkő).
+  /// The parts the template has; at least one (docs/spec/jaratok.md, "Feladattípusok").
   arrivalPart            Boolean  @default(true)
   departurePart          Boolean  @default(true)
   name                   String
@@ -410,8 +422,9 @@ model TurnaroundTemplate {
   tasks      Task[]
   usedBy     AirlineTaskType[]
 
-  /// The station it belongs to (14. mérföldkő). BUD by default only until every
-  /// page and action gives the station (14. mérföldkő, 4. lépés).
+  /// The station it belongs to (docs/tervek/14-tobb-allomas.md). BUD by default
+  /// only until every page and action gives the station
+  /// (docs/tervek/14-tobb-allomas.md, step 4).
   stationId String  @default("station-bud")
   station   Station @relation(fields: [stationId], references: [id])
 
@@ -442,7 +455,7 @@ model Flight {
   airline              Airline   @relation(fields: [airlineId], references: [id])
   /// The arrival part (flight number, STA, ETA, ATA) and the departure part
   /// (flight number, STD, ETD, ATD) are each optional, but one must exist
-  /// (rule 11). Check constraints in the migration keep each part whole.
+  /// (time rule 11). Check constraints in the migration keep each part whole.
   inboundFlightNumber  String?
   outboundFlightNumber String?
   sta                  DateTime?
@@ -452,7 +465,8 @@ model Flight {
   /// Unknown until the shift lead sets it (an imported flight has none).
   stand                String?
 
-  // 3. mérföldkő: where the flight comes from, and what identifies its legs.
+  // Schedule import (docs/spec/jaratrend-import.md, "Érvényesség és
+  // felülírás"): where the flight comes from, and what identifies its legs.
   source                FlightSource   @default(MANUAL)
   /// Origin of the arrival part and destination of the departure part.
   origin                String?
@@ -473,10 +487,11 @@ model Flight {
   ata                   DateTime?
   /// From the external system.
   atd                   DateTime?
-  /// Per part (7. mérföldkő): a message fills it when empty.
+  /// Per part (docs/spec/uzenetek.md, "Párosítás a járattal"): a message fills it when empty.
   arrivalRegistration   String?
   departureRegistration String?
-  /// The flight plan id of the departure (8. mérföldkő): later slot messages match by it.
+  /// The flight plan id of the departure (docs/spec/uzenetek.md, "Slotüzenetek
+  /// (SAM, SRM)"): later slot messages match by it.
   departureIfplid       String?
   /// The AODB id of each part, on flights of the Ikarus import: a re-run finds them by it.
   arrivalAodbId         Int?
@@ -507,14 +522,15 @@ model Flight {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  /// One task per task type of the airline (5. mérföldkő; until then one).
+  /// One task per task type of the airline (docs/spec/jaratok.md, "Feladattípusok").
   tasks        Task[]
   events       FlightEvent[]
   messages     Message[]
   delayRecords DelayRecord[]
 
-  /// The station it belongs to (14. mérföldkő). BUD by default only until every
-  /// page and action gives the station (14. mérföldkő, 4. lépés).
+  /// The station it belongs to (docs/tervek/14-tobb-allomas.md). BUD by default
+  /// only until every page and action gives the station
+  /// (docs/tervek/14-tobb-allomas.md, step 4).
   stationId String  @default("station-bud")
   station   Station @relation(fields: [stationId], references: [id])
 
@@ -532,7 +548,7 @@ model Task {
   id               String             @id @default(cuid())
   flightId         String
   flight           Flight             @relation(fields: [flightId], references: [id], onDelete: Cascade)
-  /// One task per task type on a flight (5. mérföldkő).
+  /// One task per task type on a flight (docs/spec/jaratok.md, "Feladattípusok").
   taskTypeId       String
   taskType         TaskType           @relation(fields: [taskTypeId], references: [id])
   /// The task's own template: the one of its task type when the flight was made.
@@ -553,7 +569,8 @@ model Task {
 
   records        MilestoneRecord[]
   planItems      PlanItem[]
-  /// Trainees next to its agents and practical exams on it (10. mérföldkő).
+  /// Trainees next to its agents and practical exams on it
+  /// (docs/spec/kepzes.md, "On the job gyakorlás (OJT)").
   ojtSessions    OjtSession[]
   practicalExams PracticalExam[]
 
@@ -576,7 +593,8 @@ model MilestoneRecord {
   updatedById           String?
   updatedBy             User?               @relation("UpdatedBy", fields: [updatedById], references: [id])
   updatedAt             DateTime?
-  /// Recorded, or last corrected, by the trainee of the part (10. mérföldkő).
+  /// Recorded, or last corrected, by the trainee of the part
+  /// (docs/spec/kepzes.md, "On the job gyakorlás (OJT)").
   byTrainee             Boolean             @default(false)
   updatedByTrainee      Boolean             @default(false)
 
@@ -594,7 +612,7 @@ enum FlightEventKind {
   DELAY
   CANCEL
   RESTORE
-  /// An ATA or ATD from a message (7. mérföldkő).
+  /// An ATA or ATD from a message (docs/spec/uzenetek.md, "Hatás a járatra").
   ACTUAL
   /// A registration from a message.
   REGISTRATION
@@ -619,7 +637,7 @@ model FlightEvent {
   ata          DateTime?
   atd          DateTime?
   registration String?
-  /// The message the change comes from (7. mérföldkő).
+  /// The message the change comes from (docs/spec/uzenetek.md, "Hatás a járatra").
   messageId    String?
   message      Message?        @relation(fields: [messageId], references: [id], onDelete: SetNull)
   /// Null when a message received through the API made the change.
@@ -670,8 +688,9 @@ model ImportRun {
 
   missingFlights Flight[] @relation("MissingFromImport")
 
-  /// The station it belongs to (14. mérföldkő). BUD by default only until every
-  /// page and action gives the station (14. mérföldkő, 4. lépés).
+  /// The station it belongs to (docs/tervek/14-tobb-allomas.md). BUD by default
+  /// only until every page and action gives the station
+  /// (docs/tervek/14-tobb-allomas.md, step 4).
   stationId String  @default("station-bud")
   station   Station @relation(fields: [stationId], references: [id])
 
@@ -692,13 +711,13 @@ model ImportUpload {
   @@index([createdAt])
 }
 
-// 4. mérföldkő: tervezői nézet, automatikus kiosztással.
+// The planner view with its automatic plan (docs/spec/tervezo.md).
 
-/// The rules of the automatic plan (CLAUDE.md, "Tervezési beállítások").
+/// The rules of the automatic plan (docs/spec/tervezo.md, "Tervezési beállítások").
 /// One row; a plan day keeps its own copy from its calculation.
 model PlanningSetting {
   id                String       @id @default(cuid())
-  /// One row per station (14. mérföldkő).
+  /// One row per station (docs/tervek/14-tobb-allomas.md).
   stationId         String       @unique @default("station-bud")
   station           Station      @relation(fields: [stationId], references: [id])
   minShiftMinutes   Int          @default(240)
@@ -737,8 +756,9 @@ model Plan {
 
   days PlanDay[]
 
-  /// The station it belongs to (14. mérföldkő). BUD by default only until every
-  /// page and action gives the station (14. mérföldkő, 4. lépés).
+  /// The station it belongs to (docs/tervek/14-tobb-allomas.md). BUD by default
+  /// only until every page and action gives the station
+  /// (docs/tervek/14-tobb-allomas.md, step 4).
   stationId String  @default("station-bud")
   station   Station @relation(fields: [stationId], references: [id])
 
@@ -798,7 +818,7 @@ model PlanItem {
   @@index([positionId])
 }
 
-// 6. mérföldkő: képzések és jogosítások.
+// Trainings and qualifications (docs/spec/kepzes.md).
 
 /// A qualification ("funkció") an agent gets from a training.
 model Qualification {
@@ -827,8 +847,9 @@ model Training {
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 
-  /// The parts of the training (10. mérföldkő): theory closed by an e-exam
-  /// (it needs the exam and its pass mark), practice with OJT and a practical exam.
+  /// The parts of the training (docs/spec/kepzes.md, "A képzés részei"): theory
+  /// closed by an e-exam (it needs the exam and its pass mark), practice with
+  /// OJT and a practical exam.
   theoryPart                Boolean @default(false)
   practicalPart             Boolean @default(false)
   /// The OJT requirement; the defaults are placeholders (lib/exams/defaults.ts).
@@ -841,8 +862,9 @@ model Training {
   processes  TrainingProcess[]
   criteria   PracticalCriterion[]
 
-  /// The station it belongs to (14. mérföldkő). BUD by default only until every
-  /// page and action gives the station (14. mérföldkő, 4. lépés).
+  /// The station it belongs to (docs/tervek/14-tobb-allomas.md). BUD by default
+  /// only until every page and action gives the station
+  /// (docs/tervek/14-tobb-allomas.md, step 4).
   stationId String  @default("station-bud")
   station   Station @relation(fields: [stationId], references: [id])
 
@@ -873,7 +895,8 @@ model TrainingRecord {
   updatedAt        DateTime  @updatedAt
 
   files   TrainingFile[]
-  /// The process whose release made it (10. mérföldkő); none for a record kept by hand.
+  /// The process whose release made it (docs/spec/kepzes.md, "Kibocsátás");
+  /// none for a record kept by hand.
   process TrainingProcess?
 
   @@index([userId])
@@ -912,7 +935,7 @@ model TaskRequirement {
   @@unique([airlineTaskTypeId, part, qualificationId])
 }
 
-// 7. mérföldkő: messages (docs/messages.md).
+// Messages (docs/spec/uzenetek.md, docs/spec/uzenet-formatumok.md).
 
 enum MessageDirection {
   INBOUND
@@ -944,7 +967,8 @@ model Message {
   type         String
   /// The message itself, verbatim (with its COR line); for PSM and PTM the counts derived from it.
   rawText      String
-  /// A COR line came before it: it corrects an earlier message (8. mérföldkő).
+  /// A COR line came before it: it corrects an earlier message
+  /// (docs/spec/uzenetek.md, "Hatás a járatra").
   correction   Boolean          @default(false)
   /// The lines before the type line (Type B header, email text); not part of the hash.
   envelope     String?
@@ -973,7 +997,7 @@ model Message {
   part            MilestonePart?
   /// Why it could not be matched.
   unmatchedReason String?
-  /// Version: flight part + type + kind (docs/messages.md, "Verziók").
+  /// Version: flight part + type + kind (docs/spec/uzenet-formatumok.md, "Verziók").
   kind            String?
   versionKey      String?
   supersedesId    String?        @unique
@@ -1021,7 +1045,7 @@ model DelayCode {
   updatedAt   DateTime @updatedAt
 }
 
-/// An airline's own delay code document (8. mérföldkő, utómunka): one PDF per
+/// An airline's own delay code document (docs/spec/uzenetek.md, "Késéskód"): one PDF per
 /// airline, opened from its flights. The row is also the log: a replaced or
 /// removed file is deleted from the storage and its row stays.
 model DelayCodeDocument {
@@ -1123,8 +1147,9 @@ model AddressBookEntry {
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
 
-  /// The station it belongs to (14. mérföldkő). BUD by default only until every
-  /// page and action gives the station (14. mérföldkő, 4. lépés).
+  /// The station it belongs to (docs/tervek/14-tobb-allomas.md). BUD by default
+  /// only until every page and action gives the station
+  /// (docs/tervek/14-tobb-allomas.md, step 4).
   stationId String  @default("station-bud")
   station   Station @relation(fields: [stationId], references: [id])
 
@@ -1132,7 +1157,8 @@ model AddressBookEntry {
   @@index([stationId])
 }
 
-/// Airports by IATA and ICAO code (8. mérföldkő): slot messages name them by ICAO.
+/// Airports by IATA and ICAO code (docs/spec/uzenetek.md, "Slotüzenetek (SAM,
+/// SRM)"): slot messages name them by ICAO.
 model Airport {
   id        String   @id @default(cuid())
   iataCode  String   @unique
@@ -1141,15 +1167,15 @@ model Airport {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  /// When it is one of the company's stations (14. mérföldkő).
+  /// When it is one of the company's stations (docs/tervek/14-tobb-allomas.md).
   station Station?
 }
 
 // ---------------------------------------------------------------------------
-// Training with e-exams, on the job training and release (10. mérföldkő).
+// Training with e-exams, on the job training and release (docs/spec/kepzes.md).
 // A process takes an agent through the parts of a training; its release makes
 // the passed training record, and the qualification comes from that record as
-// before (6. mérföldkő).
+// before (docs/spec/kepzes.md, "Jogosítás, képzés, képzési rekord").
 
 enum ExamQuestionKind {
   /// One right answer.
@@ -1194,8 +1220,9 @@ model ExamQuestion {
   options ExamOption[]
   sheets  ExamSheetQuestion[]
 
-  /// The station it belongs to (14. mérföldkő). BUD by default only until every
-  /// page and action gives the station (14. mérföldkő, 4. lépés).
+  /// The station it belongs to (docs/tervek/14-tobb-allomas.md). BUD by default
+  /// only until every page and action gives the station
+  /// (docs/tervek/14-tobb-allomas.md, step 4).
   stationId String  @default("station-bud")
   station   Station @relation(fields: [stationId], references: [id])
 
@@ -1361,7 +1388,8 @@ model PracticalCriterion {
   order      Int
   text       String
   active     Boolean  @default(true)
-  /// A knock-out criterion (10. mérföldkő, utómunka): failing it fails the exam, whatever the examiner says.
+  /// A knock-out criterion (docs/spec/kepzes.md, "Gyakorlati vizsga"): failing
+  /// it fails the exam, whatever the examiner says.
   knockOut   Boolean  @default(false)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
@@ -1390,7 +1418,7 @@ model PracticalExam {
 }
 
 // ---------------------------------------------------------------------------
-// Ground equipment and faults (11. mérföldkő): the technical register of every
+// Ground equipment and faults (docs/spec/eszkozok.md): the technical register of every
 // piece of ground equipment, and the faults anyone may report on them.
 
 enum EquipmentFieldKind {
@@ -1472,8 +1500,9 @@ model Equipment {
   documents EquipmentDocument[]
   faults    Fault[]
 
-  /// The station it belongs to (14. mérföldkő). BUD by default only until every
-  /// page and action gives the station (14. mérföldkő, 4. lépés).
+  /// The station it belongs to (docs/tervek/14-tobb-allomas.md). BUD by default
+  /// only until every page and action gives the station
+  /// (docs/tervek/14-tobb-allomas.md, step 4).
   stationId String  @default("station-bud")
   station   Station @relation(fields: [stationId], references: [id])
 
@@ -1627,9 +1656,9 @@ model FaultEvent {
   @@index([faultId])
 }
 
-/// A personal calendar subscription to one's own roster (CLAUDE.md, 12.
-/// mérföldkő): one live link per user. Only the hash of its key is kept; a new
-/// link replaces the old one.
+/// A personal calendar subscription to one's own roster (docs/spec/beosztas.md,
+/// "Az ügynök saját beosztása és a naptár"): one live link per user. Only the
+/// hash of its key is kept; a new link replaces the old one.
 model CalendarFeed {
   id         String    @id @default(cuid())
   userId     String    @unique
@@ -1642,11 +1671,12 @@ model CalendarFeed {
 enum LoginResult {
   SUCCESS
   FAILURE
-  /// Refused without checking the password: too many failures before (13. mérföldkő).
+  /// Refused without checking the password: too many failures before
+  /// (docs/spec/uzemeltetes.md, "Biztonság").
   BLOCKED
 }
 
-/// Sign-in attempts (CLAUDE.md, 13. mérföldkő, "Biztonság"): too many failures
+/// Sign-in attempts (docs/spec/uzemeltetes.md, "Biztonság"): too many failures
 /// lock a user name or an address for a while. The user name as typed, also
 /// when no such user exists, so the lock does not tell which names exist.
 model LoginAttempt {

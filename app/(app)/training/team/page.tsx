@@ -11,7 +11,7 @@ import { toLocalDate } from "@/lib/time";
 const t = messages.training;
 
 /**
- * The team table (CLAUDE.md, 6. mérföldkő): person × qualification with the
+ * The team table (docs/spec/kepzes.md, "Nézetek"): person × qualification with the
  * status colours of today. A team leader sees the team, the coordinator and the
  * admin everyone; the "Emberek" list leads to each person.
  */

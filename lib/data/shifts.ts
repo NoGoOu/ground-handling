@@ -5,8 +5,8 @@ import { prisma } from "@/lib/db";
 import { ownRosterDays } from "@/lib/roster";
 import { addDays, localDayRange, toLocalDate } from "@/lib/time";
 
-// The roster lives in three layers (CLAUDE.md, "Beosztás rétegei"). A shift has
-// no start and end of its own: they come from its segments.
+// The roster lives in three layers (docs/spec/beosztas.md, "Beosztás rétegei").
+// A shift has no start and end of its own: they come from its segments.
 
 const shiftInclude = {
   user: { select: { id: true, name: true, active: true } },
@@ -37,7 +37,10 @@ export interface RosterShift {
   /** Earliest segment start and latest segment end. */
   start: Date | null;
   end: Date | null;
-  /** The latest change of the shift or any of its segments (12. mérföldkő). */
+  /**
+   * The latest change of the shift or any of its segments
+   * (docs/spec/beosztas.md, "Az ügynök saját beosztása és a naptár").
+   */
   updatedAt: Date;
 }
 
@@ -156,7 +159,7 @@ export async function getCellShifts(userId: string, localDate: string): Promise<
 
 /**
  * The agent's own blocks that touch the given Budapest day, travel time
- * included (CLAUDE.md, "Nem operatív részek blokkja").
+ * included (docs/spec/beosztas.md, "Nem operatív részek blokkja").
  */
 export async function listAgentBlocks(userId: string, localDate: string): Promise<BoardBlock[]> {
   const { start, end } = localDayRange(localDate);
@@ -194,8 +197,9 @@ export async function listAgentBlocks(userId: string, localDate: string): Promis
 }
 
 /**
- * The agent's own roster for some days (CLAUDE.md, 12. mérföldkő): the
- * published and the actual layer of the published days, never the draft.
+ * The agent's own roster for some days (docs/spec/beosztas.md, "Az ügynök saját
+ * beosztása és a naptár"): the published and the actual layer of the published
+ * days, never the draft.
  */
 export async function listOwnRoster(userId: string, startLocalDate: string, days: number) {
   const dayList = Array.from({ length: days }, (_, index) => addDays(startLocalDate, index));

@@ -4,7 +4,7 @@ import { getSheet, sheetCopy } from "@/lib/data/exams";
 import { attemptResult, autoPoints, cleanChoices, deadlineOf, type GivenAnswer } from "@/lib/exams/scoring";
 import { maxPointsOf, readSnapshot, sheetProblems, type ExamSnapshot } from "@/lib/exams/snapshot";
 
-// E-exam attempts (CLAUDE.md, 10. mérföldkő, "Elméleti e-vizsga"): opened for
+// E-exam attempts (docs/spec/kepzes.md, "Elméleti e-vizsga"): opened for
 // the examinee by an examiner or the coordinator, filled by the examinee with
 // their own login, scored by the system and, for written answers, by the
 // examiner. Every attempt is kept.

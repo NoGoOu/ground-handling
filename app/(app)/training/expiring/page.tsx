@@ -47,7 +47,7 @@ function Rows({ rows, today }: { rows: ExpiringRow[]; today: string }) {
   );
 }
 
-/** The coordinator sees everyone, a team leader the team, an agent their own (CLAUDE.md, 6. mérföldkő). */
+/** The coordinator sees everyone, a team leader the team, an agent their own (docs/spec/kepzes.md, "Nézetek"). */
 export default async function ExpiringPage() {
   const user = await requireCapability(canViewTraining);
   const today = toLocalDate(new Date());

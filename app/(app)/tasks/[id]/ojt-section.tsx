@@ -12,9 +12,10 @@ import { hasPart, isPartCancelled, type Part } from "@/lib/turnaround";
 import { addTraineeAction, evaluateAction, removeTraineeAction } from "./ojt-actions";
 import { AddTraineeForm, EvaluateForm, RemoveTraineeButton } from "./ojt-forms";
 
-// On the job training on the task (CLAUDE.md, 10. mérföldkő): per part the
-// trainee next to the agent, the mentor; adding and removing a trainee for
-// whoever may assign the task, the evaluation for the mentor after the task.
+// On the job training on the task (docs/spec/kepzes.md, "On the job gyakorlás
+// (OJT)"): per part the trainee next to the agent, the mentor; adding and
+// removing a trainee for whoever may assign the task, the evaluation for the
+// mentor after the task.
 
 const o = messages.ojt;
 

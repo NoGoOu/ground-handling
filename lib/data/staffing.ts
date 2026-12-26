@@ -6,7 +6,7 @@ import { demandWindows } from "@/lib/staffing/demand";
 import { dayRosterLayer, rosterSegments, type RosterSource, type StaffShift } from "@/lib/staffing/layers";
 import { addDays, localDayRange, toLocalDate } from "@/lib/time";
 
-// Data side of the staffing demand (CLAUDE.md, 9. mérföldkő). The
+// Data side of the staffing demand (docs/spec/letszamigeny.md, "Számítás"). The
 // calculations are pure (lib/staffing); this file only loads: the occupancy
 // windows of every task that touch the days, and the roster: the actual
 // layer, and for whoever may see it the draft of the days not yet published.
@@ -42,7 +42,8 @@ function toStaffShift(shift: RosterShift): StaffShift {
  * it; a window reaches at most into the next day from the day its flight
  * shows on, so the lists of the period and the day before and after hold them.
  * `draft` tells whether the viewer may see the draft layer: only then do the
- * days not yet published get a roster (9. mérföldkő, utómunka).
+ * days not yet published get a roster (docs/spec/letszamigeny.md, "Tervezet a
+ * nem publikált napokon").
  */
 export async function loadStaffing(start: string, end: string, { draft }: { draft: boolean }): Promise<Staffing> {
   const period = { start: localDayRange(start).start, end: localDayRange(end).end };

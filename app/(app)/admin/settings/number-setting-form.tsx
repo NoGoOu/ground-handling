@@ -7,8 +7,10 @@ import type { FormState } from "@/lib/validation/form";
 
 /**
  * One whole-number setting in a form of its own: the "hamarosan lejár" days of
- * the qualifications (6. mérföldkő) and of ground equipment (11. mérföldkő),
- * and the refresh of the roster calendars (12. mérföldkő).
+ * the qualifications (docs/spec/kepzes.md, "Jogosítás, képzés, képzési rekord")
+ * and of ground equipment (docs/spec/eszkozok.md, "Eszközök"), and the refresh
+ * of the roster calendars (docs/spec/beosztas.md, "Az ügynök saját beosztása és
+ * a naptár").
  */
 export function NumberSettingForm<N extends string>({
   action,

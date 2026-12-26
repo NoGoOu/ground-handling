@@ -1,10 +1,9 @@
 #!/bin/sh
-# Tidies the shared file store of the backups (CLAUDE.md, 13. mérföldkő,
-# utómunka, "Növekményes fájlmentés"): a stored file goes once no remaining
-# package lists it. Every package is read first: an older package without a
-# file list (it holds its files itself) is fine, but if any package or its
-# list cannot be read, nothing is deleted, since its files might be among
-# the ones that look unlisted.
+# Tidies the shared file store of the backups (docs/spec/uzemeltetes.md, "Mentés
+# és visszaállítás"): a stored file goes once no remaining package lists it.
+# Every package is read first: an older package without a file list (it holds
+# its files itself) is fine, but if any package or its list cannot be read,
+# nothing is deleted, since its files might be among the ones that look unlisted.
 #   prune.sh [backup directory, /backups by default]
 set -eu
 

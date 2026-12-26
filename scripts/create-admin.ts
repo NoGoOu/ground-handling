@@ -4,7 +4,7 @@ import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 import { createFirstAdmin, hasActiveAdmin, parseFirstAdmin } from "@/lib/ops/first-admin";
 
-// Makes the first admin of a production server (CLAUDE.md, 13. mérföldkő):
+// Makes the first admin of a production server (docs/spec/uzemeltetes.md, "Telepítés"):
 //   docker compose -f docker-compose.prod.yml exec app npx tsx scripts/create-admin.ts
 // Asks for the name, the user name and the password twice; the password is not
 // shown while typed. Refuses once an active admin exists.

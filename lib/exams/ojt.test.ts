@@ -18,8 +18,8 @@ import { hasParts, latestPassedPercent, processParts, processState, releaseRecor
 import type { QualificationRecord } from "@/lib/qualifications";
 import { computeTimeline, type MilestoneDef } from "@/lib/turnaround";
 
-// On the job training, the process and who may mentor or examine (CLAUDE.md,
-// 10. mérföldkő).
+// On the job training, the process and who may mentor or examine
+// (docs/spec/kepzes.md, "Képzési folyamat").
 
 const milestones: MilestoneDef[] = DEMO_MILESTONES.map((m) => ({ ...m, id: m.code }));
 /** Budapest is UTC+2 in October. */
@@ -197,7 +197,7 @@ describe("who may mentor or examine", () => {
     expect(eligibility(true, dg, [], "2026-10-01")).toBe("qualification");
   });
 
-  it("passes over an inactive qualification (rule 33)", () => {
+  it("passes over an inactive qualification (docs/spec/kepzes.md)", () => {
     expect(eligibility(true, { id: "dg", active: false }, [], "2026-10-01")).toBeNull();
   });
 });

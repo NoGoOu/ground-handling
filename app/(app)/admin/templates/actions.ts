@@ -112,7 +112,7 @@ async function loadMilestones(templateId: string) {
   return prisma.milestoneDefinition.findMany({ where: { templateId }, orderBy: { order: "asc" } });
 }
 
-/** The parts of the template (5. mérföldkő): fixed when it is made. */
+/** The parts of the template (docs/spec/jaratok.md, "Feladattípusok"): fixed when it is made. */
 async function loadParts(templateId: string) {
   const template = await prisma.turnaroundTemplate.findUnique({
     where: { id: templateId },
@@ -223,7 +223,7 @@ export async function deleteMilestone(templateId: string, milestoneId: string): 
     const target = milestones.find((m) => m.id === milestoneId);
     if (!target) throw new ActionError(messages.errors.notFound);
     if (target.code === ATA_CODE || target.code === ATD_CODE) throw new ActionError(e.lockedMilestone);
-    // Decision 4 (CLAUDE.md): milestones with records are kept.
+    // Milestones with records are kept (docs/spec/jaratok.md, "Sablon és mérföldkövek").
     if ((await prisma.milestoneRecord.count({ where: { milestoneDefinitionId: milestoneId } })) > 0) {
       throw new ActionError(e.hasRecords);
     }

@@ -2,8 +2,8 @@ import { completenessOf, isSuitable, metricsMeet, onTimeOf, traineeShareOf, type
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 
-// The metrics of a practice (CLAUDE.md, 10. mérföldkő, "Értékelés
-// gyakorlásonként") and whether it counts as suitable.
+// The metrics of a practice (docs/spec/kepzes.md, "On the job gyakorlás (OJT)")
+// and whether it counts as suitable.
 
 const o = messages.ojt;
 const percent = (value: number | null) => (value === null ? o.noData : fmt(o.percent, { n: value }));

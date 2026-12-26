@@ -11,7 +11,7 @@ import {
 } from "@/lib/exams/scoring";
 import { buildSnapshot, examineeQuestions, maxPointsOf, sheetProblems, type SnapshotQuestion } from "@/lib/exams/snapshot";
 
-// The e-exam (CLAUDE.md, 10. mérföldkő, "Elméleti e-vizsga").
+// The e-exam (docs/spec/kepzes.md, "Elméleti e-vizsga").
 
 const single: SnapshotQuestion = {
   questionId: "q1",

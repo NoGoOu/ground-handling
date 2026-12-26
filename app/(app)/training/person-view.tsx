@@ -8,7 +8,7 @@ const t = messages.training;
 const day = (date: Date) => date.toISOString().slice(0, 10);
 
 /**
- * One person's qualifications and training records (CLAUDE.md, 6. mérföldkő):
+ * One person's qualifications and training records (docs/spec/kepzes.md, "Nézetek"):
  * the agent's own page and the person page share it. Big type, one column on
  * a phone. The caller has checked that the viewer may see this person.
  */

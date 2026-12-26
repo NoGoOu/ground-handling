@@ -4,7 +4,7 @@ import { draftConflicts, draftPlan, type DraftPosition } from "@/lib/planning/dr
 import { DEFAULT_PLANNING_SETTINGS } from "@/lib/planning/settings";
 import { localDayRange } from "@/lib/time";
 
-// "Mentés a tervezetbe" (CLAUDE.md, 4. mérföldkő, "Nevek és tervezet").
+// "Mentés a tervezetbe" (docs/spec/tervezo.md, "Nevek és tervezet").
 
 /** Minutes after 06:00 Budapest (04:00 UTC) on the given September day. */
 const at = (day: number, minute: number) => new Date(Date.UTC(2026, 8, day, 4, 0) + minute * 60_000);

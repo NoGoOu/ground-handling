@@ -114,7 +114,7 @@ export default async function EditUserPage(props: PageProps<"/admin/users/[id]">
         )}
       </section>
 
-      {/* The personal roster calendar link (12. mérföldkő). */}
+      {/* The personal roster calendar link (docs/spec/beosztas.md, "Az ügynök saját beosztása és a naptár"). */}
       <section className="flex flex-col gap-2 rounded-xl border border-neutral-200 bg-white p-4">
         <h2 className="text-lg font-semibold">{c.adminTitle}</h2>
         <p className="text-sm text-neutral-600">{c.adminHint}</p>

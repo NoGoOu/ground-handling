@@ -14,7 +14,7 @@ export interface AirlineTaskTypeOption {
   templateId: string | null;
   active: boolean;
   isPrimary: boolean;
-  /** The qualification ids each part needs (6. mérföldkő). */
+  /** The qualification ids each part needs (docs/spec/kepzes.md, "Követelmények"). */
   requirements: Record<"ARRIVAL_PART" | "DEPARTURE_PART", string[]>;
 }
 
@@ -52,7 +52,7 @@ function RequirementCell({
   );
 }
 
-/** An airline's task types: template, active and primary per type (CLAUDE.md, 5. mérföldkő). */
+/** An airline's task types: template, active and primary per type (docs/spec/jaratok.md, "Feladattípusok"). */
 export function AirlineTaskTypesForm({
   action,
   rows,

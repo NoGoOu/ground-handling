@@ -5,9 +5,9 @@ import { CPM_LH, LDM_LH, PSM_LH, PSM_TK, PTM_TK, SAM, SRM } from "@/lib/telex/sa
 import { siLines } from "@/lib/telex/si";
 import { splitMessages } from "@/lib/telex/split";
 
-// The infographic of the 8. mérföldkő: the SI on top as it came, positions
-// with their items and free quarters, urgent cargo and crew bags apart, PSM,
-// PTM and the slot.
+// The infographic (docs/spec/uzenetek.md, "„Üzenetek” fül és infografika"): the
+// SI on top as it came, positions with their items and free quarters, urgent
+// cargo and crew bags apart, PSM, PTM and the slot.
 
 function current(text: string, id: string, at: string): CurrentMessage {
   const [message] = splitMessages(text).messages;

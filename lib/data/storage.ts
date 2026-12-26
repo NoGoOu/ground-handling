@@ -3,7 +3,7 @@ import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { UPLOAD_TYPES, type UploadType } from "@/lib/training";
 
-// Our own file storage (CLAUDE.md, 6. mérföldkő, "Fájlok"): a Docker volume
+// Our own file storage (docs/spec/kepzes.md, "Fájlok"): a Docker volume
 // in production, with a folder per kind of file. A stored file's name is ours
 // (a UUID and an extension), never the one the user gave.
 

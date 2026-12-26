@@ -10,7 +10,7 @@ import { toLocalDate } from "@/lib/time";
 import { saveEquipmentAction } from "./actions";
 import { EquipmentForm } from "./forms";
 
-// The equipment register (CLAUDE.md, 11. mérföldkő, "Eszközök"): the state,
+// The equipment register (docs/spec/eszkozok.md, "Eszközök"): the state,
 // the open faults and the nearest deadline of every piece. The technical staff
 // keep it; the shift lead sees it.
 

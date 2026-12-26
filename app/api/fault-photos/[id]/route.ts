@@ -3,7 +3,7 @@ import { readFaultPhoto } from "@/lib/data/faults";
 import { canViewFault } from "@/lib/permissions";
 import { getCurrentUser } from "@/lib/session";
 
-// A photo of a fault (CLAUDE.md, 11. mérföldkő): for whoever may see the fault.
+// A photo of a fault (docs/spec/eszkozok.md, "Hibajegy"): for whoever may see the fault.
 // Its type was checked by its first bytes on upload.
 export async function GET(_request: NextRequest, ctx: RouteContext<"/api/fault-photos/[id]">) {
   const user = await getCurrentUser();

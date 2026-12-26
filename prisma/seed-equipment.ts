@@ -2,7 +2,7 @@ import type { FieldKind } from "@/lib/equipment/status";
 import { addDays } from "@/lib/time";
 import type { FieldValueData } from "@/lib/validation/equipment";
 
-// Demo ground equipment and faults (CLAUDE.md, 11. mérföldkő, 8. lépés).
+// Demo ground equipment and faults (docs/spec/eszkozok.md).
 // Pure, so it can be tested without a database: the deadlines are days from
 // the seed's day, so every state (valid, expiring soon, expired, missing) can
 // be tried whenever the seed runs.
@@ -16,8 +16,8 @@ interface SeedField {
   unit?: string;
 }
 
-// The base fields of CLAUDE.md: the roadworthiness test (deadline), the service
-// due (a deadline and the counter's due value, approved decision 1), and the
+// The base fields (docs/spec/eszkozok.md, "Eszközök"): the roadworthiness test
+// (deadline), the service due (a deadline and the counter's due value), and the
 // operating hours or kilometres (counter).
 const INSPECTION: SeedField = { name: "Műszaki vizsga lejárata", kind: "DEADLINE" };
 const SERVICE: SeedField = { name: "Szerviz esedékessége", kind: "DEADLINE" };
@@ -136,7 +136,7 @@ export interface SeedFault {
   closed?: { hoursAgo: number; resolution: "FIXED" | "NOT_A_FAULT"; restore: boolean };
 }
 
-/** One open, one in progress and one closed fault (8. lépés). */
+/** One open, one in progress and one closed fault. */
 export const SEED_FAULTS: readonly SeedFault[] = [
   {
     equipment: "STR-01",

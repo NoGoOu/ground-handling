@@ -30,7 +30,8 @@ const t = messages.flights;
 const tt = messages.times;
 
 function AgentsCell({ task, agents }: { task: TaskView; agents: AgentOption[] }) {
-  // A task without a part of the flight (5. mérföldkő) has nobody to assign.
+  // A task without a part of the flight (docs/spec/jaratok.md,
+  // "Feladattípusok") has nobody to assign.
   const { kind } = task.timeline;
   if (!kind) return <span className="text-neutral-500">{messages.flightKind.NONE}</span>;
   return (
@@ -50,10 +51,12 @@ export default async function FlightsPage(props: PageProps<"/flights">) {
   const { date: dateValue } = await props.searchParams;
   const date = dateParam(dateValue);
   const tasks = await listTaskViewsForDay(date);
-  // The list is per flight; its tasks come together, the primary one first (5. mérföldkő).
+  // The list is per flight; its tasks come together, the primary one first
+  // (docs/spec/jaratok.md, "Feladattípusok").
   const flights = groupByFlight(tasks);
   const agents = await listAgentOptions(tasks.flatMap((task) => [task.arrivalAgent?.id ?? null, task.departureAgent?.id ?? null]));
-  // "Slot hh:mm" (8. mérföldkő), warning against the primary task's planned off-block.
+  // "Slot hh:mm" (docs/spec/uzenetek.md, "Slotüzenetek (SAM, SRM)"), warning
+  // against the primary task's planned off-block.
   const [slots, settings] = await Promise.all([currentSlots(flights.map((f) => f.primary.flight.id)), getSettings()]);
   const slotBadge = (primary: TaskView) => {
     const slot = slots.get(primary.flight.id);
@@ -139,7 +142,7 @@ export default async function FlightsPage(props: PageProps<"/flights">) {
                     </div>
                   </td>
                   <td className="px-3 py-2">
-                    {/* One line per task (5. mérföldkő): type, turnaround type, status, agents. */}
+                    {/* One line per task (docs/spec/jaratok.md, "Feladattípusok"): type, turnaround type, status, agents. */}
                     <ul className="flex flex-col gap-2">
                       {flightTasks.map((task) => (
                         <li key={task.id} className="flex flex-wrap items-start gap-2">

@@ -1,6 +1,6 @@
 import { ENDPOINT_LIMITS, RateLimiter } from "@/lib/ops/rate-limit";
 
-// The request limits of the public endpoints (CLAUDE.md, 13. mérföldkő), one
+// The request limits of the public endpoints (docs/spec/uzemeltetes.md, "Biztonság"), one
 // set per app process. In development hot reloads keep them on globalThis.
 
 type Limiters = Record<keyof typeof ENDPOINT_LIMITS, RateLimiter>;

@@ -5,7 +5,7 @@ import { DEFAULT_EQUIPMENT_WARNING_DAYS } from "@/lib/settings";
 import { SEED_USERS } from "./seed-data";
 import { SEED_EQUIPMENT, SEED_EQUIPMENT_TYPES, SEED_FAULTS, SEED_TECHNICIAN, seedFieldValue } from "./seed-equipment";
 
-// The ground equipment demo data (CLAUDE.md, 11. mérföldkő, 8. lépés).
+// The ground equipment demo data (docs/spec/eszkozok.md, "Eszközök").
 
 const DAY = "2026-10-01";
 

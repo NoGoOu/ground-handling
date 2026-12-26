@@ -4,7 +4,7 @@ import { countTicks, hourMarks, raisedStepPath, runsOf, stepPath } from "@/lib/s
 import type { StaffingDay } from "@/lib/staffing/day";
 import { isShort } from "@/lib/staffing/summary";
 
-// The step chart of the daily staffing view (CLAUDE.md, 9. mérföldkő,
+// The step chart of the daily staffing view (docs/spec/letszamigeny.md,
 // "Nézet"): the total demand and the demand per task type, the line of the
 // roster, and the short bands highlighted. Plain SVG, drawn on the server.
 
@@ -23,7 +23,10 @@ const typeShift = (index: number, count: number) => (index - (count - 1) / 2) * 
 
 const TOTAL_COLOR = "#171717";
 const ROSTER_COLOR = "#059669";
-/** The draft of a day not yet published (9. mérföldkő, utómunka): the same colour, dotted. */
+/**
+ * The draft of a day not yet published (docs/spec/letszamigeny.md, "Tervezet a
+ * nem publikált napokon"): the same colour, dotted.
+ */
 const DRAFT_DASH = "2 3";
 const ACTUAL_DASH = "7 4";
 const SHORT_COLOR = "#dc2626";

@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db";
 import { checkDelayDocument, DELAY_DOCUMENT_TYPE, documentEvents, type DocumentEvent } from "@/lib/delay-document";
 import type { UploadProblem } from "@/lib/training";
 
-// The airlines' own delay code documents (CLAUDE.md, 8. mérföldkő, utómunka):
+// The airlines' own delay code documents (docs/spec/uzenetek.md, "Késéskód"):
 // one PDF per airline in our storage. A new upload takes the place of the old
 // one, whose file is deleted; the rows stay as the log of who did what and when.
 

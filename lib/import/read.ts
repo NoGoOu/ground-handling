@@ -1,8 +1,9 @@
 import * as XLSX from "xlsx";
 
-// Reading an uploaded schedule file into plain grids (3. mérföldkő, 2. lépés).
-// Every format ends up as sheets of rows of raw cells; interpreting the cells
-// (dates, times, flight numbers) is left to the transformations.
+// Reading an uploaded schedule file into plain grids
+// (docs/spec/jaratrend-import.md, "Folyamat"). Every format ends up as sheets
+// of rows of raw cells; interpreting the cells (dates, times, flight numbers)
+// is left to the transformations.
 
 export type Cell = string | number | boolean | null;
 

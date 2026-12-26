@@ -12,7 +12,7 @@ import { rosterNote } from "@/lib/staffing/texts";
 import { formatTime, toLocalDate } from "@/lib/time";
 import { StaffingViews } from "./views";
 
-// The daily view of the staffing demand (CLAUDE.md, 9. mérföldkő, "Nézet"):
+// The daily view of the staffing demand (docs/spec/letszamigeny.md, "Nézet"):
 // a step chart of the demand and the roster, and under it the table per band.
 // Made for a desktop; on a phone it scrolls sideways.
 

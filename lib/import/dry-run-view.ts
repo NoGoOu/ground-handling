@@ -7,8 +7,9 @@ import { describeRowError } from "./describe";
 import type { DiffEntry, ExistingFlight, FieldChange, ImportDiff } from "./diff";
 import type { ImportedTurnaround, ImportPlan, PairingWarning } from "./pairing";
 
-// What the planner sees after a dry run (3. mérföldkő, 6. lépés): counts and,
-// per group, the rows as text. Built on the server; nothing is written.
+// What the planner sees after a dry run (docs/spec/jaratrend-import.md,
+// "Folyamat"): counts and, per group, the rows as text. Built on the server;
+// nothing is written.
 
 const t = messages.import.dryRun;
 

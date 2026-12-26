@@ -112,7 +112,7 @@ export function TemplateParamsForm({
   );
 }
 
-/** Only the template's own parts are offered (5. mérföldkő). */
+/** Only the template's own parts are offered (docs/spec/jaratok.md, "Feladattípusok"). */
 function MilestoneFields({
   milestone,
   locked,

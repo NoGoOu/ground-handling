@@ -4,11 +4,11 @@ import { formatTime, localDayRange, weekdayIndex } from "@/lib/time";
 import type { TimeWindow } from "@/lib/turnaround";
 import { parseScheduled, type Snapshot } from "./snapshot";
 
-// The evaluation of the real days (CLAUDE.md, "Közbeiktatva: valós járatok
-// az Ikarus-mentésből", "Kiértékelés"): per day the flights and turnarounds,
-// what the planner makes of them and the peak of the staffing demand; for the
-// whole period the weekday and the weekend average. The report goes to the
-// owner's machine, outside the repository. Pure.
+// The evaluation of the real days (docs/spec/jaratrend-import.md,
+// "Kiértékelés"): per day the flights and turnarounds, what the planner makes
+// of them and the peak of the staffing demand; for the whole period the weekday
+// and the weekend average. The report goes to the owner's machine, outside the
+// repository. Pure.
 
 const t = messages.ikarus.report;
 
@@ -63,7 +63,7 @@ export function isCompleteDay(day: string, coverage: Coverage, lastSnapshot: Dat
 export interface ReportDay {
   day: string;
   complete: boolean;
-  /** Ikarus flights on the day's flight list (rule 1). */
+  /** Ikarus flights on the day's flight list (docs/spec/jaratok.md, "Nézetek"). */
   flights: number;
   quick: number;
   long: number;

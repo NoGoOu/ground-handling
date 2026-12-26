@@ -1,5 +1,6 @@
-// Pure time-calculation rules for a turnaround (CLAUDE.md, "Időszámítási szabályok").
-// All Date values are UTC instants; all durations are whole minutes.
+// Pure time-calculation rules for a turnaround (docs/spec/jaratok.md,
+// "Időszámítási szabályok"); "time rule N" anywhere in the code is a rule of
+// that list. All Date values are UTC instants; all durations are whole minutes.
 
 export type Anchor = "ARRIVAL" | "DEPARTURE";
 export type Part = "ARRIVAL_PART" | "DEPARTURE_PART";
@@ -31,10 +32,10 @@ export interface MilestoneDef {
 }
 
 export interface FlightTimes {
-  /** Null on a departure-only flight (rule 11). */
+  /** Null on a departure-only flight (time rule 11). */
   sta: Date | null;
   eta?: Date | null;
-  /** Null on an arrival-only flight (rule 11). */
+  /** Null on an arrival-only flight (time rule 11). */
   std: Date | null;
   etd?: Date | null;
   /** From the external system. */
@@ -47,7 +48,7 @@ export interface FlightTimes {
 }
 
 /**
- * Rule 11: a turnaround has both parts; an arrival-only flight stays here, a
+ * Time rule 11: a turnaround has both parts; an arrival-only flight stays here, a
  * departure-only flight is already here.
  */
 export type FlightKind = "TURNAROUND" | "ARRIVAL_ONLY" | "DEPARTURE_ONLY";
@@ -66,7 +67,7 @@ export function hasPart(kind: FlightKind | null, part: Part): boolean {
 }
 
 /**
- * The parts still worked after cancellations; the flight then behaves by rule 11
+ * The parts still worked after cancellations; the flight then behaves by time rule 11
  * as what is left. Null when every part is cancelled.
  */
 export function activeKind(flight: FlightTimes): FlightKind | null {
@@ -82,7 +83,7 @@ export function isPartCancelled(flight: FlightTimes, part: Part): boolean {
   return part === "ARRIVAL_PART" ? !!flight.arrivalCancelled : !!flight.departureCancelled;
 }
 
-/** The parts a template has (5. mérföldkő): arrival, departure or both. */
+/** The parts a template has (docs/spec/jaratok.md, "Feladattípusok"): arrival, departure or both. */
 export interface TemplateParts {
   arrival: boolean;
   departure: boolean;
@@ -91,8 +92,9 @@ export interface TemplateParts {
 export const BOTH_PARTS: TemplateParts = { arrival: true, departure: true };
 
 /**
- * The parts of a task (5. mérföldkő): those both the template and the flight
- * have. Null when they share none: the task then has nothing to do.
+ * The parts of a task (docs/spec/jaratok.md, "Feladattípusok"): those both the
+ * template and the flight have. Null when they share none: the task then has
+ * nothing to do.
  */
 export function partsKind(kind: FlightKind | null, parts: TemplateParts): FlightKind | null {
   const arrival = hasPart(kind, "ARRIVAL_PART") && parts.arrival;
@@ -103,7 +105,7 @@ export function partsKind(kind: FlightKind | null, parts: TemplateParts): Flight
   return null;
 }
 
-/** Rule 11: a one-sided flight (or task) has only the milestones of its own part. */
+/** Time rule 11: a one-sided flight (or task) has only the milestones of its own part. */
 export function milestonesFor(kind: FlightKind | null, milestones: readonly MilestoneDef[]): MilestoneDef[] {
   return milestones.filter((m) => hasPart(kind, m.part));
 }
@@ -118,12 +120,12 @@ export interface DeviationThresholds {
   yellowMax: number;
 }
 
-/** Rule 5 defaults, in minutes; the live values come from the global setting. */
+/** Time rule 5 defaults, in minutes; the live values come from the global setting. */
 export const DEVIATION_THRESHOLDS: DeviationThresholds = { greenMax: 0, yellowMax: 5 };
 
 const MINUTE_MS = 60_000;
 
-/** Rule 10: times are kept to the minute, seconds are cut off (not rounded). */
+/** Time rule 10: times are kept to the minute, seconds are cut off (not rounded). */
 export function truncateToMinute(date: Date): Date {
   return new Date(Math.floor(date.getTime() / MINUTE_MS) * MINUTE_MS);
 }
@@ -156,7 +158,7 @@ function recordedByCode(
   return (def && recorded.get(def.id)) ?? null;
 }
 
-/** Rule 9: the system value wins over the agent's own record. */
+/** Time rule 9: the system value wins over the agent's own record. */
 export function effectiveActuals(
   flight: FlightTimes,
   milestones: readonly MilestoneDef[],
@@ -168,15 +170,15 @@ export function effectiveActuals(
   };
 }
 
-/** Rule 1: effective ATA, else ETA, else STA; none on a departure-only flight (rule 11). */
+/** Time rule 1: effective ATA, else ETA, else STA; none on a departure-only flight (time rule 11). */
 export function arrivalAnchor(flight: FlightTimes, effectiveAta: Date | null): Date | null {
   if (!flight.sta) return null;
   return effectiveAta ?? flight.eta ?? flight.sta;
 }
 
 /**
- * Rule 2: the later of (ETD, else STD) and (arrival anchor + minimum
- * turnaround). Without an arrival part it is simply ETD, else STD (rule 11);
+ * Time rule 2: the later of (ETD, else STD) and (arrival anchor + minimum
+ * turnaround). Without an arrival part it is simply ETD, else STD (time rule 11);
  * an arrival-only flight has none.
  */
 export function departureAnchor(
@@ -190,7 +192,7 @@ export function departureAnchor(
 }
 
 /**
- * Rule 3: anchor + offset, never earlier than the previous milestone's planned
+ * Time rule 3: anchor + offset, never earlier than the previous milestone's planned
  * time. On a one-sided flight a milestone may point at the anchor the flight
  * does not have; it then counts from the anchor that exists.
  */
@@ -211,7 +213,7 @@ export function plannedTimes(
   return planned;
 }
 
-/** Rule 5 colouring of a deviation (actual − planned). */
+/** Time rule 5 colouring of a deviation (actual − planned). */
 export function deviationLevel(
   minutes: number,
   thresholds: DeviationThresholds = DEVIATION_THRESHOLDS,
@@ -228,7 +230,7 @@ export interface OrderConflict {
   laterId: string;
 }
 
-/** Rule 6: pairs where a milestone's actual time is earlier than a preceding milestone's. */
+/** Time rule 6: pairs where a milestone's actual time is earlier than a preceding milestone's. */
 export function orderConflicts(
   milestones: readonly MilestoneDef[],
   actuals: ReadonlyMap<string, Date>,
@@ -248,7 +250,7 @@ export function orderConflicts(
   return conflicts;
 }
 
-/** Rule 7: effective ATD − STD when positive; null while there is no ATD or no departure. */
+/** Time rule 7: effective ATD − STD when positive; null while there is no ATD or no departure. */
 export function delayMinutes(std: Date | null, effectiveAtd: Date | null): number | null {
   if (!std || !effectiveAtd) return null;
   return Math.max(0, diffMinutes(effectiveAtd, std));
@@ -264,12 +266,12 @@ export interface TimelineRow {
   /**
    * The ATA/ATD row of a task that is not the flight's primary one: its actual
    * is the flight's (the system's value, else the primary task's record), and
-   * the task's own record is shown but does not count (5. mérföldkő).
+   * the task's own record is shown but does not count (docs/spec/jaratok.md, "Feladattípusok").
    */
   fromFlight: boolean;
   /** On such a row, the primary task's record. */
   primaryValue: Date | null;
-  /** The value used in calculations: rule 9 for ATA/ATD, the record otherwise. */
+  /** The value used in calculations: time rule 9 for ATA/ATD, the record otherwise. */
   actual: Date | null;
   deviationMinutes: number | null;
   deviationLevel: DeviationLevel | null;
@@ -293,7 +295,7 @@ export interface OccupancyWindow extends TimeWindow {
 }
 
 export interface TurnaroundShape {
-  /** Null on a one-sided flight: rule 11 gives it no turnaround type. */
+  /** Null on a one-sided flight: time rule 11 gives it no turnaround type. */
   type: TurnaroundType | null;
   breakMinutes: number | null;
   arrivalWindowEnd: Date | null;
@@ -312,7 +314,7 @@ export function lastArrivalPlanned(
   return (last && planned.get(last.id)) ?? arrival;
 }
 
-/** Rule 8 and "Ügynök-foglaltság": turnaround type and occupancy windows. */
+/** Time rule 8 and "Ügynök-foglaltság": turnaround type and occupancy windows. */
 export function turnaroundShape(
   params: TemplateParams,
   arrival: Date,
@@ -394,7 +396,7 @@ export function windowsOverlap(a: TimeWindow, b: TimeWindow): boolean {
   return a.start.getTime() < b.end.getTime() && b.start.getTime() < a.end.getTime();
 }
 
-/** Rule 8: on a quick turnaround the arrival agent also does the departure part. */
+/** Time rule 8: on a quick turnaround the arrival agent also does the departure part. */
 export function effectiveDepartureAgentId(
   type: TurnaroundType | null,
   arrivalAgentId: string | null,
@@ -424,14 +426,14 @@ export interface TimelineInput {
   params: TemplateParams;
   milestones: readonly MilestoneDef[];
   recorded: RecordedTimes;
-  /** Global setting (decision 7); the defaults are used when not given. */
+  /** Global setting (time rule 5); the defaults are used when not given. */
   thresholds?: DeviationThresholds;
-  /** The parts of the task's template (5. mérföldkő); both when not given. */
+  /** The parts of the task's template (docs/spec/jaratok.md, "Feladattípusok"); both when not given. */
   templateParts?: TemplateParts;
   /**
    * For a task that is not the flight's primary one: the primary task's own
    * ATA/ATD records. Without a system value they are the flight's effective
-   * ATA/ATD; this task's records then do not count (5. mérföldkő).
+   * ATA/ATD; this task's records then do not count (docs/spec/jaratok.md, "Feladattípusok").
    */
   primaryRecords?: { ata: Date | null; atd: Date | null };
 }
@@ -445,12 +447,14 @@ export function computeTimeline({
   templateParts = BOTH_PARTS,
   primaryRecords,
 }: TimelineInput): Timeline {
-  // The task's parts: of the flight's, those its template has (5. mérföldkő).
+  // The task's parts: of the flight's, those its template has
+  // (docs/spec/jaratok.md, "Feladattípusok").
   const kind = partsKind(flightKind(flight), templateParts);
   const active = partsKind(activeKind(flight), templateParts);
-  // Rule 11: the milestones of a missing part do not exist for this task.
+  // Time rule 11: the milestones of a missing part do not exist for this task.
   milestones = milestonesFor(kind, milestones);
-  // Rule 9, and the primary task's records for the others (5. mérföldkő).
+  // Time rule 9, and the primary task's records for the others
+  // (docs/spec/jaratok.md, "Feladattípusok").
   const { ata, atd } = primaryRecords
     ? { ata: flight.ata ?? primaryRecords.ata, atd: flight.atd ?? primaryRecords.atd }
     : effectiveActuals(flight, milestones, recorded);
@@ -519,14 +523,16 @@ export function computeTimeline({
 
 /**
  * A required milestone without an actual time is flagged as missing once its
- * planned time has passed or the task is completed (decision 5 in CLAUDE.md).
+ * planned time has passed or the task is completed (docs/spec/jaratok.md,
+ * "Task, státusz és rögzítés").
  */
 export function isRequiredMissing(
   row: Pick<TimelineRow, "milestone" | "actual" | "planned"> & { cancelled?: boolean; fromFlight?: boolean },
   { now, completed }: { now: Date; completed: boolean },
 ): boolean {
   // A cancelled part's milestones are never flagged ("Késés és törlés"), nor
-  // the flight's ATA/ATD on a task that is not the primary one (5. mérföldkő).
+  // the flight's ATA/ATD on a task that is not the primary one
+  // (docs/spec/jaratok.md, "Feladattípusok").
   if (!row.milestone.required || row.actual || row.cancelled || row.fromFlight) return false;
   return completed || now.getTime() >= row.planned.getTime();
 }

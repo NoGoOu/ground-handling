@@ -5,7 +5,7 @@ import { calendarName, downloadRange, feedRange, rosterEvents, shiftUid, type Ca
 import { ownRosterDays } from "@/lib/roster";
 import { localDayRange } from "@/lib/time";
 
-// The roster calendar (CLAUDE.md, 12. mérföldkő, "Naptár").
+// The roster calendar (docs/spec/beosztas.md, "Az ügynök saját beosztása és a naptár").
 
 const octets = (text: string) => new TextEncoder().encode(text).length;
 

@@ -6,9 +6,9 @@ import { daysBetween } from "@/lib/qualifications";
 import { formatChangeTime, shiftsSpan, timeSpan, type DayShift, type OwnRosterDay } from "@/lib/roster";
 import { addDays, formatTime, formatTimeOnDay, parseLocalDate, startOfWeek } from "@/lib/time";
 
-// The agent's roster as calendar events (CLAUDE.md, 12. mérföldkő, "Naptár"):
-// the actual shifts of the published days, one event per shift. The download
-// and the subscription hold the same.
+// The agent's roster as calendar events (docs/spec/beosztas.md, "Az ügynök
+// saját beosztása és a naptár"): the actual shifts of the published days, one
+// event per shift. The download and the subscription hold the same.
 
 const c = messages.calendar;
 
@@ -104,7 +104,7 @@ export const FEED_DAYS_BACK = 7;
 
 /**
  * The days of the subscription: from a week back to the last published day
- * (CLAUDE.md, "Tartalom"), at least up to today.
+ * (docs/spec/beosztas.md, "Az ügynök saját beosztása és a naptár"), at least up to today.
  */
 export function feedRange(today: string, lastPublishedDay: string | null): { start: string; days: number } {
   const start = addDays(today, -FEED_DAYS_BACK);

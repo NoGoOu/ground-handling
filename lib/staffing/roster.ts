@@ -3,7 +3,7 @@ import { changePoints, countAt } from "@/lib/staffing/bands";
 import type { BandDemand } from "@/lib/staffing/demand";
 import { windowsOverlap, type TimeWindow } from "@/lib/turnaround";
 
-// The roster side of the staffing demand (CLAUDE.md, 9. mérföldkő,
+// The roster side of the staffing demand (docs/spec/letszamigeny.md,
 // "Számítás"): per band the agents who are in an operative segment of the
 // actual roster and not in the block of a non-operative one. The roster is not
 // split by task type or qualification: agents are not tied to a task type.
@@ -11,7 +11,10 @@ import { windowsOverlap, type TimeWindow } from "@/lib/turnaround";
 /** A segment of the roster with its agent. */
 export interface StaffSegment extends BlockSource {
   userId: string;
-  /** The layer it comes from (9. mérföldkő, utómunka); the actual one when not given. */
+  /**
+   * The layer it comes from (docs/spec/letszamigeny.md, "Tervezet a nem
+   * publikált napokon"); the actual one when not given.
+   */
   layer?: "ACTUAL" | "DRAFT";
 }
 

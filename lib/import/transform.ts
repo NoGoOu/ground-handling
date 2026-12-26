@@ -1,9 +1,9 @@
 import { addDays, localToUtc, parseLocalDate } from "@/lib/time";
 import type { Cell } from "./read";
 
-// Transformations of the schedule import (3. mérföldkő, 3. lépés). Pure
-// functions over raw cells; each returns null when the cell cannot be read, and
-// the caller turns that into a row error.
+// Transformations of the schedule import (docs/spec/jaratrend-import.md,
+// "Átalakítások"). Pure functions over raw cells; each returns null when the
+// cell cannot be read, and the caller turns that into a row error.
 
 /** Cells that mean "nothing here" in exports, e.g. NetLine's "N/A" next flight. */
 const BLANK_TOKENS = new Set(["", "N/A", "NA", "-", "--", "NULL"]);
@@ -91,7 +91,7 @@ export function parseDate(cell: Cell): string | null {
  * Minutes after midnight: a day fraction (Excel, 0.3020833 → 07:15), "07:15",
  * "7:15:40" or "0715". A day fraction is rounded to the nearest minute, since it
  * stores a whole minute with a floating-point error; written seconds are cut off
- * (rule 10).
+ * (time rule 10).
  */
 export function parseTime(cell: Cell): number | null {
   if (isBlank(cell)) return null;

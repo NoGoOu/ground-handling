@@ -2,7 +2,7 @@ import { formatDuration } from "./day-time";
 import { HOME_STATION } from "./match";
 import { warn, type TelexWarning } from "./warnings";
 
-// The departure MVT we send (docs/messages.md, "MVT előállítása"): header
+// The departure MVT we send (docs/spec/uzenet-formatumok.md, "MVT előállítása"): header
 // "flight/day.registration.BUD", "AD off-block/airborne EA ddhhmm DEST", "DL"
 // with at most two codes, then SI. Our own parser must read the same values
 // back. The arrival (AA) and the correction MVT wait for samples.
@@ -53,7 +53,10 @@ export interface ArrivalMvtInput {
   si: string | null;
 }
 
-/** The arrival MVT (docs/messages.md, "MVT előállítása"): "AA touchdown/on-block", e.g. AA271110/271114. */
+/**
+ * The arrival MVT (docs/spec/uzenet-formatumok.md, "MVT előállítása"): "AA
+ * touchdown/on-block", e.g. AA271110/271114.
+ */
 export function generateArrivalMvt(input: ArrivalMvtInput): { text: string; warnings: TelexWarning[] } {
   const day = pad(Number(input.operatingDay.slice(8, 10)));
   const lines = ["MVT", `${input.flightNumber}/${day}.${input.registration}.${HOME_STATION}`];

@@ -9,7 +9,7 @@ import { requireCapability } from "@/lib/session";
 import { saveSheetAction } from "../actions";
 import { SheetForm } from "../forms";
 
-// The exam sheets (CLAUDE.md, 10. mérföldkő, "Elméleti e-vizsga").
+// The exam sheets (docs/spec/kepzes.md, "Elméleti e-vizsga").
 
 const s = messages.exams.sheets;
 

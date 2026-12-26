@@ -3,7 +3,7 @@ import type { LdmData } from "./ldm";
 import type { UcmData } from "./ucm";
 import { warn, type TelexWarning } from "./warnings";
 
-// Checks of the messages (docs/messages.md; CLAUDE.md, 7. and 8. mérföldkő).
+// Checks of the messages (docs/spec/uzenetek.md, "Feldolgozás és ellenőrzés").
 // They only warn: nothing is rejected. They read the body of the messages
 // only; the SI is free text and is not checked.
 
@@ -98,7 +98,7 @@ export function compareUcmCpm(ucm: UcmData, cpm: CpmData): TelexWarning[] {
 }
 
 /**
- * The delay codes against the delay (rule 7: effective ATD − STD). No check
+ * The delay codes against the delay (time rule 7: effective ATD − STD). No check
  * while there is no ATD; codes without minutes count as 0.
  */
 export function checkDelays(delays: readonly { minutes: number | null }[], delay: number | null): TelexWarning[] {

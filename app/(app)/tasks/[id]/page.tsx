@@ -57,7 +57,10 @@ interface ViewContext {
   now: Date;
 }
 
-/** The slot of the flight's departure (8. mérföldkő), with the planned off-block of the primary task. */
+/**
+ * The slot of the flight's departure (docs/spec/uzenetek.md, "Slotüzenetek
+ * (SAM, SRM)"), with the planned off-block of the primary task.
+ */
 interface SlotInfo {
   slot: FlightSlot;
   plannedOffBlock: Date | null;
@@ -99,12 +102,12 @@ function Header({
 }: {
   task: TaskView;
   day: string;
-  /** The flight's other tasks the user may open (5. mérföldkő). */
+  /** The flight's other tasks the user may open (docs/spec/jaratok.md, "Feladattípusok"). */
   siblings: { id: string; isPrimary: boolean; taskType: { name: string; code: string } }[];
   slot: SlotInfo | null;
 }) {
   const { flight, timeline } = task;
-  // Rule 11: a one-sided flight shows only the part it has.
+  // Time rule 11: a one-sided flight shows only the part it has.
   const hasArrival = hasPart(timeline.kind, "ARRIVAL_PART");
   const hasDeparture = hasPart(timeline.kind, "DEPARTURE_PART");
   const agents = [
@@ -191,7 +194,7 @@ function ActualTimes({ row, day }: { row: TimelineRow; day: string }) {
   }
   // ATA / ATD: the external system's value and the agent's own record side by
   // side; on a task that is not the primary one also the primary task's record,
-  // which is the flight's when the system has none (5. mérföldkő).
+  // which is the flight's when the system has none (docs/spec/jaratok.md, "Feladattípusok").
   return (
     <span className="flex flex-wrap gap-x-3 tabular-nums" title={row.fromFlight ? t.fromFlightNote : undefined}>
       <span>
@@ -233,7 +236,10 @@ function RowActions({ ctx, row }: { ctx: ViewContext; row: TimelineRow }) {
   );
 }
 
-/** "Kiss Péter (gyakornok)": a record of the trainee shows as such (10. mérföldkő). */
+/**
+ * "Kiss Péter (gyakornok)": a record of the trainee shows as such
+ * (docs/spec/kepzes.md, "On the job gyakorlás (OJT)").
+ */
 const traineeMark = (name: string, byTrainee: boolean) => (byTrainee ? `${name} (${messages.ojt.byTrainee})` : name);
 
 const rowGrid = "sm:grid sm:grid-cols-[2fr_1fr_2fr_1fr] sm:gap-4 lg:grid-cols-[2fr_1fr_2fr_1fr_15rem]";
@@ -295,9 +301,9 @@ function MilestoneRow({ ctx, row }: { ctx: ViewContext; row: TimelineRow }) {
 }
 
 /**
- * The delay codes of the flight's departure part (7. mérföldkő): by hand or
- * from the newest departure MVT, with a warning when they do not add up to
- * the delay (rule 7).
+ * The delay codes of the flight's departure part (docs/spec/uzenetek.md,
+ * "Késéskód"): by hand or from the newest departure MVT, with a warning when
+ * they do not add up to the delay (time rule 7).
  */
 function DelayCodes({
   task,
@@ -308,12 +314,15 @@ function DelayCodes({
   reference,
 }: {
   task: TaskView;
-  /** The airline's own delay code document, or the common table (8. mérföldkő, utómunka). */
+  /** The airline's own delay code document, or the common table (docs/spec/uzenetek.md, "Késéskód"). */
   reference: DelayReference;
   records: DelayRecordRow[];
   codes: { code: string; description: string | null; active: boolean }[];
   editable: boolean;
-  /** The delay the slot gives, offered while no record has its code (8. mérföldkő). */
+  /**
+   * The delay the slot gives, offered while no record has its code
+   * (docs/spec/uzenetek.md, "Slotüzenetek (SAM, SRM)").
+   */
   slotOffer: { code: string | null; minutes: number } | null;
 }) {
   const d = messages.delayRecords;
@@ -434,10 +443,13 @@ export default async function TaskPage(props: PageProps<"/tasks/[id]">) {
   const day = toLocalDate(dayAnchors(task.timeline).order);
   const ctx: ViewContext = { task, user, day, now: new Date() };
   const backHref = canManageFlights(user) ? `/flights?date=${day}` : homePathFor(user);
-  // The messages of the flight (7. mérföldkő), for whoever may see them.
+  // The messages of the flight (docs/spec/uzenetek.md, "„Üzenetek” fül és
+  // infografika"), for whoever may see them.
   const agents = await flightPartAgents(task.flight.id);
   const showMessages = canViewFlightMessages(user, [...agents.arrival, ...agents.departure]);
-  // The slot (8. mérföldkő): flight-level, so against the primary task's planned off-block (rule 30).
+  // The slot (docs/spec/uzenetek.md, "Slotüzenetek (SAM, SRM)"): flight-level,
+  // so against the primary task's planned off-block (docs/spec/jaratok.md,
+  // "Feladattípusok").
   const slot = task.flight.std ? (await currentSlots([task.flight.id])).get(task.flight.id) : undefined;
   let slotInfo: SlotInfo | null = null;
   if (slot) {

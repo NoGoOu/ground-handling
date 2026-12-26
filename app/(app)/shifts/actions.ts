@@ -11,9 +11,9 @@ import { addDays, localDayRange, parseLocalDate, toLocalDate } from "@/lib/time"
 const e = messages.publish.errors;
 
 /**
- * Publishing a period (CLAUDE.md, "Beosztás rétegei"): the drafts of those days
- * become published and locked, and the actual layer is created as their copy.
- * A day may be published only once.
+ * Publishing a period (docs/spec/beosztas.md, "Beosztás rétegei"): the drafts
+ * of those days become published and locked, and the actual layer is created as
+ * their copy. A day may be published only once.
  */
 export async function publishPeriod(_previous: ActionResult | null, formData: FormData): Promise<ActionResult> {
   return runAction(async () => {

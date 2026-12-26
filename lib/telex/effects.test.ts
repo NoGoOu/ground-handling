@@ -60,7 +60,7 @@ describe("what a message does to its flight", () => {
     expect(effects.delays).toBeUndefined();
   });
 
-  it("changes nothing on a cancelled part, with a warning (rule 17)", () => {
+  it("changes nothing on a cancelled part, with a warning (docs/spec/jaratok.md)", () => {
     const effects = messageEffects(parse(SAMPLES.MVT_ET), "DEPARTURE_PART", { ...ET12, departureCancelled: true });
     expect(effects.atd).toBeUndefined();
     expect(effects.delays).toBeUndefined();

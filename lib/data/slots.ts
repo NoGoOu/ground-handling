@@ -3,8 +3,9 @@ import { prisma } from "@/lib/db";
 import { PROCESSED_SLOT_TITLES } from "@/lib/telex/adexp";
 import { slotOf, type Slot } from "@/lib/telex/slot";
 
-// The slot of a departure (CLAUDE.md, 8. mérföldkő): from the current SAM or
-// SRM of the flight's departure part. It never changes the ETD.
+// The slot of a departure (docs/spec/uzenetek.md, "Slotüzenetek (SAM, SRM)"):
+// from the current SAM or SRM of the flight's departure part. It never changes
+// the ETD.
 
 export interface FlightSlot extends Slot {
   messageId: string;

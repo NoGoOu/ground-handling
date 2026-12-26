@@ -7,7 +7,7 @@ import { requireCapability } from "@/lib/session";
 import { saveTypeAction } from "./actions";
 import { TypeForm } from "./forms";
 
-// Equipment types (CLAUDE.md, 11. mérföldkő, "Eszközök"): the technical staff
+// Equipment types (docs/spec/eszkozok.md, "Eszközök"): the technical staff
 // and the admin keep them, each with its list of technical data fields.
 
 const t = messages.equipmentTypes;

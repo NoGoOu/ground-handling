@@ -31,10 +31,10 @@ function linksFor(user: CurrentUser, openFaults: number) {
   if (canViewStaffing(user)) links.push({ href: "/staffing", label: messages.nav.staffing });
   if (canOpenTrainingArea(user)) links.push({ href: "/training", label: messages.nav.training });
   if (canRecordMessages(user)) links.push({ href: "/messages", label: messages.nav.messages });
-  // Ground equipment (11. mérföldkő).
+  // Ground equipment (docs/spec/eszkozok.md, "Eszközök").
   if (canViewEquipment(user)) links.push({ href: "/equipment", label: messages.nav.equipment });
   if (canOpenFaults(user)) {
-    // The technical staff see the open faults in the menu (11. mérföldkő, "Jelzés").
+    // The technical staff see the open faults in the menu (docs/spec/eszkozok.md, "Hibajegy").
     const badge = canManageFaults(user) ? { count: openFaults, title: fmt(messages.nav.openFaults, { n: openFaults }) } : undefined;
     links.push({ href: "/faults", label: messages.nav.faults, badge });
   }

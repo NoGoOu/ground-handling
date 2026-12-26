@@ -182,7 +182,7 @@ describe("default roles keep the current behaviour", () => {
     expect(canChangeTaskStatus(teamLeader, longTask)).toBe(false);
   });
 
-  it("lets a trainee see the task and record on their part next to the mentor (10. mérföldkő)", () => {
+  it("lets a trainee see the task and record on their part next to the mentor (docs/spec/kepzes.md)", () => {
     const dora = actorWith("dora", ["Ügynök"]);
     // Anna mentors the arrival, Béla the departure; Dóra practises on the departure.
     const practice: TaskAssignment = { ...longTask, departureTraineeId: "dora" };
@@ -244,7 +244,8 @@ describe("roster visibility", () => {
     expect(canViewRosterOf(lead, "bela")).toBe(true);
     expect(canViewRosterOf(teamLeader, "anna")).toBe(true);
     expect(canViewRosterOf(teamLeader, "bela")).toBe(false);
-    // An agent sees their own roster only (12. mérföldkő).
+    // An agent sees their own roster only (docs/spec/beosztas.md, "Az ügynök
+    // saját beosztása és a naptár").
     expect(canViewRosterOf(anna, "anna")).toBe(true);
     expect(canViewRosterOf(anna, "bela")).toBe(false);
   });
@@ -340,14 +341,15 @@ describe("routes", () => {
   it("sends each role to its own home page", () => {
     expect(homePathFor(lead)).toBe("/flights");
     expect(homePathFor(planner)).toBe("/shifts");
-    // Their own roster does not take an agent off their tasks (12. mérföldkő).
+    // Their own roster does not take an agent off their tasks
+    // (docs/spec/beosztas.md, "Az ügynök saját beosztása és a naptár").
     expect(homePathFor(anna)).toBe("/agent");
     expect(homePathFor(teamLeader)).toBe("/shifts");
     expect(homePathFor(admin)).toBe("/flights");
   });
 });
 
-describe("training data (6. mérföldkő)", () => {
+describe("training data (docs/spec/kepzes.md)", () => {
   const coordinator = actorWith("olga", ["Oktatási koordinátor"]);
 
   it("lets the coordinator manage and see everyone", () => {
@@ -376,7 +378,7 @@ describe("training data (6. mérföldkő)", () => {
   });
 });
 
-describe("messages (7. mérföldkő)", () => {
+describe("messages (docs/spec/uzenetek.md)", () => {
   it("shows an agent the messages of the flights of their tasks", () => {
     expect(canViewFlightMessages(anna, ["anna", "bela"])).toBe(true);
     expect(canViewFlightMessages(anna, ["bela", null])).toBe(false);
@@ -408,7 +410,7 @@ describe("messages (7. mérföldkő)", () => {
     expect(canRecordDelayCodes(planner, ["planner"])).toBe(false);
   });
 
-  it("gives the exams, mentoring, examining and release to their roles (10. mérföldkő)", () => {
+  it("gives the exams, mentoring, examining and release to their roles (docs/spec/kepzes.md)", () => {
     const coordinator = actorWith("olga", ["Oktatási koordinátor"]);
     const mentor = actorWith("mira", ["Ügynök", "Mentor"]);
     const examiner = actorWith("vera", ["Vizsgáztató"]);
@@ -442,7 +444,7 @@ describe("messages (7. mérföldkő)", () => {
     expect(canOpenTrainingArea(actorWith("p", ["Tervező"]))).toBe(false);
   });
 
-  it("gives the equipment to the technical staff and lets everyone report a fault (11. mérföldkő)", () => {
+  it("gives the equipment to the technical staff and lets everyone report a fault (docs/spec/eszkozok.md)", () => {
     const technician = actorWith("tibor", ["Műszaki"]);
     const coordinator = actorWith("olga", ["Oktatási koordinátor"]);
     expect([canManageEquipment(technician), canManageFaults(technician), canViewEquipment(technician)]).toEqual([true, true, true]);

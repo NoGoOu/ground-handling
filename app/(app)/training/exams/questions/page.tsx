@@ -8,7 +8,7 @@ import { saveQuestionAction } from "../actions";
 import { QuestionForm } from "../forms";
 import { questionValues } from "../values";
 
-// The question bank (CLAUDE.md, 10. mérföldkő, "Elméleti e-vizsga").
+// The question bank (docs/spec/kepzes.md, "Elméleti e-vizsga").
 
 const q = messages.exams.questions;
 

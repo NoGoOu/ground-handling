@@ -22,7 +22,8 @@ const tt = messages.times;
 
 function TaskCard({ task, user, day }: { task: TaskView; user: CurrentUser; day: string }) {
   const assignment = taskAssignment(task);
-  // A trainee works their parts next to the mentor (10. mérföldkő).
+  // A trainee works their parts next to the mentor (docs/spec/kepzes.md, "On
+  // the job gyakorlás (OJT)").
   const practice = traineeParts(user, assignment);
   const parts = [...assignedParts(user, assignment), ...practice];
   const next = task.timeline.rows.find((row) => parts.includes(row.milestone.part) && !row.actual);
@@ -108,11 +109,13 @@ export default async function AgentPage(props: PageProps<"/agent">) {
   const user = await requireCapability(canViewOwnTasks);
   const { date: dateValue } = await props.searchParams;
   const date = dateParam(dateValue);
-  // The day's own shift above the tasks (12. mérföldkő).
+  // The day's own shift above the tasks (docs/spec/beosztas.md, "Az ügynök
+  // saját beosztása és a naptár").
   const showRoster = canViewRosterOf(user, user.id);
   const [taskViews, blocks, rosterDays] = await Promise.all([
-    // Only the flights the agent works on, as an agent or a trainee (10. mérföldkő),
-    // are loaded and worked out (13. mérföldkő, utómunka, 6. pont).
+    // Only the flights the agent works on, as an agent or a trainee
+    // (docs/spec/kepzes.md, "On the job gyakorlás (OJT)"), are loaded and
+    // worked out (docs/spec/jaratok.md, "Nézetek").
     listTaskViewsForDay(date, (view) => worksOnTask(view, user.id), { personId: user.id }),
     listAgentBlocks(user.id, date),
     showRoster ? listOwnRoster(user.id, date, 1) : Promise.resolve([]),
@@ -134,13 +137,13 @@ export default async function AgentPage(props: PageProps<"/agent">) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{messages.pages.agent}</h1>
         <div className="flex flex-wrap gap-2">
-          {/* The own roster, published and actual (12. mérföldkő). */}
+          {/* The own roster, published and actual (docs/spec/beosztas.md, "Az ügynök saját beosztása és a naptár"). */}
           {canViewRosterOf(user, user.id) && (
             <Link href="/agent/roster" className="btn btn-secondary btn-lg">
               {messages.myRoster.title}
             </Link>
           )}
-          {/* A fault on a piece of equipment, one tap away on the apron (11. mérföldkő). */}
+          {/* A fault on a piece of equipment, one tap away on the apron (docs/spec/eszkozok.md, "Hibajegy"). */}
           {canReportFault(user) && (
             <Link href="/faults/new" className="btn btn-secondary btn-lg">
               {messages.faults.report}

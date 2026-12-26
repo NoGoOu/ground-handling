@@ -6,7 +6,7 @@ import { SEED_USERS } from "./seed-data";
 import { SEED_ATTEMPTS, SEED_CRITERIA, SEED_EXAM_TRAININGS, SEED_QUESTIONS, SEED_SHEETS, type SeedQuestionKey } from "./seed-exams";
 import { SEED_COURSES } from "./seed-training";
 
-// The exam demo data (CLAUDE.md, 10. mérföldkő, 9. lépés).
+// The exam demo data (docs/spec/kepzes.md).
 
 function snapshotOf(name: string) {
   const sheet = SEED_SHEETS.find((s) => s.name === name)!;

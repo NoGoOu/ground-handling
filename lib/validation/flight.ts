@@ -14,7 +14,7 @@ export const FLIGHT_FIELDS = [
   "stand",
   "sta",
   "std",
-  // 7. mérföldkő: what messages are matched by.
+  // What messages are matched by (docs/spec/uzenetek.md, "Párosítás a járattal").
   "origin",
   "destination",
   "arrivalRegistration",
@@ -23,7 +23,7 @@ export const FLIGHT_FIELDS = [
   "departureFlightDate",
 ] as const;
 
-/** What messages are matched by (7. mérföldkő); optional in the input. */
+/** What messages are matched by (docs/spec/uzenetek.md, "Párosítás a járattal"); optional in the input. */
 type MatchField =
   | "origin"
   | "destination"
@@ -35,7 +35,7 @@ type MatchField =
 export type FlightFormInput = Record<Exclude<(typeof FLIGHT_FIELDS)[number], MatchField>, string> &
   Partial<Record<MatchField, string>>;
 
-/** An empty field is a missing part (rule 11), not an error. */
+/** An empty field is a missing part (time rule 11), not an error. */
 const optionalFlightNumber = z
   .string()
   .transform((value) => value.replace(/\s+/g, "").toUpperCase())
@@ -82,11 +82,12 @@ const dateValue = (day: string) => new Date(`${day}T00:00:00Z`);
 
 /**
  * A flight has an arrival part (flight number, STA), a departure part (flight
- * number, STD), or both (rule 11 and decision 6).
+ * number, STD), or both (time rule 11; docs/spec/jaratok.md, "Járat").
  */
 export const flightSchema = z
   .object({
-    // The tasks and their templates come from the airline's task types (5. mérföldkő).
+    // The tasks and their templates come from the airline's task types
+    // (docs/spec/jaratok.md, "Feladattípusok").
     airlineId: z.string().min(1, e.airline),
     inboundFlightNumber: optionalFlightNumber,
     outboundFlightNumber: optionalFlightNumber,
@@ -121,11 +122,11 @@ export const flightSchema = z
     if (hasDeparture && !f.outboundFlightNumber) issue("outboundFlightNumber", e.departureIncomplete);
     if (hasDeparture && !f.std) issue("std", e.departureIncomplete);
 
-    // Decision 6: only when both parts exist.
+    // Only when both parts exist (docs/spec/jaratok.md, "Járat").
     if (f.sta && f.std && f.std.getTime() <= f.sta.getTime()) issue("std", e.stdBeforeSta);
   })
   // A missing part has none of these. The operating day defaults to the day
-  // of the scheduled time in Budapest (approved decision of the 7. mérföldkő).
+  // of the scheduled time in Budapest (docs/spec/jaratok.md, "Járat").
   .transform((f) => ({
     ...f,
     origin: f.sta ? f.origin : null,

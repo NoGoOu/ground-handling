@@ -1,9 +1,9 @@
 import { detectUploadType, type UploadProblem } from "@/lib/training";
 
-// The airline's own delay code document (CLAUDE.md, 8. mérföldkő, utómunka):
+// The airline's own delay code document (docs/spec/uzenetek.md, "Késéskód"):
 // one PDF per airline, known by its first bytes, not by its name.
 
-/** A placeholder limit (CLAUDE.md): 10 MB. */
+/** A placeholder limit (docs/spec/uzenetek.md, "Késéskód"): 10 MB. */
 export const MAX_DELAY_DOCUMENT_BYTES = 10 * 1024 * 1024;
 
 export const DELAY_DOCUMENT_TYPE = "application/pdf";

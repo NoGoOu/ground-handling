@@ -9,10 +9,11 @@ import { loadUser } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
 import { toLocalDate } from "@/lib/time";
 
-// The subscription link of one's own roster (CLAUDE.md, 12. mérföldkő): a
-// calendar cannot sign in, so the key in the link stands for the user. Read
-// only, their own roster only; the proxy lets it through without a session.
-// A wrong key, an inactive user and a lost right all get the same 404.
+// The subscription link of one's own roster (docs/spec/beosztas.md, "Az ügynök
+// saját beosztása és a naptár"): a calendar cannot sign in, so the key in the
+// link stands for the user. Read only, their own roster only; the proxy lets it
+// through without a session. A wrong key, an inactive user and a lost right all
+// get the same 404.
 
 async function feedUser(ctx: RouteContext<"/api/calendar/[file]">) {
   const { file } = await ctx.params;
@@ -30,8 +31,9 @@ const headers = {
 };
 
 export async function GET(request: NextRequest, ctx: RouteContext<"/api/calendar/[file]">) {
-  // Too many requests (13. mérföldkő): an address guessing keys is held back,
-  // and so is a link fetched far more often than a calendar would.
+  // Too many requests (docs/spec/uzemeltetes.md, "Biztonság"): an address
+  // guessing keys is held back, and so is a link fetched far more often than a
+  // calendar would.
   const ip = clientIp(request.headers);
   const held = limiters.calendarBadKeyPerIp.retryAfter(ip);
   if (held) return tooManyRequests(held);

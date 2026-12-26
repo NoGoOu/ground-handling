@@ -14,7 +14,7 @@ import {
   type QualificationRecord,
 } from "@/lib/qualifications";
 
-// Qualifications of the agents (CLAUDE.md, 6. mérföldkő, "Fogalmak").
+// Qualifications of the agents (docs/spec/kepzes.md, "Jogosítás, képzés, képzési rekord").
 
 let seq = 0;
 function record(overrides: Partial<QualificationRecord>): QualificationRecord {

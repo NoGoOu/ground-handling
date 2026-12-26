@@ -26,7 +26,8 @@ export default async function TemplatePage(props: PageProps<"/admin/templates/[i
   const parts = { arrival: template.arrivalPart, departure: template.departurePart };
   const partsKey = parts.arrival && parts.departure ? "BOTH" : parts.arrival ? "ARRIVAL" : "DEPARTURE";
 
-  // Preview: planned times relative to ATA on a quick turnaround (STD = ATA + minimum), as in rule 4.
+  // Preview: planned times relative to ATA on a quick turnaround (STD = ATA +
+  // minimum), as in time rule 4.
   const ata = new Date(Date.UTC(2000, 0, 1, 12, 0));
   const preview = computeTimeline({
     flight: { sta: ata, ata, std: addMinutes(ata, template.minTurnaroundMinutes) },

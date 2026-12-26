@@ -5,8 +5,8 @@ import { pdfResponse } from "@/lib/pdf-response";
 import { canOpenDelayDocument } from "@/lib/permissions";
 import { getCurrentUser } from "@/lib/session";
 
-// The delay code document of a flight's airline (CLAUDE.md, 8. mérföldkő,
-// utómunka), opened from the flight: by whoever sees one of its tasks.
+// The delay code document of a flight's airline (docs/spec/uzenetek.md,
+// "Késéskód"), opened from the flight: by whoever sees one of its tasks.
 export async function GET(_request: NextRequest, ctx: RouteContext<"/api/flights/[id]/delay-codes">) {
   const user = await getCurrentUser();
   if (!user) return new Response(null, { status: 401 });

@@ -5,7 +5,7 @@ import type { StaffSegment } from "@/lib/staffing/roster";
 import { formatTime } from "@/lib/time";
 
 // One day of the staffing demand from windows and segments that may reach
-// beyond it (CLAUDE.md, 9. mérföldkő: the windows that overlap the day, not
+// beyond it (docs/spec/letszamigeny.md, "Számítás": the windows that overlap the day, not
 // only those that start on it as in the planner).
 
 /** Budapest is UTC+2 in September; hours past 24 run into the next day. */

@@ -9,7 +9,7 @@ import { formatDateTime } from "@/lib/time";
 import { startProcessAction } from "./actions";
 import { StartProcessForm } from "./forms";
 
-// The training processes (CLAUDE.md, 10. mérföldkő, "Képzési folyamat"): the
+// The training processes (docs/spec/kepzes.md, "Képzési folyamat"): the
 // coordinator, the examiners and the releasers see everyone's, a team leader
 // the team's, an agent their own; the coordinator starts them here.
 

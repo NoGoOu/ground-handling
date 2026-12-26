@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db";
 import { SEED_EQUIPMENT, SEED_EQUIPMENT_TYPES, SEED_FAULTS, SEED_TECHNICIAN, seedFieldValue } from "./seed-equipment";
 import { textPdf } from "./seed-pdf";
 
-// Writes the ground equipment demo data (CLAUDE.md, 11. mérföldkő, 8. lépés)
+// Writes the ground equipment demo data (docs/spec/eszkozok.md, "Eszközök")
 // through the same data functions the pages use, then moves the faults back
 // in time as if they had happened then.
 

@@ -4,8 +4,8 @@ import { widerScope, type Permission, type Scope } from "./catalog";
 
 export * from "./catalog";
 
-// Authorization rules (CLAUDE.md, "Jogosultsági rendszer"). Pure functions: the
-// code checks permissions, never role names.
+// Authorization rules (docs/spec/jogosultsag.md, "Szerepkörök és jogosultsági
+// rendszer"). Pure functions: the code checks permissions, never role names.
 
 export interface GrantedPermission {
   permission: Permission;
@@ -89,14 +89,14 @@ export function inScope(actor: Actor, permission: Permission, subjectIds: readon
 export interface TaskAssignment {
   arrivalAgentId: string | null;
   departureAgentId: string | null;
-  /** Null on a one-sided flight, which has only one part (rule 11). */
+  /** Null on a one-sided flight, which has only one part (time rule 11). */
   type: TurnaroundType | null;
-  /** The trainees next to the agents (10. mérföldkő); none when not given. */
+  /** The trainees next to the agents (docs/spec/kepzes.md, "On the job gyakorlás (OJT)"); none when not given. */
   arrivalTraineeId?: string | null;
   departureTraineeId?: string | null;
 }
 
-/** The trainee of a part: on a quick turnaround the arrival trainee does both, like the agent (rule 8). */
+/** The trainee of a part: on a quick turnaround the arrival trainee does both, like the agent (time rule 8). */
 export function traineeOfPart(task: TaskAssignment, part: Part): string | null {
   return effectiveTraineeId(task.type, part, { arrival: task.arrivalTraineeId ?? null, departure: task.departureTraineeId ?? null });
 }
@@ -106,7 +106,7 @@ export function traineeParts(actor: Actor, task: TaskAssignment): Part[] {
   return (["ARRIVAL_PART", "DEPARTURE_PART"] as const).filter((part) => traineeOfPart(task, part) === actor.id);
 }
 
-/** The agents actually working the task; a quick turnaround has one (rule 8). */
+/** The agents actually working the task; a quick turnaround has one (time rule 8). */
 export function taskAgentIds(task: TaskAssignment): string[] {
   const departure = effectiveDepartureAgentId(task.type, task.arrivalAgentId, task.departureAgentId);
   return [task.arrivalAgentId, departure].filter((id): id is string => !!id);
@@ -124,7 +124,7 @@ export function assignedParts(actor: Actor, task: TaskAssignment): Part[] {
 
 /**
  * Whoever may assign tasks also sees the unassigned ones, whatever their scope;
- * a trainee sees the task they practise on (10. mérföldkő).
+ * a trainee sees the task they practise on (docs/spec/kepzes.md, "On the job gyakorlás (OJT)").
  */
 export function canViewTask(actor: Actor, task: TaskAssignment): boolean {
   const agents = taskAgentIds(task);
@@ -154,7 +154,8 @@ export function canRecordMilestone(
   part: Part,
   existing: { recordedById: string; byTrainee?: boolean } | null,
 ): boolean {
-  // The trainee records the milestones of their part and corrects their own records (10. mérföldkő).
+  // The trainee records the milestones of their part and corrects their own
+  // records (docs/spec/kepzes.md, "On the job gyakorlás (OJT)").
   if (traineeOfPart(task, part) === actor.id && can(actor, "TASK_RECORD")) {
     return !existing || existing.recordedById === actor.id;
   }
@@ -187,7 +188,7 @@ export type RosterLayerName = (typeof ROSTER_LAYERS)[number];
 
 /**
  * The draft is the planner's workspace, so only they and the admin see it; the
- * other two layers follow the roster permission (CLAUDE.md, "Beosztás rétegei").
+ * other two layers follow the roster permission (docs/spec/beosztas.md, "Beosztás rétegei").
  */
 export function canViewLayer(actor: Actor, layer: RosterLayerName): boolean {
   if (layer === "DRAFT") return can(actor, "ROSTER_DRAFT");
@@ -232,16 +233,17 @@ export const canEditDraftRoster = (actor: Actor) => can(actor, "ROSTER_DRAFT");
 export const canPublishRoster = (actor: Actor) => can(actor, "ROSTER_PUBLISH");
 export const canEditActualRoster = (actor: Actor) => can(actor, "ROSTER_ACTUAL_EDIT");
 export const canManageSegmentTypes = (actor: Actor) => can(actor, "SEGMENT_TYPE_MANAGE");
-/** Planner view: calculating, settings, names and saving into the draft (4. mérföldkő). */
+/** Planner view: calculating, settings, names and saving into the draft (docs/spec/tervezo.md, "Jogosultság"). */
 export const canPlan = (actor: Actor) => can(actor, "PLANNING");
-/** The staffing demand (9. mérföldkő): without a scope, it always counts every flight. */
+/** The staffing demand (docs/spec/letszamigeny.md, "Jogosultság"): without a scope, it always counts every flight. */
 export const canViewStaffing = (actor: Actor) => can(actor, "STAFFING_VIEW");
-/** Qualifications, trainings, records and files (6. mérföldkő). */
+/** Qualifications, trainings, records and files (docs/spec/kepzes.md). */
 export const canManageTraining = (actor: Actor) => can(actor, "TRAINING_MANAGE");
 export const canViewTraining = (actor: Actor) => can(actor, "TRAINING_VIEW") || can(actor, "TRAINING_MANAGE");
 
-// E-exams, on the job training and release (10. mérföldkő). Whether a mentor's
-// or an examiner's qualification is valid on the day is checked apart (lib/exams).
+// E-exams, on the job training and release (docs/spec/kepzes.md,
+// "Jogosultságok"). Whether a mentor's or an examiner's qualification is valid
+// on the day is checked apart (lib/exams).
 
 /** Question bank, exam sheets, practical criteria, the parts of a training and its OJT requirement. */
 export const canEditExams = (actor: Actor) => can(actor, "EXAM_EDIT");
@@ -288,8 +290,9 @@ export function trainingVisibleUserIds(actor: Actor): string[] | null {
   return [actor.id];
 }
 /**
- * The messages of a flight (7. mérföldkő): the agents are those of all its
- * tasks, so an agent sees the messages of the flights of their tasks.
+ * The messages of a flight (docs/spec/uzenetek.md, "Jogosultságok"): the agents
+ * are those of all its tasks, so an agent sees the messages of the flights of
+ * their tasks.
  */
 export function canViewFlightMessages(actor: Actor, flightAgentIds: readonly (string | null)[]): boolean {
   return inScope(actor, "MESSAGE_VIEW", flightAgentIds);
@@ -315,15 +318,16 @@ export function canRecordDelayCodes(actor: Actor, departureAgentIds: readonly (s
 }
 
 /**
- * The airline's delay code document, opened from a flight (8. mérföldkő,
- * utómunka): whoever sees one of the flight's tasks, whoever manages flights
- * (the "Késés rögzítése" form shows it) and whoever uploads the documents.
+ * The airline's delay code document, opened from a flight
+ * (docs/spec/uzenetek.md, "Késéskód"): whoever sees one of the flight's tasks,
+ * whoever manages flights (the "Késés rögzítése" form shows it) and whoever
+ * uploads the documents.
  */
 export function canOpenDelayDocument(actor: Actor, flightTasks: readonly TaskAssignment[]): boolean {
   return canManageMessaging(actor) || canManageFlights(actor) || flightTasks.some((task) => canViewTask(actor, task));
 }
 
-// Ground equipment and faults (11. mérföldkő).
+// Ground equipment and faults (docs/spec/eszkozok.md).
 
 /** Equipment types and their fields, equipment, technical data and documents. */
 export const canManageEquipment = (actor: Actor) => can(actor, "EQUIPMENT_MANAGE");
@@ -395,7 +399,7 @@ const ROUTE_PERMISSIONS: [prefix: string, permissions: Permission[]][] = [
   ["/staffing", ["STAFFING_VIEW"]],
   ["/equipment", ["EQUIPMENT_MANAGE", "FAULT_MANAGE", "FAULT_VIEW"]],
   ["/faults", ["FAULT_REPORT", "FAULT_VIEW", "FAULT_MANAGE"]],
-  // The agent's own roster (12. mérföldkő).
+  // The agent's own roster (docs/spec/beosztas.md, "Az ügynök saját beosztása és a naptár").
   ["/agent/roster", ["ROSTER_VIEW"]],
   ["/agent", ["TASK_VIEW"]],
 ];
@@ -423,7 +427,8 @@ export function canAccessPath(actor: Actor, pathname: string): boolean {
 /** Where a user lands after signing in; "/" when they have no page at all. */
 export function homePathFor(actor: Actor): string {
   if (can(actor, "FLIGHT_MANAGE")) return "/flights";
-  // Seeing only their own roster does not take an agent off their tasks (12. mérföldkő).
+  // Seeing only their own roster does not take an agent off their tasks
+  // (docs/spec/beosztas.md, "Az ügynök saját beosztása és a naptár").
   const rosterScope = scopeOf(actor, "ROSTER_VIEW");
   if (can(actor, "ROSTER_DRAFT") || (rosterScope && rosterScope !== "SELF")) return "/shifts";
   if (can(actor, "TASK_VIEW")) return "/agent";

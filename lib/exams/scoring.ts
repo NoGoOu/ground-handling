@@ -1,6 +1,6 @@
 import type { ExamSnapshot, MultipleScoring, SnapshotQuestion } from "@/lib/exams/snapshot";
 
-// Scoring an e-exam (CLAUDE.md, 10. mérföldkő, "Javítás"): the system scores
+// Scoring an e-exam (docs/spec/kepzes.md, "Elméleti e-vizsga"): the system scores
 // the choice questions, the examiner the written answers. The result is the
 // share of the points in percent; the attempt passes when it reaches the pass
 // mark, compared exactly, without rounding.

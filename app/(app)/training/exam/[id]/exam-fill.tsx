@@ -7,7 +7,7 @@ import type { ExamineeQuestion } from "@/lib/exams/snapshot";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 
-// Filling an e-exam (CLAUDE.md, 10. mérföldkő, "Kitöltés"), on a phone too:
+// Filling an e-exam (docs/spec/kepzes.md, "Elméleti e-vizsga"), on a phone too:
 // every change is saved at once (a written answer after a short pause), so
 // that the answers saved when the time is up are handed in. The right answers
 // never reach this page.

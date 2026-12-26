@@ -13,7 +13,7 @@ import {
 import { formatTime } from "@/lib/time";
 import type { TimeWindow } from "@/lib/turnaround";
 
-// The roster against the demand (CLAUDE.md, 9. mérföldkő, "Számítás"): the
+// The roster against the demand (docs/spec/letszamigeny.md, "Számítás"): the
 // agents in an operative segment and not in a block, the fewest within the band.
 
 /** Budapest is UTC+2 in September. */

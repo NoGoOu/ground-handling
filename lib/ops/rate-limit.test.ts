@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { clientIp, lockedCode, loginLockedUntil, minutesFromCode, minutesLeft, RateLimiter, type LoginAttemptRow } from "@/lib/ops/rate-limit";
 
-// Limits against guessing and flooding (CLAUDE.md, 13. mérföldkő, "Biztonság").
+// Limits against guessing and flooding (docs/spec/uzemeltetes.md, "Biztonság").
 
 const now = new Date("2026-10-02T10:00:00Z");
 const ago = (minutes: number) => new Date(now.getTime() - minutes * 60_000);

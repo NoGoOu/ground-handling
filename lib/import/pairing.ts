@@ -3,8 +3,7 @@ import type { FlightKind } from "@/lib/turnaround";
 import { legsFromRow, resolveMapping, withMargin, type ImportMapping, type Leg, type RowError } from "./mapping";
 import type { Table } from "./read";
 
-// Turnarounds from the legs of a schedule file (3. mérföldkő, 4. lépés;
-// docs/schedule-import.md, "Fordulók képzése").
+// Turnarounds from the legs of a schedule file (docs/spec/jaratrend-import.md, "Fordulók képzése").
 
 /** The station the import is for. */
 export const HOME_STATION = "BUD";
@@ -48,7 +47,7 @@ function withoutDuplicates(legs: readonly Leg[], warnings: PairingWarning[]): Le
  * Pairs each arrival with the first instance of its next flight that leaves
  * the station after it. An arrival without a next flight stays here
  * (arrival-only); a departure that is nobody's next flight was already here
- * (departure-only), see rule 11. Legs not touching the station are left out.
+ * (departure-only), see time rule 11. Legs not touching the station are left out.
  */
 export function pairLegs(legs: readonly Leg[], station = HOME_STATION): PairingResult {
   const warnings: PairingWarning[] = [];

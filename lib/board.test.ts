@@ -282,7 +282,7 @@ describe("blocks", () => {
   });
 });
 
-describe("two task types of one flight (5. mérföldkő)", () => {
+describe("two task types of one flight (docs/spec/jaratok.md)", () => {
   const gou = task({ id: "gou", flightId: "f1", taskTypeCode: "GOU" });
   const hds = task({
     id: "hds",
@@ -312,7 +312,7 @@ describe("two task types of one flight (5. mérföldkő)", () => {
   });
 });
 
-describe("a missing qualification (6. mérföldkő)", () => {
+describe("a missing qualification (docs/spec/kepzes.md)", () => {
   it("marks the box and names what is missing, for the lane's agent", () => {
     const board = buildBoard({
       tasks: [task()],
@@ -337,7 +337,7 @@ describe("a missing qualification (6. mérföldkő)", () => {
   });
 });
 
-describe("on the job training (10. mérföldkő)", () => {
+describe("on the job training (docs/spec/kepzes.md)", () => {
   it("puts a trainee's box on their own lane, marked and checked for conflicts", () => {
     const practice = task({ id: "t3", trainees: { arrival: "dora", departure: null } });
     // Dóra has a task of her own at the same time.

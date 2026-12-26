@@ -24,7 +24,7 @@ import { AbortProcessForm, ReleaseButton } from "../forms";
 import { recordPracticalExamAction } from "../practical-actions";
 import { PracticalExamForm } from "../practical-form";
 
-// One training process (CLAUDE.md, 10. mérföldkő, "Képzési folyamat"): where
+// One training process (docs/spec/kepzes.md, "Képzési folyamat"): where
 // it stands, and each prescribed part with its attempts, practices and exams.
 
 const p = messages.processes;

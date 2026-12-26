@@ -2,7 +2,7 @@ import { z } from "zod";
 import { messages } from "@/lib/messages";
 import { parseLocalDate } from "@/lib/time";
 
-// Forms of ground equipment (CLAUDE.md, 11. mérföldkő): equipment types with
+// Forms of ground equipment (docs/spec/eszkozok.md, "Eszközök"): equipment types with
 // their field lists, equipment, and the value of one technical data field.
 
 const t = messages.equipmentTypes.errors;

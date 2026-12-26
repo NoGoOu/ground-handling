@@ -1,7 +1,7 @@
 import { changePoints, countAt } from "@/lib/staffing/bands";
 import { windowsOverlap, type TimeWindow } from "@/lib/turnaround";
 
-// The staffing demand (CLAUDE.md, 9. mérföldkő, "Számítás"): how many agents
+// The staffing demand (docs/spec/letszamigeny.md, "Számítás"): how many agents
 // are needed at once, per 15-minute band, from the occupancy windows of every
 // task. It does not depend on the assignment.
 

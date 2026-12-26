@@ -88,7 +88,7 @@ for (const date of ["2026-09-22", "2026-10-25", "2026-12-31"]) {
         "ZZ1305 DEPARTURE_PART",
         "airline",
         "ZZ1407 DEPARTURE_PART",
-        // 8. mérföldkő: the Lufthansa messages on the ZZ1101 arrival, its arrival MVT,
+        // The Lufthansa messages on the ZZ1101 arrival, its arrival MVT,
         "ZZ1101 ARRIVAL_PART",
         "ZZ1101 ARRIVAL_PART",
         "ZZ1101 ARRIVAL_PART",

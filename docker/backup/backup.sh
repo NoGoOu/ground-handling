@@ -1,6 +1,5 @@
 #!/bin/sh
-# One backup of the production server (CLAUDE.md, 13. mérföldkő, "Mentés";
-# utómunka, "Növekményes fájlmentés"):
+# One backup of the production server (docs/spec/uzemeltetes.md, "Mentés és visszaállítás"):
 #   /backups/backup-YYYYMMDD-HHMMSS.tar.gz   (Budapest time)
 # holds the whole database (database.dump, pg_dump custom format), the list of
 # the uploaded files that exist at that moment (files.txt) and manifest.txt.

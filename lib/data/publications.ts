@@ -4,7 +4,7 @@ import { localDayRange } from "@/lib/time";
 export { isPublished } from "@/lib/roster";
 
 // A publication covers whole Budapest days, stored as the UTC instant of local
-// midnight (CLAUDE.md, "Beosztás rétegei"). A day may be published only once.
+// midnight (docs/spec/beosztas.md, "Beosztás rétegei"). A day may be published only once.
 
 export interface PublishedPeriod {
   id: string;

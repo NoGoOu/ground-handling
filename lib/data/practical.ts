@@ -8,7 +8,7 @@ import { agentOfPart, traineeOfPart } from "@/lib/permissions";
 import { addDays, localDayRange, toLocalDate } from "@/lib/time";
 import { hasPart, isPartCancelled, type Part } from "@/lib/turnaround";
 
-// The practical exam (CLAUDE.md, 10. mérföldkő, "Gyakorlati vizsga"): on a
+// The practical exam (docs/spec/kepzes.md, "Gyakorlati vizsga"): on a
 // real flight, a task part the examinee worked as its agent or as a trainee
 // in the last days (a parameter), judged by the examiner per criterion.
 

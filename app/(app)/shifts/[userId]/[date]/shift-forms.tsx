@@ -29,7 +29,8 @@ export interface SegmentValues {
 
 function SegmentFields({ types, initial }: { types: SegmentTypeOption[]; initial: SegmentValues }) {
   const [typeId, setTypeId] = useState(initial.segmentTypeId);
-  // A block only makes sense for a non-operative segment (CLAUDE.md).
+  // A block only makes sense for a non-operative segment
+  // (docs/spec/beosztas.md, "Nem operatív részek blokkja").
   const operative = types.find((type) => type.id === typeId)?.operative ?? true;
 
   return (

@@ -8,9 +8,10 @@ import { parseMessage, type ParsedMessage } from "@/lib/telex/parse";
 import { CPM_LH, LDM_LH, MVT_LH_AA } from "@/lib/telex/samples.fixture";
 import { splitMessages, type SupportedType } from "@/lib/telex/split";
 
-// The LH1338 FRA–BUD messages of 27 September 2026 (docs/messages.md,
-// "Ellenőrzés a Lufthansa-mintán"): the body gives these values, without a
-// warning. The SI is free text.
+// The LH1338 FRA–BUD messages of 27 September 2026
+// (docs/spec/uzenet-formatumok.md, "Ellenőrzés a Lufthansa-mintán
+// (tesztesetnek)"): the body gives these values, without a warning. The SI is
+// free text.
 
 function parse(text: string): ParsedMessage {
   const [message] = splitMessages(text).messages;

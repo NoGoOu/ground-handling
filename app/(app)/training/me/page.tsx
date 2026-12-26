@@ -12,7 +12,7 @@ import { PersonTraining } from "../person-view";
 
 const t = messages.training;
 
-/** The agent's own qualifications and trainings (CLAUDE.md, 6. mérföldkő), readable on a phone. */
+/** The agent's own qualifications and trainings (docs/spec/kepzes.md, "Nézetek"), readable on a phone. */
 export default async function MyTrainingPage() {
   const user = await requireCapability((u) => canViewTraining(u) && canViewTrainingOf(u, u.id));
   const [{ expiryWarningDays }, openAttempts, processes] = await Promise.all([
@@ -27,7 +27,7 @@ export default async function MyTrainingPage() {
         {t.back}
       </Link>
       <h1 className="text-2xl font-bold">{t.person.mineTitle}</h1>
-      {/* The e-exams opened for the agent (10. mérföldkő). */}
+      {/* The e-exams opened for the agent (docs/spec/kepzes.md, "Elméleti e-vizsga"). */}
       {openAttempts.length > 0 && (
         <section className="flex flex-col gap-2 rounded-xl border-2 border-sky-300 bg-sky-50 p-4">
           <h2 className="font-semibold text-sky-900">{a.myOpenTitle}</h2>
@@ -47,7 +47,7 @@ export default async function MyTrainingPage() {
           </ul>
         </section>
       )}
-      {/* The agent's training processes (10. mérföldkő). */}
+      {/* The agent's training processes (docs/spec/kepzes.md, "Képzési folyamat"). */}
       {processes.length > 0 && (
         <section className="flex flex-col gap-2 rounded-xl border border-neutral-200 bg-white p-4">
           <h2 className="font-semibold">{messages.processes.mineTitle}</h2>

@@ -1,7 +1,7 @@
-// Faults and the state of the equipment (CLAUDE.md, 11. mérföldkő,
-// "Hibajegy"): open → in progress (taken over) → closed (fixed or not a
-// fault). An open fault may be closed without being taken over; a closed one
-// is never reopened, a new fault is reported instead (approved decision 4).
+// Faults and the state of the equipment (docs/spec/eszkozok.md, "Hibajegy"):
+// open → in progress (taken over) → closed (fixed or not a fault). An open
+// fault may be closed without being taken over; a closed one is never reopened,
+// a new fault is reported instead.
 
 export type FaultStatus = "OPEN" | "IN_PROGRESS" | "CLOSED";
 export type EquipmentStatus = "OPERATIONAL" | "OUT_OF_SERVICE" | "RETIRED";

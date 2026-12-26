@@ -6,9 +6,10 @@ import { fmt } from "@/lib/messages/format";
 import { formatChangeTime, shiftsSpan, timeSpan, type OwnRosterDay } from "@/lib/roster";
 import { formatDayShort, formatTimeOnDay, weekdayIndex } from "@/lib/time";
 
-// One day of the agent's own roster (CLAUDE.md, 12. mérföldkő): the shift, the
-// difference from the published one, and the segments. Used by "Beosztásom"
-// and by the daily summary above the agent's tasks.
+// One day of the agent's own roster (docs/spec/beosztas.md, "Az ügynök saját
+// beosztása és a naptár"): the shift, the difference from the published one,
+// and the segments. Used by "Beosztásom" and by the daily summary above the
+// agent's tasks.
 
 const r = messages.myRoster;
 
@@ -114,8 +115,9 @@ export function RosterDayCard({ day, today }: { day: RosterDayView; today: strin
 }
 
 /**
- * The day's shift above the agent's tasks (CLAUDE.md, 12. mérföldkő, "Napi
- * összefoglaló"): its times, the blocks with travel, and the difference.
+ * The day's shift above the agent's tasks (docs/spec/beosztas.md, "Az ügynök
+ * saját beosztása és a naptár"): its times, the blocks with travel, and the
+ * difference.
  */
 export function RosterDaySummary({ day }: { day: RosterDayView }) {
   const headline = rosterHeadline(day);

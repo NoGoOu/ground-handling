@@ -8,7 +8,7 @@ import { messages } from "@/lib/messages";
 import type { CourseFormInput, QualificationFormInput, RecordFormInput } from "@/lib/validation/training";
 import type { CourseFormState, QualificationFormState, RecordFormState } from "./actions";
 
-// The coordinator's forms (CLAUDE.md, 6. mérföldkő).
+// The coordinator's forms (docs/spec/kepzes.md).
 
 const t = messages.training;
 
@@ -135,7 +135,10 @@ export function RecordForm({
 }: {
   action: (state: RecordFormState, formData: FormData) => Promise<RecordFormState>;
   initial: RecordFormInput;
-  /** Offered on a new record; a saved record keeps its person (approved decision 5). */
+  /**
+   * Offered on a new record; a saved record keeps its person
+   * (docs/spec/kepzes.md, "Jogosítás, képzés, képzési rekord").
+   */
   people: { id: string; name: string }[];
   courses: CourseOption[];
   fixedPerson?: string;

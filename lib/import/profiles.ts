@@ -4,7 +4,7 @@ import { tableFrom, type ParsedFile } from "./read";
 
 // Offering a saved profile: a profile fits a file when the file has the
 // profile's sheet, and the header in the profile's header row is the same
-// (3. mérföldkő: "azonos fejlécnél a rendszer felajánlja").
+// (docs/spec/jaratrend-import.md, "Folyamat").
 
 export interface StoredProfile {
   id: string;

@@ -1,9 +1,9 @@
 import { warn, type TelexWarning } from "./warnings";
 
-// Eurocontrol slot messages in ADEXP (docs/messages.md, "Slotüzenetek"): one
-// "-KEY value" per line, the first one "-TITLE". SAM allocates a slot (CTOT),
-// SRM revises it (NEWCTOT). Other titles are recognised and kept raw. No
-// personal data: the raw text stays.
+// Eurocontrol slot messages in ADEXP (docs/spec/uzenet-formatumok.md,
+// "Slotüzenetek (Eurocontrol, ADEXP)"): one "-KEY value" per line, the first
+// one "-TITLE". SAM allocates a slot (CTOT), SRM revises it (NEWCTOT). Other
+// titles are recognised and kept raw. No personal data: the raw text stays.
 
 export interface SlotData {
   /** SAM, SRM, or another title we do not process yet. */

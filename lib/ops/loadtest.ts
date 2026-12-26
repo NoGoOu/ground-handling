@@ -1,4 +1,4 @@
-// The load test (CLAUDE.md, 13. mérföldkő, utómunka, "Terhelési próba"):
+// The load test (docs/spec/uzemeltetes.md, "Terhelési próba"):
 // pure helpers of the load generator (scripts/loadtest.ts), so they can be
 // tested on their own: cookies, reading the pages, statistics, the verdict.
 

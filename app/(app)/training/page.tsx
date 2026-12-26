@@ -13,7 +13,7 @@ import { requireCapability } from "@/lib/session";
 
 const t = messages.training;
 
-/** Training data (6. mérföldkő): what the user may open. */
+/** Training data (docs/spec/kepzes.md): what the user may open. */
 export default async function TrainingPage() {
   const user = await requireCapability(canOpenTrainingArea);
   const h = t.hub;
@@ -39,7 +39,7 @@ export default async function TrainingPage() {
           { href: "/training/records", title: h.records, hint: h.recordsHint },
         ]
       : []),
-    // The processes and the exams (10. mérföldkő).
+    // The processes and the exams (docs/spec/kepzes.md, "Képzési folyamat").
     ...(team || everyone || canSeeInternalNotes(user) ? [{ href: "/training/processes", title: h.processes, hint: h.processesHint }] : []),
     ...(canEditExams(user) ? [{ href: "/training/exams", title: h.exams, hint: h.examsHint }] : []),
     ...(canViewTraining(user) ? [{ href: "/training/expiring", title: h.expiring, hint: h.expiringHint }] : []),

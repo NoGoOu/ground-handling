@@ -1,9 +1,9 @@
 import { z } from "zod";
 import { messages } from "@/lib/messages";
 
-// Forms of the exams (CLAUDE.md, 10. mérföldkő): the question bank, the exam
-// sheets, the parts of a training with its OJT requirement, and the criteria
-// of the practical exam.
+// Forms of the exams (docs/spec/kepzes.md, "Elméleti e-vizsga"): the question
+// bank, the exam sheets, the parts of a training with its OJT requirement, and
+// the criteria of the practical exam.
 
 const e = messages.exams;
 const checkbox = z.string().transform((value) => value === "on");
@@ -115,6 +115,6 @@ export type CriterionFormInput = Record<(typeof CRITERION_FIELDS)[number], strin
 export const criterionSchema = z.object({
   text: z.string().trim().min(1, c.criterion).max(300, c.criterion),
   active: checkbox,
-  /** Failing a knock-out criterion fails the practical exam (10. mérföldkő, utómunka). */
+  /** Failing a knock-out criterion fails the practical exam (docs/spec/kepzes.md, "Gyakorlati vizsga"). */
   knockOut: checkbox,
 });

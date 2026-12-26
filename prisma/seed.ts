@@ -59,7 +59,8 @@ import {
 // With --if-empty it does nothing when the database already has users.
 
 async function main() {
-  // The demo data replaces every row, so production refuses it (13. mérföldkő).
+  // The demo data replaces every row, so production refuses it
+  // (docs/spec/uzemeltetes.md, "Telepítés").
   if (!seedAllowed(process.env)) throw new Error(messages.ops.seedRefused);
   if (process.argv.includes("--if-empty") && (await prisma.user.count()) > 0) {
     console.log("Seed skipped: the database already has data.");
@@ -70,20 +71,21 @@ async function main() {
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
   // The files of the records the seed replaces go from the disk too.
   const oldFiles = await prisma.trainingFile.findMany({ where: { storageKey: { not: null } }, select: { storageKey: true } });
-  // So do the equipment documents and the fault photos (11. mérföldkő).
+  // So do the equipment documents and the fault photos (docs/spec/eszkozok.md, "Hibajegy").
   const oldEquipmentFiles = await prisma.equipmentDocument.findMany({ where: { storageKey: { not: null } }, select: { storageKey: true } });
   const oldFaultPhotos = await prisma.faultPhoto.findMany({ select: { storageKey: true } });
-  // So do the airlines' delay code documents (8. mérföldkő, utómunka).
+  // So do the airlines' delay code documents (docs/spec/uzenetek.md, "Késéskód").
   const oldDocuments = await prisma.delayCodeDocument.findMany({ where: { storageKey: { not: null } }, select: { storageKey: true } });
   let certificateRecordId: string | null = null;
   let coordinatorId: string | null = null;
 
   await prisma.$transaction(async (tx) => {
-    // Global settings: the defaults from the schema (decision 7); the company's and BUD's (14. mérföldkő).
+    // Global settings: the defaults from the schema; the company's and BUD's
+    // (docs/tervek/14-tobb-allomas.md).
     await tx.setting.upsert({ where: { id: SETTINGS_ID }, create: { id: SETTINGS_ID }, update: {} });
     await tx.stationSetting.upsert({ where: { stationId: BUD_STATION_ID }, create: { stationId: BUD_STATION_ID }, update: {} });
 
-    // Messages (7. mérföldkő) point at users and flights.
+    // Messages (docs/spec/uzenetek.md) point at users and flights.
     await tx.message.deleteMany();
     await tx.apiCallLog.deleteMany();
     await tx.apiKey.deleteMany();
@@ -91,12 +93,13 @@ async function main() {
     await tx.addressBookEntry.deleteMany();
     await tx.delayCode.deleteMany();
     await tx.delayCodeDocument.deleteMany();
-    // The airports of the stations stay (14. mérföldkő); the others are the seed's.
+    // The airports of the stations stay (docs/tervek/14-tobb-allomas.md); the
+    // others are the seed's.
     await tx.airport.deleteMany({ where: { station: null } });
     await tx.plan.deleteMany();
-    // The sign-in log (13. mérföldkő) goes with the users.
+    // The sign-in log (docs/spec/uzemeltetes.md, "Biztonság") goes with the users.
     await tx.loginAttempt.deleteMany();
-    // Ground equipment and faults (11. mérföldkő) point at users.
+    // Ground equipment and faults (docs/spec/eszkozok.md) point at users.
     await tx.faultComment.deleteMany();
     await tx.faultPhoto.deleteMany();
     await tx.faultEvent.deleteMany();
@@ -108,7 +111,8 @@ async function main() {
     await tx.equipment.deleteMany();
     await tx.equipmentField.deleteMany();
     await tx.equipmentType.deleteMany();
-    // Exams, OJT and processes (10. mérföldkő) point at trainings, tasks, records and users.
+    // Exams, OJT and processes (docs/spec/kepzes.md, "Képzési folyamat") point
+    // at trainings, tasks, records and users.
     await tx.practicalExam.deleteMany();
     await tx.ojtSession.deleteMany();
     await tx.examAttempt.deleteMany();
@@ -116,7 +120,8 @@ async function main() {
     await tx.examSheet.deleteMany();
     await tx.examQuestion.deleteMany();
     await tx.practicalCriterion.deleteMany();
-    // Training data (6. mérföldkő): records and their file rows, trainings, requirements.
+    // Training data (docs/spec/kepzes.md, "Követelmények"): records and their
+    // file rows, trainings, requirements.
     await tx.trainingRecord.deleteMany();
     await tx.training.deleteMany();
     await tx.taskRequirement.deleteMany();
@@ -162,7 +167,8 @@ async function main() {
           name: user.name,
           passwordHash,
           defaultStationId: BUD_STATION_ID,
-          // An admin's roles are for every station, anyone else's for BUD (14. mérföldkő).
+          // An admin's roles are for every station, anyone else's for BUD
+          // (docs/tervek/14-tobb-allomas.md).
           roles: {
             create: user.roles.map((name) => ({
               roleId: roleIds.get(name)!,
@@ -184,7 +190,7 @@ async function main() {
       data: { teamId: team.id },
     });
 
-    // Everything made before the task types (5. mérföldkő) is "Alap".
+    // Everything made before the task types (docs/spec/jaratok.md, "Feladattípusok") is "Alap".
     const baseType = await tx.taskType.create({ data: BASE_TASK_TYPE });
     const airline = await tx.airline.create({ data: SEED_AIRLINE });
     const template = await tx.turnaroundTemplate.create({
@@ -214,7 +220,7 @@ async function main() {
       data: { airlineId: airline.id, taskTypeId: placeholderType.id, templateId: placeholderTemplate.id },
     });
 
-    // Trainings (6. mérföldkő): placeholder qualifications, trainings and
+    // Trainings (docs/spec/kepzes.md): placeholder qualifications, trainings and
     // requirements, and records that show every status on the run day.
     const qualificationIds = new Map<string, string>();
     for (const qualification of SEED_QUALIFICATIONS) {
@@ -269,8 +275,8 @@ async function main() {
     await tx.airlineTaskType.create({
       data: { airlineId: importAirline.id, taskTypeId: baseType.id, templateId: importTemplate.id, isPrimary: true },
     });
-    // Messages (7. mérföldkő): the default delay code table with its IATA
-    // descriptions, and addresses nobody can receive at.
+    // Messages (docs/spec/uzenetek.md, "Késéskód"): the default delay code
+    // table with its IATA descriptions, and addresses nobody can receive at.
     await tx.delayCode.createMany({ data: [...SEED_DELAY_CODES] });
     const airlineIds = new Map([
       [airline.iataCode, airline.id],
@@ -298,7 +304,8 @@ async function main() {
       segmentTypeIds.set(created.code, created.id);
     }
 
-    // Planning settings (4. mérföldkő): the defaults, saving into the Műszak type.
+    // Planning settings (docs/spec/tervezo.md, "Tervezési beállítások"): the
+    // defaults, saving into the Műszak type.
     const planning = { ...DEFAULT_PLANNING_SETTINGS, segmentTypeId: segmentTypeIds.get("SHIFT") ?? null };
     await tx.planningSetting.upsert({ where: { stationId: BUD_STATION_ID }, create: { stationId: BUD_STATION_ID, ...planning }, update: planning });
 
@@ -346,7 +353,8 @@ async function main() {
       await tx.flight.create({
         data: {
           ...flightData,
-          // The operating days messages are matched by (7. mérföldkő): the day of the scheduled time.
+          // The operating days messages are matched by (docs/spec/uzenetek.md,
+          // "Párosítás a járattal"): the day of the scheduled time.
           arrivalFlightDate: flightData.sta ? new Date(`${toLocalDate(flightData.sta)}T00:00:00Z`) : null,
           departureFlightDate: flightData.std ? new Date(`${toLocalDate(flightData.std)}T00:00:00Z`) : null,
           etaSource: eta?.source,
@@ -390,7 +398,8 @@ async function main() {
                   })),
                 },
               },
-              // Every active task type of the airline gets a task (5. mérföldkő).
+              // Every active task type of the airline gets a task
+              // (docs/spec/jaratok.md, "Feladattípusok").
               { taskTypeId: placeholderType.id, templateId: placeholderTemplate.id },
             ],
           },
@@ -414,7 +423,8 @@ async function main() {
     });
   }
 
-  // The demo airline's own delay code document: a sample we made (8. mérföldkő, utómunka).
+  // The demo airline's own delay code document: a sample we made
+  // (docs/spec/uzenetek.md, "Késéskód").
   for (const document of oldDocuments) await storage.deleteStoredFile("delay-codes", document.storageKey!);
   for (const document of oldEquipmentFiles) await storage.deleteStoredFile("equipment", document.storageKey!);
   for (const photo of oldFaultPhotos) await storage.deleteStoredFile("faults", photo.storageKey);
@@ -445,10 +455,10 @@ async function main() {
     });
   }
 
-  // E-exams, OJT and release (10. mérföldkő): on top of the flights and the training records.
+  // E-exams, OJT and release (docs/spec/kepzes.md): on top of the flights and the training records.
   await seedExams(localDate);
 
-  // Ground equipment and faults (11. mérföldkő).
+  // Ground equipment and faults (docs/spec/eszkozok.md).
   await seedEquipment(localDate);
 
   console.log(`Seed done for ${localDate}. Users: ${SEED_USERS.map((u) => u.username).join(", ")} (password: ${DEMO_PASSWORD})`);

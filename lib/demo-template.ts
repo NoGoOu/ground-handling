@@ -1,6 +1,6 @@
 import type { MilestoneDef, TemplateParams } from "@/lib/turnaround";
 
-// The first template from CLAUDE.md ("Első sablon"). Used by the seed and by tests.
+// The demo template (docs/spec/jaratok.md, "Demo sablon"). Used by the seed and by tests.
 
 export const DEMO_TEMPLATE_PARAMS: TemplateParams = {
   minTurnaroundMinutes: 25,

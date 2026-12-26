@@ -1,9 +1,9 @@
 import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
 
-// The latest backup on the admin page (CLAUDE.md, 13. mérföldkő, "Mentés"):
-// the app sees the backup directory read-only and only looks at the finished
-// packages; a backup still in the making has another name.
+// The latest backup on the admin page (docs/spec/uzemeltetes.md, "Mentés és
+// visszaállítás"): the app sees the backup directory read-only and only looks
+// at the finished packages; a backup still in the making has another name.
 
 /** Older than this, the admin page warns (placeholder). */
 export const BACKUP_WARNING_DAYS = 2;

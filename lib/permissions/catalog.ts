@@ -1,5 +1,6 @@
-// The list of permissions lives in code (CLAUDE.md, "Jogosultsági rendszer").
-// Roles and individual grants in the database point at these keys.
+// The list of permissions lives in code (docs/spec/jogosultsag.md, "Szerepkörök
+// és jogosultsági rendszer"). Roles and individual grants in the database point
+// at these keys.
 
 export const SCOPES = ["SELF", "TEAM", "ALL"] as const;
 export type Scope = (typeof SCOPES)[number];
@@ -39,12 +40,12 @@ export const PERMISSIONS = {
   STAFFING_VIEW: { label: "Létszámigény megtekintése", scoped: false, group: "Beosztás" },
   TRAINING_MANAGE: { label: "Képzések kezelése", scoped: false, group: "Képzések" },
   TRAINING_VIEW: { label: "Képzési adatok megtekintése", scoped: true, group: "Képzések" },
-  // E-exams, on the job training and release (10. mérföldkő).
+  // E-exams, on the job training and release (docs/spec/kepzes.md, "Jogosultságok").
   EXAM_EDIT: { label: "Vizsgák szerkesztése", scoped: false, group: "Képzések" },
   MENTORING: { label: "Mentorálás", scoped: false, group: "Képzések" },
   EXAMINING: { label: "Vizsgáztatás", scoped: false, group: "Képzések" },
   RELEASE: { label: "Kibocsátás", scoped: false, group: "Képzések" },
-  // Ground equipment and faults (11. mérföldkő).
+  // Ground equipment and faults (docs/spec/eszkozok.md).
   EQUIPMENT_MANAGE: { label: "Eszközök kezelése", scoped: false, group: "Eszközök" },
   FAULT_MANAGE: { label: "Hibajegyek kezelése", scoped: false, group: "Eszközök" },
   FAULT_REPORT: { label: "Hiba jelentése", scoped: false, group: "Eszközök" },
@@ -86,12 +87,12 @@ export function permissionGroups(): { group: string; permissions: Permission[] }
 
 /** The default roles the seed and the migration create. */
 export const BUILT_IN_ADMIN_ROLE = "Admin";
-/** The new default role of the 6. mérföldkő. */
+/** The default role that keeps the trainings (docs/spec/kepzes.md, "Jogosultságok"). */
 export const TRAINING_COORDINATOR_ROLE = "Oktatási koordinátor";
-/** The new default roles of the 10. mérföldkő. */
+/** The default roles of mentoring and examining (docs/spec/kepzes.md, "Jogosultságok"). */
 export const MENTOR_ROLE = "Mentor";
 export const EXAMINER_ROLE = "Vizsgáztató";
-/** The new default role of the 11. mérföldkő: the technical staff. */
+/** The default role of the technical staff (docs/spec/eszkozok.md, "Jogosultságok"). */
 export const TECHNICIAN_ROLE = "Műszaki";
 
 export const DEFAULT_ROLES: { name: string; builtIn: boolean; permissions: Partial<Record<Permission, Scope>> }[] = [
@@ -112,9 +113,9 @@ export const DEFAULT_ROLES: { name: string; builtIn: boolean; permissions: Parti
       SEGMENT_TYPE_MANAGE: "ALL",
       SCHEDULE_IMPORT: "ALL",
       PLANNING: "ALL",
-      // The staffing demand against the actual roster (9. mérföldkő).
+      // The staffing demand against the actual roster (docs/spec/letszamigeny.md, "Jogosultság").
       STAFFING_VIEW: "ALL",
-      // Anyone may report a fault (11. mérföldkő).
+      // Anyone may report a fault (docs/spec/eszkozok.md, "Hibajegy").
       FAULT_REPORT: "ALL",
     },
   },
@@ -131,13 +132,13 @@ export const DEFAULT_ROLES: { name: string; builtIn: boolean; permissions: Parti
       ROSTER_VIEW: "ALL",
       ROSTER_ACTUAL_EDIT: "ALL",
       STAFFING_VIEW: "ALL",
-      // The shift lead leads the team: its members' training data (6. mérföldkő).
+      // The shift lead leads the team: its members' training data (docs/spec/kepzes.md, "Nézetek").
       TRAINING_VIEW: "TEAM",
-      // Messages (7. mérföldkő).
+      // Messages (docs/spec/uzenetek.md, "Jogosultságok").
       MESSAGE_VIEW: "ALL",
       MESSAGE_RECORD: "ALL",
       MESSAGE_SEND: "ALL",
-      // Every fault and the state of the equipment (11. mérföldkő).
+      // Every fault and the state of the equipment (docs/spec/eszkozok.md, "Jogosultságok").
       FAULT_REPORT: "ALL",
       FAULT_VIEW: "ALL",
     },
@@ -148,7 +149,7 @@ export const DEFAULT_ROLES: { name: string; builtIn: boolean; permissions: Parti
     permissions: {
       TRAINING_MANAGE: "ALL",
       TRAINING_VIEW: "ALL",
-      // E-exams, examining and release (10. mérföldkő).
+      // E-exams, examining and release (docs/spec/kepzes.md, "Jogosultságok").
       EXAM_EDIT: "ALL",
       EXAMINING: "ALL",
       RELEASE: "ALL",
@@ -178,13 +179,15 @@ export const DEFAULT_ROLES: { name: string; builtIn: boolean; permissions: Parti
       TASK_RECORD: "SELF",
       TASK_STATUS: "SELF",
       TRAINING_VIEW: "SELF",
-      // The messages of the flights of their tasks, sending on their own part (7. mérföldkő).
+      // The messages of the flights of their tasks, sending on their own part
+      // (docs/spec/uzenetek.md, "Jogosultságok").
       MESSAGE_VIEW: "SELF",
       MESSAGE_SEND: "SELF",
-      // Reporting faults and seeing their own (11. mérföldkő).
+      // Reporting faults and seeing their own (docs/spec/eszkozok.md, "Hibajegy").
       FAULT_REPORT: "ALL",
       FAULT_VIEW: "SELF",
-      // Their own published and actual roster (12. mérföldkő).
+      // Their own published and actual roster (docs/spec/beosztas.md, "Az
+      // ügynök saját beosztása és a naptár").
       ROSTER_VIEW: "SELF",
     },
   },

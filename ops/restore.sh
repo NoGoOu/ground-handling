@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Visszaállítás egy kiválasztott mentésből (CLAUDE.md, 13. mérföldkő):
+# Visszaállítás egy kiválasztott mentésből (docs/spec/uzemeltetes.md, "Mentés és visszaállítás"):
 #   ops/restore.sh                                  # a mentések listája
 #   ops/restore.sh backup-20261002-033000.tar.gz    # visszaállítás
 # Megerősítést kér, előtte a mostani állapotról is mentést készít, leállítja

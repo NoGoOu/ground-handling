@@ -2,10 +2,10 @@ import { resolveDayMonth, resolveOperatingDay } from "./day-time";
 import type { ParsedMessage } from "./parse";
 import { warn, type TelexWarning } from "./warnings";
 
-// Matching a message to a flight part (docs/messages.md, "Párosítás és a
-// járat része"): flight number (the airline code split off by the airlines we
-// know) + operating day + station. Pure: the data layer passes the airlines
-// and the candidate flights.
+// Matching a message to a flight part (docs/spec/uzenet-formatumok.md,
+// "Párosítás és a járat része"): flight number (the airline code split off by
+// the airlines we know) + operating day + station. Pure: the data layer passes
+// the airlines and the candidate flights.
 
 export const HOME_STATION = "BUD";
 
@@ -96,7 +96,8 @@ export function partOf(
       // Slot messages have no flight number: matchSlot (lib/telex/slot.ts) decides.
       return "part";
     case "PSM": {
-      // Departing from BUD, or a block for BUD from elsewhere (docs/messages.md, "PSM").
+      // Departing from BUD, or a block for BUD from elsewhere
+      // (docs/spec/uzenet-formatumok.md, "PSM (utasok különleges igényei)").
       if (message.data.station === HOME_STATION) return "DEPARTURE_PART";
       return message.data.destinations.some((d) => d.destination === HOME_STATION) ? "ARRIVAL_PART" : "notHome";
     }

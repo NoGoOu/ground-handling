@@ -7,8 +7,8 @@ import { parseMessage, type ParsedMessage } from "@/lib/telex/parse";
 import { MVT_LH_AA, MVT_TK_COR } from "@/lib/telex/samples.fixture";
 import { splitMessages, type SupportedType } from "@/lib/telex/split";
 
-// The arrival and the correction MVT (CLAUDE.md, 8. mérföldkő, "Érkezési és
-// korrekciós MVT"); our own parser reads the same values back.
+// The arrival and the correction MVT (docs/spec/uzenetek.md, "MVT előállítása
+// és küldése"); our own parser reads the same values back.
 
 function read(text: string): { parsed: ParsedMessage; correction: boolean } {
   const { messages } = splitMessages(text);
@@ -85,7 +85,7 @@ describe("the correction MVT", () => {
   });
 });
 
-describe("an AA from another station (8. mérföldkő)", () => {
+describe("an AA from another station (docs/spec/uzenetek.md)", () => {
   // TK1034 BUD–IST of the 26th; the COR MVT is its arrival at IST.
   const TK = {
     id: "tk",

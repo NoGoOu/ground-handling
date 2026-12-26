@@ -2,7 +2,7 @@ import type { StaffingDay } from "@/lib/staffing/day";
 import { isShort } from "@/lib/staffing/summary";
 import { addDays, localParts, parseLocalDate } from "@/lib/time";
 
-// The overview of several days (CLAUDE.md, 9. mérföldkő, "Nézet"): a day ×
+// The overview of several days (docs/spec/letszamigeny.md, "Nézet"): a day ×
 // band table of the total demand, at most 31 days long.
 
 export const MAX_OVERVIEW_DAYS = 31;

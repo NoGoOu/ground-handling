@@ -4,7 +4,7 @@ import type { Leg } from "@/lib/import/mapping";
 import type { ImportedTurnaround } from "@/lib/import/pairing";
 
 // The Ikarus import finds a leg by its AODB id before the flight number
-// (CLAUDE.md, "Közbeiktatva: valós járatok az Ikarus-mentésből"). Made-up
+// (docs/spec/jaratrend-import.md, "Ikarus-import"). Made-up
 // flights (QQ…, airports AAA/BBB/CCC).
 
 const QQ = { id: "qq", code: "QQ", defaultTemplateId: "tpl" };

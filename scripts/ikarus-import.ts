@@ -16,7 +16,7 @@ import { isProduction } from "@/lib/ops/config";
 import { addDays, localDayRange, parseLocalDate, toLocalDate } from "@/lib/time";
 
 // Real flights from the AODB backup into a development or demo instance
-// (CLAUDE.md, "Közbeiktatva: valós járatok az Ikarus-mentésből", "Futtatás"):
+// (docs/spec/jaratrend-import.md, "Futtatás"):
 //   npx tsx scripts/ikarus-import.ts --dir <mappa> [--from ÉÉÉÉ-HH-NN] [--to ÉÉÉÉ-HH-NN] [--apply] [--user <név>]
 //   npx tsx scripts/ikarus-import.ts remove
 // Without --apply it is a dry run: the summary, and nothing written. The

@@ -26,7 +26,7 @@ describe("splitting a received text", () => {
     expect(messages[0].text).toBe(SAMPLES.MVT_ET);
   });
 
-  it("recognises PTM and PSM, supported since the 8. mérföldkő (counts only)", () => {
+  it("recognises PTM and PSM (counts only)", () => {
     const { messages } = splitMessages("PTM\nFR1027/16.EIDCL.BUD\nPSM\nFR1027/16\nMVT\nFR1027/16.EIDCL.BUD");
     expect(messages.map((m) => [m.type, isSupported(m.type)])).toEqual([
       ["PTM", true],
@@ -58,7 +58,7 @@ describe("the text a duplicate is recognised by", () => {
   });
 });
 
-describe("the sample pack of 27 September 2026 (8. mérföldkő)", () => {
+describe("the sample pack of 27 September 2026 (docs/spec/uzenetek.md)", () => {
   const TYPES = ["MVT", "LDM", "PSM", "CPM", "MVT", "PSM", "PTM", "SAM", "SRM"];
 
   for (const [name, glue] of [

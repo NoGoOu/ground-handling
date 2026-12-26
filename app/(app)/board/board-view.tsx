@@ -43,7 +43,8 @@ function TaskBox({
   onDragStart: (event: DragEvent<HTMLAnchorElement>, box: BoardBox) => void;
 }) {
   const conflicted = box.conflicts.length > 0;
-  // A trainee's box is not dragged: the trainee is set on the task page (10. mérföldkő).
+  // A trainee's box is not dragged: the trainee is set on the task page
+  // (docs/spec/kepzes.md, "On the job gyakorlás (OJT)").
   if (box.ojt) draggable = false;
   const title = `${box.ojt ? `${messages.ojt.badge} · ` : ""}${box.taskTypeCode ? `${box.taskTypeCode} · ` : ""}${fmt(t.boxTitle, {
     flight: box.flightLabel,

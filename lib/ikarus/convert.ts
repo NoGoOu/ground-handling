@@ -4,11 +4,11 @@ import { toLocalDate } from "@/lib/time";
 import type { IkarusLeg } from "./merge";
 import { pairByRegistration, type IkarusTurnaround, type UnpairedReason } from "./pairing";
 
-// From the merged AODB legs to what the import writes (CLAUDE.md,
-// "Közbeiktatva: valós járatok az Ikarus-mentésből", "Mit ír a járatra").
-// The schedule part goes through the schedule import's dry run and save
-// (lib/import/diff.ts, lib/data/imports.ts); the rest, the stand, the
-// estimates and actuals and the AODB ids, is worked out here. Pure.
+// From the merged AODB legs to what the import writes
+// (docs/spec/jaratrend-import.md, "Mit ír a járatra"). The schedule part goes
+// through the schedule import's dry run and save (lib/import/diff.ts,
+// lib/data/imports.ts); the rest, the stand, the estimates and actuals and the
+// AODB ids, is worked out here. Pure.
 
 /** The import profile its flights and its runs in the import log carry. */
 export const IKARUS_PROFILE = "Ikarus";
@@ -34,7 +34,7 @@ export function withoutDuplicates(legs: readonly IkarusLeg[]): { legs: IkarusLeg
  * A leg as the schedule import knows it. The backup gives the time at
  * Budapest only, so the other end's time is the same instant (never used),
  * and the operating day is the Budapest day of the scheduled time: exact for
- * a departure, and for an arrival as for a flight typed in by hand (rule 42).
+ * a departure, and for an arrival as for a flight typed in by hand (docs/spec/jaratok.md, "Járat").
  */
 export function toLeg(leg: IkarusLeg): Leg {
   const arriving = leg.direction === "ARRIVAL";
@@ -148,7 +148,7 @@ function estimate(
  * The Ikarus fields of a turnaround's flight, given what the flight has now
  * (null for a new flight). The stand is the last one given (the departure's,
  * else the arrival's), and an empty one leaves the flight's. The actual
- * times are the system's values (rule 9), unless a message gave one.
+ * times are the system's values (time rule 9), unless a message gave one.
  */
 export function liveData(turnaround: IkarusTurnaround, current: LiveState | null): LiveData {
   const { arrival, departure } = turnaround;

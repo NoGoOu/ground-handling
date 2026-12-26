@@ -2,10 +2,10 @@ import { SAMPLES } from "@/lib/telex/samples.fixture";
 import type { SeedFlight } from "./seed-data";
 import { textPdf } from "./seed-pdf";
 
-// Demo messages (CLAUDE.md, 7. mérföldkő, 12. lépés; 8. mérföldkő, 7. lépés),
-// built on the samples of docs/messages.md and fitted to the demo flights of
-// the run day. All times in messages are UTC. Addresses are made up and
-// cannot be delivered.
+// Demo messages (docs/spec/uzenetek.md),
+// built on the samples of docs/spec/uzenet-formatumok.md and fitted to the demo
+// flights of the run day. All times in messages are UTC. Addresses are made up
+// and cannot be delivered.
 
 export interface SeedMessage {
   text: string;
@@ -30,8 +30,8 @@ const headerDayMonth = (date: Date) =>
 
 /**
  * The default, common delay code table: the codes of the samples (36, 68, 93)
- * and of the slot causes (81, 82), described by the IATA standard (CLAUDE.md,
- * 8. mérföldkő, utómunka).
+ * and of the slot causes (81, 82), described by the IATA standard
+ * (docs/spec/uzenetek.md, "Késéskód").
  */
 export const SEED_DELAY_CODES = [
   { code: "36", description: "Tankolás vagy üzemanyag-leeresztés (üzemanyag-szállító)" },
@@ -72,7 +72,10 @@ export const SEED_ADDRESSES = [
 
 export const SEED_SENDER = { senderEmail: "ground-handling@example.invalid", senderTypeB: "BUDGHZZ" };
 
-/** The airports of the demo flights and of the samples (8. mérföldkő): slot messages name them by ICAO. */
+/**
+ * The airports of the demo flights and of the samples (docs/spec/uzenetek.md,
+ * "Slotüzenetek (SAM, SRM)"): slot messages name them by ICAO.
+ */
 export const SEED_AIRPORTS = [
   { iataCode: "BUD", icaoCode: "LHBP", name: "Budapest Liszt Ferenc" },
   { iataCode: "STN", icaoCode: "EGSS", name: "London Stansted" },
@@ -198,7 +201,7 @@ export function buildSeedMessages(flights: readonly SeedFlight[]): SeedMessage[]
       text: `PTM\nZZ1408/${headerDayMonth(late.std!)} BUDBVA PART1\nZZ0901 BOM 2Y 2B31K\nZZ0903 DXB 1Y 1B19K\nENDPTM`,
       receivedAt: plus(quick.std!, 61),
     },
-    // 8. mérföldkő.
+    // The samples of 27 September 2026.
     { text: lufthansa(SAMPLES.LDM_LH), receivedAt: plus(quick.sta!, -30) },
     { text: lufthansa(SAMPLES.CPM_LH), receivedAt: plus(quick.sta!, -29) },
     { text: arrivalPsm, receivedAt: plus(quick.sta!, -60) },

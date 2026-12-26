@@ -66,9 +66,10 @@ const dateText = (date: Date | null) => (date ? date.toISOString().slice(0, 10) 
 
 /**
  * The flights an import may touch: those with an STA or STD in the window.
- * "Operational" is what keeps a flight's pairing fixed (approved rule of the
- * 3. mérföldkő): records, estimates, actuals, cancellations, agents, or any
- * entry in the flight's log (a cancellation that was restored, for instance).
+ * "Operational" is what keeps a flight's pairing fixed
+ * (docs/spec/jaratrend-import.md, "Érvényesség és felülírás"): records,
+ * estimates, actuals, cancellations, agents, or any entry in the flight's log
+ * (a cancellation that was restored, for instance).
  */
 /**
  * The flights with an STA or STD in the window, as the dry run compares them.
@@ -157,7 +158,10 @@ export async function loadAirlines(): Promise<AirlineInfo[]> {
 
 const flightDate = (date: string) => new Date(`${date}T00:00:00Z`);
 
-/** The schedule fields of a turnaround: the only fields an import writes (CLAUDE.md, 3. mérföldkő). */
+/**
+ * The schedule fields of a turnaround: the only fields an import writes
+ * (docs/spec/jaratrend-import.md, "Érvényesség és felülírás").
+ */
 function scheduleData(turnaround: ImportedTurnaround) {
   const { arrival, departure } = turnaround;
   return {
@@ -171,7 +175,7 @@ function scheduleData(turnaround: ImportedTurnaround) {
     departureFlightDate: departure ? flightDate(departure.flightDate) : null,
     aircraftType: departure?.aircraftType ?? arrival?.aircraftType ?? null,
     aircraftConfig: departure?.aircraftConfig ?? arrival?.aircraftConfig ?? null,
-    // Only when the file gives one (7. mérföldkő).
+    // Only when the file gives one (docs/spec/uzenetek.md, "Párosítás a járattal").
     ...(arrival?.registration ? { arrivalRegistration: arrival.registration } : {}),
     ...(departure?.registration ? { departureRegistration: departure.registration } : {}),
   };
@@ -210,8 +214,9 @@ const NO_DEPARTURE = {
 };
 
 /**
- * What the Ikarus import writes on a flight besides the schedule (CLAUDE.md,
- * "Mit ír a járatra"): the stand, the estimates and actuals, the AODB ids.
+ * What the Ikarus import writes on a flight besides the schedule
+ * (docs/spec/jaratrend-import.md, "Mit ír a járatra"): the stand, the estimates
+ * and actuals, the AODB ids.
  */
 export type FlightExtra = Partial<
   Pick<
@@ -327,7 +332,7 @@ export async function applyImport({
         await tx.flight.updateMany({ where: { id: { in: unchanged } }, data: { ...imported, ...found } });
       }
 
-      // 3. New flights, each with its task (one task per flight, CLAUDE.md).
+      // 3. New flights, each with its task (docs/spec/jaratok.md, "Feladattípusok").
       // The ids are made here, so each task finds its flight without relying
       // on the order the database returns the rows in.
       const created = diff.entries.flatMap((e) =>
@@ -343,7 +348,7 @@ export async function applyImport({
             ...imported,
           })),
         });
-        // One task per active task type of the airline (5. mérföldkő).
+        // One task per active task type of the airline (docs/spec/jaratok.md, "Feladattípusok").
         const tasksByAirline = await newFlightTasksByAirline();
         await tx.task.createMany({
           data: created.flatMap(({ id, entry }) =>

@@ -12,7 +12,7 @@ import { getCurrentUser } from "@/lib/session";
 import { FIELD_FIELDS, fieldSchema, TYPE_FIELDS, typeSchema, type FieldFormInput, type TypeFormInput } from "@/lib/validation/equipment";
 import { fieldErrors, formValues, type FormState } from "@/lib/validation/form";
 
-// Equipment types and their fields (CLAUDE.md, 11. mérföldkő): with "Eszközök kezelése".
+// Equipment types and their fields (docs/spec/eszkozok.md, "Eszközök"): with "Eszközök kezelése".
 
 const t = messages.equipmentTypes;
 

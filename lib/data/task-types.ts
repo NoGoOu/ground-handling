@@ -1,8 +1,9 @@
 import { prisma } from "@/lib/db";
 import { tasksForNewFlight, type AirlineTaskTypeSpec, type TaskSpec } from "@/lib/task-types";
 
-// Task types (CLAUDE.md, 5. mérföldkő). Everything made before them belongs to
-// the "Alap" task type; the migration creates it, and so does the seed.
+// Task types (docs/spec/jaratok.md, "Feladattípusok"). Everything made before
+// them belongs to the "Alap" task type; the migration creates it, and so does
+// the seed.
 
 export const BASE_TASK_TYPE = { name: "Alap", code: "ALAP" } as const;
 

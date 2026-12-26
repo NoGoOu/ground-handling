@@ -18,10 +18,10 @@ import type { Part } from "@/lib/telex/match";
 import type { TelexWarning } from "@/lib/telex/warnings";
 import { parseLocalDateTime } from "@/lib/time";
 
-// The MVTs we send (CLAUDE.md, 7. and 8. mérföldkő): the departure MVT (AD)
-// and the arrival MVT (AA) from the flight's data and records, and a
-// correction (COR) of either. A preview the user may edit, then sending the
-// approved text.
+// The MVTs we send (docs/spec/uzenetek.md, "MVT előállítása és küldése"): the
+// departure MVT (AD) and the arrival MVT (AA) from the flight's data and
+// records, and a correction (COR) of either. A preview the user may edit, then
+// sending the approved text.
 
 const t = messages.outbound;
 

@@ -4,18 +4,19 @@ import { fits } from "./position";
 import type { PlanningSettings } from "./settings";
 import { deficiency, type Staffing } from "./staffing";
 
-// Step 1 of the algorithm (CLAUDE.md, 4. mérföldkő, "Cél és algoritmus"): the
+// Step 1 of the algorithm (docs/spec/tervezo.md, "Cél és algoritmus"): the
 // fewest positions under the rules. In time order every window goes into an
 // existing position where the rules still hold; a new position opens only when
 // there is none. Of the positions that fit, the one whose work ends latest
 // (the smallest gap) takes it, then the lower number. Without rules this is
 // minimal: the number of positions is the largest number of windows at once.
 //
-// With the qualifications (6. mérföldkő) the step also aims at a day that can
-// be staffed: a window goes, if it can, into a position whose requirement
-// already covers the window's; else into one it may widen, or a new position,
-// as long as the positions left empty at best (the deficiency) do not grow;
-// only then as without qualifications. Without requirements nothing changes.
+// With the qualifications (docs/spec/tervezo.md, "Jogosítások a tervezőben")
+// the step also aims at a day that can be staffed: a window goes, if it can,
+// into a position whose requirement already covers the window's; else into one
+// it may widen, or a new position, as long as the positions left empty at best
+// (the deficiency) do not grow; only then as without qualifications. Without
+// requirements nothing changes.
 
 interface OpenPosition {
   windows: PlanWindow[];

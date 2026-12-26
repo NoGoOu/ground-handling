@@ -113,7 +113,7 @@ describe("ordering helpers", () => {
   });
 });
 
-describe("templates with one part (5. mérföldkő)", () => {
+describe("templates with one part (docs/spec/jaratok.md)", () => {
   const departureOnly = demo.filter((m) => m.part === "DEPARTURE_PART").map((m, i) => ({ ...m, order: i + 1 }));
   const arrivalOnly = demo.filter((m) => m.part === "ARRIVAL_PART").map((m, i) => ({ ...m, order: i + 1 }));
   const DEPARTURE = { arrival: false, departure: true };

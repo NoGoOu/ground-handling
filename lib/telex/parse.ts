@@ -8,7 +8,7 @@ import type { RawMessage, SupportedType } from "./split";
 import { parseUcm, type UcmData } from "./ucm";
 import { warn, type TelexWarning } from "./warnings";
 
-// One message, parsed by its type (docs/messages.md). Tolerant: an unknown
+// One message, parsed by its type (docs/spec/uzenet-formatumok.md). Tolerant: an unknown
 // line gives a warning and the rest is still read; the raw text is kept by
 // whoever stores the result.
 

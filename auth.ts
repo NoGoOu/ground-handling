@@ -19,8 +19,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     Credentials({
       credentials: { username: {}, password: {} },
       // Every attempt is logged; too many failures lock the user name or the
-      // address for a while (13. mérföldkő). Checked here, so a direct call of
-      // the Auth.js endpoint is limited as well as the sign-in form.
+      // address for a while (docs/spec/uzemeltetes.md, "Biztonság"). Checked
+      // here, so a direct call of the Auth.js endpoint is limited as well as
+      // the sign-in form.
       async authorize(raw, request) {
         const parsed = credentialsSchema.safeParse(raw);
         if (!parsed.success) return null;

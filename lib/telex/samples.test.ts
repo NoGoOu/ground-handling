@@ -3,8 +3,9 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { SAMPLES } from "@/lib/telex/samples.fixture";
 
-// The samples are the first test cases of the processing (docs/messages.md,
-// "Minták"); a change in the document shows here.
+// The samples are the first test cases of the processing
+// (docs/spec/uzenet-formatumok.md, "Minták"); a change in the document shows
+// here.
 
 describe("the sample fixture", () => {
   it("matches the samples of docs/spec/uzenet-formatumok.md, verbatim", () => {

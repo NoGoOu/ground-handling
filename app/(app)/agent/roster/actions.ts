@@ -8,7 +8,8 @@ import { messages } from "@/lib/messages";
 import { canViewRosterOf } from "@/lib/permissions";
 import { getCurrentUser } from "@/lib/session";
 
-// The agent's own subscription link (CLAUDE.md, 12. mérföldkő, "Feliratkozás").
+// The agent's own subscription link (docs/spec/beosztas.md, "Az ügynök saját
+// beosztása és a naptár").
 
 export type FeedResult = { ok: true; url: string } | { ok: false; error: string };
 

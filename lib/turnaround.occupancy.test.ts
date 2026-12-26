@@ -22,7 +22,7 @@ function flightWithGround(minutes: number): FlightTimes {
   return { sta, std: addMinutes(sta, minutes) };
 }
 
-describe("turnaround type (rule 8)", () => {
+describe("turnaround type (time rule 8)", () => {
   // With the demo template: break = (STD − 45) − (STA + 10 + 5) = ground time − 60.
   it("is quick one minute below the minimum break", () => {
     const s = shape(flightWithGround(60 + DEMO_TEMPLATE_PARAMS.minBreakMinutes - 1));

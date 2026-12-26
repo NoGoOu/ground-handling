@@ -1,25 +1,26 @@
 import type { TaskStatus } from "@/generated/prisma/enums";
 import { windowsOverlap, type OccupancyWindow, type Part, type TimeWindow, type TurnaroundType } from "@/lib/turnaround";
 
-// Model of the band view (CLAUDE.md, "Sávos idősoros nézet"). Pure functions:
+// Model of the band view (docs/spec/beosztas.md, "Sávos idősoros nézet"). Pure functions:
 // the data layer passes in tasks and shifts, and gets lanes and boxes back.
 
 /**
- * The conflicts of the band view (CLAUDE.md, "Kiosztás és ütközés"): two
+ * The conflicts of the band view (docs/spec/beosztas.md, "Kiosztás és ütközés"): two
  * occupancy windows of the same agent overlap, an occupancy window runs into a
  * non-operative block, or it is not inside the agent's operative segments.
- * Since the task types (5. mérföldkő) also: the agent works another task type
- * of the same flight, which different people should do; and since the
- * qualifications (6. mérföldkő): the agent lacks one the window needs.
+ * Since the task types (docs/spec/jaratok.md, "Feladattípusok") also: the agent
+ * works another task type of the same flight, which different people should do;
+ * and since the qualifications (docs/spec/kepzes.md, "Követelmények"): the
+ * agent lacks one the window needs.
  */
 export type ConflictKind = "OVERLAP" | "BLOCK" | "OUTSIDE_SHIFT" | "SAME_FLIGHT" | "QUALIFICATION";
 
 /** What the view needs from a task; the data layer maps a TaskView onto this. */
 export interface BoardTask {
   id: string;
-  /** The flight, to tell two task types of it given to one agent (5. mérföldkő). */
+  /** The flight, to tell two task types of it given to one agent (docs/spec/jaratok.md, "Feladattípusok"). */
   flightId?: string;
-  /** Shown on the box (5. mérföldkő). */
+  /** Shown on the box (docs/spec/jaratok.md, "Feladattípusok"). */
   taskTypeCode?: string;
   flightLabel: string;
   stand: string;
@@ -32,7 +33,10 @@ export interface BoardTask {
   /** As assigned; on a quick turnaround the arrival agent covers both parts. */
   departureAgentId: string | null;
   windows: OccupancyWindow[];
-  /** The trainees next to the agents, as stored (10. mérföldkő); on a quick turnaround the arrival one does both. */
+  /**
+   * The trainees next to the agents, as stored (docs/spec/kepzes.md, "On the
+   * job gyakorlás (OJT)"); on a quick turnaround the arrival one does both.
+   */
   trainees?: { arrival: string | null; departure: string | null };
 }
 
@@ -64,7 +68,7 @@ const MINUTE_MS = 60_000;
 /** What decides whether a segment casts a block, and how long it is. */
 export type BlockSource = Pick<BoardSegment, "start" | "end" | "operative" | "createBlock" | "travelBeforeMinutes" | "travelAfterMinutes">;
 
-/** Only a non-operative segment marked for it casts a block (rule 15). */
+/** Only a non-operative segment marked for it casts a block (docs/spec/beosztas.md, "Nem operatív részek blokkja"). */
 export function castsBlock(segment: Pick<BlockSource, "operative" | "createBlock">): boolean {
   return !segment.operative && segment.createBlock;
 }
@@ -111,7 +115,10 @@ export interface BoardBox extends TimeWindow {
   conflicts: ConflictKind[];
   /** The missing or expired qualifications, named, with a QUALIFICATION conflict. */
   qualificationGaps?: string;
-  /** A trainee's box on their own lane (10. mérföldkő): not dragged, but checked for conflicts. */
+  /**
+   * A trainee's box on their own lane (docs/spec/kepzes.md, "On the job
+   * gyakorlás (OJT)"): not dragged, but checked for conflicts.
+   */
   ojt?: boolean;
 }
 
@@ -150,9 +157,9 @@ export function taskBoxes(task: BoardTask): BoardBox[] {
 }
 
 /**
- * The trainees' boxes (CLAUDE.md, 10. mérföldkő): the same windows as the
- * agents', on the trainee's lane, marked OJT. A quick turnaround's one box is
- * the arrival trainee's.
+ * The trainees' boxes (docs/spec/kepzes.md, "On the job gyakorlás (OJT)"): the
+ * same windows as the agents', on the trainee's lane, marked OJT. A quick
+ * turnaround's one box is the arrival trainee's.
  */
 export function ojtBoxes(task: BoardTask): BoardBox[] {
   if (!task.trainees) return [];
@@ -204,7 +211,8 @@ export function conflictsFor(
     if (!isCovered(box, stretches)) add(box.id, "OUTSIDE_SHIFT");
     for (const other of boxes) {
       if (other.id !== box.id && windowsOverlap(box, other)) add(box.id, "OVERLAP");
-      // Two task types of one flight: different people should do them (5. mérföldkő).
+      // Two task types of one flight: different people should do them
+      // (docs/spec/jaratok.md, "Feladattípusok").
       if (box.flightId && other.flightId === box.flightId && other.taskId !== box.taskId) add(box.id, "SAME_FLIGHT");
     }
     if (blocks.some((block) => windowsOverlap(box, block))) add(box.id, "BLOCK");
@@ -220,7 +228,7 @@ export interface Assignment {
 /**
  * Dropping a box on a lane: the arrival box sets the arrival agent, the
  * departure box the departure agent. A quick turnaround has one box and both
- * parts go to the arrival agent (rule 8). A null agent clears the assignment.
+ * parts go to the arrival agent (time rule 8). A null agent clears the assignment.
  */
 export function assignmentUpdate(
   part: Part | "WHOLE",
@@ -265,7 +273,7 @@ export function buildBoard({
   tasks: readonly BoardTask[];
   segments: readonly BoardSegment[];
   agents: readonly { id: string; name: string }[];
-  /** What the agent lacks for the box, named; null when nothing (6. mérföldkő). */
+  /** What the agent lacks for the box, named; null when nothing (docs/spec/kepzes.md, "Figyelmeztetések"). */
   qualificationGaps?: (box: BoardBox, agentId: string) => string | null;
 }): Board {
   const boxes = tasks.flatMap(taskBoxes);
@@ -282,7 +290,8 @@ export function buildBoard({
         .filter((segment) => segment.operative)
         .map(({ start, end }) => ({ start, end }));
       const agentBlocks = blocksOf(agentSegments);
-      // A trainee's practice takes their time like a task of their own (10. mérföldkő).
+      // A trainee's practice takes their time like a task of their own
+      // (docs/spec/kepzes.md, "On the job gyakorlás (OJT)").
       const laneBoxes = [...boxes, ...practice].filter((box) => box.agentId === id);
       const conflicts = conflictsFor(laneBoxes, agentShifts, agentBlocks);
       return {

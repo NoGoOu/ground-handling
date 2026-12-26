@@ -11,7 +11,7 @@ import { PersonTraining } from "../../person-view";
 
 const t = messages.training;
 
-/** One person's training data, within the viewer's scope (CLAUDE.md, 6. mérföldkő). */
+/** One person's training data, within the viewer's scope (docs/spec/kepzes.md, "Nézetek"). */
 export default async function PersonPage(props: PageProps<"/training/people/[userId]">) {
   const user = await requireCapability(canViewTraining);
   const { userId } = await props.params;

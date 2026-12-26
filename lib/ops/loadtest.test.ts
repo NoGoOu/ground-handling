@@ -12,7 +12,7 @@ import {
   type Sample,
 } from "@/lib/ops/loadtest";
 
-// The load generator's helpers (CLAUDE.md, 13. mérföldkő, utómunka, 5. pont).
+// The load generator's helpers (docs/spec/uzemeltetes.md, "Terhelési próba").
 
 describe("cookies", () => {
   it("keeps what the server sets and drops what it clears", () => {

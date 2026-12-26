@@ -1,7 +1,7 @@
-// The tasks a new flight gets (CLAUDE.md, 5. mérföldkő): one per active task
-// type of its airline, each with the template set for it; the airline's
-// primary task type gives the primary task. Later changes to the task types
-// only reach new flights. Pure, shared by the flight form and the import.
+// The tasks a new flight gets (docs/spec/jaratok.md, "Feladattípusok"): one per
+// active task type of its airline, each with the template set for it; the
+// airline's primary task type gives the primary task. Later changes to the task
+// types only reach new flights. Pure, shared by the flight form and the import.
 
 export interface AirlineTaskTypeSpec {
   taskTypeId: string;
@@ -43,7 +43,7 @@ export interface TaskAgents {
 /**
  * The agents of a task who also work another task of the same flight: the
  * task types of a flight are for different people, so this only warns
- * (CLAUDE.md, 5. mérföldkő).
+ * (docs/spec/jaratok.md, "Feladattípusok").
  */
 export function agentsOnOtherTasks(task: TaskAgents, flightTasks: readonly TaskAgents[]): string[] {
   const agentsOf = (t: TaskAgents) => [t.arrivalAgentId, t.departureAgentId].filter((id): id is string => !!id);

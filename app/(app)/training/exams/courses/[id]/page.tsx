@@ -10,8 +10,8 @@ import { addCriterionAction, moveCriterionAction, saveCriterionAction, saveParts
 import { RowButton } from "@/components/row-button";
 import { CriterionForm, PartsForm } from "../../forms";
 
-// One training's parts, OJT requirement and practical criteria (CLAUDE.md,
-// 10. mérföldkő, "A képzés részei" and "Gyakorlati vizsga").
+// One training's parts, OJT requirement and practical criteria
+// (docs/spec/kepzes.md, "A képzés részei" and "Gyakorlati vizsga").
 
 const e = messages.exams;
 const c = e.course;

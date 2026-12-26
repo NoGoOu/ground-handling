@@ -10,7 +10,7 @@ import {
   type MilestoneDef,
 } from "@/lib/turnaround";
 
-// Rule 11 (CLAUDE.md): arrival-only and departure-only flights.
+// Time rule 11 (docs/spec/jaratok.md): arrival-only and departure-only flights.
 
 const milestones: MilestoneDef[] = DEMO_MILESTONES.map((m) => ({ ...m, id: m.code }));
 const at = (hhmm: string) => new Date(`2026-09-24T${hhmm}:00Z`);
@@ -67,7 +67,7 @@ describe("arrival-only flight", () => {
     expect(t.shape.type).toBeNull();
   });
 
-  it("uses rule 1 for the arrival anchor, the agent's ATA included", () => {
+  it("uses time rule 1 for the arrival anchor, the agent's ATA included", () => {
     expect(timeline({ ...flight, eta: at("10:20") }).arrivalAnchor).toEqual(at("10:20"));
     expect(timeline(flight, new Map([["ATA", at("10:07")]])).arrivalAnchor).toEqual(at("10:07"));
   });
@@ -100,7 +100,7 @@ describe("departure-only flight", () => {
     expect(timeline(flight).departureAnchor).toEqual(at("11:00"));
   });
 
-  it("counts the delay by rule 7 and has no turnaround type", () => {
+  it("counts the delay by time rule 7 and has no turnaround type", () => {
     const t = timeline({ ...flight, atd: at("11:12") });
     expect(t.delayMinutes).toBe(12);
     expect(t.shape.type).toBeNull();
@@ -122,7 +122,7 @@ describe("departure-only flight", () => {
 });
 
 describe("a milestone pointing at the missing anchor", () => {
-  it("counts from the anchor the flight has, and still keeps the order (rule 3)", () => {
+  it("counts from the anchor the flight has, and still keeps the order (time rule 3)", () => {
     const crossAnchored: MilestoneDef = {
       id: "BAGS_LAST",
       order: 5.5,

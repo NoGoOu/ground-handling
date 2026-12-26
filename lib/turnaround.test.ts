@@ -34,7 +34,7 @@ function relativePlanned(flight: FlightTimes, base: Date, recorded: Record<strin
   return timeline(flight, recorded).rows.map((r) => diffMinutes(r.planned, base));
 }
 
-describe("rule 10: minute precision", () => {
+describe("time rule 10: minute precision", () => {
   it("cuts off seconds instead of rounding", () => {
     expect(truncateToMinute(new Date("2026-09-22T10:00:59.999Z"))).toEqual(at("10:00"));
   });
@@ -45,7 +45,7 @@ describe("rule 10: minute precision", () => {
   });
 });
 
-describe("rule 4: quick turnaround check (STD = ATA + 25)", () => {
+describe("time rule 4: quick turnaround check (STD = ATA + 25)", () => {
   const expected = [0, 1, 1, 2, 10, 10, 20, 22, 24, 25];
 
   it("gives the reference planned times relative to the system ATA", () => {
@@ -59,7 +59,7 @@ describe("rule 4: quick turnaround check (STD = ATA + 25)", () => {
   });
 });
 
-describe("rule 1: arrival anchor", () => {
+describe("time rule 1: arrival anchor", () => {
   it("uses STA when nothing else is known", () => {
     expect(timeline({ sta: at("10:00"), std: at("12:00") }).arrivalAnchor).toEqual(at("10:00"));
   });
@@ -75,7 +75,7 @@ describe("rule 1: arrival anchor", () => {
   });
 });
 
-describe("rule 2: departure anchor", () => {
+describe("time rule 2: departure anchor", () => {
   it("is the STD when the aircraft is on time", () => {
     expect(timeline({ sta: at("09:00"), std: at("11:30") }).departureAnchor).toEqual(at("11:30"));
   });
@@ -96,7 +96,7 @@ describe("rule 2: departure anchor", () => {
   });
 });
 
-describe("rule 3: planned times", () => {
+describe("time rule 3: planned times", () => {
   it("follows anchor + offset on a long turnaround", () => {
     const planned = relativePlanned({ sta: at("09:00"), std: at("11:30") }, at("09:00"));
     expect(planned).toEqual([0, 1, 1, 2, 10, 120, 145, 147, 149, 150]);
@@ -112,7 +112,7 @@ describe("rule 3: planned times", () => {
   });
 });
 
-describe("rule 5: deviation", () => {
+describe("time rule 5: deviation", () => {
   it("colours ≤ 0 green, 1–5 yellow, above 5 red", () => {
     expect(deviationLevel(-3)).toBe("green");
     expect(deviationLevel(0)).toBe("green");
@@ -139,7 +139,7 @@ describe("rule 5: deviation", () => {
   });
 });
 
-describe("rule 9: effective ATA / ATD", () => {
+describe("time rule 9: effective ATA / ATD", () => {
   it("uses the system value but keeps the agent's record visible", () => {
     const t = timeline({ sta: at("10:00"), std: at("10:25"), ata: at("10:05"), atd: at("10:40") }, {
       ATA: at("10:07"),
@@ -161,7 +161,7 @@ describe("rule 9: effective ATA / ATD", () => {
   });
 });
 
-describe("rule 6: order check", () => {
+describe("time rule 6: order check", () => {
   it("flags a time earlier than a preceding milestone's time", () => {
     const t = timeline({ sta: at("10:00"), std: at("11:30") }, {
       FIRST_PAX_OUT: at("10:05"),
@@ -188,7 +188,7 @@ describe("rule 6: order check", () => {
   });
 });
 
-describe("rule 7: delay", () => {
+describe("time rule 7: delay", () => {
   it("is effective ATD − STD when positive", () => {
     expect(delayMinutes(at("10:25"), at("10:31"))).toBe(6);
     expect(delayMinutes(at("10:25"), at("10:20"))).toBe(0);

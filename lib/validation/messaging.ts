@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { messages } from "@/lib/messages";
 
-// The address book and the sender (CLAUDE.md, 7. mérföldkő): an email
-// address or a SITA Type B address of 7 characters.
+// The address book and the sender (docs/spec/uzenetek.md, "MVT előállítása és
+// küldése"): an email address or a SITA Type B address of 7 characters.
 
 const e = messages.addressBook.errors;
 
@@ -45,7 +45,7 @@ export const senderSchema = z.object({
     .pipe(z.string().regex(TYPE_B_ADDRESS, e.typeB).nullable()),
 });
 
-// Airports and the slot tolerance (8. mérföldkő).
+// Airports and the slot tolerance (docs/spec/uzenetek.md, "Slotüzenetek (SAM, SRM)").
 
 const ea = messages.airports.errors;
 

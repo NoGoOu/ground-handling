@@ -13,7 +13,7 @@ import {
 } from "@/lib/qualifications";
 import { toLocalDate } from "@/lib/time";
 
-// Data side of the training data (CLAUDE.md, 6. mérföldkő). The rules are pure
+// Data side of the training data (docs/spec/kepzes.md). The rules are pure
 // (lib/qualifications, lib/training); this file loads and saves.
 
 export const dayValue = (day: string) => new Date(`${day}T00:00:00Z`);
@@ -129,7 +129,10 @@ export interface ExpiringRow {
   validUntil: string;
 }
 
-/** Active qualifications whose latest pass expires soon or has expired, soonest first (approved decision 2). */
+/**
+ * Active qualifications whose latest pass expires soon or has expired, soonest
+ * first (docs/spec/kepzes.md, "Nézetek").
+ */
 export async function listExpiring(userIds: readonly string[] | null, day: string, warningDays: number): Promise<ExpiringRow[]> {
   const { qualifications, people } = await qualificationTable(userIds, day, warningDays);
   const rows: ExpiringRow[] = [];
@@ -144,7 +147,7 @@ export async function listExpiring(userIds: readonly string[] | null, day: strin
   return rows.sort((a, b) => a.validUntil.localeCompare(b.validUntil) || a.person.name.localeCompare(b.person.name, "hu"));
 }
 
-/** What the qualification checks of tasks need (6. mérföldkő): requirements, records, codes. */
+/** What the qualification checks of tasks need (docs/spec/kepzes.md, "Követelmények"): requirements, records, codes. */
 export interface QualificationContext {
   requirementsOf(airlineId: string, taskTypeId: string): PartRequirement[];
   recordsOf(agentId: string): QualificationRecord[];
@@ -188,9 +191,9 @@ export function describeShortfalls(shortfalls: readonly Shortfall[], codeOf: (id
 }
 
 /**
- * The warnings of a task (6. mérföldkő): per agent, the qualifications they
- * lack for the windows they do, e.g. "Kiss Péter: hiányzó vagy lejárt
- * jogosítás: HA (lejárt)". Empty when nothing is missing.
+ * The warnings of a task (docs/spec/kepzes.md, "Figyelmeztetések"): per agent,
+ * the qualifications they lack for the windows they do, e.g. "Kiss Péter:
+ * hiányzó vagy lejárt jogosítás: HA (lejárt)". Empty when nothing is missing.
  */
 export function taskQualificationWarnings(
   task: Pick<TaskView, "taskType" | "flight" | "arrivalAgent" | "effectiveDepartureAgent" | "timeline">,

@@ -11,8 +11,8 @@ import { byteLength, MAX_API_BYTES } from "@/lib/telex/api-request";
 import { unmatchedText, warningText } from "@/lib/telex/describe";
 import { parseLocalDateTime } from "@/lib/time";
 
-// Pasting messages by hand and handling the unmatched ones (CLAUDE.md,
-// 7. mérföldkő): the same processing as the receiving API.
+// Pasting messages by hand and handling the unmatched ones
+// (docs/spec/uzenetek.md, "Fogadás"): the same processing as the receiving API.
 
 const t = messages.inbox;
 

@@ -2,7 +2,7 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { IMAGE_MAX_SIDE, preparedName, prepareUpload } from "@/lib/data/uploads";
 
-// Shrinking uploaded images (CLAUDE.md, 13. mérföldkő, utómunka, 1. pont).
+// Shrinking uploaded images (docs/spec/uzemeltetes.md, "Feltöltött képek").
 
 const fileOf = (bytes: Uint8Array | Buffer, name: string) => new File([new Uint8Array(bytes)], name);
 

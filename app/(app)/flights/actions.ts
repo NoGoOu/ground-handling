@@ -25,7 +25,10 @@ export type DelayFormState = FormState<DelayFormInput>;
 
 const e = messages.flightForm.errors;
 
-/** Another flight has the same flight number, operating day and station (7. mérföldkő). */
+/**
+ * Another flight has the same flight number, operating day and station
+ * (docs/spec/uzenetek.md, "Párosítás a járattal").
+ */
 function isUniqueViolation(error: unknown): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
 }
@@ -41,7 +44,8 @@ async function parse(formData: FormData) {
   if (!parsed.success) return { values, state: { errors: fieldErrors(parsed.error), values } };
   const airline = await prisma.airline.findUnique({ where: { id: parsed.data.airlineId }, select: { id: true } });
   if (!airline) return { values, state: { errors: { airlineId: e.airline }, values } };
-  // One task per active task type of the airline, with its template (5. mérföldkő).
+  // One task per active task type of the airline, with its template
+  // (docs/spec/jaratok.md, "Feladattípusok").
   const tasks = (await newFlightTasksByAirline(airline.id)).get(airline.id) ?? [];
   return { values, data: parsed.data, tasks };
 }
@@ -73,7 +77,10 @@ function listDay(flight: { sta: Date | null; std: Date | null }): string {
   return toLocalDate((flight.sta ?? flight.std)!);
 }
 
-/** Creates the flight with a task for every active task type of its airline (CLAUDE.md, 5. mérföldkő). */
+/**
+ * Creates the flight with a task for every active task type of its airline
+ * (docs/spec/jaratok.md, "Feladattípusok").
+ */
 export async function createFlight(_previous: FlightFormState, formData: FormData): Promise<FlightFormState> {
   if (!(await isAllowed())) return { message: messages.errors.forbidden };
   const result = await parse(formData);
@@ -113,8 +120,7 @@ export async function updateFlight(
   if (!result.data) return result.state;
 
   // Another airline means other task types: allowed while nothing is recorded
-  // on the flight's tasks, and then the tasks are made anew (decision 6 of
-  // CLAUDE.md, carried over to the task types in the approved plan).
+  // on the flight's tasks, and then the tasks are made anew (docs/spec/jaratok.md, "Járat").
   const records = existing.tasks.flatMap((task) => task.records);
   const newAirline = result.data.airlineId !== existing.airlineId;
   if (newAirline && records.length > 0) return { errors: { airlineId: e.airlineLocked }, values: result.values };
@@ -176,8 +182,8 @@ async function agentIdFrom(formData: FormData, key: string): Promise<string | nu
 
 /**
  * Assigns agents to the parts of a task. On a quick turnaround the arrival
- * agent does both parts (rule 8), so the departure part follows the arrival
- * agent; a one-sided flight has only the agent of its own part (rule 11).
+ * agent does both parts (time rule 8), so the departure part follows the arrival
+ * agent; a one-sided flight has only the agent of its own part (time rule 11).
  */
 export async function assignAgents(
   taskId: string,
@@ -208,7 +214,8 @@ export async function assignAgents(
     refresh();
 
     // Warnings, never blocks: different people for the task types of a flight
-    // (5. mérföldkő), and the qualifications the task needs (6. mérföldkő).
+    // (docs/spec/jaratok.md, "Feladattípusok"), and the qualifications the task
+    // needs (docs/spec/kepzes.md, "Követelmények").
     const shared = agentsOnOtherTasks(
       { id: taskId, arrivalAgentId, departureAgentId },
       await listFlightTasks(task.flight.id),
@@ -219,7 +226,8 @@ export async function assignAgents(
       updated && agentIds.length > 0
         ? taskQualificationWarnings(updated, await loadQualificationContext(agentIds))
         : [];
-    // A trainee on a part whose new agent may not mentor (10. mérföldkő).
+    // A trainee on a part whose new agent may not mentor (docs/spec/kepzes.md,
+    // "On the job gyakorlás (OJT)").
     const mentor = updated ? await mentorWarnings(updated, taskAssignment(updated)) : [];
     const warnings = [...(shared.length > 0 ? [messages.board.conflicts.SAME_FLIGHT] : []), ...qualification, ...mentor];
     return { ok: true, warning: warnings.length > 0 ? warnings.join(" · ") : undefined };

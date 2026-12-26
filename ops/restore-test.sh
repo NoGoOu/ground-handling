@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Próba-visszaállítás (CLAUDE.md, 13. mérföldkő): egy mentést egy ideiglenes,
-# üres adatbázisba tölt, és kiírja, mi van benne, így kiderül, hogy a mentés
-# használható-e. Az éles rendszerhez nem nyúl; a végén minden törlődik.
+# Próba-visszaállítás (docs/spec/uzemeltetes.md, "Mentés és visszaállítás"): egy
+# mentést egy ideiglenes, üres adatbázisba tölt, és kiírja, mi van benne, így
+# kiderül, hogy a mentés használható-e. Az éles rendszerhez nem nyúl; a végén
+# minden törlődik.
 #   ops/restore-test.sh                                  # a legújabb mentés
 #   ops/restore-test.sh backup-20261002-033000.tar.gz
 set -euo pipefail

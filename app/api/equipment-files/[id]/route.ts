@@ -3,7 +3,7 @@ import { readEquipmentDocument } from "@/lib/data/equipment";
 import { canViewEquipment } from "@/lib/permissions";
 import { getCurrentUser } from "@/lib/session";
 
-// A document of a piece of equipment (CLAUDE.md, 11. mérföldkő): for whoever
+// A document of a piece of equipment (docs/spec/eszkozok.md, "Eszközök"): for whoever
 // may see the equipment. Its type was checked by its first bytes on upload.
 export async function GET(_request: NextRequest, ctx: RouteContext<"/api/equipment-files/[id]">) {
   const user = await getCurrentUser();

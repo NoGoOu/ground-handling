@@ -24,7 +24,8 @@ export default auth(async (request) => {
 });
 
 // The receiving API (/api/messages) checks its own API key instead of a session,
-// and a roster calendar link (/api/calendar) its own key (12. mérföldkő).
+// and a roster calendar link (/api/calendar) its own key
+// (docs/spec/beosztas.md, "Az ügynök saját beosztása és a naptár").
 export const config = {
   matcher: ["/((?!api/auth|api/health|api/messages|api/calendar/|_next/static|_next/image|favicon.ico).*)"],
 };

@@ -1,7 +1,7 @@
 import type { OjtProgress } from "@/lib/exams/ojt";
 import { defaultValidUntil } from "@/lib/qualifications";
 
-// The training process (CLAUDE.md, 10. mérföldkő, "Képzési folyamat" and
+// The training process (docs/spec/kepzes.md, "Képzési folyamat" and
 // "Kibocsátás"): an agent goes through the parts the training prescribes; when
 // every one is passed the process is ready for release, and the release makes
 // the passed training record.

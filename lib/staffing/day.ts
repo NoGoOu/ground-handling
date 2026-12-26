@@ -6,9 +6,9 @@ import { staffingOfBands, type StaffingBand, type StaffSegment } from "@/lib/sta
 import { localDayRange } from "@/lib/time";
 import { windowsOverlap } from "@/lib/turnaround";
 
-// One Budapest day of the staffing demand (CLAUDE.md, 9. mérföldkő): its bands
-// with the demand per task type and in total, against the roster: the actual
-// layer, or on a day not yet published the draft.
+// One Budapest day of the staffing demand (docs/spec/letszamigeny.md,
+// "Számítás"): its bands with the demand per task type and in total, against
+// the roster: the actual layer, or on a day not yet published the draft.
 
 export interface StaffingDay {
   day: string;
@@ -17,8 +17,9 @@ export interface StaffingDay {
   bands: StaffingBand[];
   /**
    * The layer the day's roster comes from: the actual one on a published day,
-   * the draft on a day not yet published (9. mérföldkő, utómunka); null when
-   * the viewer may not see the draft, and the day shows only its demand.
+   * the draft on a day not yet published (docs/spec/letszamigeny.md, "Tervezet
+   * a nem publikált napokon"); null when the viewer may not see the draft, and
+   * the day shows only its demand.
    */
   rosterLayer: RosterSource | null;
   /**

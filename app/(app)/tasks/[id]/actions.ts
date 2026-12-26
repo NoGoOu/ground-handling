@@ -29,7 +29,7 @@ async function loadTask(taskId: string): Promise<TaskView> {
   return task;
 }
 
-/** Rule 6: a warning (never a block) when the saved time breaks the milestone order. */
+/** Time rule 6: a warning (never a block) when the saved time breaks the milestone order. */
 function orderWarning(task: TaskView, milestoneId: string): string | undefined {
   const involved = new Set<string>();
   for (const row of task.timeline.rows) {
@@ -46,7 +46,7 @@ async function saveMilestoneTime(taskId: string, milestoneId: string, time: Date
   const task = await loadTask(taskId);
   const milestone = task.milestones.find((m) => m.id === milestoneId);
   if (!milestone) throw new ActionError(messages.errors.notFound);
-  // Rule 11: the milestones of a missing part do not exist for this flight.
+  // Time rule 11: the milestones of a missing part do not exist for this flight.
   if (!hasPart(task.timeline.kind, milestone.part)) throw new ActionError(messages.assignment.missingPart);
   // A cancelled part is not worked, so there is nothing to record on it.
   if (isPartCancelled(task.flight, milestone.part)) throw new ActionError(messages.delay.errors.cancelled);
@@ -59,10 +59,10 @@ async function saveMilestoneTime(taskId: string, milestoneId: string, time: Date
   if (!canRecordMilestone(user, assignment, milestone.part, existing)) {
     throw new ActionError(messages.errors.forbidden);
   }
-  // The trainee's records are marked as theirs (10. mérföldkő).
+  // The trainee's records are marked as theirs (docs/spec/kepzes.md, "On the job gyakorlás (OJT)").
   const asTrainee = traineeOfPart(assignment, milestone.part) === user.id;
 
-  // Rule 10: minute precision, seconds cut off.
+  // Time rule 10: minute precision, seconds cut off.
   const actualTime = truncateToMinute(time);
   try {
     await prisma.$transaction(async (tx) => {
@@ -127,7 +127,7 @@ export async function changeStatus(
     if (task.status === status) return;
 
     // Completing freezes the template; reopening goes back to the live template
-    // (decision 2 in CLAUDE.md).
+    // (docs/spec/jaratok.md, "Sablon és mérföldkövek").
     const templateSnapshot =
       status === "COMPLETED"
         ? templateSnapshotJson({ ...task.params, milestones: task.milestones, parts: task.templateParts })
@@ -144,7 +144,10 @@ export async function changeStatus(
   });
 }
 
-/** Delay codes of the task's flight (7. mérföldkő): whoever manages flights, or records on its departure part. */
+/**
+ * Delay codes of the task's flight (docs/spec/uzenetek.md, "Késéskód"): whoever
+ * manages flights, or records on its departure part.
+ */
 async function delayActor(flightId: string) {
   const user = await actionUser();
   const { departure } = await flightPartAgents(flightId);
@@ -177,7 +180,7 @@ export async function removeDelayCode(recordId: string): Promise<ActionResult> {
   });
 }
 
-/** Adds the delay code the slot gives (8. mérföldkő: offered, never automatic). */
+/** Adds the delay code the slot gives (docs/spec/uzenetek.md, "Slotüzenetek (SAM, SRM)": offered, never automatic). */
 export async function addSlotDelayCode(flightId: string): Promise<ActionResult> {
   return runAction(async () => {
     const user = await delayActor(flightId);

@@ -8,10 +8,11 @@ import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 import { canOpenExamAttempt } from "@/lib/permissions";
 
-// The examiner's actions on e-exams (CLAUDE.md, 10. mérföldkő): opening an
-// attempt is organising (an examiner or the coordinator); scoring written
-// answers and giving feedback is judging, so it needs the examining permission
-// and the training's qualification valid today (approved decision 5).
+// The examiner's actions on e-exams (docs/spec/kepzes.md, "Elméleti e-vizsga"):
+// opening an attempt is organising (an examiner or the coordinator); scoring
+// written answers and giving feedback is judging, so it needs the examining
+// permission and the training's qualification valid today (docs/spec/kepzes.md,
+// "Mentor és vizsgáztató").
 
 const a = messages.attempts;
 

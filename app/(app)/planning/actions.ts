@@ -28,7 +28,7 @@ import { formatDateTime } from "@/lib/time";
 import { fieldErrors, formValues, type FormState } from "@/lib/validation/form";
 import { planPeriodSchema } from "@/lib/validation/planning";
 
-// The planner view (CLAUDE.md, 4. mérföldkő). Calculating, recalculating and
+// The planner view (docs/spec/tervezo.md). Calculating, recalculating and
 // moving need the "Tervezés" permission; the checks are here, not only in the
 // proxy.
 
@@ -68,7 +68,7 @@ export async function recalculatePlan(planId: string): Promise<ActionResult> {
   });
 }
 
-/** A box dropped on a lane: breaking a rule only warns (CLAUDE.md, "Folyamat" 4). */
+/** A box dropped on a lane: breaking a rule only warns (docs/spec/tervezo.md, "Folyamat" 4). */
 export async function moveItem(
   planId: string,
   day: string,
@@ -110,7 +110,8 @@ export async function savePositionNames(
     if (!(await setPositionNames(planId, day, names))) throw new ActionError(messages.planning.names.invalid);
     refresh();
 
-    // A named agent without a qualification the position needs: a warning (6. mérföldkő).
+    // A named agent without a qualification the position needs: a warning
+    // (docs/spec/tervezo.md, "Jogosítások a tervezőben").
     const agentIds = [...names.values()].filter((id): id is string => !!id);
     if (agentIds.length === 0) return;
     const context = await loadQualificationContext(agentIds);
@@ -137,7 +138,7 @@ export interface DraftSaveState {
   conflicts?: string[];
 }
 
-/** "Mentés a tervezetbe" for the whole plan (CLAUDE.md, "Nevek és tervezet"). */
+/** "Mentés a tervezetbe" for the whole plan (docs/spec/tervezo.md, "Nevek és tervezet"). */
 export async function saveToDraft(planId: string): Promise<DraftSaveState> {
   const actor = await getCurrentUser();
   if (!actor || !canPlan(actor)) return { error: messages.errors.forbidden };
@@ -183,7 +184,7 @@ export interface TakeoverState {
 
 /**
  * "Kiosztás átvétele" for one plan day, or for the whole plan with day null
- * (CLAUDE.md, 4. mérföldkő and its follow-up): the plan's agents onto the
+ * (docs/spec/tervezo.md, "Kiosztás átvétele"): the plan's agents onto the
  * still unassigned parts, within the actor's scope. Conflicts warn as on the
  * band view, they never block.
  */

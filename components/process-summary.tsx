@@ -3,8 +3,8 @@ import type { ProcessRow } from "@/lib/data/processes";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 
-// Where a training process stands (CLAUDE.md, 10. mérföldkő): its state and
-// each prescribed part, with the OJT count.
+// Where a training process stands (docs/spec/kepzes.md, "Képzési folyamat"):
+// its state and each prescribed part, with the OJT count.
 
 const p = messages.processes;
 

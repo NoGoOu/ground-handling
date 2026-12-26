@@ -3,7 +3,7 @@ import { readTrainingFile } from "@/lib/data/training-files";
 import { canViewTrainingOf } from "@/lib/permissions";
 import { getCurrentUser } from "@/lib/session";
 
-// Download of a training record's file (CLAUDE.md, 6. mérföldkő, "Fájlok"):
+// Download of a training record's file (docs/spec/kepzes.md, "Fájlok"):
 // the same permission and scope as viewing the record.
 export async function GET(_request: NextRequest, ctx: RouteContext<"/api/training-files/[id]">) {
   const user = await getCurrentUser();

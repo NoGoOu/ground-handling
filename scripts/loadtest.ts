@@ -12,7 +12,7 @@ import {
   type StageResult,
 } from "@/lib/ops/loadtest";
 
-// The load generator (CLAUDE.md, 13. mérföldkő, utómunka, "Terhelési próba"):
+// The load generator (docs/spec/uzemeltetes.md, "Terhelési próba"):
 // virtual users sign in and use the app the way people do, with a pause
 // between clicks, in growing stages, and it tells how many users the server
 // takes while 95% of the requests stay under a second. No outside tool: Node

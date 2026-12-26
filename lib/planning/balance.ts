@@ -4,7 +4,7 @@ import { busyMinutes, fits, shiftMinutes } from "./position";
 import type { PlanningSettings } from "./settings";
 import { deficiency, positionRequirement, type Staffing } from "./staffing";
 
-// Steps 2–3 of the algorithm (CLAUDE.md, 4. mérföldkő, "Cél és algoritmus"):
+// Steps 2–3 of the algorithm (docs/spec/tervezo.md, "Cél és algoritmus"):
 // an even load within the allowed headcount (the minimum + the allowed extra
 // positions), then the fewer working hours, then the less idle time. A local
 // search from the result of step 1: it moves one window to another position
@@ -37,7 +37,7 @@ export function positionStats(windows: readonly PlanWindow[], settings: Planning
   return { busyMinutes: busy, shiftMinutes: shift, idleMinutes: shift - busy };
 }
 
-/** The indicators of a plan day (CLAUDE.md, "Mutatók"); empty positions are left out. */
+/** The indicators of a plan day (docs/spec/tervezo.md, "Cél és algoritmus"); empty positions are left out. */
 export function metricsOf(positions: readonly (readonly PlanWindow[])[], settings: PlanningSettings): PlanMetrics {
   const perPosition = positions.filter((p) => p.length > 0).map((p) => positionStats(p, settings));
   const loads = perPosition.map((s) => s.busyMinutes);
@@ -148,7 +148,8 @@ function improve(start: PlanWindow[][], settings: PlanningSettings, staffing?: S
     [...position.filter((i) => i !== remove), ...(add === null ? [] : [add])].sort((a, b) => a - b);
   const stats = positions.map((p) => statsWith(p, null, null));
 
-  // The positions left empty at best (6. mérföldkő): a change may not make it grow.
+  // The positions left empty at best (docs/spec/tervezo.md, "Jogosítások a
+  // tervezőben"): a change may not make it grow.
   const deficiencyOf = (list: readonly number[][]) =>
     staffing
       ? deficiency(
@@ -217,8 +218,9 @@ function numbered(positions: PlanWindow[][]): PlanWindow[][] {
 /**
  * The plan of one day: the fewest positions under the rules, then balanced
  * within the allowed headcount. Of the tried headcounts the best one wins:
- * the fewer positions left empty at best (with the qualifications, 6.
- * mérföldkő), then the smaller spread, less work, less idle time, fewer positions.
+ * the fewer positions left empty at best (with the qualifications,
+ * docs/spec/tervezo.md, "Jogosítások a tervezőben"), then the smaller spread,
+ * less work, less idle time, fewer positions.
  */
 export function planDay(windows: readonly PlanWindow[], settings: PlanningSettings, staffing?: Staffing): PlanWindow[][] {
   const base = minimalPositions(windows, settings, staffing);

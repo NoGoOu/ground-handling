@@ -6,7 +6,7 @@ import { prisma } from "@/lib/db";
 import { fullestDisk } from "@/lib/ops/disk";
 import { appVersion } from "@/lib/ops/version";
 
-// The health of the app (CLAUDE.md, 13. mérföldkő, "Állapotfigyelés"): is the
+// The health of the app (docs/spec/uzemeltetes.md, "Állapotfigyelés"): is the
 // database there, can the upload directory be written, which version runs.
 // Open without signing in, so it says nothing more than that; Docker's health
 // check and an outside uptime monitor read it.
@@ -43,7 +43,8 @@ export async function GET() {
       status: ok ? "ok" : "error",
       db: db ? "ok" : "error",
       uploads: uploads ? "ok" : "error",
-      // A full disk is told, but the app is not sick for it (13. mérföldkő, utómunka).
+      // A full disk is told, but the app is not sick for it
+      // (docs/spec/uzemeltetes.md, "Állapotfigyelés").
       disk: disk ? { status: disk.warning ? "warning" : "ok", usedPercent: disk.usedPercent } : { status: "unknown" },
       version: appVersion(),
     },

@@ -6,7 +6,7 @@ import { requireCapability } from "@/lib/session";
 
 const t = messages.training;
 
-/** The people whose training data the viewer may see (CLAUDE.md, 6. mérföldkő). */
+/** The people whose training data the viewer may see (docs/spec/kepzes.md, "Nézetek"). */
 export default async function PeoplePage() {
   const user = await requireCapability(canViewTraining);
   const people = await listTrainingPeople(trainingVisibleUserIds(user));

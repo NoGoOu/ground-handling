@@ -1,6 +1,6 @@
 import { PROCESSED_SLOT_TITLES, type SlotData } from "./adexp";
 
-// The slot of a flight's departure (CLAUDE.md, 8. mérföldkő, "Slotüzenetek"):
+// The slot of a flight's departure (docs/spec/uzenetek.md, "Slotüzenetek (SAM, SRM)"):
 // the target off-block is CTOT − taxi time; a warning when the planned
 // off-block is later than it plus the tolerance. The slot never changes the
 // ETD. Pure.
@@ -77,10 +77,11 @@ export type SlotMatch =
   | { matched: false; reason: "noHeader" | "notHome" | "noAirport" | "none" | "many" };
 
 /**
- * A slot message's departure (docs/messages.md, "Párosítás"): by IFPLID when a
- * departure already has it; otherwise the BUD departure to ADES (ICAO → IATA
- * by the airport table) on EOBD whose scheduled or estimated off-block is
- * within two hours of EOBT. Exactly one, or it stays unmatched.
+ * A slot message's departure (docs/spec/uzenet-formatumok.md, "Párosítás és a
+ * járat része"): by IFPLID when a departure already has it; otherwise the BUD
+ * departure to ADES (ICAO → IATA by the airport table) on EOBD whose scheduled
+ * or estimated off-block is within two hours of EOBT. Exactly one, or it stays
+ * unmatched.
  */
 export function matchSlot(
   data: SlotData,

@@ -1,8 +1,8 @@
 #!/bin/sh
-# Restores one backup (CLAUDE.md, 13. mérföldkő): the database is dropped and
-# loaded from the package, and the uploaded files become exactly the ones the
-# package lists, from the shared store (/backups/files). An older package with
-# all the files in it (uploads.tar) is restored as well.
+# Restores one backup (docs/spec/uzemeltetes.md, "Mentés és visszaállítás"): the
+# database is dropped and loaded from the package, and the uploaded files become
+# exactly the ones the package lists, from the shared store (/backups/files). An
+# older package with all the files in it (uploads.tar) is restored as well.
 # Runs in the backup container, called by ops/restore.sh, which asks for the
 # confirmation and stops the app first. With --check it only checks that the
 # backup is whole (the package and every listed file), and changes nothing.

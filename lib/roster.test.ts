@@ -79,7 +79,7 @@ describe("matching layers", () => {
   });
 });
 
-describe("the agent's own roster (12. mérföldkő)", () => {
+describe("the agent's own roster (docs/spec/beosztas.md)", () => {
   const shift = (id: string, parts: [string, string, string][], updatedAt: string): DayShift & { id: string } => ({
     id,
     start: parts.length ? new Date(parts[0][1]) : null,
