@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { IkarusRefreshCard } from "@/components/ikarus-refresh-card";
+import { getRefreshStatus } from "@/lib/data/ikarus-refresh";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
+import { ikarusAllowed } from "@/lib/ops/config";
 import { formatSize, latestBackupState } from "@/lib/ops/backups";
 import { backupSizes, watchedDisks } from "@/lib/ops/disk";
 import { appVersion, formatVersion } from "@/lib/ops/version";
@@ -23,7 +26,9 @@ export default async function AdminPage() {
   ];
   // Operating the server (docs/spec/uzemeltetes.md): the running version and the latest backup.
   const ops = canManageSettings(user);
-  const [backup, disks, sizes] = ops ? await Promise.all([latestBackupState(), watchedDisks(), backupSizes()]) : [null, [], null];
+  const [backup, disks, sizes, refresh] = ops
+    ? await Promise.all([latestBackupState(), watchedDisks(), backupSizes(), ikarusAllowed(process.env) ? getRefreshStatus() : null])
+    : [null, [], null, null];
   const o = messages.ops.adminPage;
   return (
     <div className="flex flex-col gap-4">
@@ -60,6 +65,7 @@ export default async function AdminPage() {
           ))}
         </section>
       )}
+      {refresh && <IkarusRefreshCard status={refresh} now={new Date()} />}
       <ul className="grid gap-3 sm:grid-cols-2">
         {sections.map((s) => (
           <li key={s.href}>

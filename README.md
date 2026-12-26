@@ -405,7 +405,7 @@ Ha a Docker nem elérhető, a Prisma saját helyi Postgrese is megfelel fejleszt
 
 ### Valós járatok helyi kipróbáláshoz (Ikarus-mentés)
 
-A repülőtéri AODB járatlistájának félóránkénti mentéséből valós BUD-járatok tölthetők a **helyi fejlesztői vagy demo** példányba, hogy a tervező és a létszámigény valós napokon is kipróbálható legyen. Éles módban (`APP_ENV=production`) a parancsok nem futnak.
+A repülőtéri AODB járatlistájának félóránkénti mentéséből valós BUD-járatok tölthetők a **helyi fejlesztői, demo vagy helyi teszt módú** példányba, hogy a tervező és a létszámigény valós napokon is kipróbálható legyen. Éles módban (`APP_ENV=production`) a parancsok nem futnak.
 
 **Adatvédelem:** a mentés mappája és a riport a repón kívül marad (pl. a repó mellett: `../ikarus-adatok` és `../ikarus-riport`); semmi belőlük nem kerülhet a repóba. A tesztek kitalált mintákkal dolgoznak. A riport csak a repón kívülre írható, a parancs ezt ellenőrzi.
 
@@ -427,6 +427,28 @@ npx tsx scripts/ikarus-import.ts remove
 - A járatra a menetrendi rész, az állóhely, az ETA/ETD („Ikarus” forrással; a később kézzel vagy üzenetből megadott becslést nem írja felül) és az ATA/ATD (rendszerértékként) kerül; törölt jelzést nem állít. Az ismeretlen légitársaság-kódhoz légitársaság jön létre az „Alap” feladattípussal és a demo sablonnal.
 - Az újrafuttatás nem duplikál: a járatrészek az AODB-azonosítójukkal azonosíthatók. Ha a párosítás változik, a járatrend-import összevonási szabálya érvényes.
 - A riport naponként: járatok, gyors, hosszú és egyoldalú fordulók, a tervező pozíciószáma és munkaórája a mostani tervezési beállításokkal (a jogosítások betölthetősége nélkül), a létszámigény csúcsa. A hiányos napok (hézag a mentésben, vagy a nap még nem ért véget) kimaradnak a hétköznapi és a hétvégi átlagból. Ha a pozíciószám jelentősen eltér a valóságtól, a sablon foglaltsági paramétereit és a tervezési beállításokat érdemes hangolni, majd a riportot újrafuttatni.
+
+### Folyamatos Ikarus-frissítés
+
+Külön folyamat az alkalmazás mellett: 5 percenként lekéri a járatlistát, pillanatképként elmenti, és csak a változott járatokat írja. Az `Importnapló`-ba nem kerül bejegyzés; az állapota az `Admin` oldalon látszik (utolsó siker, utolsó hiba, figyelmeztetés 30 perc után).
+
+1. A `.env`-ben: `IKARUS_URL` a járatlista címe (titok, a repóba és a naplóba nem kerül), `IKARUS_DIR` a pillanatképek **saját, üres** mappája a repón kívül. A 60 napnál régebbi pillanatképeket a folyamat törli belőle, ezért más mentés mappáját nem fogadja el.
+2. Kell egy admin felhasználó (demo adat nélkül: `npx tsx scripts/create-admin.ts`).
+3. Ha van korábbi mentésed, egyszer olvasd be a fenti paranccsal, a saját mappájából. Utána futtass egy kört (`--once`), majd másold át a mentés utolsó 5 napi mappáját az `IKARUS_DIR` mappába, és csak ezután indítsd folyamatosra. Enélkül a frissítés nem ismeri a már megérkezett gépeket, és az indulásukat külön járatnak veszi.
+4. Indítás:
+
+```bash
+# egyetlen kör, kipróbáláshoz
+npx tsx scripts/ikarus-refresh.ts --once
+# folyamatosan (leállítás: Ctrl+C)
+npx tsx scripts/ikarus-refresh.ts
+```
+
+Hiba esetén a következő körben újrapróbálja. Újraindítás után az utolsó napok pillanatképeiből folytatja.
+
+### Helyi teszt mód
+
+Az `APP_ENV=local-test` a folyamatos teszt üzemmódja a saját gépeden: valós járatok, demo adat és demo jelszavak nélkül. Saját `AUTH_SECRET` és `POSTGRES_PASSWORD` kell hozzá, domain és HTTPS nem; az első admint a `scripts/create-admin.ts` hozza létre. Csak az otthoni hálózatról legyen elérhető, mert valós járatadat van benne. Ismeretlen `APP_ENV` értékkel a konténer nem indul el.
 
 ## Felépítés
 
@@ -452,7 +474,7 @@ npx tsx scripts/ikarus-import.ts remove
 | `lib/data/messages.ts`, `lib/data/outbound.ts` | Üzenetek tárolása, verziózása, hatása a járatra; kimenő üzenetek küldése címzettenkénti állapottal |
 | `lib/qualifications.ts`, `lib/training.ts` | Jogosítások: a rekordokból számolt érvényesség és állapot, a task részeinek követelménye és teljesülése; a rekord szabályai és a fájlok ellenőrzése |
 | `lib/import/` | Járatrend-import: fájlbeolvasás, átalakítások, oszlop-párosítás, fordulók képzése, összevetés a meglévő járatokkal; tiszta függvények, tesztek a mintafájllal |
-| `lib/ikarus/` | Az Ikarus-mentés (AODB-pillanatképek): beolvasás, összefésülés, fordulók lajstrom alapján, átalakítás a járatrend-import formájára, a kiértékelő riport; tiszta függvények, tesztek kitalált mintákkal |
+| `lib/ikarus/` | Az Ikarus-mentés (AODB-pillanatképek): beolvasás, összefésülés, fordulók lajstrom alapján, átalakítás a járatrend-import formájára, a kiértékelő riport, a folyamatos frissítés (lekérés, mappa, időzítés); tiszta függvények, tesztek kitalált mintákkal |
 | `lib/permissions/` | A jogosultságok katalógusa és a jogosultsági szabályok (a proxy, az oldalak és minden szerverművelet ezt használja) |
 | `lib/time.ts` | Átváltás UTC és Europe/Budapest között |
 | `lib/messages/hu.ts` | A felület összes magyar szövege |
