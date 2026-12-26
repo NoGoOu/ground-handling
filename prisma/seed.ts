@@ -398,6 +398,7 @@ async function main() {
               {
                 taskTypeId: baseType.id,
                 templateId: template.id,
+                ruleId: baseAirlineType.id,
                 isPrimary: true,
                 status,
                 arrivalAgentId: userId(arrivalAgent),
@@ -413,7 +414,7 @@ async function main() {
               },
               // Every active task type of the airline gets a task
               // (docs/spec/jaratok.md, "Feladattípusok").
-              { taskTypeId: placeholderType.id, templateId: placeholderTemplate.id },
+              { taskTypeId: placeholderType.id, templateId: placeholderTemplate.id, ruleId: placeholderAirlineType.id },
             ],
           },
         },

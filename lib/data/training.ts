@@ -1,4 +1,5 @@
 import type { PersonRef, TaskView } from "@/lib/data/tasks";
+import { loadRuleBook, type CargoFacts, type Db } from "@/lib/data/rule-book";
 import { prisma } from "@/lib/db";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
@@ -68,8 +69,8 @@ export async function getRecord(id: string) {
 }
 
 /** The records the qualification rules read, per person. */
-export async function qualificationRecords(userIds: readonly string[] | null): Promise<Map<string, QualificationRecord[]>> {
-  const rows = await prisma.trainingRecord.findMany({
+export async function qualificationRecords(userIds: readonly string[] | null, db: Db = prisma): Promise<Map<string, QualificationRecord[]>> {
+  const rows = await db.trainingRecord.findMany({
     where: userIds ? { userId: { in: [...userIds] } } : {},
     select: {
       id: true,
@@ -149,37 +150,26 @@ export async function listExpiring(userIds: readonly string[] | null, day: strin
 
 /** What the qualification checks of tasks need (docs/spec/kepzes.md, "Követelmények"): requirements, records, codes. */
 export interface QualificationContext {
-  requirementsOf(airlineId: string, taskTypeId: string): PartRequirement[];
+  /** Of the task's rule, with the airline's own over it (docs/tervek/feladat-szabalyok.md, "Adatok"). */
+  requirementsOf(task: { ruleId: string | null; flight: CargoFacts }): PartRequirement[];
   recordsOf(agentId: string): QualificationRecord[];
   codeOf(qualificationId: string): string;
 }
 
-/** Loads the requirements of every airline task type and the records of the given agents (null: everyone). */
-export async function loadQualificationContext(agentIds: readonly string[] | null): Promise<QualificationContext> {
-  const [requirements, records, qualifications] = await Promise.all([
-    prisma.taskRequirement.findMany({
-      select: {
-        part: true,
-        qualificationId: true,
-        qualification: { select: { active: true } },
-        airlineTaskType: { select: { airlineId: true, taskTypeId: true } },
-      },
-    }),
-    qualificationRecords(agentIds),
-    prisma.qualification.findMany({ select: { id: true, code: true } }),
-  ]);
-  const byType = new Map<string, PartRequirement[]>();
-  for (const r of requirements) {
-    const key = `${r.airlineTaskType.airlineId}|${r.airlineTaskType.taskTypeId}`;
-    const list = byType.get(key) ?? [];
-    list.push({ part: r.part, qualificationId: r.qualificationId, active: r.qualification.active });
-    byType.set(key, list);
-  }
-  const codes = new Map(qualifications.map((q) => [q.id, q.code]));
+/** Loads the requirements and the records of the given agents (null: everyone). */
+export async function loadQualificationContext(agentIds: readonly string[] | null, db: Db = prisma): Promise<QualificationContext> {
+  const book = await loadRuleBook(db);
+  const records = await qualificationRecords(agentIds, db);
+  const known = new Map((await db.qualification.findMany({ select: { id: true, code: true, active: true } })).map((q) => [q.id, q]));
   return {
-    requirementsOf: (airlineId, taskTypeId) => byType.get(`${airlineId}|${taskTypeId}`) ?? [],
+    requirementsOf: (task) => {
+      const values = book.valuesOf(task.ruleId, task.flight);
+      return (["ARRIVAL_PART", "DEPARTURE_PART"] as const).flatMap((part) =>
+        (values?.requirements[part] ?? []).map((qualificationId) => ({ part, qualificationId, active: known.get(qualificationId)?.active ?? false })),
+      );
+    },
     recordsOf: (agentId) => records.get(agentId) ?? [],
-    codeOf: (id) => codes.get(id) ?? "?",
+    codeOf: (id) => known.get(id)?.code ?? "?",
   };
 }
 
@@ -196,13 +186,13 @@ export function describeShortfalls(shortfalls: readonly Shortfall[], codeOf: (id
  * hiányzó vagy lejárt jogosítás: HA (lejárt)". Empty when nothing is missing.
  */
 export function taskQualificationWarnings(
-  task: Pick<TaskView, "taskType" | "flight" | "arrivalAgent" | "effectiveDepartureAgent" | "timeline">,
+  task: Pick<TaskView, "ruleId" | "flight" | "arrivalAgent" | "effectiveDepartureAgent" | "timeline">,
   context: QualificationContext,
 ): string[] {
   const found = taskShortfalls(
     task.timeline.shape.windows,
     { arrivalAgentId: task.arrivalAgent?.id ?? null, departureAgentId: task.effectiveDepartureAgent?.id ?? null },
-    context.requirementsOf(task.flight.airlineId, task.taskType.id),
+    context.requirementsOf(task),
     context.recordsOf,
     toLocalDate,
   );

@@ -1,5 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { finalize } from "@/lib/data/attempts";
+import { reevaluateAgentFlights } from "@/lib/data/task-rules";
 import { prisma } from "@/lib/db";
 import { ojtProgress, readMetrics, type OjtProgress } from "@/lib/exams/ojt";
 import { hasParts, latestPassedPercent, processParts, processState, releaseRecord, type ProcessParts, type ProcessState } from "@/lib/exams/process";
@@ -138,7 +139,7 @@ export async function releaseProcess(id: string, actorId: string, today: string)
       )
     : null;
   const values = releaseRecord(process.training, today, examPercent);
-  return prisma.$transaction(async (tx) => {
+  const released = await prisma.$transaction(async (tx) => {
     const claimed = await tx.trainingProcess.updateMany({
       where: { id, status: "IN_PROGRESS" },
       data: { status: "RELEASED", openKey: null, releasedById: actorId, releasedAt: new Date() },
@@ -160,6 +161,8 @@ export async function releaseProcess(id: string, actorId: string, today: string)
     await tx.trainingProcess.update({ where: { id }, data: { recordId: record.id } });
     return { recordId: record.id };
   });
+  if ("recordId" in released) await reevaluateAgentFlights(process.userId);
+  return released;
 }
 
 /** The active sheets of a training, for opening an attempt. */

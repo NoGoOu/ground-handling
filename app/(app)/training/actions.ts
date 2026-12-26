@@ -6,6 +6,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { ActionError, actionUser, runAction, type ActionResult } from "@/lib/action";
 import { dayValue } from "@/lib/data/training";
 import { removeTrainingFile, saveTrainingFile } from "@/lib/data/training-files";
+import { reevaluateAgentFlights } from "@/lib/data/task-rules";
 import { prisma } from "@/lib/db";
 import { messages } from "@/lib/messages";
 import { canManageTraining } from "@/lib/permissions";
@@ -158,6 +159,7 @@ export async function createRecord(_previous: RecordFormState, formData: FormDat
     data: { ...result.data, userId: person.id, createdById: actor.id },
     select: { id: true },
   });
+  await reevaluateAgentFlights(person.id);
   redirect(`/training/records/${record.id}`);
 }
 
@@ -177,6 +179,7 @@ export async function updateRecord(id: string, _previous: RecordFormState, formD
   if ("error" in result) return { errors: result.error, values };
 
   await prisma.trainingRecord.update({ where: { id }, data: { ...result.data, updatedById: actor.id } });
+  await reevaluateAgentFlights(existing.userId);
   refresh();
   return { notice: t.saved };
 }

@@ -3,8 +3,9 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
+import type { HandledParts } from "@/generated/prisma/enums";
 import { ActionError, actionUser, runAction, type ActionResult } from "@/lib/action";
-import { newFlightTasksByAirline } from "@/lib/data/task-types";
+import { applyTaskRules } from "@/lib/data/task-rules";
 import { mentorWarnings } from "@/lib/data/ojt";
 import { getTaskView, listFlightTasks, taskAssignment } from "@/lib/data/tasks";
 import { loadQualificationContext, taskQualificationWarnings } from "@/lib/data/training";
@@ -13,11 +14,12 @@ import { prisma } from "@/lib/db";
 import { messages } from "@/lib/messages";
 import { canAssignTask, canAssignTasks, canAssignToAgent, canManageFlights } from "@/lib/permissions";
 import { getCurrentUser } from "@/lib/session";
+import { partsOf } from "@/lib/task-rules/evaluate";
 import { agentsOnOtherTasks } from "@/lib/task-types";
 import { toLocalDate } from "@/lib/time";
 import type { Part } from "@/lib/turnaround";
 import { DELAY_FIELDS, delayPartErrors, delaySchema, type DelayFormInput } from "@/lib/validation/delay";
-import { FLIGHT_FIELDS, flightSchema, type FlightFormInput } from "@/lib/validation/flight";
+import { FLIGHT_FIELDS, flightSchema, handledPartsSchema, type FlightFormInput } from "@/lib/validation/flight";
 import { fieldErrors, formValues, type FormState } from "@/lib/validation/form";
 
 export type FlightFormState = FormState<FlightFormInput>;
@@ -38,16 +40,23 @@ async function isAllowed(): Promise<boolean> {
   return !!user && canManageFlights(user);
 }
 
-async function parse(formData: FormData) {
+/** Thrown to undo a flight the rules give no task to. */
+class NoTaskError extends Error {}
+
+/** The airline has to be one we handle, or the flight's own. */
+async function parse(formData: FormData, ownAirlineId?: string) {
   const values = formValues(formData, FLIGHT_FIELDS);
   const parsed = flightSchema.safeParse(values);
   if (!parsed.success) return { values, state: { errors: fieldErrors(parsed.error), values } };
-  const airline = await prisma.airline.findUnique({ where: { id: parsed.data.airlineId }, select: { id: true } });
-  if (!airline) return { values, state: { errors: { airlineId: e.airline }, values } };
-  // One task per active task type of the airline, with its template
-  // (docs/spec/jaratok.md, "Feladattípusok").
-  const tasks = (await newFlightTasksByAirline(airline.id)).get(airline.id) ?? [];
-  return { values, data: parsed.data, tasks };
+  const airline = await prisma.airline.findUnique({ where: { id: parsed.data.airlineId }, select: { id: true, handling: true, handledParts: true } });
+  if (!airline || (airline.handling === "NO" && airline.id !== ownAirlineId)) return { values, state: { errors: { airlineId: e.airline }, values } };
+  return { values, data: parsed.data, airline };
+}
+
+/** Whether leaving the others unhandled would hide a recorded part. */
+function hidesRecords(handled: HandledParts, recorded: ReadonlySet<Part>): boolean {
+  const parts = partsOf(handled);
+  return (!parts.arrival && recorded.has("ARRIVAL_PART")) || (!parts.departure && recorded.has("DEPARTURE_PART"));
 }
 
 /** What a dropped part takes with it: its estimate and its cancellation. */
@@ -77,20 +86,21 @@ function listDay(flight: { sta: Date | null; std: Date | null }): string {
   return toLocalDate((flight.sta ?? flight.std)!);
 }
 
-/**
- * Creates the flight with a task for every active task type of its airline
- * (docs/spec/jaratok.md, "Feladattípusok").
- */
+/** Creates the flight with the tasks the rules give it (docs/tervek/feladat-szabalyok.md, "Kiértékelés"). */
 export async function createFlight(_previous: FlightFormState, formData: FormData): Promise<FlightFormState> {
   if (!(await isAllowed())) return { message: messages.errors.forbidden };
   const result = await parse(formData);
   if (!result.data) return result.state;
-  if (result.tasks.length === 0) return { errors: { airlineId: e.noTaskTypes }, values: result.values };
 
   let flight;
   try {
-    flight = await prisma.flight.create({ data: { ...result.data, tasks: { create: result.tasks } } });
+    flight = await prisma.$transaction(async (tx) => {
+      const created = await tx.flight.create({ data: result.data });
+      if ((await applyTaskRules(tx, [created.id])).length > 0) throw new NoTaskError();
+      return created;
+    });
   } catch (error) {
+    if (error instanceof NoTaskError) return { errors: { airlineId: e.noTaskTypes }, values: result.values };
     if (isUniqueViolation(error)) return { message: e.duplicate, values: result.values };
     throw error;
   }
@@ -102,11 +112,14 @@ export async function updateFlight(
   _previous: FlightFormState,
   formData: FormData,
 ): Promise<FlightFormState> {
-  if (!(await isAllowed())) return { message: messages.errors.forbidden };
+  const actor = await getCurrentUser();
+  if (!actor || !canManageFlights(actor)) return { message: messages.errors.forbidden };
   const existing = await prisma.flight.findUnique({
     where: { id: flightId },
     select: {
       airlineId: true,
+      handledParts: true,
+      airline: { select: { handledParts: true } },
       sta: true,
       std: true,
       ata: true,
@@ -116,15 +129,14 @@ export async function updateFlight(
   });
   if (!existing) return { message: messages.errors.notFound };
 
-  const result = await parse(formData);
+  const result = await parse(formData, existing.airlineId);
   if (!result.data) return result.state;
 
-  // Another airline means other task types: allowed while nothing is recorded
-  // on the flight's tasks, and then the tasks are made anew (docs/spec/jaratok.md, "Járat").
+  // Another airline: allowed while nothing is recorded on the flight's tasks
+  // (docs/spec/jaratok.md, "Járat"); the rules then decide about them.
   const records = existing.tasks.flatMap((task) => task.records);
   const newAirline = result.data.airlineId !== existing.airlineId;
   if (newAirline && records.length > 0) return { errors: { airlineId: e.airlineLocked }, values: result.values };
-  if (newAirline && result.tasks.length === 0) return { errors: { airlineId: e.noTaskTypes }, values: result.values };
 
   // A part that has already happened (a record, or a time from the external
   // system) cannot be dropped: its milestones would silently disappear.
@@ -138,6 +150,12 @@ export async function updateFlight(
     return { errors: { std: e.partInUse }, values: result.values };
   }
 
+  // Only when it changes: what is hidden already stays as it is.
+  const handled = result.data.handledParts ?? result.airline.handledParts;
+  if (handled !== (existing.handledParts ?? existing.airline.handledParts) && hidesRecords(handled, recordedParts)) {
+    return { errors: { handledParts: messages.handledParts.recorded }, values: result.values };
+  }
+
   const flight = await prisma
     .$transaction(async (tx) => {
       const updated = await tx.flight.update({
@@ -148,9 +166,8 @@ export async function updateFlight(
           ...(dropsDeparture ? DROPPED_DEPARTURE : {}),
         },
       });
-      if (newAirline) {
-        await tx.task.deleteMany({ where: { flightId } });
-        await tx.task.createMany({ data: result.tasks.map((task) => ({ flightId, ...task })) });
+      if (result.data.handledParts !== existing.handledParts) {
+        await tx.flightEvent.create({ data: { flightId, kind: "HANDLED_PARTS", handledParts: result.data.handledParts, createdById: actor.id } });
       }
       // A dropped part takes its agent with it (a one-sided task has one agent).
       if (dropsArrival || dropsDeparture) {
@@ -162,14 +179,49 @@ export async function updateFlight(
           },
         });
       }
+      const empty = await applyTaskRules(tx, [flightId]);
+      if (newAirline && empty.length > 0) throw new NoTaskError();
       return updated;
     })
     .catch((error: unknown) => {
-      if (isUniqueViolation(error)) return null;
+      if (isUniqueViolation(error)) return "duplicate" as const;
+      if (error instanceof NoTaskError) return "noTask" as const;
       throw error;
     });
-  if (!flight) return { message: e.duplicate, values: result.values };
+  if (flight === "duplicate") return { message: e.duplicate, values: result.values };
+  if (flight === "noTask") return { errors: { airlineId: e.noTaskTypes }, values: result.values };
   redirect(`/flights?date=${listDay(flight)}`);
+}
+
+/**
+ * Which parts of the flight we handle, from the daily list
+ * (docs/tervek/feladat-szabalyok.md, "Adatok"); logged.
+ */
+export async function setHandledParts(flightId: string, _previous: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  return runAction(async () => {
+    const actor = await actionUser(canManageFlights);
+    const parsed = handledPartsSchema.safeParse(formData.get("handledParts") ?? undefined);
+    if (!parsed.success) throw new ActionError(messages.errors.invalidInput);
+    const flight = await prisma.flight.findUnique({
+      where: { id: flightId },
+      select: {
+        handledParts: true,
+        airline: { select: { handledParts: true } },
+        tasks: { select: { records: { select: { milestoneDefinition: { select: { part: true } } } } } },
+      },
+    });
+    if (!flight) throw new ActionError(messages.errors.notFound);
+    const handledParts = parsed.data;
+    if (handledParts === flight.handledParts) return;
+    const recorded = new Set<Part>(flight.tasks.flatMap((task) => task.records.map((r) => r.milestoneDefinition.part)));
+    if (hidesRecords(handledParts ?? flight.airline.handledParts, recorded)) throw new ActionError(messages.handledParts.recorded);
+    await prisma.$transaction(async (tx) => {
+      await tx.flight.update({ where: { id: flightId }, data: { handledParts } });
+      await tx.flightEvent.create({ data: { flightId, kind: "HANDLED_PARTS", handledParts, createdById: actor.id } });
+      await applyTaskRules(tx, [flightId]);
+    });
+    refresh();
+  });
 }
 
 async function agentIdFrom(formData: FormData, key: string): Promise<string | null> {
@@ -210,7 +262,10 @@ export async function assignAgents(
       throw new ActionError(messages.errors.forbidden);
     }
 
-    await prisma.task.update({ where: { id: taskId }, data: { arrivalAgentId, departureAgentId } });
+    await prisma.$transaction(async (tx) => {
+      await tx.task.update({ where: { id: taskId }, data: { arrivalAgentId, departureAgentId } });
+      await applyTaskRules(tx, [task.flight.id]);
+    });
     refresh();
 
     // Warnings, never blocks: different people for the task types of a flight

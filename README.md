@@ -466,7 +466,8 @@ Az `APP_ENV=local-test` a folyamatos teszt üzemmódja a saját gépeden: valós
 | `lib/ops/` | Üzemeltetés: az éles beállítások ellenőrzése, az első admin, a belépési korlát és a kéréskorlátok, a mentések állapota, a lemez figyelése, a futó verzió, a terhelési próba segédfüggvényei; tesztekkel |
 | `ops/`, `docker/` | Az éles szerver szkriptjei (frissítés, mentés, visszaállítás, próba-visszaállítás, terhelési próba); a konténerek indító, mentő és állapotellenőrző szkriptjei, a Caddyfile |
 | `lib/calendar/` | A beosztás naptárként: az .ics szöveg (RFC 5545: sortördelés, escape, UTC, fejléc), az események a műszakokból, a letöltés és a feliratkozás időszaka, a nyilvános cím; tiszta függvények tesztekkel |
-| `lib/task-types.ts` | Feladattípusok: egy új járat taskjai a légitársaság aktív feladattípusai szerint, és ugyanannak az embernek két feladattípusa egy járaton |
+| `lib/task-rules/` | Feladatszabályok: melyik járathoz milyen taskok kellenek, a szabály és a légitársaság idői együtt, és mi változik egy járat taskjain újraértékeléskor; tiszta függvények tesztekkel |
+| `lib/task-types.ts` | Feladattípusok: ugyanannak az embernek két taskja egy járaton |
 | `lib/planning/` | Tervezés: bemenet (napi ablakok), a pozíció szabályai, minimális pozíciószám, kiegyenlítés és mutatók, betölthetőség párosítással, a terv nézete, mentés a tervezetbe, kiosztás átvétele; tiszta függvények tesztekkel |
 | `lib/exams/` | Oktatás: a vizsgakísérlet másolata, az e-vizsga pontozása és eredménye, az OJT-mutatók és a követelmény, a folyamat állapota és a kibocsátás rekordja, a mentor és a vizsgáztató alkalmassága; a helyőrző alapértékek egy helyen (`defaults.ts`); tiszta függvények tesztekkel |
 | `lib/staffing/` | Létszámigény: a nap 15 perces sávjai óraátállítással, a sáv csúcsa feladattípusonként és összesen, a beosztás és a hiány, a nap összesítése, a grafikon és az áttekintés számításai; tiszta függvények tesztekkel |

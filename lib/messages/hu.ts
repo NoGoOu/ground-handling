@@ -844,6 +844,8 @@ export const hu = {
       agents: "Ügynökök",
     },
     openTask: "Task megnyitása",
+    withoutTask: "Járatok task nélkül",
+    withoutTaskHint: "Ezekre a szabályok nem adnak taskot, vagy a részük nem kezelt.",
   },
   task: {
     back: "‹ Vissza",
@@ -1409,6 +1411,7 @@ export const hu = {
       ACTUAL: "Tényleges idő üzenetből",
       REGISTRATION: "Lajstrom üzenetből",
       DELAY_CODES: "Késéskódok",
+      HANDLED_PARTS: "Kezelt részek",
     },
     estimates: "ETA: {eta} · ETD: {etd}",
     actual: "{label}: {time}",
@@ -1420,11 +1423,27 @@ export const hu = {
     label: "Késik",
     scheduled: "Késik · menetrend: {time}",
   },
+  /** docs/tervek/feladat-szabalyok.md */
+  rules: {
+    surplus: "Már nem szükséges",
+    surplusHint: "A szabályok szerint ez a task már nem kell, de van rajta rögzítés vagy kiosztás, ezért megmaradt. A kiosztás törlésével eltűnik.",
+    primaryFallback: "Nincs elsődleges szabály",
+    primaryFallbackHint: "A járatra illő szabályok közül egyik sem elsődleges, ezért az első task lett az.",
+  },
+  handledParts: {
+    label: "Kezelt részek",
+    values: { BOTH: "Mindkét rész", ARRIVAL: "Csak érkezés", DEPARTURE: "Csak indulás" },
+    /** The airline's own value applies. */
+    airlineDefault: "A légitársaságé",
+    airlineDefaultIs: "A légitársaságé ({value})",
+    recorded: "Ez a rész nem vehető ki, mert már van rajta rögzítés.",
+    save: "Mentés",
+  },
   flightForm: {
     newTitle: "Új járat",
     editTitle: "Járat szerkesztése",
     airline: "Légitársaság",
-    airlineHint: "A járat taskjai a légitársaság aktív feladattípusai szerint jönnek létre, a hozzájuk beállított sablonnal.",
+    airlineHint: "Csak az a légitársaság választható, amelyet kezelünk. A járat taskjai a feladatszabályok szerint jönnek létre, és változnak a járattal.",
     inbound: "Érkező járatszám",
     outbound: "Induló járatszám",
     stand: "Állóhely",
@@ -1450,7 +1469,7 @@ export const hu = {
     messagesHint: "Az üzenetek a járatszám, az üzemnap és az állomás alapján párosulnak.",
     errors: {
       airline: "Válassz légitársaságot.",
-      noTaskTypes: "Ennek a légitársaságnak nincs aktív feladattípusa, így járata sem lehet.",
+      noTaskTypes: "A szabályok szerint ez a járat nem kapna taskot. Nézd meg a légitársaság beállításait és a kezelt részeket.",
       flightNumber: "2–10 karakter, betűk és számok.",
       stand: "Az állóhely legfeljebb 10 karakter.",
       time: "Adj meg érvényes időpontot.",
@@ -1635,7 +1654,7 @@ export const hu = {
     noDelete: "A feladattípus nem törölhető (a járatok taskjai hivatkoznak rá).",
     airlineTitle: "Feladattípusok",
     airlineHint:
-      "Az új járatok az aktív feladattípusok mindegyikéhez kapnak egy taskot, a kiválasztott sablonnal. Az elsődleges feladattípus taskjának ATA/ATD-rögzítése a járat értéke, ha a külső rendszerből nincs. A módosítás csak az új járatokat érinti.",
+      "Az új járatok az aktív feladattípusok mindegyikéhez kapnak egy taskot, a kiválasztott sablonnal. Az elsődleges feladattípus taskjának ATA/ATD-rögzítése a járat értéke, ha a külső rendszerből nincs. A módosítás a még el nem kezdett taskokra is hat.",
     columns: {
       taskType: "Feladattípus",
       template: "Sablon",

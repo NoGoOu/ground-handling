@@ -6,6 +6,7 @@ import { FormField, FormMessage } from "@/components/form-field";
 import { messages } from "@/lib/messages";
 import type { FlightFormInput } from "@/lib/validation/flight";
 import type { FlightFormState } from "./actions";
+import { HandledPartsOptions } from "./handled-parts-form";
 
 const t = messages.flightForm;
 
@@ -48,6 +49,12 @@ export function FlightForm({
 
       <FormField label={t.stand} hint={messages.form.optional} error={error("stand")}>
         <input name="stand" defaultValue={value("stand")} maxLength={10} className="input max-w-40" />
+      </FormField>
+
+      <FormField label={messages.handledParts.label} error={error("handledParts")}>
+        <select name="handledParts" defaultValue={value("handledParts")} className="input max-w-60">
+          <HandledPartsOptions />
+        </select>
       </FormField>
 
       <p className="text-sm text-neutral-600">

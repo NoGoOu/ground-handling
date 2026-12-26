@@ -21,6 +21,8 @@ export const FLIGHT_FIELDS = [
   "departureRegistration",
   "arrivalFlightDate",
   "departureFlightDate",
+  // docs/tervek/feladat-szabalyok.md, "Adatok"
+  "handledParts",
 ] as const;
 
 /** What messages are matched by (docs/spec/uzenetek.md, "Párosítás a járattal"); optional in the input. */
@@ -30,7 +32,8 @@ type MatchField =
   | "arrivalRegistration"
   | "departureRegistration"
   | "arrivalFlightDate"
-  | "departureFlightDate";
+  | "departureFlightDate"
+  | "handledParts";
 
 export type FlightFormInput = Record<Exclude<(typeof FLIGHT_FIELDS)[number], MatchField>, string> &
   Partial<Record<MatchField, string>>;
@@ -77,6 +80,12 @@ const optionalDay = z
     return value.trim();
   });
 
+/** Empty: the airline's default. */
+export const handledPartsSchema = z
+  .enum(["", "BOTH", "ARRIVAL", "DEPARTURE"])
+  .default("")
+  .transform((value) => value || null);
+
 /** "YYYY-MM-DD" as stored in a date column. */
 const dateValue = (day: string) => new Date(`${day}T00:00:00Z`);
 
@@ -105,6 +114,7 @@ export const flightSchema = z
     departureRegistration: optionalRegistration,
     arrivalFlightDate: optionalDay,
     departureFlightDate: optionalDay,
+    handledParts: handledPartsSchema,
   })
   .superRefine((f, ctx) => {
     const issue = (path: keyof typeof f, message: string) => ctx.addIssue({ code: "custom", path: [path], message });

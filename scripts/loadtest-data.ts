@@ -73,7 +73,7 @@ async function create() {
   const template = await prisma.turnaroundTemplate.create({
     data: { name: "Próba", ...DEMO_TEMPLATE_PARAMS, airlineId: airline.id, taskTypeId: taskType.id, milestones: { create: DEMO_MILESTONES } },
   });
-  await prisma.airlineTaskType.create({ data: { airlineId: airline.id, taskTypeId: taskType.id, templateId: template.id, isPrimary: true } });
+  const { id: ruleId } = await prisma.airlineTaskType.create({ data: { airlineId: airline.id, taskTypeId: taskType.id, templateId: template.id, isPrimary: true } });
   await prisma.$transaction((tx) => syncAirlineRules(tx, airline.id));
 
   // One quick turnaround for each agent, spread over the day from 05:00 to 22:00.
@@ -102,6 +102,7 @@ async function create() {
       flightId: flight.id,
       taskTypeId: taskType.id,
       templateId: template.id,
+      ruleId,
       isPrimary: true,
       arrivalAgentId: agentUsers[i].id,
       departureAgentId: agentUsers[i].id,

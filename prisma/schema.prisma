@@ -656,7 +656,7 @@ model TurnaroundTemplate {
   stationId String  @default("station-bud")
   station   Station @relation(fields: [stationId], references: [id])
 
-  @@unique([airlineId, name])
+  @@index([airlineId, taskTypeId])
   @@index([stationId])
 }
 
@@ -909,6 +909,8 @@ enum FlightEventKind {
   REGISTRATION
   /// Delay codes from a message.
   DELAY_CODES
+  /// Which parts we handle, set by hand (docs/tervek/feladat-szabalyok.md, "Adatok").
+  HANDLED_PARTS
 }
 
 /// Log of delays, cancellations and restorations on a flight: who, when, what.
@@ -928,6 +930,8 @@ model FlightEvent {
   ata          DateTime?
   atd          DateTime?
   registration String?
+  /// HANDLED_PARTS: the new value; null when it is the airline's again.
+  handledParts HandledParts?
   /// The message the change comes from (docs/spec/uzenetek.md, "Hatás a járatra").
   messageId    String?
   message      Message?        @relation(fields: [messageId], references: [id], onDelete: SetNull)

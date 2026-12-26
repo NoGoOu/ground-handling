@@ -108,12 +108,30 @@ export function MissingBadge({ arrival, departure }: { arrival: boolean; departu
 }
 
 /** The task type of a task (docs/spec/jaratok.md, "Feladattípusok"): its short code, the name on hover. */
-export function TaskTypeBadge({ taskType }: { taskType: { name: string; code: string } }) {
+export function TaskTypeBadge({ taskType }: { taskType: { name: string; label: string } }) {
   return (
     <span className={`${base} bg-violet-100 font-mono text-violet-900`} title={taskType.name}>
-      {taskType.code}
+      {taskType.label}
     </span>
   );
+}
+
+/** A task the rules do not ask for any more, kept for the work on it (docs/tervek/feladat-szabalyok.md, "Kiértékelés"). */
+export function SurplusBadge({ surplus }: { surplus: boolean }) {
+  return surplus ? (
+    <span className={`${base} bg-orange-100 text-orange-900`} title={messages.rules.surplusHint}>
+      {messages.rules.surplus}
+    </span>
+  ) : null;
+}
+
+/** No rule gave the flight a primary task. */
+export function PrimaryFallbackBadge({ shown }: { shown: boolean }) {
+  return shown ? (
+    <span className={`${base} bg-orange-100 text-orange-900`} title={messages.rules.primaryFallbackHint}>
+      {messages.rules.primaryFallback}
+    </span>
+  ) : null;
 }
 
 const qualificationStyle = {

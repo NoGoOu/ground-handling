@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { readDelayDocument } from "@/lib/data/delay-documents";
+import { SHOWN } from "@/lib/data/tasks";
 import { prisma } from "@/lib/db";
 import { pdfResponse } from "@/lib/pdf-response";
 import { canOpenDelayDocument } from "@/lib/permissions";
@@ -13,7 +14,7 @@ export async function GET(_request: NextRequest, ctx: RouteContext<"/api/flights
   const { id } = await ctx.params;
   const flight = await prisma.flight.findUnique({
     where: { id },
-    select: { airlineId: true, tasks: { select: { arrivalAgentId: true, departureAgentId: true } } },
+    select: { airlineId: true, tasks: { where: SHOWN, select: { arrivalAgentId: true, departureAgentId: true } } },
   });
   // The permission rules on the stored agents; a quick turnaround's departure follows the arrival one.
   const tasks = flight?.tasks.map((task) => ({ ...task, type: null })) ?? [];

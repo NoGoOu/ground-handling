@@ -4,15 +4,17 @@ import {
   DelayBadge,
   LateBadge,
   MissingBadge,
+  PrimaryFallbackBadge,
   SlotBadge,
   StatusBadge,
+  SurplusBadge,
   TaskTypeBadge,
   TypeBadge,
 } from "@/components/badges";
 import { DateNav } from "@/components/date-nav";
 import { TimeStack } from "@/components/time-stack";
 import { currentSlots } from "@/lib/data/slots";
-import { groupByFlight, listTaskViewsForDay, type TaskView } from "@/lib/data/tasks";
+import { groupByFlight, listFlightsWithoutTask, listTaskViewsForDay, type TaskView } from "@/lib/data/tasks";
 import { listAgentOptions } from "@/lib/data/users";
 import { flightLabel } from "@/lib/flight";
 import { messages } from "@/lib/messages";
@@ -23,8 +25,9 @@ import { requireCapability } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
 import { slotLateness } from "@/lib/telex/slot";
 import { toLocalDate } from "@/lib/time";
-import { assignAgents } from "./actions";
+import { assignAgents, setHandledParts } from "./actions";
 import { AssignmentForm, type AgentOption } from "./assignment-form";
+import { HandledPartsForm } from "./handled-parts-form";
 
 const t = messages.flights;
 const tt = messages.times;
@@ -50,7 +53,7 @@ export default async function FlightsPage(props: PageProps<"/flights">) {
   await requireCapability(canManageFlights);
   const { date: dateValue } = await props.searchParams;
   const date = dateParam(dateValue);
-  const tasks = await listTaskViewsForDay(date);
+  const [tasks, withoutTask] = await Promise.all([listTaskViewsForDay(date), listFlightsWithoutTask(date)]);
   // The list is per flight; its tasks come together, the primary one first
   // (docs/spec/jaratok.md, "Feladattípusok").
   const flights = groupByFlight(tasks);
@@ -70,7 +73,7 @@ export default async function FlightsPage(props: PageProps<"/flights">) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">{messages.pages.flights}</h1>
-          <p className="text-sm text-neutral-600">{fmt(t.count, { count: flights.length })}</p>
+          <p className="text-sm text-neutral-600">{fmt(t.count, { count: flights.length + withoutTask.length })}</p>
         </div>
         <Link href="/flights/new" className="btn btn-primary">
           {t.newFlight}
@@ -114,6 +117,14 @@ export default async function FlightsPage(props: PageProps<"/flights">) {
                       <LateBadge late={primary.late} />
                       <CancelBadges arrival={primary.flight.arrivalCancelled} departure={primary.flight.departureCancelled} />
                       <MissingBadge arrival={primary.flight.arrivalMissing} departure={primary.flight.departureMissing} />
+                      <PrimaryFallbackBadge shown={primary.flight.primaryFallback} />
+                    </div>
+                    <div className="mt-1">
+                      <HandledPartsForm
+                        action={setHandledParts.bind(null, primary.flight.id)}
+                        value={primary.flight.handledParts}
+                        airline={primary.flight.airlineHandledParts}
+                      />
                     </div>
                   </td>
                   <td className="px-3 py-2 font-medium">{primary.flight.stand ?? t.noStand}</td>
@@ -150,6 +161,7 @@ export default async function FlightsPage(props: PageProps<"/flights">) {
                             <TaskTypeBadge taskType={task.taskType} />
                             <TypeBadge type={task.timeline.shape.type} kind={task.timeline.activeKind ?? task.timeline.kind} />
                             <StatusBadge status={task.status} />
+                            <SurplusBadge surplus={task.surplus} />
                           </Link>
                           <AgentsCell task={task} agents={agents} />
                         </li>
@@ -166,6 +178,31 @@ export default async function FlightsPage(props: PageProps<"/flights">) {
             </tbody>
           </table>
         </div>
+      )}
+
+      {withoutTask.length > 0 && (
+        <section className="flex flex-col gap-2 rounded-lg border border-neutral-200 bg-white p-4">
+          <h2 className="font-semibold">{t.withoutTask}</h2>
+          <p className="text-sm text-neutral-600">{t.withoutTaskHint}</p>
+          <ul className="flex flex-col divide-y divide-neutral-100 text-sm">
+            {withoutTask.map((flight) => (
+              <li key={flight.id} className="flex flex-wrap items-center gap-3 py-2">
+                <span className="font-semibold">{flightLabel(flight)}</span>
+                <span className="text-neutral-500">{flight.airline.name}</span>
+                {flight.sta && <TimeStack day={date} entries={[{ label: tt.sta, time: flight.sta }]} />}
+                {flight.std && <TimeStack day={date} entries={[{ label: tt.std, time: flight.std }]} />}
+                <HandledPartsForm
+                  action={setHandledParts.bind(null, flight.id)}
+                  value={flight.handledParts}
+                  airline={flight.airline.handledParts}
+                />
+                <Link href={`/flights/${flight.id}/edit`} className="text-sky-700 hover:underline">
+                  {t.edit}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );

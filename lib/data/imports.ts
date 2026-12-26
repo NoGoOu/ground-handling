@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Prisma } from "@/generated/prisma/client";
+import { applyTaskRules } from "@/lib/data/task-rules";
 import { newFlightTasksByAirline } from "@/lib/data/task-types";
 import { prisma } from "@/lib/db";
 import type { AirlineInfo, ExistingFlight, ImportDiff } from "@/lib/import/diff";
@@ -365,9 +366,7 @@ async function writeDiff(
     await tx.flight.updateMany({ where: { id: { in: unchanged } }, data: { ...imported, ...found } });
   }
 
-  // 3. New flights, each with its task (docs/spec/jaratok.md, "Feladattípusok").
-  // The ids are made here, so each task finds its flight without relying
-  // on the order the database returns the rows in.
+  // 3. New flights. The ids are made here, to evaluate their tasks by.
   const created = diff.entries.flatMap((e) =>
     e.kind === "new" ? [{ id: randomUUID(), entry: e }] : [],
   );
@@ -381,16 +380,18 @@ async function writeDiff(
         ...imported,
       })),
     });
-    // One task per active task type of the airline (docs/spec/jaratok.md, "Feladattípusok").
-    const tasksByAirline = await newFlightTasksByAirline();
-    await tx.task.createMany({
-      data: created.flatMap(({ id, entry }) =>
-        (tasksByAirline.get(entry.airlineId) ?? []).map((task) => ({ flightId: id, ...task })),
-      ),
-    });
   }
 
-  // 4. "Az utolsó importból hiányzik": marked, never deleted or cancelled.
+  // 4. The tasks of every flight written, by the rules
+  // (docs/tervek/feladat-szabalyok.md, "Kiértékelés").
+  const same = new Set(unchanged);
+  const written = diff.entries.flatMap((e) => {
+    if (e.kind === "changed") return [e.flightId, ...(e.takesDepartureOf ? [e.takesDepartureOf] : [])];
+    return e.kind === "unchanged" && !same.has(e.flightId) ? [e.flightId] : [];
+  });
+  await applyTaskRules(tx, [...new Set([...written, ...created.map(({ id }) => id)])]);
+
+  // 5. "Az utolsó importból hiányzik": marked, never deleted or cancelled.
   for (const part of ["ARRIVAL_PART", "DEPARTURE_PART"] as const) {
     const ids = diff.missing.filter((m) => m.parts.includes(part)).map((m) => m.flightId);
     if (ids.length > 0) {

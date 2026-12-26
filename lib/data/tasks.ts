@@ -1,11 +1,13 @@
 import type { Prisma } from "@/generated/prisma/client";
-import type { EstimateSource, TaskStatus } from "@/generated/prisma/enums";
+import type { EstimateSource, HandledParts, TaskStatus } from "@/generated/prisma/enums";
+import type { Db } from "@/lib/data/rule-book";
 import { prisma } from "@/lib/db";
 import { readMetrics, type OjtMetrics } from "@/lib/exams/ojt";
 import { lateness, type Lateness } from "@/lib/flight";
 import { candidateWindow, dayAnchors, tasksForDay } from "@/lib/flight-day";
 import { parseTemplateSnapshot } from "@/lib/snapshot";
 import { getSettings } from "@/lib/settings";
+import { commonParts, partsOf } from "@/lib/task-rules/evaluate";
 import { localDayRange } from "@/lib/time";
 import { toSegmentDef, type SegmentDef } from "@/lib/timeline/segments";
 import {
@@ -38,7 +40,11 @@ const primaryActualsInclude = {
   },
 } satisfies Prisma.Flight$tasksArgs;
 
+/** A task no longer needed is not shown and not counted anywhere (docs/tervek/feladat-szabalyok.md, "Kiértékelés"). */
+export const SHOWN = { need: { not: "NOT_NEEDED" } } satisfies Prisma.TaskWhereInput;
+
 const taskInclude = {
+  rule: { select: { count: true } },
   template: { include: { milestones: true } },
   taskType: { select: { id: true, name: true, code: true } },
   flight: {
@@ -145,15 +151,24 @@ export interface TaskView {
   id: string;
   status: TaskStatus;
   /** The kind of work (docs/spec/jaratok.md, "Feladattípusok"). */
-  taskType: { id: string; name: string; code: string };
+  taskType: { id: string; name: string; code: string; label: string };
+  /** Gives the qualifications the task needs (docs/spec/kepzes.md, "Követelmények"). */
+  ruleId: string | null;
+  /** Not needed any more, but somebody works on it: the shift lead decides. */
+  surplus: boolean;
   /** Its ATA/ATD records are the flight's when the external system has none. */
   isPrimary: boolean;
   /** The parts of the task's template. */
   templateParts: TemplateParts;
   flight: {
     id: string;
-    /** With the task type, it gives the qualifications the task needs (docs/spec/kepzes.md, "Követelmények"). */
     airlineId: string;
+    aircraftType: string | null;
+    /** Which parts we handle; null: the airline's default. */
+    handledParts: HandledParts | null;
+    airlineHandledParts: HandledParts;
+    /** No rule gave a primary task (docs/tervek/feladat-szabalyok.md, "Kiértékelés"). */
+    primaryFallback: boolean;
     /** The arrival part; null on a departure-only flight (time rule 11). */
     inboundFlightNumber: string | null;
     /** The departure part; null on an arrival-only flight (time rule 11). */
@@ -196,6 +211,11 @@ export interface TaskView {
   ojt: OjtSessionView[];
 }
 
+/** "RAMP 1", "RAMP 2" when the flight needs several of the type (docs/tervek/feladat-szabalyok.md, "Kiértékelés"), else the code. */
+export function taskLabel(task: { number: number; taskType: { code: string }; rule: { count: number } | null }): string {
+  return task.number > 1 || (task.rule?.count ?? 1) > 1 ? `${task.taskType.code} ${task.number}` : task.taskType.code;
+}
+
 function templateFor(task: TaskWithRelations): {
   params: TemplateParams;
   milestones: MilestoneDef[];
@@ -204,11 +224,14 @@ function templateFor(task: TaskWithRelations): {
 } {
   const snapshot = task.status === "COMPLETED" ? parseTemplateSnapshot(task.templateSnapshot) : null;
   if (snapshot) return { params: snapshot.params, milestones: snapshot.milestones, parts: snapshot.parts ?? BOTH_PARTS, frozen: true };
-  const { template } = task;
+  const { template, flight } = task;
+  const own = { arrival: template.arrivalPart, departure: template.departurePart };
+  // Only the parts we handle; a task left without any (a surplus one) keeps its own.
+  const handled = commonParts(own, partsOf(flight.handledParts ?? flight.airline.handledParts));
   return {
     params: template,
     milestones: template.milestones,
-    parts: { arrival: template.arrivalPart, departure: template.departurePart },
+    parts: handled.arrival || handled.departure ? handled : own,
     frozen: false,
   };
 }
@@ -256,12 +279,18 @@ function toTaskView(task: TaskWithRelations, thresholds: DeviationThresholds): T
   return {
     id: task.id,
     status: task.status,
-    taskType: task.taskType,
+    taskType: { ...task.taskType, label: taskLabel(task) },
+    ruleId: task.ruleId,
+    surplus: task.need === "SURPLUS",
     isPrimary: task.isPrimary,
     templateParts: parts,
     flight: {
       id: flight.id,
       airlineId: flight.airlineId,
+      aircraftType: flight.aircraftType,
+      handledParts: flight.handledParts,
+      airlineHandledParts: flight.airline.handledParts,
+      primaryFallback: flight.primaryFallback,
       inboundFlightNumber: flight.inboundFlightNumber,
       outboundFlightNumber: flight.outboundFlightNumber,
       stand: flight.stand,
@@ -337,9 +366,9 @@ export async function loadTaskSegments(taskId: string): Promise<SegmentDef[]> {
   return rows.map(toSegmentDef);
 }
 
-export async function getTaskView(id: string): Promise<TaskView | null> {
+export async function getTaskView(id: string, db: Db = prisma): Promise<TaskView | null> {
   const [task, settings] = await Promise.all([
-    prisma.task.findUnique({ where: { id }, include: taskInclude }),
+    db.task.findUnique({ where: { id, ...SHOWN }, include: taskInclude }),
     getSettings(),
   ]);
   return task ? toTaskView(task, settings.deviationThresholds) : null;
@@ -366,6 +395,7 @@ export async function listTaskViewsForDay(
   const settings = await getSettings();
   const tasks = await prisma.task.findMany({
     where: {
+      ...SHOWN,
       AND: [
         {
           // Every task of a flight comes along: the day is the flight's.
@@ -417,25 +447,49 @@ export async function listTaskViewsForDay(
   const views = tasks.map((task) => toTaskView(task, settings.deviationThresholds));
   return tasksForDay(
     views,
-    (view) => ({ flightId: view.flight.id, isPrimary: view.isPrimary, sortKey: view.taskType.code }),
+    (view) => ({ flightId: view.flight.id, isPrimary: view.isPrimary, sortKey: view.taskType.label }),
     (view) => dayAnchors(view.timeline),
     day,
   ).filter(keep);
 }
 
+/**
+ * The flights of a day without a task to show: the rules ask for none, or its
+ * part is not handled (docs/tervek/feladat-szabalyok.md, "Kiértékelés"). By
+ * their stored times, as there is no task to calculate with.
+ */
+export async function listFlightsWithoutTask(localDate: string) {
+  const { start, end } = localDayRange(localDate);
+  const flights = await prisma.flight.findMany({
+    where: {
+      tasks: { none: SHOWN },
+      OR: (["sta", "eta", "ata", "std", "etd", "atd"] as const).map((time) => ({ [time]: { gte: start, lt: end } })),
+    },
+    include: { airline: { select: { name: true, handledParts: true } } },
+  });
+  const within = (time: Date | null) => !!time && time >= start && time < end;
+  return flights
+    .filter((f) => within(f.ata ?? f.eta ?? f.sta) || within(f.atd ?? f.etd ?? f.std))
+    .sort((a, b) => +(a.sta ?? a.std)! - +(b.sta ?? b.std)!);
+}
+
 /** The other tasks of a flight (docs/spec/jaratok.md, "Feladattípusok"), with what the permission rules need. */
 export async function listFlightTasks(flightId: string) {
   const tasks = await prisma.task.findMany({
-    where: { flightId },
+    where: { flightId, ...SHOWN },
     select: {
       id: true,
+      number: true,
+      rule: { select: { count: true } },
       isPrimary: true,
       arrivalAgentId: true,
       departureAgentId: true,
       taskType: { select: { name: true, code: true } },
     },
   });
-  return tasks.sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary) || a.taskType.code.localeCompare(b.taskType.code));
+  return tasks
+    .map((task) => ({ ...task, taskType: { ...task.taskType, label: taskLabel(task) } }))
+    .sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary) || a.taskType.label.localeCompare(b.taskType.label));
 }
 
 /**
@@ -459,7 +513,7 @@ export function groupByFlight(tasks: readonly TaskView[]): { primary: TaskView; 
  * quick turnaround's departure is its arrival agent's (time rule 8).
  */
 export async function flightPartAgents(flightId: string): Promise<{ arrival: string[]; departure: string[] }> {
-  const tasks = await prisma.task.findMany({ where: { flightId }, select: { id: true } });
+  const tasks = await prisma.task.findMany({ where: { flightId, ...SHOWN }, select: { id: true } });
   const views = (await Promise.all(tasks.map((task) => getTaskView(task.id)))).filter((view): view is TaskView => !!view);
   const ids = (list: (string | null | undefined)[]) => [...new Set(list.filter((id): id is string => !!id))];
   return {

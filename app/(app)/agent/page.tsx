@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Fragment } from "react";
-import { CancelBadges, DelayBadge, LateBadge, OjtBadge, StatusBadge, TaskTypeBadge, TypeBadge } from "@/components/badges";
+import { CancelBadges, DelayBadge, LateBadge, OjtBadge, StatusBadge, SurplusBadge, TaskTypeBadge, TypeBadge } from "@/components/badges";
 import { DateNav } from "@/components/date-nav";
 import { RosterDaySummary } from "@/components/roster-day";
 import { TimeStack } from "@/components/time-stack";
@@ -39,6 +39,7 @@ function TaskCard({ task, user, day }: { task: TaskView; user: CurrentUser; day:
           <TaskTypeBadge taskType={task.taskType} />
           {practice.length > 0 && <OjtBadge />}
           <StatusBadge status={task.status} />
+          <SurplusBadge surplus={task.surplus} />
           <TypeBadge type={task.timeline.shape.type} kind={task.timeline.activeKind ?? task.timeline.kind} />
           <LateBadge late={task.late} />
           <CancelBadges arrival={task.flight.arrivalCancelled} departure={task.flight.departureCancelled} />

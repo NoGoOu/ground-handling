@@ -7,22 +7,26 @@
 - `docs/tervek/feladat-idovonal.md` 2a. lépése: a Ryanair induló sablonja (demo adatok, adatmigráció, szakaszok).
 - `docs/tervek/feladat-szabalyok.md` 1. lépése: az adatmodell (légitársaság kezelése, jellege és kezelt részei, állóhelyek, géptípusok, mérföldkő-készletek, szabályok, légitársaságonkénti idők, a task sorszáma és „nem szükséges” állapota). A migráció (`20261227090000_task_rules`) a mostani beállításokból szabályokat készít; semmit nem töröl. Kezelt: a Ryanair és a kitalált Demo Fapados.
 - 2. lépése: a kiértékelés tiszta függvényként (`lib/task-rules/evaluate.ts`), a projekt gazdájának példáival tesztelve.
+- 3. lépése: a járatok taskjai a szabályokból készülnek, és minden érintő változásnál (járat, állóhely, légitársaság, kezelt részek, kiosztás, jogosítás, import) újraértékelődnek; „nem szükséges” állapot, visszaállás, figyelmeztetések; a kezelt részek a járat űrlapján és a napi listán, naplózva; kézzel is csak kezelt légitársaság járata vehető fel. A task nélkül maradt járatok a napi lista alján, külön látszanak.
 
 ## Állapot
 
-- Utolsó kód-commit: `feat: evaluate the task rules`.
-- Tesztek: 974 zöld; tsc, lint és build tiszta. A migráció a fejlesztői adatbázison lefutott.
-- A taskok még a régi beállításokból készülnek (a 3. lépésig); a sablon és a légitársaság feladattípusainak mentése a szabályokat is frissíti, így a kettő nem tér el.
+- Utolsó kód-commit: `feat: re-evaluate the tasks of a flight by the rules`.
+- Tesztek: 982 zöld; tsc, lint és build tiszta. A migráció a fejlesztői adatbázison lefutott.
+- A szabályok az 5. lépésig a régi űrlapokról jönnek: a sablon és a légitársaság feladattípusainak mentése írja őket. A sablon szerkesztése addig az elkezdett taskokra is hat, ahogy eddig.
 - Az Ikarus-frissítés a valós forrással és Raspberry Pi-n még nem futott.
 
 ## Eltérések a leírástól
 
+- Másik légitársaságra váltáskor a járat taskjai nem törlődnek és készülnek újra (`docs/spec/jaratok.md`, „Járat”), hanem a szabályok szerint változnak, a kiosztás megmarad.
+- Rögzített rész nem vehető ki a kezelt részek közül.
 - A csak érkezési vagy csak indulási részből álló Ryanair-sablon csak a saját esetének szakaszait kapja (a terv erre nem tér ki).
 
 ## Kérdések a tervezéshez
 
 - Megerősítendő helyőrző: vegyes légitársaságnál az ismeretlen géptípus utasjáratnak számít.
+- Megerősítendő helyőrző: hosszú fordulónál, ha az elsődleges task két ügynöke közül bármelyiknek nincs meg a jogosítása, az hiánynak számít; kiosztás nélkül nem.
 
 ## Következő lépés
 
-- `docs/tervek/feladat-szabalyok.md` 3. lépése: az újraértékelés és a járat kezelt részei.
+- `docs/tervek/feladat-szabalyok.md` 4. lépése: az importok, a tervező és a sávos nézet.

@@ -9,6 +9,8 @@ import {
   OjtBadge,
   SlotBadge,
   StatusBadge,
+  PrimaryFallbackBadge,
+  SurplusBadge,
   TaskTypeBadge,
   TypeBadge,
 } from "@/components/badges";
@@ -103,7 +105,7 @@ function Header({
   task: TaskView;
   day: string;
   /** The flight's other tasks the user may open (docs/spec/jaratok.md, "Feladattípusok"). */
-  siblings: { id: string; isPrimary: boolean; taskType: { name: string; code: string } }[];
+  siblings: { id: string; isPrimary: boolean; taskType: { name: string; label: string } }[];
   slot: SlotInfo | null;
 }) {
   const { flight, timeline } = task;
@@ -120,6 +122,8 @@ function Header({
         <h1 className="text-2xl font-bold">{flightLabel(flight)}</h1>
         <TaskTypeBadge taskType={task.taskType} />
         <StatusBadge status={task.status} />
+        <SurplusBadge surplus={task.surplus} />
+        <PrimaryFallbackBadge shown={flight.primaryFallback} />
         {task.ojt.length > 0 && <OjtBadge />}
         <TypeBadge type={timeline.shape.type} kind={timeline.activeKind ?? timeline.kind} />
         <LateBadge late={task.late} />

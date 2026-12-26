@@ -34,10 +34,10 @@ export async function newFlightTasksByAirline(airlineId?: string): Promise<Map<s
   return tasks;
 }
 
-/** The airlines a flight may be made for: those with an active task type. */
+/** The airlines a flight may be made for: those we handle (docs/tervek/feladat-szabalyok.md, "Adatok"). */
 export async function listAirlineOptions() {
   const airlines = await prisma.airline.findMany({
-    where: { taskTypes: { some: { active: true } } },
+    where: { handling: { not: "NO" } },
     select: { id: true, name: true, iataCode: true },
     orderBy: { name: "asc" },
   });

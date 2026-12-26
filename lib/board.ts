@@ -27,6 +27,8 @@ export interface BoardTask {
   status: TaskStatus;
   /** "Késik" with the original scheduled time, already formatted; null when on time. */
   late: string | null;
+  /** The rules do not ask for it any more (docs/tervek/feladat-szabalyok.md, "Kiértékelés"). */
+  surplus?: boolean;
   /** Null on a one-sided flight: its single box is the part it has. */
   type: TurnaroundType | null;
   arrivalAgentId: string | null;
@@ -111,6 +113,7 @@ export interface BoardBox extends TimeWindow {
   stand: string;
   status: TaskStatus;
   late: string | null;
+  surplus?: boolean;
   agentId: string | null;
   conflicts: ConflictKind[];
   /** The missing or expired qualifications, named, with a QUALIFICATION conflict. */
@@ -145,6 +148,7 @@ export function taskBoxes(task: BoardTask): BoardBox[] {
     part: window.part,
     flightId: task.flightId,
     taskTypeCode: task.taskTypeCode,
+    ...(task.surplus ? { surplus: true } : {}),
     start: window.start,
     end: window.end,
     flightLabel: task.flightLabel,

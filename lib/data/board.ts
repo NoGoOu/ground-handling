@@ -13,7 +13,7 @@ function toBoardTask(task: TaskView): BoardTask {
   return {
     id: task.id,
     flightId: task.flight.id,
-    taskTypeCode: task.taskType.code,
+    taskTypeCode: task.taskType.label,
     flightLabel: flightLabel(task.flight),
     stand: task.flight.stand ?? messages.flightForm.none,
     status: task.status,
@@ -25,6 +25,7 @@ function toBoardTask(task: TaskView): BoardTask {
     type: task.timeline.shape.type,
     arrivalAgentId: task.arrivalAgent?.id ?? null,
     departureAgentId: task.effectiveDepartureAgent?.id ?? null,
+    surplus: task.surplus,
     windows: task.timeline.shape.windows,
     trainees: {
       arrival: task.ojt.find((session) => session.part === "ARRIVAL_PART")?.trainee.id ?? null,
@@ -49,7 +50,7 @@ export async function getBoardForDay(localDate: string): Promise<Board> {
   const qualificationGaps = (box: BoardBox, agentId: string) => {
     const task = byId.get(box.taskId);
     if (!task) return null;
-    const required = windowRequirement(context.requirementsOf(task.flight.airlineId, task.taskType.id), box.part);
+    const required = windowRequirement(context.requirementsOf(task), box.part);
     const missing = shortfalls(required, context.recordsOf(agentId), toLocalDate(box.start));
     return missing.length > 0 ? describeShortfalls(missing, context.codeOf) : null;
   };

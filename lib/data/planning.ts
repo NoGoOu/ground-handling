@@ -2,7 +2,8 @@ import { BUD_STATION_ID } from "@/lib/stations";
 import type { Prisma } from "@/generated/prisma/client";
 import { listPublicationsInRange } from "@/lib/data/publications";
 import { listRosterAgents } from "@/lib/data/shifts";
-import { getTaskView, listTaskViewsForDay, type TaskView } from "@/lib/data/tasks";
+import { getTaskView, listTaskViewsForDay, taskLabel, type TaskView } from "@/lib/data/tasks";
+import { applyTaskRules } from "@/lib/data/task-rules";
 import { describeShortfalls, loadQualificationContext, type QualificationContext } from "@/lib/data/training";
 import { prisma } from "@/lib/db";
 import { flightLabel } from "@/lib/flight";
@@ -61,7 +62,7 @@ export function windowsByDay(
     ...(context
       ? {
           requires: (part: WindowPart) =>
-            windowRequirement(context.requirementsOf(task.flight.airlineId, task.taskType.id), part),
+            windowRequirement(context.requirementsOf(task), part),
         }
       : {}),
   }));
@@ -208,9 +209,11 @@ export async function getPlanDayView(
       select: {
         id: true,
         flightId: true,
-        taskTypeId: true,
+        ruleId: true,
+        number: true,
+        rule: { select: { count: true } },
         taskType: { select: { code: true } },
-        flight: { select: { airlineId: true, inboundFlightNumber: true, outboundFlightNumber: true, stand: true } },
+        flight: { select: { airlineId: true, aircraftType: true, inboundFlightNumber: true, outboundFlightNumber: true, stand: true } },
       },
     }),
   ]);
@@ -218,7 +221,7 @@ export async function getPlanDayView(
   const labels = new Map(
     labelled.map((task) => [
       task.id,
-      { flightLabel: flightLabel(task.flight), stand: task.flight.stand ?? messages.flightForm.none, taskTypeCode: task.taskType.code },
+      { flightLabel: flightLabel(task.flight), stand: task.flight.stand ?? messages.flightForm.none, taskTypeCode: taskLabel(task) },
     ]),
   );
   const flightOf = new Map(labelled.map((task) => [task.id, task.flightId]));
@@ -239,7 +242,7 @@ export async function getPlanDayView(
       ...new Set(
         lane.boxes.flatMap((box) => {
           const task = taskOf.get(box.taskId);
-          return task ? windowRequirement(context.requirementsOf(task.flight.airlineId, task.taskTypeId), box.part) : [];
+          return task ? windowRequirement(context.requirementsOf(task), box.part) : [];
         }),
       ),
     ].sort(),
@@ -466,12 +469,15 @@ export async function loadTakeover(
 
 export async function applyTakeover(updates: TakeoverResult["updates"]) {
   await prisma.$transaction(
-    updates.map((u) =>
-      prisma.task.update({
-        where: { id: u.taskId },
-        data: { arrivalAgentId: u.arrivalAgentId, departureAgentId: u.departureAgentId },
-      }),
-    ),
+    async (tx) => {
+      const flights = new Set<string>();
+      for (const { taskId, arrivalAgentId, departureAgentId } of updates) {
+        const { flightId } = await tx.task.update({ where: { id: taskId }, data: { arrivalAgentId, departureAgentId }, select: { flightId: true } });
+        flights.add(flightId);
+      }
+      await applyTaskRules(tx, [...flights]);
+    },
+    { timeout: 60_000, maxWait: 10_000 },
   );
 }
 
@@ -490,7 +496,7 @@ export async function positionRequirements(planId: string, day: string, context:
           number: true,
           userId: true,
           user: { select: { name: true } },
-          items: { select: { part: true, task: { select: { taskTypeId: true, flight: { select: { airlineId: true } } } } } },
+          items: { select: { part: true, task: { select: { ruleId: true, flight: { select: { airlineId: true, aircraftType: true } } } } } },
         },
         orderBy: { number: "asc" },
       },
@@ -504,7 +510,7 @@ export async function positionRequirements(planId: string, day: string, context:
     required: [
       ...new Set(
         position.items.flatMap((item) =>
-          windowRequirement(context.requirementsOf(item.task.flight.airlineId, item.task.taskTypeId), item.part),
+          windowRequirement(context.requirementsOf(item.task), item.part),
         ),
       ),
     ].sort(),

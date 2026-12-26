@@ -51,7 +51,7 @@ function TaskBox({
     stand: box.stand,
     from: formatTimeOnDay(box.start, day),
     to: formatTimeOnDay(box.end, day),
-  })}${box.late ? ` · ${box.late}` : ""}${conflicted ? ` · ${conflictTitle(box)}` : ""}`;
+  })}${box.late ? ` · ${box.late}` : ""}${box.surplus ? ` · ${messages.rules.surplus}` : ""}${conflicted ? ` · ${conflictTitle(box)}` : ""}`;
 
   return (
     <Link
@@ -74,6 +74,7 @@ function TaskBox({
       <span className="truncate font-semibold">
         {box.ojt && <span className="mr-1 text-[10px] font-bold text-fuchsia-800">{messages.ojt.badge}</span>}
         {box.late && <span className="mr-1 text-orange-700">⏱</span>}
+        {box.surplus && <span className="mr-1 text-orange-700">✕</span>}
         {box.taskTypeCode && <span className="mr-1 font-mono text-[10px] text-violet-800">{box.taskTypeCode}</span>}
         {box.flightLabel}
       </span>

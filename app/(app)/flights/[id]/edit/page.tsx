@@ -95,7 +95,7 @@ export default async function EditFlightPage(props: PageProps<"/flights/[id]/edi
       <FlightForm
         action={updateFlight.bind(null, flight.id)}
         airlines={
-          // The flight's own airline stays selectable even without active task types.
+          // The flight's own airline stays selectable even when we do not handle it.
           airlines.some((airline) => airline.id === flight.airline.id)
             ? airlines
             : [{ id: flight.airline.id, label: `${flight.airline.name} (${flight.airline.iataCode})` }, ...airlines]
@@ -112,6 +112,7 @@ export default async function EditFlightPage(props: PageProps<"/flights/[id]/edi
           destination: flight.destination ?? "",
           arrivalRegistration: flight.arrivalRegistration ?? "",
           departureRegistration: flight.departureRegistration ?? "",
+          handledParts: flight.handledParts ?? "",
           arrivalFlightDate: flight.arrivalFlightDate ? flight.arrivalFlightDate.toISOString().slice(0, 10) : "",
           departureFlightDate: flight.departureFlightDate ? flight.departureFlightDate.toISOString().slice(0, 10) : "",
         }}
@@ -216,6 +217,11 @@ export default async function EditFlightPage(props: PageProps<"/flights/[id]/edi
                 {event.kind === "REGISTRATION" && event.registration && (
                   <span className="text-neutral-600">
                     {fmt(messages.events.registration, { registration: event.registration })}
+                  </span>
+                )}
+                {event.kind === "HANDLED_PARTS" && (
+                  <span className="text-neutral-600">
+                    {event.handledParts ? messages.handledParts.values[event.handledParts] : messages.handledParts.airlineDefault}
                   </span>
                 )}
                 {event.kind === "DELAY_CODES" && event.note && <span className="text-neutral-600">{event.note}</span>}

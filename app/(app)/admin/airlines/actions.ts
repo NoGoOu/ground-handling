@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
 import { ActionError, actionUser, runAction, type ActionResult } from "@/lib/action";
-import { syncAirlineRules } from "@/lib/data/task-rules";
+import { reevaluateUpcoming, syncAirlineRules } from "@/lib/data/task-rules";
 import { prisma } from "@/lib/db";
 import { messages } from "@/lib/messages";
 import { canManageAirlines } from "@/lib/permissions";
@@ -125,6 +125,7 @@ export async function saveAirlineTaskTypes(
       }
       await syncAirlineRules(tx, airlineId);
     });
+    await reevaluateUpcoming(airlineId);
     refresh();
   });
 }

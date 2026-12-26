@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { ActionError, actionUser, runAction, type ActionResult } from "@/lib/action";
 import { assignmentUpdate } from "@/lib/board";
 import { describeBoxConflicts, getBoardForDay } from "@/lib/data/board";
+import { applyTaskRules } from "@/lib/data/task-rules";
 import { mentorWarnings } from "@/lib/data/ojt";
 import { getTaskView, taskAssignment } from "@/lib/data/tasks";
 import { findAssignableAgent } from "@/lib/data/users";
@@ -58,7 +59,10 @@ export async function assignBox(localDate: string, _previous: ActionResult | nul
       arrivalAgentId: task.arrivalAgent?.id ?? null,
       departureAgentId: task.departureAgent?.id ?? null,
     });
-    await prisma.task.update({ where: { id: taskId }, data: update });
+    await prisma.$transaction(async (tx) => {
+      await tx.task.update({ where: { id: taskId }, data: update });
+      await applyTaskRules(tx, [task.flight.id]);
+    });
     refresh();
 
     // A trainee on a part whose new agent may not mentor (docs/spec/kepzes.md,
