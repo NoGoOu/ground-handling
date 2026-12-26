@@ -33,12 +33,16 @@ A járat, a sablon, a feladattípus, a task és a rögzítés szabályai, az id�
 ## Sablon és mérföldkövek
 
 - A sablon egy légitársaság egy feladattípusához tartozik, és állhat érkezési részből, indulási részből vagy mindkettőből.
-- **A sablon paraméterei** (a demo értékek helyőrzők):
-  - `minTurnaroundMinutes` (gyors forduló ATA-tól off-blockig): 25
-  - `travelMinutes` (kiutazás / visszautazás): 5
-  - `postDepartureMinutes` (pushback + visszautazás + papírmunka): 15
-  - `departureReportMinutes` (hosszú fordulónál ennyivel az indulás előtt kint kell lenni): 40
-  - `minBreakMinutes` (hosszú fordulónál a két foglaltsági ablak között legalább ennyi szabad időnek kell lennie, különben a forduló gyors, összekapcsolt taskként számít; nem lehet negatív): 15
+- **A sablon paraméterei**, percben. Az új sablon a Ryanair rampás értékeivel indul (a projekt gazdája adta meg); a demo sablon értékei helyőrzők.
+
+  | Paraméter | Mit jelent | Új sablon | Demo |
+  |---|---|---|---|
+  | `minTurnaroundMinutes` | gyors forduló ATA-tól off-blockig, legalább | 25 | 25 |
+  | `beforeArrivalMinutes` | érkezés előtt: ennyivel az érkezési horgony előtt kezdődik a foglaltság | 20 | 5 |
+  | `afterArrivalMinutes` | érkezés után: csak érkezésnél és hosszú fordulónál ennyivel az érkezési horgony után ér véget | 25 | 15 |
+  | `beforeDepartureMinutes` | indulás előtt: csak indulásnál és hosszú fordulónál ennyivel az indulási horgony előtt kezdődik | 60 | 45 |
+  | `afterDepartureMinutes` | indulás után: ennyivel a tervezett off-block után ér véget (pushback, visszaút, papírmunka) | 20 | 15 |
+  | `minBreakMinutes` | a két foglaltsági ablak között legalább ennyi szabad idő kell, különben a forduló gyors; nem lehet negatív | 60 | 15 |
 - **Mérföldkő-definíció:** sorrend, kód, név, horgony (ARRIVAL | DEPARTURE), offset percben, kötelező-e, rész (érkezési | indulási). A horgony és a rész független egymástól.
 - **ATA és ATD mérföldkő:** az `ATA` kódú mérföldkő megvan minden sablonban, amelynek van érkezési része, az `ATD` kódú minden sablonban, amelynek van indulási része. Kötelezők, nem törölhetők, a kódjuk nem módosítható, mert ezekhez kapcsolódik a rendszerből kapott érték. Ezt a szerver is ellenőrzi.
 - **Sablon szerkesztése:** rögzítéssel rendelkező mérföldkő nem törölhető. Az ATA és az ATD horgonya, offsetje, része és kötelező volta zárolt (ATA: ARRIVAL, 0, érkezési; ATD: DEPARTURE, 0, indulási). Az ATA az első, az ATD az utolsó, és az érkezési rész mérföldkövei mind az indulási rész előtt vannak.
@@ -108,11 +112,12 @@ A szabályok száma állandó: a kód és a többi leírás ezekre a számokra h
 6. **Sorrend-ellenőrzés:** ha egy rögzített idő korábbi, mint egy előtte lévő mérföldkő rögzített ideje, a rendszer figyelmeztet, de nem tiltja le a mentést. Az ATA és az ATD sorában itt is a hatályos érték (9. pont) számít.
 7. **Késés:** hatályos ATD (9. pont) − STD, ha pozitív.
 8. **Forduló típusa:** a két foglaltsági ablak közötti szabad idő dönti el.
-   - érkezési ablak vége = utolsó érkezési mérföldkő tervezett ideje + `travelMinutes`
-   - indulási ablak eleje = indulási horgony − `departureReportMinutes` − `travelMinutes`
+   - érkezési ablak vége = érkezési horgony + `afterArrivalMinutes`
+   - indulási ablak eleje = indulási horgony − `beforeDepartureMinutes`
    - szünet = indulási ablak eleje − érkezési ablak vége
    - Ha a szünet legalább `minBreakMinutes`: hosszú forduló. A két rész ügynöke külön választható, a műszakvezető dönt.
    - Egyébként gyors forduló, egy összefüggő foglaltsági ablakkal, és mindkét részt az érkezési ügynök végzi. Ha a járat késése miatt egy hosszú forduló gyorssá válik, az indulási rész is automatikusan az érkezési ügynökhöz kerül.
+   - A Ryanair rampás értékeivel a forduló 25 + 60 + 60 = 145 perc földi időtől hosszú.
    - Így a két ablak soha nem fedheti át egymást.
 9. **Hatályos ATA / ATD:** a járat rendszerből kapott `ata` / `atd` értéke, ha ki van töltve; különben az `ATA` / `ATD` kódú mérföldkő rögzített értéke. Az ügynök saját rögzítése a rendszerérték mellett is megmarad és látható, de a számításokban a rendszerből kapott érték számít.
 10. **Percpontosság:** minden időt percre pontosan rögzítünk, a másodperceket levágjuk (nem kerekítjük). Ez a „Most” gombra és a kézi megadásra is vonatkozik.
@@ -126,11 +131,11 @@ A szabályok száma állandó: a kód és a többi leírás ezekre a számokra h
 
 A foglaltsági ablakokból számol a forduló típusa, a sávos nézet, a tervező és a létszámigény.
 
-- **Gyors forduló:** egy foglaltsági ablak, érkezési horgony − `travelMinutes`-tól tervezett off-block + `postDepartureMinutes`-ig. (A demo sablonnal ez 45 perc.)
+- **Gyors forduló:** egy foglaltsági ablak, érkezési horgony − `beforeArrivalMinutes`-tól tervezett off-block + `afterDepartureMinutes`-ig. (A demo sablonnal ez 45, a Ryanair-értékekkel 65 perc.)
 - **Hosszú forduló, két ablak:**
-  - érkezési rész: érkezési horgony − `travelMinutes` → utolsó érkezési mérföldkő + `travelMinutes`
-  - indulási rész: indulási horgony − `departureReportMinutes` − `travelMinutes` → tervezett off-block + `postDepartureMinutes`
-  - (Feltételezés: a szünetben az ügynök bemegy, ezért számolunk vissza- és kiutazással. Később pontosítható.)
+  - érkezési rész: érkezési horgony − `beforeArrivalMinutes` → érkezési horgony + `afterArrivalMinutes`
+  - indulási rész: indulási horgony − `beforeDepartureMinutes` → tervezett off-block + `afterDepartureMinutes`
+  - (A szünetben az ügynök bemegy, ezért a ki- és visszaút benne van az ablakokban.)
 - **Csak érkező vagy csak induló járat** (11. időszámítási szabály): egy foglaltsági ablak, a hosszú forduló megfelelő részének képlete szerint (érkezési rész, illetve indulási rész).
 - Az ablakok félig nyitott intervallumok (kezdet ≤ t < vég), így az egymásba érő ablakok nem számítanak átfedésnek.
 - Unit tesztek: a küszöb körüli esetek (szünet = `minBreakMinutes` − 1 és = `minBreakMinutes`), és annak ellenőrzése, hogy hosszú fordulónál a két ablak soha nem fedi át egymást.

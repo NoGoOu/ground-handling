@@ -122,8 +122,8 @@ A projekt gazdája félóránként menti a repülőtéri AODB járatlistáját a
 
 - Rekordonként (irány + `id`) a legutolsó pillanatkép értékei számítanak. A tényleges idő, a lajstrom és az állóhely, ha egyszer megjelent, megmarad akkor is, ha egy későbbi pillanatképben üres, vagy a járat kiesik az ablakból.
 - A nap nélküli idő (`estimatedTime`, `actualTime`) napja: a menetrendi időhöz legközelebbi (mint az üzeneteknél, `docs/spec/uzenet-formatumok.md`, „Általános szabályok”).
-- Minden járat bekerül, ami a listán van (a `handlerCargo` értékétől függetlenül).
-- A légitársaság a járatszám légitársaság-kódjából adódik. Ha a rendszerben nincs ilyen légitársaság, létrejön (a neve a kód), az „Alap” feladattípussal és a demo sablonnal, elsődlegesként; „Ikarus-import” jelöléssel, hogy az eltávolításkor felismerhető legyen.
+- **Egyelőre csak a Ryanair (FR) járatai kerülnek be** (a projekt gazdája, 2026. december 26.), mert csak az ő feladatainak az idejét ismerjük; a többit az import kihagyja, és megszámolja. A `handlerCargo` értéke nem számít.
+- A légitársaság a járatszám légitársaság-kódjából adódik. Ha a rendszerben nincs ilyen légitársaság, létrejön (a neve a kód), az „Alap” feladattípussal, elsődlegesként, az új sablon paramétereivel és a demo sablon mérföldköveivel (`docs/spec/jaratok.md`, „Sablon és mérföldkövek”); „Ikarus-import” jelöléssel, hogy az eltávolításkor felismerhető legyen.
 - Az azonosítás a járatrend-import szabálya szerint (légitársaság + járatszám + menetrendi dátum + állomás), mellette a járatrészen tárolódik az AODB-azonosító, így az újrafuttatás nem duplikál.
 
 ### Fordulók lajstrom alapján
