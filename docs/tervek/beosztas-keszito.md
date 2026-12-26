@@ -100,8 +100,9 @@ A felhasználó adatlapján, az ügynököknél. Az Admin és a Tervező szerkes
   - a lejárat előtt legalább 7 nappal (helyőrző), a „hamarosan lejár” időszakon belül;
   - ha lehet, a ritmusa szerinti munkanapjára, alacsony létszámigényű napra.
 - A már lejárt jogosításhoz az első tervezhető napra kerül.
+- **Egy TRN nap több jogosításra:** egy embernek légitársaságonként külön jogosítása van, ezért amelyek 30 napon belül (helyőrző) járnak le egymáshoz képest, azokat egy TRN nap együtt újítja meg.
 - A TRN nap egy nem operatív, blokként megjelenő műszakrész (`docs/spec/beosztas.md`), alapból 09:00–17:00 (helyőrző). A munkaidőbe beleszámít, a ritmusban munkanap.
-- A TRN rész a képzéshez kötődik, amely a jogosítást adja; a „Beosztásom” és a naptár a képzés nevét mutatja.
+- A TRN rész a képzéshez vagy képzésekhez kötődik, amelyek a jogosításokat adják; a „Beosztásom” és a naptár a képzés nevét mutatja.
 - A TRN nap után a képzési rekordot továbbra is a koordinátor rögzíti (`docs/spec/kepzes.md`). A Pi-tesztben ezt a szimuláció teszi meg (`docs/tervek/pi-teszt.md`).
 
 ## Felület

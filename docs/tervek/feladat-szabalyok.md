@@ -25,7 +25,7 @@ A pontos szabályokat és időket a projekt gazdája a légitársaság-sablonban
 ## Adatok
 
 - **Légitársaság:**
-  - **kezeljük-e** (igen/nem); a nem kezelt légitársaság járatai nem kerülnek be (az Ikarus-import és a járatrend-import kihagyja őket, és ezt az összesítésben jelzi);
+  - **kezeljük-e** (igen, nem, csak utas, csak teher; van légitársaság, amelynek csak a teherjáratai vannak nálunk); a nem kezelt légitársaság járatai nem kerülnek be (az Ikarus-import és a járatrend-import kihagyja őket, és ezt az összesítésben jelzi);
   - **jelleg:** utas, teher vagy vegyes; vegyesnél a géptípus dönt;
   - **alapból kezelt részek:** mindkettő, csak érkezés vagy csak indulás.
 - **Állóhely-tábla:** állóhely-kód, hidas-e. Az Admin kezeli. Az állóhely a járaton marad szabad szöveg; amelyik kód nincs a táblában, az „ismeretlen”.
