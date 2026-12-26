@@ -5,6 +5,7 @@ import { IKARUS_FLIGHTS } from "@/lib/data/ikarus";
 import { daysOf, getPlanningSettings, windowsByDay } from "@/lib/data/planning";
 import { listTaskViewsForDay, type TaskView } from "@/lib/data/tasks";
 import { prisma } from "@/lib/db";
+import { isInside } from "@/lib/ikarus/folder";
 import { readSnapshotDir } from "@/lib/ikarus/read";
 import { coverageOf, isCompleteDay, reportCsv, reportText, type ReportDay } from "@/lib/ikarus/report";
 import { messages } from "@/lib/messages";
@@ -35,11 +36,6 @@ function day(name: string): string | null {
   if (value === null) return null;
   if (!parseLocalDate(value)) throw new Error(fmt(t.badDate, { option: `--${name}` }));
   return value;
-}
-
-function isInside(dir: string, root: string): boolean {
-  const relative = path.relative(root, dir);
-  return relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative));
 }
 
 /** The template parameters as one line: turnaround, travel, after departure, report before departure, break. */

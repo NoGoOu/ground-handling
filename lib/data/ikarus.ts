@@ -117,6 +117,8 @@ export async function removeIkarusData(): Promise<RemoveResult> {
         await tx.turnaroundTemplate.deleteMany({ where: { airlineId: { in: airlineIds } } });
         await tx.airline.deleteMany({ where: { id: { in: airlineIds } } });
       }
+      // The refresh's state goes too; a running one makes it again.
+      await tx.ikarusRefresh.deleteMany();
       return { ok: true as const, flights: flights.count, airlines: airlineIds.length, messages: messages.count };
     },
     { timeout: 120_000, maxWait: 10_000 },

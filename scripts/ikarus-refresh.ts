@@ -1,0 +1,127 @@
+import "dotenv/config";
+import path from "node:path";
+import { markRefreshError, markRefreshStarted, markRefreshSuccess, writeRound } from "@/lib/data/ikarus-refresh";
+import { prisma } from "@/lib/db";
+import { fetchSnapshot, sourceUrl } from "@/lib/ikarus/fetch";
+import { deleteSnapshotsBefore, openFolder, saveSnapshot } from "@/lib/ikarus/folder";
+import { foldSnapshot, type LegState } from "@/lib/ikarus/merge";
+import { eachSnapshot } from "@/lib/ikarus/read";
+import { KEEP_SNAPSHOT_DAYS, REFRESH_MINUTES, stateStart, untilNextRound, type RefreshError } from "@/lib/ikarus/refresh";
+import { messages } from "@/lib/messages";
+import { fmt } from "@/lib/messages/format";
+import { ikarusAllowed } from "@/lib/ops/config";
+import { formatDateTime } from "@/lib/time";
+
+// The continuous Ikarus refresh (docs/tervek/pi-teszt.md, "Folyamatos
+// frissítés"), a process of its own beside the app:
+//   npx tsx scripts/ikarus-refresh.ts [--once]
+// The address of the source (IKARUS_URL) and the folder of the snapshots
+// (IKARUS_DIR, outside the repository) come from .env. Every few minutes it
+// fetches the flight list, keeps it as a snapshot and writes what changed. The
+// log has counts and kinds of errors only.
+
+const t = messages.ikarus.refresh;
+const REPOSITORY = path.resolve(import.meta.dirname, "..");
+
+const log = (text: string) => console.log(`${formatDateTime(new Date())}  ${text}`);
+
+function settings(): { url: URL; dir: string } {
+  if (!ikarusAllowed(process.env)) throw new Error(messages.ikarus.refused);
+  const url = sourceUrl(process.env.IKARUS_URL);
+  if (!url) throw new Error(t.noUrl);
+  const dir = process.env.IKARUS_DIR?.trim();
+  if (!dir) throw new Error(t.noDir);
+  const opened = openFolder(dir, REPOSITORY);
+  if (opened !== "ok") throw new Error(t[opened]);
+  return { url, dir };
+}
+
+/** The legs as the kept snapshots left them, so a restart goes on where it stopped. */
+function readBack(dir: string, now: Date): LegState {
+  const state: LegState = new Map();
+  let count = 0;
+  for (const { parsed } of eachSnapshot(dir, { start: stateStart(now), end: now })) {
+    if (!parsed.ok) continue;
+    foldSnapshot(state, parsed.snapshot);
+    count++;
+  }
+  log(fmt(t.readBack, { count, legs: state.size }));
+  return state;
+}
+
+async function failed(error: RefreshError, status: number | null = null): Promise<false> {
+  log(fmt(t.failed, { error: fmt(t.errors[error], { status: status ?? "" }) }));
+  // With the database away the state cannot be kept either; the log has it.
+  await markRefreshError(new Date(), error, status).catch(() => undefined);
+  return false;
+}
+
+/** One round; a failure is noted, and the next round tries again. */
+async function round(url: URL, dir: string, state: LegState): Promise<boolean> {
+  // The snapshot's name holds minutes, so the time in memory does too.
+  const takenAt = new Date(Math.floor(Date.now() / 60_000) * 60_000);
+  const fetched = await fetchSnapshot(url, takenAt);
+  if (!fetched.ok) return failed(fetched.error, fetched.status);
+  try {
+    saveSnapshot(dir, takenAt, fetched.text);
+    deleteSnapshotsBefore(dir, new Date(takenAt.getTime() - KEEP_SNAPSHOT_DAYS * 86_400_000));
+  } catch {
+    return failed("folder");
+  }
+  foldSnapshot(state, fetched.snapshot);
+  try {
+    const counts = await writeRound(state, takenAt);
+    if (!counts) {
+      log(t.noAdmin);
+      return true;
+    }
+    await markRefreshSuccess(new Date(), counts);
+    log(fmt(t.done, { ...counts }));
+    return true;
+  } catch {
+    // The error's text may quote flights or the database's address.
+    return failed("database");
+  }
+}
+
+async function main() {
+  const { url, dir } = settings();
+  const once = process.argv.includes("--once");
+  let stopping = false;
+  let wake = () => {};
+  for (const signal of ["SIGINT", "SIGTERM"] as const) {
+    process.on(signal, () => {
+      stopping = true;
+      wake();
+    });
+  }
+
+  const state = readBack(dir, new Date());
+  if (!once) log(fmt(t.started, { minutes: REFRESH_MINUTES }));
+  let marked = false;
+  while (!stopping) {
+    // The database may still be starting; the mark is tried again each round.
+    marked ||= await markRefreshStarted(new Date()).then(() => true, () => false);
+    const ok = await round(url, dir, state);
+    if (once) {
+      if (!ok) process.exitCode = 1;
+      return;
+    }
+    if (stopping) break;
+    await new Promise<void>((resolve) => {
+      const timer = setTimeout(resolve, untilNextRound(new Date()));
+      wake = () => {
+        clearTimeout(timer);
+        resolve();
+      };
+    });
+  }
+  log(t.stopped);
+}
+
+main()
+  .catch((error: Error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+  })
+  .finally(() => prisma.$disconnect());

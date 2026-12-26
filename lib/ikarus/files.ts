@@ -46,3 +46,9 @@ export function snapshotFiles(
   }
   return [...byTime.values()].sort((a, b) => +a.takenAt - +b.takenAt);
 }
+
+/** The day folder and the file name of a snapshot; the name holds the time to the minute. */
+export function snapshotName(takenAt: Date): { folder: string; file: string } {
+  const [day, time] = takenAt.toISOString().split("T");
+  return { folder: day, file: `aodb_${day.replaceAll("-", "")}_${time.slice(0, 5).replace(":", "")}Z.json` };
+}

@@ -80,6 +80,7 @@ model Station {
   updatedAt DateTime @updatedAt
 
   setting          StationSetting?
+  ikarusRefresh    IkarusRefresh?
   planningSetting  PlanningSetting?
   flights          Flight[]
   teams            Team[]
@@ -696,6 +697,26 @@ model ImportRun {
 
   @@index([createdAt])
   @@index([stationId])
+}
+
+/// How the continuous Ikarus refresh stands (docs/tervek/pi-teszt.md,
+/// "Folyamatos frissítés"), one row per station; none where it never ran.
+model IkarusRefresh {
+  stationId      String    @id
+  station        Station   @relation(fields: [stationId], references: [id])
+  /// When the refresh was last started.
+  startedAt      DateTime
+  lastSuccessAt  DateTime?
+  /// What the last successful round wrote.
+  created        Int       @default(0)
+  changed        Int       @default(0)
+  /// Turnarounds whose new pairing was not written, a decision by hand.
+  conflicts      Int       @default(0)
+  lastErrorAt    DateTime?
+  /// The kind of the last error (lib/ikarus/refresh.ts), never its text.
+  lastError      String?
+  lastHttpStatus Int?
+  updatedAt      DateTime  @updatedAt
 }
 
 /// An uploaded file kept between the steps of the import; removed after a day.
