@@ -12,7 +12,7 @@ import { fmt } from "@/lib/messages/format";
 import { ikarusAllowed } from "@/lib/ops/config";
 import { formatDateTime } from "@/lib/time";
 
-// The continuous Ikarus refresh (docs/tervek/pi-teszt.md, "Folyamatos
+// The continuous Ikarus refresh (docs/spec/jaratrend-import.md, "Folyamatos
 // frissítés"), a process of its own beside the app:
 //   npx tsx scripts/ikarus-refresh.ts [--once]
 // The address of the source (IKARUS_URL) and the folder of the snapshots

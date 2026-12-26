@@ -6,7 +6,7 @@ import { formatDateTime } from "@/lib/time";
 
 const t = messages.ikarus.refresh;
 
-/** How the continuous Ikarus refresh stands (docs/tervek/pi-teszt.md, "Folyamatos frissítés"), on the admin page. */
+/** How the continuous Ikarus refresh stands (docs/spec/jaratrend-import.md, "Folyamatos frissítés"), on the admin page. */
 export function IkarusRefreshCard({ status, now }: { status: NonNullable<Awaited<ReturnType<typeof getRefreshStatus>>>; now: Date }) {
   const old = isRefreshOld(status, now);
   const time = formatDateTime(status.lastSuccessAt ?? status.startedAt);

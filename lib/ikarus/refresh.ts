@@ -2,7 +2,7 @@ import { addDays, localDayRange, toLocalDate } from "@/lib/time";
 import { planIkarus, type IkarusPlan } from "./convert";
 import { forgetLegsBefore, legsOf, type IkarusLeg, type LegState } from "./merge";
 
-// The continuous Ikarus refresh (docs/tervek/pi-teszt.md, "Folyamatos
+// The continuous Ikarus refresh (docs/spec/jaratrend-import.md, "Folyamatos
 // frissítés"): the timing, what of the merged legs is written, and how the
 // refresh stands. Pure; fetching is in ./fetch.ts, the folder in ./folder.ts,
 // the database in lib/data/ikarus-refresh.ts. The numbers are placeholders.

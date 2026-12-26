@@ -2363,7 +2363,7 @@ export const hu = {
     importFile: "Ikarus-mentés ({count} pillanatkép)",
     removed: "Eltávolítva: {flights} járat, {airlines} légitársaság; párosítatlanná vált üzenet: {messages}.",
     removeBlocked: "Nem távolítottam el semmit: {count} gyakorlati vizsga Ikarus-járat taskján van. A vizsga képzési nyilvántartás, nem törlöm.",
-    // The continuous refresh (docs/tervek/pi-teszt.md, "Folyamatos frissítés").
+    // The continuous refresh (docs/spec/jaratrend-import.md, "Folyamatos frissítés").
     refresh: {
       noUrl: "Az IKARUS_URL hiányzik vagy nem webcím (.env).",
       noDir: "Az IKARUS_DIR hiányzik (.env): a pillanatképek mappája, a repón kívül.",

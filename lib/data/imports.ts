@@ -309,8 +309,9 @@ type FlightExtraOf = (turnaround: ImportedTurnaround, flightId: string | null) =
 
 /**
  * Writes only what the dry run found different, without an entry in the import
- * log: the continuous Ikarus refresh, every few minutes (docs/tervek/pi-teszt.md,
- * "Folyamatos frissítés"). Nothing at all is written when nothing changed.
+ * log: the continuous Ikarus refresh, every few minutes
+ * (docs/spec/jaratrend-import.md, "Folyamatos frissítés"). Nothing at all is
+ * written when nothing changed.
  */
 export async function applyRefresh({ diff, profileId, extra }: { diff: ImportDiff; profileId: string | null; extra: FlightExtraOf }): Promise<void> {
   const entries = diff.entries.filter(

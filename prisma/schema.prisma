@@ -699,8 +699,9 @@ model ImportRun {
   @@index([stationId])
 }
 
-/// How the continuous Ikarus refresh stands (docs/tervek/pi-teszt.md,
-/// "Folyamatos frissítés"), one row per station; none where it never ran.
+/// How the continuous Ikarus refresh stands
+/// (docs/spec/jaratrend-import.md, "Folyamatos frissítés"), one row per station;
+/// none where it never ran.
 model IkarusRefresh {
   stationId      String    @id
   station        Station   @relation(fields: [stationId], references: [id])

@@ -1,7 +1,7 @@
 import type { RefreshError } from "./refresh";
 import { parseSnapshot, type Snapshot } from "./snapshot";
 
-// Fetching the AODB flight list (docs/tervek/pi-teszt.md, "Folyamatos
+// Fetching the AODB flight list (docs/spec/jaratrend-import.md, "Folyamatos
 // frissítés"). The address is a secret of the machine: a failure tells its
 // kind and at most the HTTP status, never the address or a message that may
 // quote it.

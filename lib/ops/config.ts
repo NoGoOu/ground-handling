@@ -20,8 +20,8 @@ export const MIN_DB_PASSWORD_LENGTH = 16;
 
 /**
  * How the app runs. "local-test" is the continuous test with real flights and
- * made-up staff on the owner's own machine (docs/tervek/pi-teszt.md, "Helyi
- * teszt mód"): no demo data and own secrets as in production, but neither a
+ * made-up staff on the owner's own machine (docs/spec/uzemeltetes.md,
+ * "Üzemmódok"): no demo data and own secrets as in production, but neither a
  * domain nor HTTPS.
  */
 export type AppMode = "development" | "local-test" | "production";

@@ -2,10 +2,10 @@ import { existsSync, mkdirSync, readdirSync, renameSync, rmdirSync, statSync, un
 import path from "node:path";
 import { isDayFolder, snapshotName, snapshotTime } from "./files";
 
-// The refresh's own snapshot folder (docs/tervek/pi-teszt.md, "Folyamatos
-// frissítés"), in the form of the backup (docs/spec/jaratrend-import.md, "A
-// mentés formátuma"). It is marked as the refresh's own, because old snapshots
-// are deleted from it: a backup made by something else is never taken over.
+// The refresh's own snapshot folder (docs/spec/jaratrend-import.md, "Folyamatos
+// frissítés"), in the form of the backup (same file, "A mentés formátuma"). It
+// is marked as the refresh's own, because old snapshots are deleted from it: a
+// backup made by something else is never taken over.
 
 const MARKER = ".ikarus-frissites";
 

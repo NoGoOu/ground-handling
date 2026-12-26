@@ -6,9 +6,10 @@ import type { LegState } from "@/lib/ikarus/merge";
 import { refreshPlan, type RefreshError } from "@/lib/ikarus/refresh";
 import { BUD_STATION_ID } from "@/lib/stations";
 
-// The database side of the continuous Ikarus refresh (docs/tervek/pi-teszt.md,
-// "Folyamatos frissítés"), for scripts/ikarus-refresh.ts: writing one round,
-// and how the refresh stands, for the admin page.
+// The database side of the continuous Ikarus refresh
+// (docs/spec/jaratrend-import.md, "Folyamatos frissítés"), for
+// scripts/ikarus-refresh.ts: writing one round, and how the refresh stands, for
+// the admin page.
 
 export interface RoundCounts {
   created: number;
