@@ -73,8 +73,8 @@ function madeUpDay(seed: number, count = 40): Snapshot[] {
   return snapshots;
 }
 
-const MADE_UP = new Set(["QQ"]);
-const QQ = { id: "qq", code: "QQ", defaultTemplateId: "tpl" };
+const MADE_UP = (airline: string) => airline === "QQ";
+const QQ = { id: "qq", code: "QQ", hasRules: true, handles: () => true };
 
 /** The flights after an import, as the save (lib/data/imports.ts) leaves them; only what the pairing needs. */
 function saved(flights: ExistingFlight[], plan: IkarusPlan): { flights: ExistingFlight[]; conflicts: number } {
@@ -93,8 +93,8 @@ function saved(flights: ExistingFlight[], plan: IkarusPlan): { flights: Existing
   for (const e of diff.entries) {
     if (e.kind === "conflict" || e.kind === "error") continue;
     const { arrival, departure } = e.turnaround;
-    const flight: Partial<ExistingFlight> = e.kind === "new" ? {} : byId.get(e.flightId)!;
-    const id = e.kind === "new" ? `f${arrival?.aodbId ?? "-"}/${departure?.aodbId ?? "-"}/${byId.size}` : e.flightId;
+    const flight: Partial<ExistingFlight> = !("flightId" in e) ? {} : byId.get(e.flightId)!;
+    const id = !("flightId" in e) ? `f${arrival?.aodbId ?? "-"}/${departure?.aodbId ?? "-"}/${byId.size}` : e.flightId;
     byId.set(id, {
       ...flight,
       id,

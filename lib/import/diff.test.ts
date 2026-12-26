@@ -7,7 +7,7 @@ import { pairLegs, planImport, type ImportedTurnaround } from "@/lib/import/pair
 const plan = planImport(netlineTable(), NETLINE_MAPPING);
 /** The first turnaround with both parts. */
 const full = plan.turnarounds.find((t) => t.kind === "TURNAROUND")!;
-const FR = { id: "fr", code: "FR", defaultTemplateId: "tpl" };
+const FR = { id: "fr", code: "FR", hasRules: true, handles: () => true };
 const PROFILE = "netline";
 
 /** A flight as a previous import of the same file would have saved it. */
@@ -38,25 +38,35 @@ const kinds = (entries: { kind: string }[]) =>
   entries.reduce<Record<string, number>>((counts, e) => ({ ...counts, [e.kind]: (counts[e.kind] ?? 0) + 1 }), {});
 
 describe("first import of the sample", () => {
-  it("creates every turnaround with the airline's default template", () => {
+  it("creates every turnaround", () => {
     const diff = diffImport({ plan, existing: [], airlines: [FR], profileId: PROFILE, period: planPeriod(plan, null) });
     expect(kinds(diff.entries)).toEqual({ new: 50 });
-    expect(diff.entries[0]).toMatchObject({ kind: "new", airlineId: "fr", templateId: "tpl" });
+    expect(diff.entries[0]).toMatchObject({ kind: "new", airlineId: "fr" });
     expect(diff.missing).toEqual([]);
   });
 
-  it("marks every row as an error while the airline is unknown or has no default template", () => {
+  it("marks every row as an error while the airline is unknown or has no rule", () => {
     expect(kinds(diffImport({ plan, existing: [], airlines: [], profileId: null, period: null }).entries)).toEqual({
       error: 50,
     });
-    const noTemplate = diffImport({
+    const noRule = diffImport({
       plan,
       existing: [],
-      airlines: [{ ...FR, defaultTemplateId: null }],
+      airlines: [{ ...FR, hasRules: false }],
       profileId: null,
       period: null,
     });
-    expect(noTemplate.entries[0]).toMatchObject({ kind: "error", reason: "noTemplate" });
+    expect(noRule.entries[0]).toMatchObject({ kind: "error", reason: "noRule" });
+  });
+
+  it("leaves out the flights we do not handle, but follows the ones already there", () => {
+    const airlines = [{ ...FR, handles: () => false }];
+    const first = diffImport({ plan, existing: [], airlines, profileId: PROFILE, period: planPeriod(plan, null) });
+    expect(kinds(first.entries)).toEqual({ unhandled: 50 });
+    const stored = first.entries.map((e, i) => saved(e.turnaround, `f${i}`));
+    const again = diffImport({ plan, existing: stored, airlines, profileId: PROFILE, period: planPeriod(plan, null) });
+    expect(kinds(again.entries)).toEqual({ unchanged: 50 });
+    expect(again.missing).toEqual([]);
   });
 });
 

@@ -14,6 +14,7 @@ const SUMMARY_STYLE: Record<SummaryKey, string> = {
   errors: "bg-red-50 text-red-900",
   unpaired: "bg-teal-50 text-teal-900",
   missing: "bg-orange-50 text-orange-900",
+  unhandled: "bg-neutral-50 text-neutral-600",
 };
 
 /** Groups that need a look are open; the long, uneventful ones are folded. */
@@ -24,6 +25,7 @@ const OPEN: Record<GroupKind, boolean> = {
   missing: true,
   warning: true,
   new: false,
+  unhandled: false,
   unchanged: false,
 };
 
@@ -39,7 +41,7 @@ export function DryRunResult({ view, station }: { view: DryRunView; station: str
         {!view.missingChecked && <> · {t.noProfile}</>}
       </p>
 
-      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-9">
+      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-10">
         {(Object.keys(view.summary) as SummaryKey[]).map((key) => (
           <div key={key} className={`flex flex-col rounded-lg px-3 py-2 ${SUMMARY_STYLE[key]}`}>
             <dt className="text-xs">{t.summary[key]}</dt>

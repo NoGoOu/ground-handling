@@ -22,6 +22,6 @@ export function describeRowError(error: RowError): string {
 
 /** "12 új, 3 változott, …" of a saved import. */
 export function importSummaryText(summary: Record<string, number>): string {
-  // Runs saved before merging existed have no count for it.
-  return fmt(t.runs.summary, { merged: 0, ...summary });
+  // Runs saved before merging or the rules existed have no count for them.
+  return fmt(t.runs.summary, { merged: 0, unhandled: 0, ...summary });
 }

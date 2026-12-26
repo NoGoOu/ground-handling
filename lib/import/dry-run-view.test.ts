@@ -6,7 +6,7 @@ import { planImport } from "@/lib/import/pairing";
 
 const plan = planImport(netlineTable(), NETLINE_MAPPING);
 const period = planPeriod(plan, null);
-const airlines = [{ id: "fr", code: "FR", defaultTemplateId: "tpl" }];
+const airlines = [{ id: "fr", code: "FR", hasRules: true, handles: () => true }];
 
 describe("dry run of the sample", () => {
   const diff = diffImport({ plan, existing: [], airlines, profileId: "p", period });
@@ -23,6 +23,7 @@ describe("dry run of the sample", () => {
       errors: 0,
       unpaired: 23,
       missing: 0,
+      unhandled: 0,
     });
     expect(view.filteredRows).toBe(2);
     expect(view.totalRows).toBe(14);

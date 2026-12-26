@@ -98,9 +98,14 @@ const some = (parts: TemplateParts) => parts.arrival || parts.departure;
 
 const characterMatches = (wanted: FlightCharacter, cargo: boolean) => wanted === "ANY" || (wanted === "CARGO") === cargo;
 
+/** Whether the rule's list of airlines has this one. */
+export function isFor(rule: Pick<TaskRuleDef, "allAirlines" | "airlineIds" | "excludedAirlineIds">, airlineId: string): boolean {
+  return rule.allAirlines ? !rule.excludedAirlineIds.includes(airlineId) : rule.airlineIds.includes(airlineId);
+}
+
 function matches(rule: TaskRuleDef, flight: FlightFacts, lacks: (qualificationId: string) => boolean): boolean {
   if (!rule.active) return false;
-  if (rule.allAirlines ? rule.excludedAirlineIds.includes(flight.airlineId) : !rule.airlineIds.includes(flight.airlineId)) return false;
+  if (!isFor(rule, flight.airlineId)) return false;
   if (!characterMatches(rule.character, flight.cargo)) return false;
   // An unknown stand counts as one with a bridge: rather a task too many.
   if (rule.stand !== "ANY" && (rule.stand === "BRIDGE") !== (flight.bridge ?? true)) return false;

@@ -1,5 +1,5 @@
 import { createIkarusAirlines, defaultImportUser, ikarusProfileId } from "@/lib/data/ikarus";
-import { extraFor, importCounts, prepareImport } from "@/lib/data/ikarus-import";
+import { extraFor, importCounts, loadHandles, prepareImport } from "@/lib/data/ikarus-import";
 import { applyRefresh } from "@/lib/data/imports";
 import { prisma } from "@/lib/db";
 import type { LegState } from "@/lib/ikarus/merge";
@@ -23,7 +23,7 @@ export interface RoundCounts {
  * is no admin yet, whose name the import profile needs.
  */
 export async function writeRound(state: LegState, now: Date): Promise<RoundCounts | null> {
-  const { plan, legs, range } = refreshPlan(state, now);
+  const { plan, legs, range } = refreshPlan(state, now, await loadHandles());
   if (!(await ikarusProfileId(null))) {
     const user = await defaultImportUser(null);
     if (!user) return null;

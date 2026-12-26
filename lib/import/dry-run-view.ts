@@ -13,8 +13,8 @@ import type { ImportedTurnaround, ImportPlan, PairingWarning } from "./pairing";
 
 const t = messages.import.dryRun;
 
-export type SummaryKey = "new" | "changed" | "repaired" | "merged" | "unchanged" | "conflicts" | "errors" | "unpaired" | "missing";
-export type GroupKind = "error" | "conflict" | "changed" | "new" | "missing" | "warning" | "unchanged";
+export type SummaryKey = "new" | "changed" | "repaired" | "merged" | "unchanged" | "conflicts" | "errors" | "unhandled" | "unpaired" | "missing";
+export type GroupKind = "error" | "conflict" | "changed" | "new" | "missing" | "warning" | "unhandled" | "unchanged";
 
 export interface DryRunGroup {
   kind: GroupKind;
@@ -144,6 +144,7 @@ export function dryRunView({
       }),
     ),
     group("warning", [t.columns.note], plan.warnings.map((warning) => [warningText(warning)])),
+    group("unhandled", TURNAROUND_COLUMNS, byKind("unhandled").map((e) => turnaroundRow(e.turnaround, ""))),
     group("unchanged", TURNAROUND_COLUMNS, byKind("unchanged").map((e) => turnaroundRow(e.turnaround, ""))),
   ].filter((g) => g.rows.length > 0);
 
@@ -158,6 +159,7 @@ export function dryRunView({
       errors: plan.rowErrors.length + flightErrors.length,
       unpaired: plan.turnarounds.filter((turnaround) => turnaround.kind !== "TURNAROUND").length,
       missing: diff.missing.length,
+      unhandled: byKind("unhandled").length,
     },
     filteredRows: plan.filteredRows,
     totalRows: plan.totalRows,

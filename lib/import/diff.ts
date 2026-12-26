@@ -47,13 +47,14 @@ export interface ExistingFlight {
 export interface AirlineInfo {
   id: string;
   code: string;
-  /**
-   * The template of the primary task type (docs/spec/jaratok.md,
-   * "Feladattípusok"); null when the airline has no active task type and so
-   * takes no flight. The save makes a task for every active task type.
-   */
-  defaultTemplateId: string | null;
+  /** False when no active rule is for the airline, so its flights would get no task. */
+  hasRules: boolean;
+  /** Whether we handle its flight with this aircraft type (docs/tervek/feladat-szabalyok.md, "Adatok"). */
+  handles(aircraftType: string | null): boolean;
 }
+
+/** The aircraft is the same on both legs; the departure's type counts first. */
+export const aircraftTypeOf = ({ arrival, departure }: ImportedTurnaround) => departure?.aircraftType ?? arrival?.aircraftType ?? null;
 
 export type ScheduleField =
   | "sta"
@@ -72,7 +73,9 @@ export interface FieldChange {
 }
 
 export type DiffEntry =
-  | { kind: "new"; turnaround: ImportedTurnaround; airlineId: string; templateId: string }
+  | { kind: "new"; turnaround: ImportedTurnaround; airlineId: string }
+  /** A new flight of an airline we do not handle: left out, and counted. */
+  | { kind: "unhandled"; turnaround: ImportedTurnaround }
   | { kind: "unchanged"; turnaround: ImportedTurnaround; flightId: string }
   | {
       kind: "changed";
@@ -89,7 +92,7 @@ export type DiffEntry =
       takesDepartureOf?: string;
     }
   | { kind: "conflict"; turnaround: ImportedTurnaround; flightIds: string[]; reason: ConflictReason }
-  | { kind: "error"; turnaround: ImportedTurnaround; reason: "unknownAirline" | "noTemplate" };
+  | { kind: "error"; turnaround: ImportedTurnaround; reason: "unknownAirline" | "noRule" };
 
 /** Why a new pairing cannot be written. */
 export type ConflictReason = "operational" | "merge" | "lostLeg";
@@ -241,8 +244,9 @@ export function diffImport({
     if (!byArrival && !byDeparture) {
       const airline = airlineByCode.get(turnaround.airline);
       if (!airline) entries.push({ kind: "error", turnaround, reason: "unknownAirline" });
-      else if (!airline.defaultTemplateId) entries.push({ kind: "error", turnaround, reason: "noTemplate" });
-      else entries.push({ kind: "new", turnaround, airlineId: airline.id, templateId: airline.defaultTemplateId });
+      else if (!airline.handles(aircraftTypeOf(turnaround))) entries.push({ kind: "unhandled", turnaround });
+      else if (!airline.hasRules) entries.push({ kind: "error", turnaround, reason: "noRule" });
+      else entries.push({ kind: "new", turnaround, airlineId: airline.id });
       continue;
     }
 

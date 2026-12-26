@@ -1,10 +1,12 @@
 import { ikarusProfileId, loadLiveStates } from "@/lib/data/ikarus";
 import { loadAirlines, loadExistingFlights, type FlightExtra } from "@/lib/data/imports";
 import { liveChanges, liveData, type IkarusPlan, type LiveState } from "@/lib/ikarus/convert";
+import type { Handles } from "@/lib/ikarus/handled";
 import type { IkarusLeg } from "@/lib/ikarus/merge";
 import type { IkarusTurnaround } from "@/lib/ikarus/pairing";
 import { diffImport, type AirlineInfo, type ImportDiff } from "@/lib/import/diff";
 import type { ImportedTurnaround } from "@/lib/import/pairing";
+import { RYANAIR_CODE } from "@/lib/timeline/starter";
 import { addDays, localDayRange } from "@/lib/time";
 
 // The core of the Ikarus import (docs/spec/jaratrend-import.md, "Mit ír a
@@ -14,6 +16,16 @@ import { addDays, localDayRange } from "@/lib/time";
 
 /** The days around the range read too, so turnarounds across its edges pair and departures still in the window count. */
 export const MARGIN_DAYS = 2;
+
+/**
+ * Which legs are taken in, by the airlines' settings; an airline not in the
+ * system is not handled. Ryanair is the exception: the import makes it, as the
+ * one airline handled from the start.
+ */
+export async function loadHandles(): Promise<Handles> {
+  const known = new Map((await loadAirlines()).map((airline) => [airline.code, airline]));
+  return (code, aircraftType) => known.get(code)?.handles(aircraftType) ?? code === RYANAIR_CODE;
+}
 
 export interface PreparedImport {
   turnarounds: { ikarus: IkarusTurnaround; imported: ImportedTurnaround }[];
@@ -36,7 +48,7 @@ export async function prepareImport(
   const known = new Set(airlines.map((a) => a.code));
   const newAirlineCodes = [...new Set(plan.turnarounds.map((x) => x.imported.airline))].filter((code) => !known.has(code)).sort();
   // In the dry run an unknown airline stands for the one the import would make.
-  const withNew: AirlineInfo[] = [...airlines, ...newAirlineCodes.map((code) => ({ id: `new:${code}`, code, defaultTemplateId: "new" }))];
+  const withNew: AirlineInfo[] = [...airlines, ...newAirlineCodes.map((code) => ({ id: `new:${code}`, code, hasRules: true, handles: () => true }))];
   const window = { start: localDayRange(addDays(range.start, -MARGIN_DAYS)).start, end: localDayRange(addDays(range.end, MARGIN_DAYS)).end };
   const existing = await loadExistingFlights(window, { ikarus: true });
   const diff = diffImport({

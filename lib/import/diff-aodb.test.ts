@@ -7,7 +7,7 @@ import type { ImportedTurnaround } from "@/lib/import/pairing";
 // (docs/spec/jaratrend-import.md, "Ikarus-import"). Made-up
 // flights (QQ…, airports AAA/BBB/CCC).
 
-const QQ = { id: "qq", code: "QQ", defaultTemplateId: "tpl" };
+const QQ = { id: "qq", code: "QQ", hasRules: true, handles: () => true };
 
 function leg(aodbId: number, flightNumber: string, origin: string, destination: string, time: string): Leg {
   const at = new Date(time);

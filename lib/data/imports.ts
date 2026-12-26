@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
 import type { Prisma } from "@/generated/prisma/client";
+import { loadRuleBook } from "@/lib/data/rule-book";
 import { applyTaskRules } from "@/lib/data/task-rules";
-import { newFlightTasksByAirline } from "@/lib/data/task-types";
 import { prisma } from "@/lib/db";
-import type { AirlineInfo, ExistingFlight, ImportDiff } from "@/lib/import/diff";
+import { isFor, isHandled } from "@/lib/task-rules/evaluate";
+import { aircraftTypeOf, type AirlineInfo, type ExistingFlight, type ImportDiff } from "@/lib/import/diff";
 import type { ImportMapping } from "@/lib/import/mapping";
 import { isOperational } from "@/lib/import/operational";
 import type { ImportedTurnaround } from "@/lib/import/pairing";
@@ -145,15 +146,13 @@ export async function loadExistingFlights(
 }
 
 export async function loadAirlines(): Promise<AirlineInfo[]> {
-  const [airlines, tasks] = await Promise.all([
-    prisma.airline.findMany({ select: { id: true, iataCode: true } }),
-    newFlightTasksByAirline(),
-  ]);
-  // The primary task's template: an airline without it takes no flight.
+  const book = await loadRuleBook();
+  const airlines = await prisma.airline.findMany({ select: { id: true, iataCode: true, handling: true } });
   return airlines.map((a) => ({
     id: a.id,
     code: a.iataCode,
-    defaultTemplateId: tasks.get(a.id)?.find((task) => task.isPrimary)?.templateId ?? null,
+    hasRules: book.rules.some((rule) => rule.active && isFor(rule, a.id)),
+    handles: (aircraftType) => isHandled(a.handling, book.isCargo({ airlineId: a.id, aircraftType })),
   }));
 }
 
@@ -174,7 +173,7 @@ function scheduleData(turnaround: ImportedTurnaround) {
     std: departure?.std ?? null,
     destination: departure?.destination ?? null,
     departureFlightDate: departure ? flightDate(departure.flightDate) : null,
-    aircraftType: departure?.aircraftType ?? arrival?.aircraftType ?? null,
+    aircraftType: aircraftTypeOf(turnaround),
     aircraftConfig: departure?.aircraftConfig ?? arrival?.aircraftConfig ?? null,
     // Only when the file gives one (docs/spec/uzenetek.md, "Párosítás a járattal").
     ...(arrival?.registration ? { arrivalRegistration: arrival.registration } : {}),
@@ -250,6 +249,8 @@ export interface ImportSummary {
   errors: number;
   unpaired: number;
   missing: number;
+  /** Not in the runs from before the rules. */
+  unhandled?: number;
   filteredRows: number;
   totalRows: number;
 }

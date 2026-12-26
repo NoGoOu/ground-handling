@@ -182,6 +182,12 @@ describe("two task types of one flight (docs/spec/jaratok.md)", () => {
     expect(ids(minimalPositions([gou, hds], FREE))).toEqual([["gou"], ["hds"]]);
   });
 
+  it("nor do two tasks of the same type at the same time", () => {
+    const ramps = ["r1", "r2"].map((id): PlanWindow => ({ ...w(id, 0, 45), flightId: "f1" }));
+    expect(minimalPositions(ramps, FREE)).toHaveLength(2);
+    expect(violations(ramps, FREE)).toContain("SAME_FLIGHT");
+  });
+
   it("while the two windows of one task still may", () => {
     const arrival: PlanWindow = { ...w("a", 0, 30), id: "t:ARRIVAL_PART", taskId: "t", flightId: "f2" };
     const departure: PlanWindow = { ...w("d", 120, 180), id: "t:DEPARTURE_PART", taskId: "t", flightId: "f2" };

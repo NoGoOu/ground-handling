@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { existsSync, statSync } from "node:fs";
 import { createIkarusAirlines, defaultImportUser, ikarusProfileId, removeIkarusData } from "@/lib/data/ikarus";
-import { extraFor, importCounts, MARGIN_DAYS, prepareImport } from "@/lib/data/ikarus-import";
+import { extraFor, importCounts, loadHandles, MARGIN_DAYS, prepareImport } from "@/lib/data/ikarus-import";
 import { applyImport, type ImportSummary } from "@/lib/data/imports";
 import { prisma } from "@/lib/db";
 import { planIkarus } from "@/lib/ikarus/convert";
@@ -52,7 +52,7 @@ async function importBackup() {
   const range = { start: from ?? toLocalDate(new Date(Math.min(...times))), end: to ?? toLocalDate(new Date(Math.max(...times))) };
 
   const merged = mergeSnapshots(read.snapshots);
-  const { legs, skipped } = handledLegs(merged.legs);
+  const { legs, skipped } = handledLegs(merged.legs, await loadHandles());
   const plan = planIkarus(legs, range);
   let prepared = await prepareImport(plan, legs, range);
 

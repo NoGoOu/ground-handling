@@ -291,6 +291,16 @@ describe("two task types of one flight (docs/spec/jaratok.md)", () => {
     windows: [{ part: "WHOLE", start: at("09:00"), end: at("09:30") }],
   });
 
+  it("warns for two tasks of the same type too", () => {
+    const ramps = [{ ...gou, id: "r1", taskTypeCode: "RAMP 1" }, { ...hds, id: "r2", taskTypeCode: "RAMP 2" }];
+    const board = buildBoard({ tasks: ramps, segments: [segment("anna", "06:00", "14:00")], agents });
+    const boxes = board.lanes.find((lane) => lane.agent.id === "anna")!.boxes;
+    expect(boxes.map((box) => [box.taskTypeCode, box.conflicts])).toEqual([
+      ["RAMP 1", ["SAME_FLIGHT"]],
+      ["RAMP 2", ["SAME_FLIGHT"]],
+    ]);
+  });
+
   it("warns when the same agent gets both, even without an overlap", () => {
     const board = buildBoard({ tasks: [gou, hds], segments: [segment("anna", "06:00", "14:00")], agents });
     const boxes = board.lanes.find((lane) => lane.agent.id === "anna")!.boxes;
