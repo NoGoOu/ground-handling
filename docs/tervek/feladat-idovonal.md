@@ -1,6 +1,6 @@
 # Terv: a feladat idővonala – ablakok, szakaszok, szerkesztő
 
-**Állapot:** építés alatt; az 1–2. lépés (ablakok, a szakaszok számítása) kész. A többi a feladatszabályok (`docs/tervek/feladat-szabalyok.md`) után épül, a Pi-teszt 2. lépése előtt, a szokásos terv-jóváhagyással. A projekt gazdájának döntése (2026. december 26., rajz alapján). A termék része.
+**Állapot:** építés alatt; az 1–2. lépés (ablakok, a szakaszok számítása) kész. A „Ryanair induló sablonja” (2a. lépés) a következő, a feladatszabályok (`docs/tervek/feladat-szabalyok.md`) előtt; a többi utánuk épül, a Pi-teszt 2. lépése előtt, a szokásos terv-jóváhagyással. A projekt gazdájának döntése (2026. december 26., rajz alapján). A termék része.
 
 **Cél:** a sablonban egy feladat ideje közvetlenül, látható idővonalon legyen megadható: mikor kezdődik és ér véget az ember foglaltsága, és mi mindenből áll (előkészület, kiutazás, tankolás stb.). A szakaszok fogd és vidd módon szerkeszthetők, és a taskon is látszanak.
 
@@ -25,6 +25,27 @@ Megépült: `docs/spec/jaratok.md`, „Sablon és mérföldkövek”, 8. idősz�
 - Ha a földi idő rövidebb, és egy szakasz vége a kezdete elé kerülne, a szakasz a kezdetén nulla hosszú, és a szerkesztő figyelmeztet.
 - **Lezárt task:** a szakaszok is a pillanatképbe kerülnek.
 
+## Ryanair induló sablonja
+
+A projekt gazdája kérte (2026. december 26.), hogy a Ryanairnél mindenhol az általa megadott idők legyenek. Most csak az Ikarus-importból létrejövő Ryanair kapja ezeket; a demo adatok Ryanairje még a demo sablon helyőrzőivel indul (`prisma/seed.ts`), és az import a meglévő légitársaságét nem írja át.
+
+- **Ablakok:** az új sablon értékei (`docs/spec/jaratok.md`, „Sablon és mérföldkövek”), a demo adatok Ryanairjénél is. A „Demo Fapados” a demo értékekkel marad.
+- **Meglévő adatbázis:** egyszeri adatmigráció a Ryanair sablonját átállítja, de csak akkor, ha a paraméterei pontosan a demo sabloné, vagyis kézzel senki nem módosította. A lezárt taskok a saját pillanatképükkel maradnak.
+- **Szakaszok:** a Ryanair sablonja ezekkel indul, ha még nincs szakasza. Az ablakok széle a projekt gazdájáé; a belső határok a rajzáról becsült helyőrzők, a szerkesztőben pontosítja. „É” az érkezési, „I” az indulási horgony.
+
+  | Szakasz | Forduló | Csak érkezés | Csak indulás |
+  |---|---|---|---|
+  | Előkészület | É−20 → É−10 | É−20 → É−10 | I−60 → I−50 |
+  | Kiutazás | É−10 → É−4 | É−10 → É−4 | I−50 → I−44 |
+  | Tartalék | É−4 → É | É−4 → É | – |
+  | Kiszállítás | É → É+10 | É → É+10 | – |
+  | Tankolás | É+4 → É+14 | – | I−44 → I−30 |
+  | Beszállítás | É+10 → I | – | I−30 → I |
+  | Pushback | I → I+5 | – | I → I+5 |
+  | Visszaút | I+5 → I+10 | É+10 → É+15 | I+5 → I+10 |
+  | Papírmunka | I+10 → I+17 | É+15 → É+22 | I+10 → I+17 |
+  | Tartalék | I+17 → I+20 | É+22 → É+25 | I+17 → I+20 |
+
 ## Szerkesztő (a sablon admin felületén)
 
 - Mintajárat: érkezés 12:00, és a földi idő alapból a `minTurnaroundMinutes` (Ryanair: 25 perc); mindkettő átállítható.
@@ -44,6 +65,7 @@ Megépült: `docs/spec/jaratok.md`, „Sablon és mérföldkövek”, 8. idősz�
 
 1. Kész: adatmodell és migráció
 2. Kész: számítás (`lib/turnaround.ts`, `lib/timeline/`)
+2a. A Ryanair induló sablonja: demo adatok, adatmigráció, szakaszok; tesztek (a demo adatok Ryanairjének gyors fordulója 65 perces ablakot kap; a kézzel módosított sablont a migráció nem írja át; a szakaszok hézag nélkül kitöltik mindhárom ablakot).
 3. Szerkesztő: húzás, átméretezés, hozzáadás, adatlap, bontás, visszavonás, másolás.
 4. Megjelenítés a task nézetben és a sávos nézet részletezőjében.
 5. STATUS.md, a `docs/spec/`-be írandók jelzésével (`docs/spec/jaratok.md`: „Sablon és mérföldkövek”, 8. és 11. szabály, „Ügynök-foglaltság”).
