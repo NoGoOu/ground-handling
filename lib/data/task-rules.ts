@@ -37,7 +37,10 @@ export async function syncAirlineRules(tx: Db, airlineId: string): Promise<void>
 
   for (const template of templates) {
     const items = template.milestones.map(({ order, code, name, anchor, offsetMinutes, required, part }) => ({ order, code, name, anchor, offsetMinutes, required, part }));
-    const name = `${iataCode} ${template.name}`;
+    // The admin may have a set of this name already.
+    const wanted = `${iataCode} ${template.name}`;
+    const taken = await tx.milestoneSet.count({ where: { name: wanted, id: { not: template.id } } });
+    const name = taken > 0 ? `${wanted} (${template.id})` : wanted;
     await tx.milestoneSet.upsert({
       where: { id: template.id },
       create: { id: template.id, name, items: { create: items } },
@@ -61,8 +64,10 @@ export async function syncAirlineRules(tx: Db, airlineId: string): Promise<void>
       afterDepartureMinutes: template.afterDepartureMinutes,
       minBreakMinutes: template.minBreakMinutes,
     };
+    const wanted = `${iataCode} – ${type.taskType.name}`;
+    const taken = await tx.taskRule.count({ where: { name: wanted, id: { not: type.id } } });
     const rule = {
-      name: `${iataCode} – ${type.taskType.name}`,
+      name: taken > 0 ? `${wanted} (${type.id})` : wanted,
       active: type.active,
       taskTypeId: type.taskTypeId,
       isPrimary: type.isPrimary,
