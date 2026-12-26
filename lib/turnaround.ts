@@ -14,9 +14,11 @@ export const MAX_TEMPLATE_MINUTES = 1440;
 
 export interface TemplateParams {
   minTurnaroundMinutes: number;
-  travelMinutes: number;
-  postDepartureMinutes: number;
-  departureReportMinutes: number;
+  /** The four window values: docs/tervek/feladat-idovonal.md, "Foglaltsági ablak: három eset". */
+  beforeArrivalMinutes: number;
+  afterArrivalMinutes: number;
+  beforeDepartureMinutes: number;
+  afterDepartureMinutes: number;
   minBreakMinutes: number;
 }
 
@@ -303,32 +305,17 @@ export interface TurnaroundShape {
   windows: OccupancyWindow[];
 }
 
-/** Planned time of the last arrival-part milestone; the arrival anchor if there is none. */
-export function lastArrivalPlanned(
-  milestones: readonly MilestoneDef[],
-  planned: ReadonlyMap<string, Date>,
-  arrival: Date,
-): Date {
-  const arrivalPart = sortByOrder(milestones).filter((m) => m.part === "ARRIVAL_PART");
-  const last = arrivalPart.at(-1);
-  return (last && planned.get(last.id)) ?? arrival;
-}
-
 /** Time rule 8 and "Ügynök-foglaltság": turnaround type and occupancy windows. */
 export function turnaroundShape(
   params: TemplateParams,
   arrival: Date,
   departure: Date,
-  lastArrival: Date,
 ): TurnaroundShape {
-  const arrivalWindowEnd = addMinutes(lastArrival, params.travelMinutes);
-  const departureWindowStart = addMinutes(
-    departure,
-    -params.departureReportMinutes - params.travelMinutes,
-  );
+  const arrivalWindowEnd = addMinutes(arrival, params.afterArrivalMinutes);
+  const departureWindowStart = addMinutes(departure, -params.beforeDepartureMinutes);
   const breakMinutes = diffMinutes(departureWindowStart, arrivalWindowEnd);
-  const start = addMinutes(arrival, -params.travelMinutes);
-  const end = addMinutes(departure, params.postDepartureMinutes);
+  const start = addMinutes(arrival, -params.beforeArrivalMinutes);
+  const end = addMinutes(departure, params.afterDepartureMinutes);
 
   if (breakMinutes >= params.minBreakMinutes) {
     return {
@@ -359,26 +346,25 @@ export function oneSidedShape(
   params: TemplateParams,
   kind: Exclude<FlightKind, "TURNAROUND">,
   anchor: Date,
-  lastArrival: Date,
 ): TurnaroundShape {
   if (kind === "ARRIVAL_ONLY") {
-    const arrivalWindowEnd = addMinutes(lastArrival, params.travelMinutes);
+    const arrivalWindowEnd = addMinutes(anchor, params.afterArrivalMinutes);
     return {
       type: null,
       breakMinutes: null,
       arrivalWindowEnd,
       departureWindowStart: null,
-      windows: [{ part: "ARRIVAL_PART", start: addMinutes(anchor, -params.travelMinutes), end: arrivalWindowEnd }],
+      windows: [{ part: "ARRIVAL_PART", start: addMinutes(anchor, -params.beforeArrivalMinutes), end: arrivalWindowEnd }],
     };
   }
-  const departureWindowStart = addMinutes(anchor, -params.departureReportMinutes - params.travelMinutes);
+  const departureWindowStart = addMinutes(anchor, -params.beforeDepartureMinutes);
   return {
     type: null,
     breakMinutes: null,
     arrivalWindowEnd: null,
     departureWindowStart,
     windows: [
-      { part: "DEPARTURE_PART", start: departureWindowStart, end: addMinutes(anchor, params.postDepartureMinutes) },
+      { part: "DEPARTURE_PART", start: departureWindowStart, end: addMinutes(anchor, params.afterDepartureMinutes) },
     ],
   };
 }
@@ -500,13 +486,12 @@ export function computeTimeline({
   });
 
   // Occupancy and turnaround type come from the parts still worked.
-  const lastArrival = lastArrivalPlanned(milestones, planned, (arrival ?? departure)!);
   const shape =
     active === null
       ? NO_SHAPE
       : active === "TURNAROUND"
-        ? turnaroundShape(params, arrival!, departure!, lastArrival)
-        : oneSidedShape(params, active, (active === "ARRIVAL_ONLY" ? arrival : departure)!, lastArrival);
+        ? turnaroundShape(params, arrival!, departure!)
+        : oneSidedShape(params, active, (active === "ARRIVAL_ONLY" ? arrival : departure)!);
 
   return {
     kind,

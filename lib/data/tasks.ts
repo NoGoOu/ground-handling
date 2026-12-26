@@ -7,6 +7,7 @@ import { candidateWindow, dayAnchors, tasksForDay } from "@/lib/flight-day";
 import { parseTemplateSnapshot } from "@/lib/snapshot";
 import { getSettings } from "@/lib/settings";
 import { localDayRange } from "@/lib/time";
+import { toSegmentDef, type SegmentDef } from "@/lib/timeline/segments";
 import {
   ATA_CODE,
   ATD_CODE,
@@ -328,6 +329,12 @@ export function taskAssignment(task: TaskView) {
     arrivalTraineeId: traineeOf("ARRIVAL_PART"),
     departureTraineeId: traineeOf("DEPARTURE_PART"),
   };
+}
+
+/** The segments of the task's template, for the snapshot of a completed task (docs/tervek/feladat-idovonal.md, "Szakaszok"). */
+export async function loadTaskSegments(taskId: string): Promise<SegmentDef[]> {
+  const rows = await prisma.templateSegment.findMany({ where: { template: { tasks: { some: { id: taskId } } } }, orderBy: { order: "asc" } });
+  return rows.map(toSegmentDef);
 }
 
 export async function getTaskView(id: string): Promise<TaskView | null> {

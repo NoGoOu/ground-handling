@@ -1,7 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { BASE_TASK_TYPE } from "@/lib/data/task-types";
 import { prisma } from "@/lib/db";
-import { DEMO_MILESTONES, DEMO_TEMPLATE_PARAMS } from "@/lib/demo-template";
+import { DEFAULT_TEMPLATE_PARAMS, DEMO_MILESTONES } from "@/lib/demo-template";
 import { IKARUS_PROFILE, type LiveState } from "@/lib/ikarus/convert";
 import { BUILT_IN_ADMIN_ROLE } from "@/lib/permissions";
 
@@ -27,8 +27,9 @@ export async function ikarusProfileId(userId: string | null): Promise<string | n
 
 /**
  * An airline for each code not in the system yet: the code as its name, the
- * "Alap" task type with the demo template as its only, primary one, and the
- * Ikarus-import mark, so "remove" can take it away again.
+ * "Alap" task type as its only, primary one, with the default window values and
+ * the demo milestones, and the Ikarus-import mark, so "remove" can take it away
+ * again.
  */
 export async function createIkarusAirlines(codes: readonly string[]): Promise<number> {
   if (codes.length === 0) return 0;
@@ -40,7 +41,7 @@ export async function createIkarusAirlines(codes: readonly string[]): Promise<nu
     for (const code of missing) {
       const airline = await tx.airline.create({ data: { name: code, iataCode: code, ikarusImport: true }, select: { id: true } });
       const template = await tx.turnaroundTemplate.create({
-        data: { name: "Demo", ...DEMO_TEMPLATE_PARAMS, airlineId: airline.id, taskTypeId: taskType.id, milestones: { create: DEMO_MILESTONES } },
+        data: { name: BASE_TASK_TYPE.name, ...DEFAULT_TEMPLATE_PARAMS, airlineId: airline.id, taskTypeId: taskType.id, milestones: { create: DEMO_MILESTONES } },
         select: { id: true },
       });
       await tx.airlineTaskType.create({ data: { airlineId: airline.id, taskTypeId: taskType.id, templateId: template.id, isPrimary: true } });

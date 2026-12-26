@@ -31,9 +31,10 @@ const minutes = intField(0, MAX_TEMPLATE_MINUTES, e.minutes);
 export const TEMPLATE_FIELDS = [
   "name",
   "minTurnaroundMinutes",
-  "travelMinutes",
-  "postDepartureMinutes",
-  "departureReportMinutes",
+  "beforeArrivalMinutes",
+  "afterArrivalMinutes",
+  "beforeDepartureMinutes",
+  "afterDepartureMinutes",
   "minBreakMinutes",
 ] as const;
 export type TemplateFormInput = Record<(typeof TEMPLATE_FIELDS)[number], string>;
@@ -43,9 +44,10 @@ export const templateNameSchema = z.string().trim().min(1, e.name).max(100, e.na
 export const templateSchema = z.object({
   name: templateNameSchema,
   minTurnaroundMinutes: minutes,
-  travelMinutes: minutes,
-  postDepartureMinutes: minutes,
-  departureReportMinutes: minutes,
+  beforeArrivalMinutes: minutes,
+  afterArrivalMinutes: minutes,
+  beforeDepartureMinutes: minutes,
+  afterDepartureMinutes: minutes,
   // "Nem lehet negatív" (docs/spec/jaratok.md, "Sablon és mérföldkövek").
   minBreakMinutes: minutes,
 });

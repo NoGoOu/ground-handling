@@ -66,9 +66,10 @@ export function TemplateCreateForm({
 
 const PARAM_FIELDS = [
   "minTurnaroundMinutes",
-  "travelMinutes",
-  "postDepartureMinutes",
-  "departureReportMinutes",
+  "beforeArrivalMinutes",
+  "afterArrivalMinutes",
+  "beforeDepartureMinutes",
+  "afterDepartureMinutes",
   "minBreakMinutes",
 ] as const;
 

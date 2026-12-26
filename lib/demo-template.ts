@@ -2,11 +2,25 @@ import type { MilestoneDef, TemplateParams } from "@/lib/turnaround";
 
 // The demo template (docs/spec/jaratok.md, "Demo sablon"). Used by the seed and by tests.
 
+/**
+ * What a new template starts with: the Ryanair ramp agent's values
+ * (docs/tervek/feladat-idovonal.md, "Foglaltsági ablak: három eset").
+ */
+export const DEFAULT_TEMPLATE_PARAMS: TemplateParams = {
+  minTurnaroundMinutes: 25,
+  beforeArrivalMinutes: 20,
+  afterArrivalMinutes: 25,
+  beforeDepartureMinutes: 60,
+  afterDepartureMinutes: 20,
+  minBreakMinutes: 60,
+};
+
 export const DEMO_TEMPLATE_PARAMS: TemplateParams = {
   minTurnaroundMinutes: 25,
-  travelMinutes: 5,
-  postDepartureMinutes: 15,
-  departureReportMinutes: 40,
+  beforeArrivalMinutes: 5,
+  afterArrivalMinutes: 15,
+  beforeDepartureMinutes: 45,
+  afterDepartureMinutes: 15,
   minBreakMinutes: 15,
 };
 

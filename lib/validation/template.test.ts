@@ -23,7 +23,7 @@ describe("template parameters", () => {
   });
 
   it("rejects negative, fractional and missing minutes", () => {
-    const base = { name: "X", minTurnaroundMinutes: "25", travelMinutes: "5", postDepartureMinutes: "15", departureReportMinutes: "40" };
+    const base = { name: "X", minTurnaroundMinutes: "25", beforeArrivalMinutes: "5", afterArrivalMinutes: "15", beforeDepartureMinutes: "45", afterDepartureMinutes: "15" };
     expect(templateSchema.safeParse({ ...base, minBreakMinutes: "-1" }).success).toBe(false);
     expect(templateSchema.safeParse({ ...base, minBreakMinutes: "1.5" }).success).toBe(false);
     expect(templateSchema.safeParse({ ...base, minBreakMinutes: "abc" }).success).toBe(false);

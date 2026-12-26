@@ -414,12 +414,19 @@ model TurnaroundTemplate {
   departurePart          Boolean  @default(true)
   name                   String
   minTurnaroundMinutes   Int
-  travelMinutes          Int
-  postDepartureMinutes   Int
-  departureReportMinutes Int
+  /// The occupancy windows (docs/tervek/feladat-idovonal.md, "Foglaltsági ablak:
+  /// három eset"): from this long before the arrival anchor…
+  beforeArrivalMinutes   Int
+  /// …to this long after it, when the arrival part has a window of its own;
+  afterArrivalMinutes    Int
+  /// from this long before the departure anchor, when the departure part has one…
+  beforeDepartureMinutes Int
+  /// …to this long after it.
+  afterDepartureMinutes  Int
   minBreakMinutes        Int
 
   milestones MilestoneDefinition[]
+  segments   TemplateSegment[]
   tasks      Task[]
   usedBy     AirlineTaskType[]
 
@@ -445,9 +452,49 @@ model MilestoneDefinition {
   required      Boolean
   part          MilestonePart
 
-  records MilestoneRecord[]
+  records       MilestoneRecord[]
+  segmentsStart TemplateSegment[] @relation("SegmentStart")
+  segmentsEnd   TemplateSegment[] @relation("SegmentEnd")
 
   @@unique([templateId, code])
+}
+
+/// Which of a task's windows a segment belongs to: the one of a quick
+/// turnaround, of an arrival or of a departure. A long turnaround has the
+/// latter two.
+enum SegmentCase {
+  TURNAROUND
+  ARRIVAL_ONLY
+  DEPARTURE_ONLY
+}
+
+/// A stretch of a task's time, e.g. boarding (docs/tervek/feladat-idovonal.md,
+/// "Szakaszok"): a plan only, it changes neither the windows nor the demand.
+model TemplateSegment {
+  id                 String               @id @default(cuid())
+  templateId         String
+  template           TurnaroundTemplate   @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  case               SegmentCase
+  /// The segment it is a part of; one level only.
+  parentId           String?
+  parent             TemplateSegment?     @relation("SegmentParts", fields: [parentId], references: [id], onDelete: Cascade)
+  parts              TemplateSegment[]    @relation("SegmentParts")
+  order              Int
+  name               String
+  /// #rrggbb; null for the default colour.
+  color              String?
+  startAnchor        MilestoneAnchor
+  startOffsetMinutes Int
+  endAnchor          MilestoneAnchor
+  endOffsetMinutes   Int
+  /// With a milestone its planned time counts, and its record gives the actual one.
+  startMilestoneId   String?
+  startMilestone     MilestoneDefinition? @relation("SegmentStart", fields: [startMilestoneId], references: [id], onDelete: SetNull)
+  endMilestoneId     String?
+  endMilestone       MilestoneDefinition? @relation("SegmentEnd", fields: [endMilestoneId], references: [id], onDelete: SetNull)
+
+  @@index([templateId])
+  @@index([parentId])
 }
 
 model Flight {

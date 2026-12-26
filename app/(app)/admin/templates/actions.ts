@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
 import { ActionError, actionUser, runAction, type ActionResult } from "@/lib/action";
 import { prisma } from "@/lib/db";
-import { DEMO_MILESTONES, DEMO_TEMPLATE_PARAMS } from "@/lib/demo-template";
+import { DEFAULT_TEMPLATE_PARAMS, DEMO_MILESTONES } from "@/lib/demo-template";
 import { messages } from "@/lib/messages";
 import { canManageAirlines } from "@/lib/permissions";
 import { getCurrentUser } from "@/lib/session";
@@ -62,7 +62,7 @@ export async function createTemplate(
   if (!taskType) return { errors: { taskTypeId: e.taskType }, values };
   const parts = TEMPLATE_PARTS[partsChoice.data];
 
-  // A new template starts with the demo parameters and the system milestones
+  // A new template starts with the default parameters and the system milestones
   // of its parts: ATA with an arrival part, ATD with a departure part.
   const systemMilestones = DEMO_MILESTONES.filter(
     (m) => isLockedCode(m.code) && (m.part === "ARRIVAL_PART" ? parts.arrival : parts.departure),
@@ -76,7 +76,7 @@ export async function createTemplate(
         arrivalPart: parts.arrival,
         departurePart: parts.departure,
         name: name.data,
-        ...DEMO_TEMPLATE_PARAMS,
+        ...DEFAULT_TEMPLATE_PARAMS,
         milestones: { create: systemMilestones },
       },
     });

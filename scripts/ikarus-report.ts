@@ -38,17 +38,17 @@ function day(name: string): string | null {
   return value;
 }
 
-/** The template parameters as one line: turnaround, travel, after departure, report before departure, break. */
+/** The template parameters as one line: turnaround, before and after arrival, before and after departure, break. */
 async function templatesInUse(): Promise<{ params: string; tasks: number }[]> {
   const groups = await prisma.task.groupBy({ by: ["templateId"], where: { flight: IKARUS_FLIGHTS }, _count: { _all: true } });
   const templates = await prisma.turnaroundTemplate.findMany({
     where: { id: { in: groups.map((g) => g.templateId) } },
-    select: { id: true, minTurnaroundMinutes: true, travelMinutes: true, postDepartureMinutes: true, departureReportMinutes: true, minBreakMinutes: true },
+    select: { id: true, minTurnaroundMinutes: true, beforeArrivalMinutes: true, afterArrivalMinutes: true, beforeDepartureMinutes: true, afterDepartureMinutes: true, minBreakMinutes: true },
   });
   const byParams = new Map<string, number>();
   for (const group of groups) {
     const p = templates.find((template) => template.id === group.templateId)!;
-    const params = [p.minTurnaroundMinutes, p.travelMinutes, p.postDepartureMinutes, p.departureReportMinutes, p.minBreakMinutes].join(" / ");
+    const params = [p.minTurnaroundMinutes, p.beforeArrivalMinutes, p.afterArrivalMinutes, p.beforeDepartureMinutes, p.afterDepartureMinutes, p.minBreakMinutes].join(" / ");
     byParams.set(params, (byParams.get(params) ?? 0) + group._count._all);
   }
   return [...byParams].map(([params, tasks]) => ({ params, tasks })).sort((a, b) => b.tasks - a.tasks);

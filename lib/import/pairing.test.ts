@@ -79,8 +79,7 @@ describe("rows 2 + 5: the aircraft stays overnight", () => {
 
   it("is a long turnaround and shows on both days", () => {
     const [first] = list;
-    const lastArrival = new Date(+first.arrival!.sta + 10 * 60_000);
-    const shape = turnaroundShape(DEMO_TEMPLATE_PARAMS, first.arrival!.sta, first.departure!.std, lastArrival);
+    const shape = turnaroundShape(DEMO_TEMPLATE_PARAMS, first.arrival!.sta, first.departure!.std);
     expect(shape.type).toBe("LONG");
     const anchors = { arrival: first.arrival!.sta, departure: first.departure!.std, order: first.arrival!.sta };
     expect(showsOnDay(anchors, localDayRange("2024-09-13"))).toBe(true);

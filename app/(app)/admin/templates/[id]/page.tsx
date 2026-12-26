@@ -66,9 +66,10 @@ export default async function TemplatePage(props: PageProps<"/admin/templates/[i
           initial={{
             name: template.name,
             minTurnaroundMinutes: String(template.minTurnaroundMinutes),
-            travelMinutes: String(template.travelMinutes),
-            postDepartureMinutes: String(template.postDepartureMinutes),
-            departureReportMinutes: String(template.departureReportMinutes),
+            beforeArrivalMinutes: String(template.beforeArrivalMinutes),
+            afterArrivalMinutes: String(template.afterArrivalMinutes),
+            beforeDepartureMinutes: String(template.beforeDepartureMinutes),
+            afterDepartureMinutes: String(template.afterDepartureMinutes),
             minBreakMinutes: String(template.minBreakMinutes),
           }}
         />

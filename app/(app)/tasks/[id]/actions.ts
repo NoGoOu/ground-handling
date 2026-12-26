@@ -7,7 +7,7 @@ import { ActionError, actionUser, runAction, type ActionResult } from "@/lib/act
 import { addDelayRecord, removeDelayRecord } from "@/lib/data/delays";
 import { currentSlots } from "@/lib/data/slots";
 import { slotDelay } from "@/lib/telex/slot";
-import { flightPartAgents, getTaskView, taskAssignment, type TaskView } from "@/lib/data/tasks";
+import { flightPartAgents, getTaskView, loadTaskSegments, taskAssignment, type TaskView } from "@/lib/data/tasks";
 import { prisma } from "@/lib/db";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
@@ -130,7 +130,12 @@ export async function changeStatus(
     // (docs/spec/jaratok.md, "Sablon és mérföldkövek").
     const templateSnapshot =
       status === "COMPLETED"
-        ? templateSnapshotJson({ ...task.params, milestones: task.milestones, parts: task.templateParts })
+        ? templateSnapshotJson({
+            ...task.params,
+            milestones: task.milestones,
+            parts: task.templateParts,
+            segments: await loadTaskSegments(taskId),
+          })
         : Prisma.DbNull;
     await prisma.task.update({ where: { id: taskId }, data: { status, templateSnapshot } });
     refresh();
