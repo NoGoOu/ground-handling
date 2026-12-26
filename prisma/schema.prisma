@@ -367,6 +367,7 @@ model Airline {
   character          AirlineCharacter     @default(PAX)
   /// The parts handled unless the flight says otherwise.
   handledParts       HandledParts         @default(BOTH)
+  note               String?
   rules              TaskRuleAirline[]
   times              AirlineTime[]
 }

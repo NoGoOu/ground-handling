@@ -148,7 +148,7 @@ async function remove() {
       await tx.airlineTime.deleteMany({ where: { airlineId: airline.id } });
       await tx.airlineTaskType.deleteMany({ where: { airlineId: airline.id } });
       const templates = await tx.turnaroundTemplate.findMany({ where: { airlineId: airline.id }, select: { id: true } });
-      await tx.milestoneSet.deleteMany({ where: { id: { in: templates.map((t) => t.id) } } });
+      await tx.milestoneSet.deleteMany({ where: { id: { in: templates.map((t) => t.id) }, rules: { none: {} }, times: { none: {} } } });
       await tx.milestoneDefinition.deleteMany({ where: { templateId: { in: templates.map((t) => t.id) } } });
       await tx.turnaroundTemplate.deleteMany({ where: { airlineId: airline.id } });
       await tx.airline.delete({ where: { id: airline.id } });

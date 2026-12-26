@@ -18,8 +18,8 @@ import type { MilestoneDef, TemplateParams, TemplateParts } from "@/lib/turnarou
 /**
  * Writes an airline's task types and templates as rules, times and milestone
  * sets, under the same ids: the migration did the same to the airlines there
- * were ("Lépésterv" 1). Called after every change of them, until the rules have
- * an admin page of their own ("Lépésterv" 5).
+ * were ("Lépésterv" 1). For the airlines the seed and the scripts make; the
+ * admin changes the rules themselves (lib/data/rule-setup.ts).
  */
 export async function syncAirlineRules(tx: Db, airlineId: string): Promise<void> {
   const airline = await tx.airline.findUniqueOrThrow({

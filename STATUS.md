@@ -9,12 +9,12 @@
 - 2. lépése: a kiértékelés tiszta függvényként (`lib/task-rules/evaluate.ts`), a projekt gazdájának példáival tesztelve.
 - 3. lépése: a járatok taskjai a szabályokból készülnek, és minden érintő változásnál (járat, állóhely, légitársaság, kezelt részek, kiosztás, jogosítás, import) újraértékelődnek; „nem szükséges” állapot, visszaállás, figyelmeztetések; a kezelt részek a járat űrlapján és a napi listán, naplózva; kézzel is csak kezelt légitársaság járata vehető fel. A task nélkül maradt járatok a napi lista alján, külön látszanak.
 - 4. lépése: a járatrend- és az Ikarus-import a légitársaság beállítása (és a géptípus) szerint hagyja ki a nem kezelt járatokat, és az összesítésben számolja őket; a kódba írt lista megszűnt. A tervező, a sávos nézet és a kiosztás ugyanazon a járaton két azonos típusú taskot sem ad egy embernek (RAMP 1, RAMP 2).
+- 5. lépése: az `Admin → Feladatszabályok` oldal (szabályok, idők, állóhelyek, géptípusok, mérföldkő-készletek), a légitársaságok kezelése, jellege és kezelt részei, letöltés és beolvasás Excelben (ellenőrzéssel, soronkénti hibákkal), előkitöltés az Ikarus-mentésből (`scripts/ikarus-prefill.ts`). A régi sablon- és feladattípus-űrlapot ez váltja ki; a légitársaság új mezője a megjegyzés (`20261227150000_airline_note`).
 
 ## Állapot
 
-- Utolsó kód-commit: `feat: import only the flights of the airlines we handle`.
-- Tesztek: 982 zöld; tsc, lint és build tiszta. A migráció a fejlesztői adatbázison lefutott.
-- A szabályok az 5. lépésig a régi űrlapokról jönnek: a sablon és a légitársaság feladattípusainak mentése írja őket. A sablon szerkesztése addig az elkezdett taskokra is hat, ahogy eddig.
+- Utolsó kód-commit: `feat: edit the task rules on the admin page and in Excel`.
+- Tesztek: 989 zöld; tsc, lint és build tiszta. A migráció a fejlesztői adatbázison lefutott.
 - Az Ikarus-frissítés a valós forrással és Raspberry Pi-n még nem futott.
 
 ## Eltérések a leírástól
@@ -32,4 +32,4 @@
 
 ## Következő lépés
 
-- `docs/tervek/feladat-szabalyok.md` 5. lépése: az Excel és az Admin-felület.
+- `docs/tervek/feladat-szabalyok.md` 6. lépése: a lezárás.

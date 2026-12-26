@@ -121,7 +121,7 @@ export async function removeIkarusData(): Promise<RemoveResult> {
         await tx.taskRule.deleteMany({ where: { allAirlines: false, airlines: { some: {}, every: { airlineId: { in: airlineIds } } } } });
         await tx.airlineTime.deleteMany({ where: { airlineId: { in: airlineIds } } });
         const templates = await tx.turnaroundTemplate.findMany({ where: { airlineId: { in: airlineIds } }, select: { id: true } });
-        await tx.milestoneSet.deleteMany({ where: { id: { in: templates.map((t) => t.id) } } });
+        await tx.milestoneSet.deleteMany({ where: { id: { in: templates.map((t) => t.id) }, rules: { none: {} }, times: { none: {} } } });
         await tx.airlineTaskType.deleteMany({ where: { airlineId: { in: airlineIds } } });
         await tx.milestoneDefinition.deleteMany({ where: { template: { airlineId: { in: airlineIds } } } });
         await tx.turnaroundTemplate.deleteMany({ where: { airlineId: { in: airlineIds } } });

@@ -6,7 +6,7 @@ Nyílt forráskódú webalkalmazás repülőtéri földi kiszolgálás (ground h
 
 Mindegyik téma részletes leírása a hivatkozott fájlban van.
 
-- **Járatok és taskok:** napi járatlista, task nézet a mérföldkövek rögzítésével, telefonra szabott ügynök nézet, késés és törlés, légitársaságonkénti sablonok és feladattípusok – [jaratok.md](docs/spec/jaratok.md)
+- **Járatok és taskok:** napi járatlista, task nézet a mérföldkövek rögzítésével, telefonra szabott ügynök nézet, késés és törlés, feladatszabályok (melyik járathoz milyen taskok kellenek, milyen időkkel), Excelből is – [jaratok.md](docs/spec/jaratok.md)
 - **Jogosultságok:** beállítható szerepkörök, egyéni jogosultságok, felhasználók és csapatok – [jogosultsag.md](docs/spec/jogosultsag.md)
 - **Beosztás:** műszakok három rétegben, sávos idősoros nézet áthúzható taskokkal, „Beosztásom” és naptár – [beosztas.md](docs/spec/beosztas.md)
 - **Járatrend-import:** menetrend betöltése Excel- vagy CSV-fájlból próbafuttatással; valós járatok helyi kipróbáláshoz – [jaratrend-import.md](docs/spec/jaratrend-import.md)
@@ -87,6 +87,16 @@ curl -X POST http://localhost:3000/api/messages -H "Authorization: Bearer <kulcs
 ```
 
 A válasz üzenetenként megadja a típust, az állapotot (tárolva, duplikátum, nem támogatott), a párosítást és a figyelmeztetéseket. (A `26` a mai nap helyére írandó.) A [`docs/spec/uzenet-formatumok.md`](docs/spec/uzenet-formatumok.md) szeptember 27-i mintacsomagja egyben beküldve kilenc üzenetre bomlik.
+
+### A feladatszabályok beállítása
+
+Az `Admin → Feladatszabályok` oldal mondja meg, melyik járathoz milyen taskok kellenek, milyen időkkel; itt vannak az állóhelyek (hidas-e), a géptípusok (teher-e) és a mérföldkő-készletek is. Hogy egy légitársaságot kezelünk-e, az `Admin → Légitársaságok` alatt vagy ugyanabban az Excelben állítható.
+
+- **Soronként:** „Új sor”, vagy a sor nevére kattintva a szerkesztése.
+- **Excelben:** a „Letöltés Excelben” a mostani beállítást adja; szerkesztés után az „Ellenőrzés” megmutatja a hibákat és azt, hogy mi változna, a „Beolvasás” menti. Hibánál semmi nem íródik. Az üres sablon: `docs/sablonok/legitarsasag-feladatok.xlsx`.
+- A Feladatszabályok és az Idők lap a teljes lista: ami nincs rajta, az törlődik (a taskkal már használt szabály csak kikapcsol). A többi lapról semmi nem törlődik.
+- A módosítás a még el nem kezdett járatok taskjaira azonnal hat; az elkezdett és a lezárt task a saját sablonjával marad.
+- A kitöltött fájl nem kerülhet a repóba.
 
 ### A járatrend-import kipróbálása
 
@@ -258,7 +268,7 @@ Az éles adatbázis üres: nincs demo adat, és a demo betöltése éles módban
 docker compose -f docker-compose.prod.yml exec app npx tsx scripts/create-admin.ts
 ```
 
-Utána a `https://<domain>` címen belépve az `Admin` oldalon vedd fel, amit a demó magától hozott: a felhasználókat és a csapatokat, a légitársaságokat a feladattípusaikkal és a sablonjaikkal, a késéskódokat és a repülőtereket (`Admin → Üzenetküldés`), a beállításokat. A szerepkörök, a „Műszak” és „TRN” résztípus, az „Alap” feladattípus és a BUD repülőtér már megvan.
+Utána a `https://<domain>` címen belépve az `Admin` oldalon vedd fel, amit a demó magától hozott: a felhasználókat és a csapatokat, a légitársaságokat és a feladatszabályokat (lent, „A feladatszabályok beállítása”), a késéskódokat és a repülőtereket (`Admin → Üzenetküldés`), a beállításokat. A szerepkörök, a „Műszak” és „TRN” résztípus, az „Alap” feladattípus és a BUD repülőtér már megvan.
 
 ### Biztonság
 
@@ -418,6 +428,8 @@ npx tsx scripts/ikarus-import.ts --dir ../ikarus-adatok
 npx tsx scripts/ikarus-import.ts --dir ../ikarus-adatok --apply
 # kiértékelés a repón kívülre: CSV naponként és szöveges összefoglaló
 npx tsx scripts/ikarus-report.ts --dir ../ikarus-adatok --out ../ikarus-riport
+# a légitársaság-sablon előkitöltése a mentésből (új fájl a repón kívül): légitársaságok, állóhelyek, géptípusok a járatszámukkal
+npx tsx scripts/ikarus-prefill.ts --dir ../ikarus-adatok --out ../legitarsasagok.xlsx
 # minden Ikarus-járat és a hozzájuk létrehozott légitársaságok eltávolítása
 npx tsx scripts/ikarus-import.ts remove
 ```

@@ -1,25 +1,22 @@
 import Link from "next/link";
-import { prisma } from "@/lib/db";
+import { loadSetup } from "@/lib/data/rule-setup";
 import { messages } from "@/lib/messages";
-import { fmt } from "@/lib/messages/format";
 import { canManageAirlines } from "@/lib/permissions";
+import { cellsOf, COLUMNS } from "@/lib/rule-sheets/columns";
+import { isForAll } from "@/lib/rule-sheets/setup";
 import { requireCapability } from "@/lib/session";
 
 const t = messages.airlineForm;
 
 export default async function AirlinesPage() {
   await requireCapability(canManageAirlines);
-  const airlines = await prisma.airline.findMany({
-    include: {
-      _count: { select: { templates: true } },
-      taskTypes: {
-        where: { active: true },
-        select: { isPrimary: true, taskType: { select: { code: true } } },
-        orderBy: { taskType: { code: "asc" } },
-      },
-    },
-    orderBy: { name: "asc" },
-  });
+  const { setup } = await loadSetup();
+  const columns = COLUMNS.airlines.filter((column) => !column.info);
+  /** The task types that have a rule for the airline; "*" marks the primary one. */
+  const taskTypesOf = (code: string) => {
+    const rules = setup.rules.filter((rule) => rule.active && (isForAll(rule) ? !rule.except.includes(code) : rule.airlines.includes(code)));
+    return [...new Set(rules.map((rule) => rule.taskType))].map((type) => `${type}${rules.some((r) => r.taskType === type && r.isPrimary) ? "*" : ""}`);
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -32,36 +29,41 @@ export default async function AirlinesPage() {
           {t.newAirline}
         </Link>
       </div>
-      {airlines.length === 0 ? (
+      {setup.airlines.length === 0 ? (
         <p className="rounded-lg border border-dashed border-neutral-300 p-8 text-center text-neutral-600">{t.empty}</p>
       ) : (
         <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-neutral-200 bg-neutral-50 text-xs text-neutral-600 uppercase">
               <tr>
-                <th className="px-3 py-2">{t.columns.name}</th>
-                <th className="px-3 py-2">{t.columns.iataCode}</th>
-                <th className="px-3 py-2">{t.columns.templates}</th>
-                <th className="px-3 py-2">{t.columns.taskTypes}</th>
+                {columns.map((column) => (
+                  <th key={column.key} className="px-3 py-2">
+                    {column.header}
+                  </th>
+                ))}
+                <th className="px-3 py-2">{t.taskTypes}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-100">
-              {airlines.map((airline) => (
-                <tr key={airline.id}>
-                  <td className="px-3 py-2">
-                    <Link href={`/admin/airlines/${airline.id}`} className="font-medium text-sky-700 hover:underline">
-                      {airline.name}
-                    </Link>
-                  </td>
-                  <td className="px-3 py-2 font-mono">{airline.iataCode}</td>
-                  <td className="px-3 py-2">{fmt(t.templateCount, { count: airline._count.templates })}</td>
-                  <td className="px-3 py-2 font-mono text-xs">
-                    {airline.taskTypes.length === 0
-                      ? messages.taskTypes.summaryNone
-                      : airline.taskTypes.map((row) => `${row.taskType.code}${row.isPrimary ? "*" : ""}`).join(", ")}
-                  </td>
-                </tr>
-              ))}
+              {setup.airlines.map((airline) => {
+                const cells = cellsOf("airlines", airline);
+                return (
+                  <tr key={airline.id} className={airline.handling === "NO" ? "text-neutral-500" : undefined}>
+                    {columns.map((column) => (
+                      <td key={column.key} className="px-3 py-2">
+                        {column.key === "name" ? (
+                          <Link href={`/admin/airlines/${airline.id}`} className="font-medium text-sky-700 hover:underline">
+                            {airline.name}
+                          </Link>
+                        ) : (
+                          cells[column.key]
+                        )}
+                      </td>
+                    ))}
+                    <td className="px-3 py-2 font-mono text-xs">{taskTypesOf(airline.code).join(", ") || t.noTaskTypes}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
