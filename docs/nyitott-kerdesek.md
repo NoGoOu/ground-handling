@@ -55,6 +55,7 @@ Ezek az értékek működnek, de valós adat alapján megerősítendők. Az ért
 
 ## Megerősítendő feltevések
 
+- Feladat idővonala: az abszolút idő óra szerinti időt jelent, és egy konkrét járat taskján késésnél sem mozdul.
 - Lefedettség: a műszak hasznos idejéből a munkaközi szünet levonódik, a foglaltsági ablak oda- és visszaútja beleszámít (a projekt gazdája nem döntött, a javaslat szerint).
 - Ad hoc feladat: nincs mérföldköve, a „Kezdés” és a „Kész” gomb rögzíti a tényleges kezdést és befejezést; a létrehozó vagy a műszakvezető törölheti, amíg nem kezdődött el; az alap „AD HOC” feladattípus nem törölhető.
 
