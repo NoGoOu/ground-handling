@@ -21,7 +21,7 @@ Minden, ami még a projekt gazdájának döntésére, adatára vagy megerősít�
 - **3-2 és a heti 40 óra:** 3-2 ritmusban egy teljes munkaidős ember hetente átlagosan 4,2 napot dolgozik, ehhez átlagosan kb. 9,5 órás műszak kell. Így van ez nálatok, vagy más a műszakhossz, és a különbözet máshogy jön ki?
 - **Részmunkaidősök:** 3-2 ritmusban dolgoznak-e (rövidebb műszakkal), vagy teljes hosszú műszakkal, de kevesebb napon?
 - **Fix beosztás:** a fix beosztásúak egy részénél a napok és az idők még helyőrzők a tesztadatban.
-- **Éjszakás műszak:** mettől meddig tart (a kezdés 18–19 óra)?
+- **A többi légitársaság ablakai:** érkezés előtt, érkezés után, indulás előtt, indulás után (a Ryanair rampásé megvan, `docs/tervek/feladat-idovonal.md`); a HDS-é és a teherjáratoké is.
 - **Jogosítások érvényessége:** hány hónapig érvényes egy légitársasági, egy cargo- és a HDS-jogosítás (most 24 hónap, helyőrző)? Egy TRN nap megújíthat-e több jogosítást együtt?
 - **Műszakkezdések:** a napszak-sávok (reggel 4–6, napközi 9–11, délutános 13–16, éjszakás 18–20 kezdés) csak a preferenciát jelentik, vagy minden műszaknak ezekben kell kezdődnie? Most a tervező a pozíciót az első feladat kezdetével indítja, bármikor.
 - **Szabadság a munkaidőkeretben:** a szabadság napja 8 órával (részmunkaidőben arányosan) számít-e, vagy a beosztás szerinti órával.

@@ -47,7 +47,7 @@ A felhasználó adatlapján, az ügynököknél. Az Admin és a Tervező szerkes
   - részmunkaidő, a heti órák számával (pl. 20, 30).
 - **Ritmus:**
   - 3-2 (három munkanap, két pihenőnap), a ciklus kezdőnapjával, hogy az emberek ciklusai elcsússzanak egymáshoz képest, és minden nap nagyjából ugyanannyian dolgozzanak;
-  - vagy fix beosztás: hetente ugyanazokon a napokon, ugyanabban az időben (pl. hétfőtől péntekig 08:00–16:00).
+  - vagy fix beosztás: hetente ugyanazokon a napokon, ugyanabban az időben (pl. hétfőtől péntekig 08:00–16:00); ha a fix napok órái a hónapban a keret fölé mennének (részmunkaidős), a hónap végi napok közül annyi kimarad, hogy az óraszám kijöjjön.
 - **Napszak-preferencia** (opcionális), a műszak kezdete szerint:
   - reggel: 04:00–05:59;
   - napközi: 09:00–10:59;
@@ -73,6 +73,7 @@ A felhasználó adatlapján, az ügynököknél. Az Admin és a Tervező szerkes
   - ez akkor is kell, ha a járatokból kevesebb pozíció adódna: a hiányzó helyekre a beosztás-készítő üres éjszakás pozíciót tesz, és ahhoz is embert rendel; ha a járatokból több adódik, a több számít;
   - az éjszakás műszak a kezdete napjához tartozik (a vasárnap este kezdődő a vasárnaphoz);
   - beállítás: a hét napja × napszak → legkisebb létszám, így más napszakra is megadható;
+  - az éjszakás műszak alapból 19:00–07:00; a beosztás-készítő a járatokhoz igazítva rövidítheti vagy eltolhatja, legfeljebb 12 órás lehet;
   - ha nem tölthető be, a havi áttekintés kiemelten jelzi.
 - **Nevek:** naponként a pozíciókhoz rendel embereket.
   - Kemény korlátok:
