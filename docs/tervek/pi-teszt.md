@@ -20,7 +20,8 @@ Megépült: `docs/spec/uzemeltetes.md`, „Üzemmódok”, és `docs/spec/jaratr
 
 - **Ügynökök:** 63 kitalált ügynök 8 csoportban (a projekt gazdája adta meg, 2026. december 24.; a tervező hétköznap kb. 29 pozíciót számol, és 3-2 ritmusban egy napon az emberek kb. 60%-a dolgozik).
   - **A projekt gazdája Excelben adja meg** (`docs/sablonok/szemelyzet.xlsx`): név, csapat, foglalkoztatás, ritmus, fix beosztás, napszak-preferencia, jogosítások. Ami a fájlban nincs megadva, azt a rendszer generálja (kitalált magyar nevek, néhány csapat egy-egy csapatvezetővel).
-  - Valódi személy neve nem lehet.
+  - **Csak a fájlban lévő emberek dolgoznak a tesztben** (a projekt gazdája kérte, 2026. december 26.): ha a fájl megvan, a rendszer nem generál mellé embert, és a demo adatok ügynökei a helyi teszt módban inaktívak, nem kapnak beosztást és taskot. A belépéshez kellő demo felhasználók (admin, koordinátor, műszakvezető) maradnak.
+  - Valódi személy neve nem lehet: a csapatok, a munkaidő, a ritmus és a jogosítások a valódiak, a név kitalált.
   - A kitöltött fájl a repóba nem kerül.
   - Nem tudnak belépni (nincs jelszavuk).
   - Beállításaik (`docs/tervek/beosztas-keszito.md`, „A dolgozó beállításai”):
@@ -133,7 +134,7 @@ A projekt gazdájának döntése (2026. december 7.): egy napon az számít igaz
 ## Lépésterv
 
 1. Kész: helyi teszt mód és folyamatos Ikarus-frissítés
-2. Kitalált személyzet és légitársaság-beállítások (előfeltétel: a feladatszabályok, `docs/tervek/feladat-szabalyok.md`): beolvasás a személyzet-sablonból (soronkénti hibaüzenettel), a hiányzó rész generálása, véletlen szabadságkérések; eltávolító parancs; tesztek (a mintasorok kihagyása, csak kitalált nevek, az állapotok aránya)
+2. Kitalált személyzet és légitársaság-beállítások (előfeltétel: a feladatszabályok, `docs/tervek/feladat-szabalyok.md`): beolvasás a személyzet-sablonból (soronkénti hibaüzenettel), a hiányzó rész generálása, véletlen szabadságkérések; eltávolító parancs; tesztek (a mintasorok kihagyása, csak kitalált nevek, a fájl mellé nem generál embert, a demo ügynökök inaktívak, az állapotok aránya)
 3. Az automatikus havi beosztás-készítő a saját terve szerint (`docs/tervek/beosztas-keszito.md`), és a szimuláció TRN-rekordja
 4. Kiosztó, tiszta függvények (`lib/dispatch/`): jelöltek, sorrend, gyors forduló, stabilitás, mihez nem nyúlhat, lefedettség és kiegyenlítés, munkaközi szünet; tesztek (elkezdett, zárolt, kézi, törölt rész; késés miatti ütközés; jogosítás; ugyanazon járat másik taskja; gépcsere automatikus és zárolt kiosztással; a HDS-jogosítás előnye az elsődleges tasknál; részmunkaidős és teljes műszak azonos lefedettsége; a küszöb alatti különbség nem mozgat; egy rész naponta egyszer mozdul kiegyenlítés miatt; a szünet helye megmarad; determinisztikus eredmény). Előtte az ad hoc feladatok (`docs/tervek/adhoc-feladatok.md`).
 5. Kiosztó a szerveren: zárolás (adatmodell, a kézi kiosztás magától zárol), napi és napközbeni futás, „Rendszer” felhasználó, napló; tesztek
