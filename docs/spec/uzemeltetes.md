@@ -10,6 +10,18 @@ A projekt gazdája egy bérelt Linux szerveren (VPS) üzemelteti az alkalmazást
 - Induláskor a migrációk lefutnak; ha egy migráció hibázik, az alkalmazás nem indul el.
 - **Nyilvános cím:** az éles Compose az `APP_PUBLIC_URL`-t az Auth.js-nek is átadja (`AUTH_URL`).
 
+## Üzemmódok
+
+Az `APP_ENV` dönti el; ismeretlen értékkel a konténer nem indul el.
+
+| Mód | Mire való | Demo adat | Ikarus-import és -frissítés |
+|---|---|---|---|
+| fejlesztői (nincs megadva) | fejlesztés, demo | van | fut |
+| `local-test` | folyamatos teszt a projekt gazdájának saját gépén, valós járatokkal | nincs | fut |
+| `production` | éles használat | nincs | megtagadja |
+
+- **Helyi teszt mód:** saját `AUTH_SECRET` és adatbázis-jelszó kell hozzá, domain és HTTPS nem. Az első admint az éles mód parancsa hozza létre. Csak az otthoni hálózatról lehet elérhető, port-továbbítás és nyilvános cím nélkül, mert valós járatadat van benne.
+
 ## Biztonság
 
 - Csak HTTPS (a HTTP átirányít), HSTS, biztonságos sütik.

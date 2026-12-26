@@ -1,6 +1,6 @@
 # Terv: a feladat idővonala – ablakok, szakaszok, szerkesztő
 
-**Állapot:** a feladatszabályok (`docs/tervek/feladat-szabalyok.md`) után, a Pi-teszt 2. lépése előtt épül, a szokásos terv-jóváhagyással. A projekt gazdájának döntése (2026. december 26., rajz alapján). A termék része.
+**Állapot:** ez a következő. Az 1–2. lépés (ablakok, számítás) a feladatszabályok (`docs/tervek/feladat-szabalyok.md`) előtt, a többi utánuk épül, a Pi-teszt 2. lépése előtt, a szokásos terv-jóváhagyással. A projekt gazdájának döntése (2026. december 26., rajz alapján). A termék része.
 
 **Cél:** a sablonban egy feladat ideje közvetlenül, látható idővonalon legyen megadható: mikor kezdődik és ér véget az ember foglaltsága, és mi mindenből áll (előkészület, kiutazás, tankolás stb.). A szakaszok fogd és vidd módon szerkeszthetők, és a taskon is látszanak.
 

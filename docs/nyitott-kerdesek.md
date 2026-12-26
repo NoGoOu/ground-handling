@@ -16,7 +16,7 @@ Minden, ami még a projekt gazdájának döntésére, adatára vagy megerősít�
 - **OJT-követelmény:** a valós értékek képzésenként.
 - **Licenc:** milyen nyílt forráskódú licenc alatt jelenjen meg a projekt?
 - **Éles használat:** céges engedély a valós adatokhoz; szolgáltató és domain a bérelt szerverhez.
-- **Ikarus a Pi-n:** a folyamatos, automatikus lekérés a céges AODB-ből rendben van-e a munkahely szerint.
+- **Ikarus a Pi-n:** a folyamatos, automatikus lekérés a céges AODB-ből rendben van-e a munkahely szerint. Eléri-e a Pi az otthoni hálózatról a járatlistát sima webes lekéréssel, vagy bejelentkezés, céges VPN is kell hozzá?
 - **Munkajog:** a földi kiszolgálás több műszakos vagy megszakítás nélküli tevékenységnek számít-e (ettől függ, hogy a napi pihenőidő 8 órára csökkenthető-e, és hogy a munkaidőkeret 6 hónapig nyúlhat-e), és mi a vasárnapi rendes munkaidő jogalapja (Mt. 101. §). Munkajogásszal vagy a HR-rel ellenőrizendő; addig az általános, szigorúbb szabály érvényes.
 - **3-2 és a heti 40 óra:** 3-2 ritmusban egy teljes munkaidős ember hetente átlagosan 4,2 napot dolgozik, ehhez átlagosan kb. 9,5 órás műszak kell. Így van ez nálatok, vagy más a műszakhossz, és a különbözet máshogy jön ki?
 - **Részmunkaidősök:** 3-2 ritmusban dolgoznak-e (rövidebb műszakkal), vagy teljes hosszú műszakkal, de kevesebb napon?
@@ -46,6 +46,7 @@ Ezek az értékek működnek, de valós adat alapján megerősítendők. Az ért
 | A naptár-feliratkozás időablaka és a javasolt frissítési idő | `docs/spec/beosztas.md` |
 | A belépési kísérletek, a fogadó API és a naptárvégpont kéréskorlátja; a mentések megőrzése; a „régi mentés” és a lemez figyelmeztetési küszöbe; a képkicsinyítés mérete és minősége; a terhelési próba célja | `docs/spec/uzemeltetes.md` |
 | Az Ikarus-import fordulópárosításának 24 órás határa | `docs/spec/jaratrend-import.md` |
+| Folyamatos Ikarus-frissítés: 5 perces kör, 30 másodperces lekérési korlát, 2 napig visszamenőleges írás, 4 nap a memóriában, 60 napos megőrzés, figyelmeztetés 30 perc után | `docs/spec/jaratrend-import.md`, „Folyamatos frissítés” |
 | Pi-teszt: a frissítés és a napközbeni kiosztás gyakorisága (5 perc), a pillanatképek megőrzése, a „régi lekérés” küszöbe, a véletlen szabadságkérések gyakorisága | `docs/tervek/pi-teszt.md` |
 | Feladatszabályok: az ismeretlen állóhely hidasnak számít; a teher-géptípusok és a teher- és vegyes légitársaságok listája (becslés az Ikarus-mentésből) | `docs/tervek/feladat-szabalyok.md`; a listák az előkitöltött légitársaság-sablonban (nem a repóban) |
 | Lefedettség és kiegyenlítés: a napközbeni kiegyenlítés küszöbe (15 százalékpont), a legkorábbi mozgatható rész (30 perc múlva kezdődik), a túlterhelt (90%) és az üresjárat (30%) határa | `docs/tervek/pi-teszt.md`, „Lefedettség” |
@@ -55,6 +56,7 @@ Ezek az értékek működnek, de valós adat alapján megerősítendők. Az ért
 
 ## Megerősítendő feltevések
 
+- Gépcsere: a kiosztó nem zárolt kiosztása mellett a fordulók maguktól átrendeződhetnek (`docs/tervek/pi-teszt.md`, „Hogyan oszt ki”).
 - Feladat idővonala: az abszolút idő óra szerinti időt jelent, és egy konkrét járat taskján késésnél sem mozdul.
 - Lefedettség: a műszak hasznos idejéből a munkaközi szünet levonódik, a foglaltsági ablak oda- és visszaútja beleszámít (a projekt gazdája nem döntött, a javaslat szerint).
 - Ad hoc feladat: nincs mérföldköve, a „Kezdés” és a „Kész” gomb rögzíti a tényleges kezdést és befejezést; a létrehozó vagy a műszakvezető törölheti, amíg nem kezdődött el; az alap „AD HOC” feladattípus nem törölhető.

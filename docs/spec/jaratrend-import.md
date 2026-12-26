@@ -108,7 +108,7 @@ A projekt gazdája félóránként menti a repülőtéri AODB járatlistáját a
 - A pillanatképek, és bármi, ami belőlük készül (járatlista, járatszám, lajstrom, napi riport), **nem kerülhet a nyilvános repóba**; a forrás címe sem. Az importáló a mentés mappáját paraméterként kapja.
 - A tesztek csak kitalált mintákkal dolgoznak (kitalált járatszámok és lajstromok), a valós fájlok szerkezetét követve.
 - A STATUS.md-be és a leírásokba csak összesített számok kerülhetnek (napok, járatok és fordulók száma, párosítási arány, pozíciószám, napi csúcs), légitársaság, járatszám és lajstrom nélkül.
-- Az importáló csak fejlesztői és demo módban fut; éles módban (`APP_ENV=production`) megtagadja. A valós adatforrás éles bekötése külön döntés.
+- Az importáló és a folyamatos frissítés csak fejlesztői, demo és helyi teszt módban fut (`docs/spec/uzemeltetes.md`, „Üzemmódok”); éles módban megtagadja. A valós adatforrás éles bekötése külön döntés.
 - Az importált járatok egy paranccsal eltávolíthatók, a többi adat érintetlen marad.
 
 ### A mentés formátuma
@@ -120,7 +120,7 @@ A projekt gazdája félóránként menti a repülőtéri AODB járatlistáját a
 
 ### Összefésülés
 
-- Rekordonként (irány + `id`) a legutolsó pillanatkép értékei számítanak. A tényleges idő és a lajstrom, ha egyszer megjelent, megmarad akkor is, ha egy későbbi pillanatképben üres, vagy a járat kiesik az ablakból.
+- Rekordonként (irány + `id`) a legutolsó pillanatkép értékei számítanak. A tényleges idő, a lajstrom és az állóhely, ha egyszer megjelent, megmarad akkor is, ha egy későbbi pillanatképben üres, vagy a járat kiesik az ablakból.
 - A nap nélküli idő (`estimatedTime`, `actualTime`) napja: a menetrendi időhöz legközelebbi (mint az üzeneteknél, `docs/spec/uzenet-formatumok.md`, „Általános szabályok”).
 - Minden járat bekerül, ami a listán van (a `handlerCargo` értékétől függetlenül).
 - A légitársaság a járatszám légitársaság-kódjából adódik. Ha a rendszerben nincs ilyen légitársaság, létrejön (a neve a kód), az „Alap” feladattípussal és a demo sablonnal, elsődlegesként; „Ikarus-import” jelöléssel, hogy az eltávolításkor felismerhető legyen.
@@ -129,7 +129,7 @@ A projekt gazdája félóránként menti a repülőtéri AODB járatlistáját a
 ### Fordulók lajstrom alapján
 
 - Az érkezés párja ugyanannak a lajstromnak az érkezés után következő első indulása, ha 24 órán belül van, és azt még nem kapta meg korábbi érkezés. Ami így nem párosul (nincs lajstrom, nincs következő indulás), egyoldalú járat lesz (11. időszámítási szabály). A 24 óra helyőrző.
-- Ha újrafuttatáskor a párosítás megváltozik (pl. gépcsere miatt más a lajstrom), a járatrend-import összevonási szabálya érvényes: üzemi adat nélküli, importból létrejött járat átrendeződhet, a többi „párosítás változott” jelzést kap.
+- Ha újrafuttatáskor a párosítás megváltozik (pl. gépcsere miatt más a lajstrom), a járatrend-import összevonási szabálya érvényes: üzemi adat nélküli, importból létrejött járat átrendeződhet (két ilyen forduló az indulását is elcserélheti), a többi „párosítás változott” jelzést kap.
 - Az érkezés párja csak a gép következő érkezése előtti indulás lehet.
 - Hárombetűs légitársaság-kód is elfogadott (a légitársaság űrlapján is). Az érkezési rész üzemnapja az STA budapesti napja. Ha az útvonal több állomás, az érkezésnél az utolsó, az indulásnál az első számít; az általános repülésnél az útvonal szám is lehet, ez is bekerül.
 
@@ -138,7 +138,7 @@ A projekt gazdája félóránként menti a repülőtéri AODB járatlistáját a
 - Menetrendi rész: járatszámok, STA, STD, indulóállomás, célállomás, típus, lajstrom, állóhely.
 - ETA és ETD a becsült időből, forrásként „Ikarus”; ATA és ATD a tényleges időből, rendszerből kapott értékként (9. időszámítási szabály).
 - Törölt jelzést nem állít, mert a mentésben nincs ilyen adat.
-- **Források elsőbbsége:** a becsült idő csak akkor írja felül a kézi vagy üzenetből jött ETA/ETD-t, ha az régebbi a rekord utolsó pillanatképénél (a legutóbbi érték szabálya); az üzenetből jött ATA/ATD megmarad. Az állóhelyet felülírja, ha a mentés ad egyet.
+- **Források elsőbbsége:** a kézi vagy üzenetből jött ETA/ETD-t csak új Ikarus-becslés írja felül, vagyis olyan, amely a kézi vagy az üzenetből jött érték után jelent meg vagy változott; az ismételt, változatlan becslés nem (a legutóbbi érték szabálya); az üzenetből jött ATA/ATD megmarad. Az állóhelyet felülírja, ha a mentés ad egyet.
 - **Hiányzó járat:** „az utolsó importból hiányzik” jelölést nem állít, mert a mentés gördülő ablak, nem menetrend.
 
 ### Futtatás
@@ -148,6 +148,15 @@ A projekt gazdája félóránként menti a repülőtéri AODB járatlistáját a
   - `--apply`-ra ír, a meglévő importnaplóba („Ikarus” profillal);
   - `remove` minden Ikarus-importból jött járatot és a hozzá létrehozott légitársaságot eltávolít.
 - **Eltávolításkor** a járatokhoz párosított üzenetek párosítatlanná válnak (nem törlődnek), az importnapló megmarad; ha egy Ikarus-járat taskján gyakorlati vizsga van, semmit nem távolít el.
+
+### Folyamatos frissítés
+
+- Külön folyamat az alkalmazás mellett (`scripts/ikarus-refresh.ts`): 5 percenként lekéri a járatlistát, pillanatképként elmenti, és csak a változott járatokat írja. `--once` kapcsolóval egyetlen kört fut.
+- **Beállítás a `.env`-ben:** a forrás címe (`IKARUS_URL`, titok) és a pillanatképek saját mappája a repón kívül (`IKARUS_DIR`). A lekérés sima webes kérés, bejelentkezés nélkül. Más mentés mappáját nem fogadja el, mert a sajátjából a 60 napnál régebbi pillanatképeket törli.
+- **Eredmény:** a lépésenkénti beolvasás ugyanazt adja, mint a pillanatképek egyszerre beolvasása. 2 napra visszamenőleg ír, és 4 nap járatrészeit tartja fejben; újraindítás után ezt a pillanatképekből olvassa vissza.
+- **Hiba esetén** a következő körben újrapróbálja. A napló csak darabszámot és hibafajtát tartalmaz, címet és járatadatot nem.
+- **Állapot az Admin oldalon:** az utolsó siker, az utolsó hiba, és figyelmeztetés, ha 30 percnél régebbi az utolsó siker. Az importnaplóba a körök nem kerülnek.
+- **Átállás korábbi mentésről:** a README írja le.
 
 ### Kiértékelés
 

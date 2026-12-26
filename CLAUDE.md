@@ -1,6 +1,6 @@
 # Ground Handling App
 
-*Verzió: 63 · 2026. december 26.*
+*Verzió: 64 · 2026. december 26.*
 
 Nyílt forráskódú webalkalmazás repülőtéri földi kiszolgálás (ground handling) szervezésére. Minden járatfordulóhoz feladattípusonként egy task tartozik, benne mérföldkövekkel, amelyeknek van tervezett és tényleges időpontja. A mérföldkövek légitársaságonként testreszabható sablonokból jönnek. A hozzáférés szerepkör alapú. A projekt gazdája a földi kiszolgálásban dolgozik, a domain-szabályok az ő gyakorlatából jönnek, és az alkalmazást ő üzemelteti.
 
@@ -25,7 +25,7 @@ Minden tény egyetlen helyen van leírva; máshol csak hivatkozás áll rá.
 
 - A `docs/spec/` a mostani működést írja le, jelen időben. Nincs benne történet, mérföldkő-szám, és az sem, ami még csak terv.
 - A `docs/tervek/` azt írja le, ami még nem épült meg. Amikor egy terv megépült, a működése a `docs/spec/`-be kerül (a tervezés írja át, a `STATUS.md` eltérései alapján), a tervfájl pedig törlődik.
-- A kód megjegyzése a leírásra hivatkozik (fájl és szakasz), a szabályt nem ismétli meg. Egy érték (alapérték, korlát, állomáskód) a kódban is csak egy helyen szerepel.
+- A kód megjegyzése a leírásra hivatkozik (fájl és szakasz), a szabályt nem ismétli meg. Egy érték (alapérték, korlát, állomáskód) a kódban is csak egy helyen szerepel. Ha a séma `@default` értéke is megadja, a kódbeli állandó a forrás, és teszt ellenőrzi, hogy a kettő egyezik.
 - Ha a kód és a leírás eltér, az hiba: jelezd a `STATUS.md`-ben. A leírást a tervezés módosítja; az építés nem írja át csendben.
 - Ez a fájl és a `docs/` a GitHubon érvényes; másolat máshol (pl. a Claude Project tudásbázisában) nincs.
 
@@ -62,16 +62,15 @@ Kód írása előtt olvasd el az érintett leírást. A leírások a mostani, eg
 
 ## Ütemterv
 
-**Kész:** MVP (járatok, taskok, rögzítés); jogosultsági rendszer, beosztás, sávos nézet és kiosztás; járatrend-import; tervezői nézet; feladattípusok; képzések és jogosítások; üzenetek és slot; létszámigény; e-vizsga, OJT és kibocsátás; földi eszközök és hibajegy; ügynöki beosztásnézet és naptár; éles üzemeltetés (helyben kipróbálva, valódi szerveren még nem); Ikarus-import; a több állomás 1. lépése (az állomás az adatmodellben, minden adat a BUD-é).
+**Kész:** MVP (járatok, taskok, rögzítés); jogosultsági rendszer, beosztás, sávos nézet és kiosztás; járatrend-import; tervezői nézet; feladattípusok; képzések és jogosítások; üzenetek és slot; létszámigény; e-vizsga, OJT és kibocsátás; földi eszközök és hibajegy; ügynöki beosztásnézet és naptár; éles üzemeltetés (helyben kipróbálva, valódi szerveren még nem); Ikarus-import; helyi teszt mód és folyamatos Ikarus-frissítés (kitalált adatokkal kipróbálva, valós forrással még nem); a több állomás 1. lépése (az állomás az adatmodellben, minden adat a BUD-é).
 
 **Most épül, ebben a sorrendben** (mindegyik a szokásos terv-jóváhagyással):
 
-1. A kód hivatkozásainak átírása az új leírásokra: `docs/tervek/hivatkozasok.md`
-2. Folyamatos teszt valós járatokkal egy Raspberry Pi-n (helyi teszt mód, folyamatos Ikarus-frissítés, kitalált személyzet, automatikus kiosztó): `docs/tervek/pi-teszt.md`; a 2. lépése előtt a feladatszabályok (melyik járathoz milyen taskok kellenek): `docs/tervek/feladat-szabalyok.md`, és a feladat idővonala (ablakok, szakaszok, szerkesztő): `docs/tervek/feladat-idovonal.md`; a 3. lépésében az automatikus havi beosztás-készítő: `docs/tervek/beosztas-keszito.md`; a 4. lépése (kiosztó) előtt az ad hoc feladatok: `docs/tervek/adhoc-feladatok.md`
-3. Rögzítések – csak hozzáfűzés: `docs/tervek/rogzites-hozzafuzes.md`
-4. Megfelelés az uniós földi kiszolgálási rendeletnek ((EU) 2025/20, 2028. március 27-től): `docs/tervek/megfeleles-2025-20.md`
-5. 14. mérföldkő, a 2. lépéstől – több állomás egy cégen belül: `docs/tervek/14-tobb-allomas.md`
-6. 15. mérföldkő – skálázás 3000 egyidejű felhasználóra: `docs/tervek/15-skalazas.md`
+1. Folyamatos teszt valós járatokkal egy Raspberry Pi-n (kitalált személyzet, automatikus kiosztó): `docs/tervek/pi-teszt.md`, az 1. lépése kész. A 2. lépése előtt, ebben a sorrendben: a feladat idővonalának 1–2. lépése (az ablakok), `docs/tervek/feladat-idovonal.md`; a feladatszabályok (melyik járathoz milyen taskok kellenek), `docs/tervek/feladat-szabalyok.md`; az idővonal többi lépése (a szerkesztő). Utána a 3. lépésében az automatikus havi beosztás-készítő: `docs/tervek/beosztas-keszito.md`; a 4. lépése (kiosztó) előtt az ad hoc feladatok: `docs/tervek/adhoc-feladatok.md`
+2. Rögzítések – csak hozzáfűzés: `docs/tervek/rogzites-hozzafuzes.md`
+3. Megfelelés az uniós földi kiszolgálási rendeletnek ((EU) 2025/20, 2028. március 27-től): `docs/tervek/megfeleles-2025-20.md`
+4. 14. mérföldkő, a 2. lépéstől – több állomás egy cégen belül: `docs/tervek/14-tobb-allomas.md`
+5. 15. mérföldkő – skálázás 3000 egyidejű felhasználóra: `docs/tervek/15-skalazas.md`
 
 **Később (most ne építsd):**
 
@@ -92,6 +91,7 @@ Kód írása előtt olvasd el az érintett leírást. A leírások a mostani, eg
 - Szolgáltatások rögzítése taskonként, időpontokkal
 - Kimutatások légitársaságonként (kiszállítás és beszállítás hossza, földi idő, késések), a valós adatok után
 - Több nyelv támogatása
+- Prisma 8-ra váltás (a megmaradt 4 biztonsági figyelmeztetés a Prisma parancssori eszközéből jön, és ezzel szűnik meg)
 
 ## Állapotjelentés (`STATUS.md`)
 

@@ -1,6 +1,6 @@
 # Terv: folyamatos teszt valós járatokkal egy Raspberry Pi-n
 
-**Állapot:** ezt építjük a hivatkozások átírása (`docs/tervek/hivatkozasok.md`) után, a szokásos terv-jóváhagyással. A projekt gazdájának döntése (2026. december 1.).
+**Állapot:** építés alatt; az 1. lépés kész. A projekt gazdájának döntése (2026. december 1.).
 
 **Cél:** az egész rendszer egyben, valós járatokon, éjjel-nappal: az Ikarus-adat folyamatosan frissül, kitalált ügynökök dolgoznak beosztás és jogosítások szerint, a taskokat egy automatikus kiosztó osztja ki és igazítja a nap közbeni változásokhoz. A projekt gazdájának otthoni Raspberry Pi 4-én fut, és csak ő nézi.
 
@@ -14,25 +14,7 @@ A mérföldköveket senki nem rögzíti; ezek üresen maradnak, és a hiányzó 
 
 ## 1. Helyi teszt mód és folyamatos Ikarus-frissítés
 
-### Helyi teszt mód
-
-- Új üzemmód (pl. `APP_ENV=local-test`) a fejlesztői és az éles mellett:
-  - valós járatok (Ikarus) és kitalált személyzet;
-  - demo seed és `demo1234` jelszavak nélkül; az admint az első admin parancsa hozza létre, mint éles módban;
-  - az Ikarus-import és a kitalált személyzet csak fejlesztői és helyi teszt módban fut, éles módban megtagadja.
-- **Elérés:** csak az otthoni hálózatról (és ha a projekt gazdája kéri, Tailscale-en), port-továbbítás és nyilvános cím nélkül. Az adat valós járatadat, nem kerülhet ki az internetre.
-
-### Folyamatos frissítés
-
-- A Pi 5 percenként (helyőrző) lekéri az AODB járatlistáját, a pillanatképet elmenti a helyi mappába ugyanabban a formában, mint eddig (`docs/spec/jaratrend-import.md`, „A mentés formátuma”), és beolvassa.
-- A forrás címe a Pi `.env`-jében van, a repóba és a naplóba nem kerül.
-- Az új pillanatkép beolvasása ugyanarra az eredményre vezet, mintha a mappa összes pillanatképét egyszerre olvasnánk be; ezt teszt biztosítja kitalált mintákkal.
-- A pillanatképek a Pi-n 60 napig (helyőrző) maradnak meg, utána tömörítve vagy törölve.
-- **Hiba esetén** (nem elérhető, hibás válasz) a következő körben újrapróbálja. Az admin oldalon látszik:
-  - az utolsó sikeres lekérés ideje;
-  - az utolsó hiba;
-  - figyelmeztetés, ha 30 percnél régebbi az utolsó sikeres lekérés (helyőrző).
-- **Indulás:** a gazda gépén már meglévő mentés egyszer beolvasható (a mostani paranccsal), hogy legyen múltbeli adat a beosztáshoz.
+Megépült: `docs/spec/uzemeltetes.md`, „Üzemmódok”, és `docs/spec/jaratrend-import.md`, „Folyamatos frissítés”. A valós forrással és a Pi-n még ki kell próbálni (7. lépés). Tailscale csak akkor, ha a projekt gazdája kéri.
 
 ## 2. Kitalált személyzet
 
@@ -99,6 +81,10 @@ Feloldás után a rész a kiosztóé: a következő körben mozgathatja.
 - **Stabilitás:**
   - nap közben a kiosztó egy már kiosztott részt akkor mozgat, ha az ütközik (például egy késés miatt átfed az ügynök másik ablakával, vagy kicsúszott a műszakjából), vagy kiegyenlítés miatt, a „Lefedettség” szakasz feltételeivel;
   - ha egy hosszú forduló késés miatt gyorssá válik, az indulási rész a meglévő szabály szerint az érkezési ügynökhöz kerül (8. időszámítási szabály); ha ez ütközést okoz, a kiosztó az egész ablakot rendezi.
+- **Gépcsere** (a párosítás változása az Ikarus-frissítésben, `docs/spec/jaratrend-import.md`, „Fordulók lajstrom alapján”):
+  - a kiosztó saját, nem zárolt kiosztása nem számít üzemi adatnak: a járat átrendeződik, és a kiosztó ugyanabban a körben újra kiosztja;
+  - ha bármelyik érintett rész elkezdődött, van rögzítése, vagy zárolt (kézi) a kiosztása, a párosítás nem változik, és „párosítás változott” jelzés kéri az emberi döntést;
+  - az átrendezés a naplóba kerül.
 - **Ad hoc feladatok:** a napközben felvett, járathoz nem kötött feladatokat (`docs/tervek/adhoc-feladatok.md`) ugyanígy osztja ki: ablakuk ugyanúgy számít a jelöltekbe, az ütközésbe és a lefedettségbe.
 - Tiszta függvényként (`lib/dispatch/`), unit tesztekkel.
 
@@ -146,11 +132,11 @@ A projekt gazdájának döntése (2026. december 7.): egy napon az számít igaz
 
 ## Lépésterv
 
-1. Helyi teszt mód; az Ikarus-frissítés időzítve (lekérés, mentés, növekményes beolvasás, megőrzés), hibakezeléssel és az admin oldali állapottal; teszt: a növekményes beolvasás eredménye megegyezik az egyszerre beolvasottal
+1. Kész: helyi teszt mód és folyamatos Ikarus-frissítés
 2. Kitalált személyzet és légitársaság-beállítások (előfeltétel: a feladatszabályok, `docs/tervek/feladat-szabalyok.md`): beolvasás a személyzet-sablonból (soronkénti hibaüzenettel), a hiányzó rész generálása, véletlen szabadságkérések; eltávolító parancs; tesztek (a mintasorok kihagyása, csak kitalált nevek, az állapotok aránya)
 3. Az automatikus havi beosztás-készítő a saját terve szerint (`docs/tervek/beosztas-keszito.md`), és a szimuláció TRN-rekordja
-4. Kiosztó, tiszta függvények (`lib/dispatch/`): jelöltek, sorrend, gyors forduló, stabilitás, mihez nem nyúlhat, lefedettség és kiegyenlítés, munkaközi szünet; tesztek (elkezdett, zárolt, kézi, törölt rész; késés miatti ütközés; jogosítás; ugyanazon járat másik taskja; a HDS-jogosítás előnye az elsődleges tasknál; részmunkaidős és teljes műszak azonos lefedettsége; a küszöb alatti különbség nem mozgat; egy rész naponta egyszer mozdul kiegyenlítés miatt; a szünet helye megmarad; determinisztikus eredmény). Előtte az ad hoc feladatok (`docs/tervek/adhoc-feladatok.md`).
+4. Kiosztó, tiszta függvények (`lib/dispatch/`): jelöltek, sorrend, gyors forduló, stabilitás, mihez nem nyúlhat, lefedettség és kiegyenlítés, munkaközi szünet; tesztek (elkezdett, zárolt, kézi, törölt rész; késés miatti ütközés; jogosítás; ugyanazon járat másik taskja; gépcsere automatikus és zárolt kiosztással; a HDS-jogosítás előnye az elsődleges tasknál; részmunkaidős és teljes műszak azonos lefedettsége; a küszöb alatti különbség nem mozgat; egy rész naponta egyszer mozdul kiegyenlítés miatt; a szünet helye megmarad; determinisztikus eredmény). Előtte az ad hoc feladatok (`docs/tervek/adhoc-feladatok.md`).
 5. Kiosztó a szerveren: zárolás (adatmodell, a kézi kiosztás magától zárol), napi és napközbeni futás, „Rendszer” felhasználó, napló; tesztek
 6. Felület: zárolás gyorsgombbal (jobb gomb, hosszú érintés, lakat), „Automatikus kiosztás” oldal, a kiosztó dobozainak jelölése
-7. Pi: arm64 image, Compose a helyi teszt módhoz, mentés a Pi-n kívülre; README (telepítés a Pi-re, Tailscale, SD-kártya)
+7. Pi: a folyamatos frissítés kipróbálása a valós forrással; arm64 image, Compose a helyi teszt módhoz, mentés a Pi-n kívülre; README (telepítés a Pi-re, Tailscale, SD-kártya)
 8. STATUS.md; a STATUS.md jelezze, mit kell a `docs/spec/`-ben átírni (a kiosztó a `docs/spec/beosztas.md`-be kerül, a zárolás és a helyi teszt mód a megfelelő leírásba)
