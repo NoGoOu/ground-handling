@@ -90,6 +90,9 @@ model Station {
   importRuns       ImportRun[]
   airlineTaskTypes AirlineTaskType[]
   templates        TurnaroundTemplate[]
+  stands           Stand[]
+  taskRules        TaskRule[]
+  airlineTimes     AirlineTime[]
   addressBook      AddressBookEntry[]
   trainings        Training[]
   examQuestions    ExamQuestion[]
@@ -357,6 +360,222 @@ model Airline {
   delayCodeDocuments DelayCodeDocument[]
   /// Made by the Ikarus import for an unknown code; "remove" takes it away again.
   ikarusImport       Boolean              @default(false)
+  /// Which of its flights are ours (docs/tervek/feladat-szabalyok.md, "Adatok"): the
+  /// imports leave the others out.
+  handling           AirlineHandling      @default(NO)
+  /// Passenger or cargo; with MIXED the aircraft type decides.
+  character          AirlineCharacter     @default(PAX)
+  /// The parts handled unless the flight says otherwise.
+  handledParts       HandledParts         @default(BOTH)
+  rules              TaskRuleAirline[]
+  times              AirlineTime[]
+}
+
+enum AirlineHandling {
+  YES
+  NO
+  PAX_ONLY
+  CARGO_ONLY
+}
+
+enum AirlineCharacter {
+  PAX
+  CARGO
+  MIXED
+}
+
+enum HandledParts {
+  BOTH
+  ARRIVAL
+  DEPARTURE
+}
+
+/// Which flights a rule or an airline's times are for.
+enum FlightCharacter {
+  ANY
+  PAX
+  CARGO
+}
+
+/// The stands a rule is for; an unknown stand counts as one with a bridge.
+enum StandCondition {
+  ANY
+  BRIDGE
+  NO_BRIDGE
+}
+
+/// A parking stand (docs/tervek/feladat-szabalyok.md, "Adatok"). The flight keeps
+/// its stand as text; a code missing here, or without a value, is unknown.
+model Stand {
+  id        String   @id @default(cuid())
+  code      String
+  bridge    Boolean?
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  /// The station it belongs to (docs/tervek/14-tobb-allomas.md). BUD by default
+  /// only until every page and action gives the station
+  /// (docs/tervek/14-tobb-allomas.md, step 4).
+  stationId String  @default("station-bud")
+  station   Station @relation(fields: [stationId], references: [id])
+
+  @@unique([stationId, code])
+}
+
+/// An IATA aircraft type; it tells the cargo flights of a mixed airline
+/// (docs/tervek/feladat-szabalyok.md, "Adatok").
+model AircraftType {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  cargo     Boolean?
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// The milestones the templates are put together from.
+model MilestoneSet {
+  id        String             @id @default(cuid())
+  name      String             @unique
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+  items     MilestoneSetItem[]
+  rules     TaskRule[]
+  times     AirlineTime[]
+}
+
+model MilestoneSetItem {
+  id            String          @id @default(cuid())
+  setId         String
+  set           MilestoneSet    @relation(fields: [setId], references: [id], onDelete: Cascade)
+  order         Int
+  code          String
+  name          String
+  anchor        MilestoneAnchor
+  offsetMinutes Int
+  required      Boolean
+  part          MilestonePart
+
+  @@unique([setId, code])
+}
+
+/// Which flights need which tasks (docs/tervek/feladat-szabalyok.md,
+/// "Kiértékelés"): of the rules of a task type the first that matches gives
+/// the values.
+model TaskRule {
+  id     String  @id @default(cuid())
+  order  Int
+  name   String  @unique
+  active Boolean @default(true)
+
+  /// Every airline but the excluded ones, or only the listed ones.
+  allAirlines            Boolean           @default(false)
+  airlines               TaskRuleAirline[]
+  character              FlightCharacter   @default(ANY)
+  stand                  StandCondition    @default(ANY)
+  /// Only when the primary task's agent has no valid qualification of this kind.
+  missingQualificationId String?
+  missingQualification   Qualification?    @relation("MissingQualification", fields: [missingQualificationId], references: [id], onDelete: Restrict)
+
+  taskTypeId             String
+  taskType               TaskType          @relation(fields: [taskTypeId], references: [id])
+  /// So many tasks of the type.
+  count                  Int               @default(1)
+  isPrimary              Boolean           @default(false)
+  arrivalPart            Boolean           @default(true)
+  departurePart          Boolean           @default(true)
+  milestoneSetId         String
+  milestoneSet           MilestoneSet      @relation(fields: [milestoneSetId], references: [id])
+  /// The parameters of the template (docs/spec/jaratok.md, "Sablon és mérföldkövek").
+  minTurnaroundMinutes   Int
+  beforeArrivalMinutes   Int
+  afterArrivalMinutes    Int
+  beforeDepartureMinutes Int
+  afterDepartureMinutes  Int
+  minBreakMinutes        Int
+  requirements           RuleRequirement[]
+  note                   String?
+  createdAt              DateTime          @default(now())
+  updatedAt              DateTime          @updatedAt
+
+  tasks Task[]
+
+  /// The station it belongs to (docs/tervek/14-tobb-allomas.md). BUD by default
+  /// only until every page and action gives the station
+  /// (docs/tervek/14-tobb-allomas.md, step 4).
+  stationId String  @default("station-bud")
+  station   Station @relation(fields: [stationId], references: [id])
+
+  @@index([stationId])
+}
+
+model TaskRuleAirline {
+  ruleId    String
+  rule      TaskRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  airlineId String
+  airline   Airline  @relation(fields: [airlineId], references: [id], onDelete: Cascade)
+  /// The rule is not for it; with allAirlines.
+  excluded  Boolean  @default(false)
+
+  @@id([ruleId, airlineId])
+}
+
+model RuleRequirement {
+  ruleId          String
+  rule            TaskRule      @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  part            MilestonePart
+  qualificationId String
+  qualification   Qualification @relation(fields: [qualificationId], references: [id])
+
+  @@id([ruleId, part, qualificationId])
+}
+
+/// An airline's own times for a task type (docs/tervek/feladat-szabalyok.md,
+/// "Adatok", "Légitársaságonkénti idők"): what is set here overrides the rule's
+/// value. A row for passenger or cargo flights is stronger than one for any.
+model AirlineTime {
+  id                     String            @id @default(cuid())
+  airlineId              String
+  airline                Airline           @relation(fields: [airlineId], references: [id], onDelete: Cascade)
+  character              FlightCharacter   @default(ANY)
+  taskTypeId             String
+  taskType               TaskType          @relation(fields: [taskTypeId], references: [id])
+  milestoneSetId         String?
+  milestoneSet           MilestoneSet?     @relation(fields: [milestoneSetId], references: [id], onDelete: Restrict)
+  minTurnaroundMinutes   Int?
+  beforeArrivalMinutes   Int?
+  afterArrivalMinutes    Int?
+  beforeDepartureMinutes Int?
+  afterDepartureMinutes  Int?
+  minBreakMinutes        Int?
+  /// The segments (docs/tervek/feladat-idovonal.md, "Szakaszok"), linked to
+  /// milestones by code (lib/timeline/source.ts).
+  segments               Json?
+  /// Per part: with any here, they replace the rule's.
+  requirements           TimeRequirement[]
+  note                   String?
+  createdAt              DateTime          @default(now())
+  updatedAt              DateTime          @updatedAt
+
+  /// The station it belongs to (docs/tervek/14-tobb-allomas.md). BUD by default
+  /// only until every page and action gives the station
+  /// (docs/tervek/14-tobb-allomas.md, step 4).
+  stationId String  @default("station-bud")
+  station   Station @relation(fields: [stationId], references: [id])
+
+  @@unique([airlineId, character, taskTypeId])
+  @@index([stationId])
+}
+
+model TimeRequirement {
+  timeId          String
+  time            AirlineTime   @relation(fields: [timeId], references: [id], onDelete: Cascade)
+  part            MilestonePart
+  qualificationId String
+  qualification   Qualification @relation(fields: [qualificationId], references: [id])
+
+  @@id([timeId, part, qualificationId])
 }
 
 /// A kind of work on a flight, e.g. GOU or HDS (docs/spec/jaratok.md,
@@ -371,6 +590,8 @@ model TaskType {
   templates TurnaroundTemplate[]
   airlines  AirlineTaskType[]
   tasks     Task[]
+  rules     TaskRule[]
+  times     AirlineTime[]
 }
 
 /// The task types an airline's flights need, each with its template. One of
@@ -569,7 +790,13 @@ model Flight {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  /// One task per task type of the airline (docs/spec/jaratok.md, "Feladattípusok").
+  /// The parts handled on this flight (docs/tervek/feladat-szabalyok.md, "Adatok");
+  /// null: as the airline has it.
+  handledParts    HandledParts?
+  /// No rule gave a primary task, so the first one is it (docs/tervek/feladat-szabalyok.md, "Kiértékelés").
+  primaryFallback Boolean       @default(false)
+
+  /// The tasks its rules give (docs/tervek/feladat-szabalyok.md, "Kiértékelés").
   tasks        Task[]
   events       FlightEvent[]
   messages     Message[]
@@ -595,7 +822,8 @@ model Task {
   id               String             @id @default(cuid())
   flightId         String
   flight           Flight             @relation(fields: [flightId], references: [id], onDelete: Cascade)
-  /// One task per task type on a flight (docs/spec/jaratok.md, "Feladattípusok").
+  /// A flight may have several tasks of a type, numbered
+  /// (docs/tervek/feladat-szabalyok.md, "Kiértékelés").
   taskTypeId       String
   taskType         TaskType           @relation(fields: [taskTypeId], references: [id])
   /// The task's own template: the one of its task type when the flight was made.
@@ -604,6 +832,11 @@ model Task {
   /// The primary task's ATA/ATD records are the flight's when the external
   /// system has none. Fixed when the task is made.
   isPrimary        Boolean            @default(false)
+  number           Int                @default(1)
+  need             TaskNeed           @default(NEEDED)
+  /// The rule that gave it: its requirements count, with the airline's own.
+  ruleId           String?
+  rule             TaskRule?          @relation(fields: [ruleId], references: [id], onDelete: SetNull)
   status           TaskStatus         @default(PLANNED)
   arrivalAgentId   String?
   arrivalAgent     User?              @relation("ArrivalAgent", fields: [arrivalAgentId], references: [id])
@@ -621,8 +854,19 @@ model Task {
   ojtSessions    OjtSession[]
   practicalExams PracticalExam[]
 
-  @@unique([flightId, taskTypeId])
+  @@unique([flightId, taskTypeId, number])
   @@index([flightId])
+  @@index([ruleId])
+}
+
+/// Whether the rules still ask for the task (docs/tervek/feladat-szabalyok.md,
+/// "Kiértékelés").
+enum TaskNeed {
+  NEEDED
+  /// No longer needed, but recorded or assigned by hand: it stays, with a warning.
+  SURPLUS
+  /// Kept, but not shown and not counted anywhere.
+  NOT_NEEDED
 }
 
 model MilestoneRecord {
@@ -899,8 +1143,11 @@ model Qualification {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  trainings    Training[]
-  requirements TaskRequirement[]
+  trainings        Training[]
+  requirements     TaskRequirement[]
+  ruleRequirements RuleRequirement[]
+  timeRequirements TimeRequirement[]
+  missingInRules   TaskRule[]        @relation("MissingQualification")
 }
 
 model Training {

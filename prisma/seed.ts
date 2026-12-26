@@ -10,6 +10,7 @@ import { DEFAULT_PLANNING_SETTINGS } from "@/lib/planning/settings";
 import { NETLINE_FINGERPRINT, NETLINE_MAPPING, NETLINE_PROFILE_NAME } from "@/lib/import/netline";
 import { messages } from "@/lib/messages";
 import { seedAllowed } from "@/lib/ops/config";
+import { syncAirlineRules } from "@/lib/data/task-rules";
 import { DEFAULT_ROLES } from "@/lib/permissions";
 import { SETTINGS_ID } from "@/lib/settings";
 import { BUD_STATION_ID } from "@/lib/stations";
@@ -137,6 +138,13 @@ async function main() {
     await tx.importRun.deleteMany();
     await tx.importProfile.deleteMany();
     await tx.importUpload.deleteMany();
+    // The task rules (docs/tervek/feladat-szabalyok.md); the stands and aircraft
+    // types are not demo data, but the demo replaces everything.
+    await tx.taskRule.deleteMany();
+    await tx.airlineTime.deleteMany();
+    await tx.milestoneSet.deleteMany();
+    await tx.stand.deleteMany();
+    await tx.aircraftType.deleteMany();
     await tx.airlineTaskType.deleteMany();
     await tx.milestoneDefinition.deleteMany();
     await tx.turnaroundTemplate.deleteMany();
@@ -195,7 +203,7 @@ async function main() {
 
     // Everything made before the task types (docs/spec/jaratok.md, "Feladattípusok") is "Alap".
     const baseType = await tx.taskType.create({ data: BASE_TASK_TYPE });
-    const airline = await tx.airline.create({ data: SEED_AIRLINE });
+    const airline = await tx.airline.create({ data: { ...SEED_AIRLINE, handling: "YES" } });
     const template = await tx.turnaroundTemplate.create({
       data: {
         ...SEED_TEMPLATE,
@@ -266,7 +274,7 @@ async function main() {
 
     // The schedule import sample works right away: Ryanair with its own template
     // as its default, and the NetLine profile (README).
-    const importAirline = await tx.airline.create({ data: SEED_IMPORT_AIRLINE });
+    const importAirline = await tx.airline.create({ data: { ...SEED_IMPORT_AIRLINE, handling: "YES" } });
     const importTemplate = await tx.turnaroundTemplate.create({
       data: {
         ...SEED_IMPORT_TEMPLATE,
@@ -279,6 +287,7 @@ async function main() {
     await tx.airlineTaskType.create({
       data: { airlineId: importAirline.id, taskTypeId: baseType.id, templateId: importTemplate.id, isPrimary: true },
     });
+    for (const { id } of [airline, importAirline]) await syncAirlineRules(tx, id);
     // Messages (docs/spec/uzenetek.md, "Késéskód"): the default delay code
     // table with its IATA descriptions, and addresses nobody can receive at.
     await tx.delayCode.createMany({ data: [...SEED_DELAY_CODES] });

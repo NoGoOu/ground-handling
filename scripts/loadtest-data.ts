@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { BASE_TASK_TYPE } from "@/lib/data/task-types";
 import { prisma } from "@/lib/db";
+import { syncAirlineRules } from "@/lib/data/task-rules";
 import { DEMO_MILESTONES, DEMO_TEMPLATE_PARAMS } from "@/lib/demo-template";
 import { LOADTEST_AIRLINE, LOADTEST_TEAM, LOADTEST_USER_PREFIX } from "@/lib/ops/loadtest";
 import { isPublished } from "@/lib/roster";
@@ -68,11 +69,12 @@ async function create() {
   });
 
   // The test airline with the demo template, its only (primary) task type "Alap".
-  const airline = await prisma.airline.create({ data: LOADTEST_AIRLINE });
+  const airline = await prisma.airline.create({ data: { ...LOADTEST_AIRLINE, handling: "YES" } });
   const template = await prisma.turnaroundTemplate.create({
     data: { name: "Próba", ...DEMO_TEMPLATE_PARAMS, airlineId: airline.id, taskTypeId: taskType.id, milestones: { create: DEMO_MILESTONES } },
   });
   await prisma.airlineTaskType.create({ data: { airlineId: airline.id, taskTypeId: taskType.id, templateId: template.id, isPrimary: true } });
+  await prisma.$transaction((tx) => syncAirlineRules(tx, airline.id));
 
   // One quick turnaround for each agent, spread over the day from 05:00 to 22:00.
   const d = parseLocalDate(day)!;
@@ -141,8 +143,11 @@ async function remove() {
     if (airline) {
       // The flights take their tasks, records and logs with them.
       await tx.flight.deleteMany({ where: { airlineId: airline.id } });
+      await tx.taskRule.deleteMany({ where: { airlines: { some: { airlineId: airline.id } } } });
+      await tx.airlineTime.deleteMany({ where: { airlineId: airline.id } });
       await tx.airlineTaskType.deleteMany({ where: { airlineId: airline.id } });
       const templates = await tx.turnaroundTemplate.findMany({ where: { airlineId: airline.id }, select: { id: true } });
+      await tx.milestoneSet.deleteMany({ where: { id: { in: templates.map((t) => t.id) } } });
       await tx.milestoneDefinition.deleteMany({ where: { templateId: { in: templates.map((t) => t.id) } } });
       await tx.turnaroundTemplate.deleteMany({ where: { airlineId: airline.id } });
       await tx.airline.delete({ where: { id: airline.id } });

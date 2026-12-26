@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
 import { ActionError, actionUser, runAction, type ActionResult } from "@/lib/action";
+import { syncAirlineRules } from "@/lib/data/task-rules";
 import { prisma } from "@/lib/db";
 import { DEFAULT_TEMPLATE_PARAMS, DEMO_MILESTONES } from "@/lib/demo-template";
 import { messages } from "@/lib/messages";
@@ -103,7 +104,10 @@ export async function updateTemplate(
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values };
 
   try {
-    await prisma.turnaroundTemplate.update({ where: { id: templateId }, data: parsed.data });
+    await prisma.$transaction(async (tx) => {
+      await tx.turnaroundTemplate.update({ where: { id: templateId }, data: parsed.data });
+      await syncRules(tx, templateId);
+    });
   } catch (error) {
     if (isUniqueViolation(error)) return { errors: { name: e.nameTaken }, values };
     throw error;
@@ -130,6 +134,12 @@ async function loadParts(templateId: string) {
 async function assertStructure(templateId: string, milestones: Parameters<typeof templateStructureError>[0]) {
   const error = templateStructureError(milestones, await loadParts(templateId));
   if (error) throw new ActionError(error);
+}
+
+/** The rules made of the template follow it (lib/data/task-rules.ts). */
+async function syncRules(tx: Prisma.TransactionClient, templateId: string) {
+  const { airlineId } = await tx.turnaroundTemplate.findUniqueOrThrow({ where: { id: templateId }, select: { airlineId: true } });
+  await syncAirlineRules(tx, airlineId);
 }
 
 async function writeOrder(tx: Prisma.TransactionClient, ids: string[]) {
@@ -171,7 +181,10 @@ export async function updateMilestone(
 
     const data = parseMilestone(formData, isLockedCode(target.code) ? target.code : undefined);
     await assertStructure(templateId, milestones.map((m) => (m.id === milestoneId ? { ...m, ...data } : m)));
-    await prisma.milestoneDefinition.update({ where: { id: milestoneId }, data });
+    await prisma.$transaction(async (tx) => {
+      await tx.milestoneDefinition.update({ where: { id: milestoneId }, data });
+      await syncRules(tx, templateId);
+    });
     refresh();
   });
 }
@@ -196,6 +209,7 @@ export async function addMilestone(
     await prisma.$transaction(async (tx) => {
       const created = await tx.milestoneDefinition.create({ data: { ...data, templateId, order: index + 1 } });
       await writeOrder(tx, ids.map((id) => (id === NEW ? created.id : id)));
+      await syncRules(tx, templateId);
     });
     refresh();
   });
@@ -215,7 +229,10 @@ export async function moveMilestone(
     const milestones = await loadMilestones(templateId);
     const ids = moveInOrder(milestones, milestoneId, direction);
     await assertStructure(templateId, milestones.map((m) => ({ ...m, order: ids.indexOf(m.id) + 1 })));
-    await prisma.$transaction((tx) => writeOrder(tx, ids));
+    await prisma.$transaction(async (tx) => {
+      await writeOrder(tx, ids);
+      await syncRules(tx, templateId);
+    });
     refresh();
   });
 }
@@ -236,6 +253,7 @@ export async function deleteMilestone(templateId: string, milestoneId: string): 
     await prisma.$transaction(async (tx) => {
       await tx.milestoneDefinition.delete({ where: { id: milestoneId } });
       await writeOrder(tx, remaining.map((m) => m.id));
+      await syncRules(tx, templateId);
     });
     refresh();
   });

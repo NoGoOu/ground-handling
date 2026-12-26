@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { syncAirlineRules } from "@/lib/data/task-rules";
 import { BASE_TASK_TYPE } from "@/lib/data/task-types";
 import { prisma } from "@/lib/db";
 import { DEFAULT_TEMPLATE_PARAMS, DEMO_MILESTONES } from "@/lib/demo-template";
@@ -41,12 +42,13 @@ export async function createIkarusAirlines(codes: readonly string[]): Promise<nu
   const taskType = await prisma.taskType.findUniqueOrThrow({ where: { code: BASE_TASK_TYPE.code }, select: { id: true } });
   await prisma.$transaction(async (tx) => {
     for (const code of missing) {
-      const airline = await tx.airline.create({ data: { name: code, iataCode: code, ikarusImport: true }, select: { id: true } });
+      const airline = await tx.airline.create({ data: { name: code, iataCode: code, ikarusImport: true, handling: "YES" }, select: { id: true } });
       const template = await tx.turnaroundTemplate.create({
         data: { name: BASE_TASK_TYPE.name, ...DEFAULT_TEMPLATE_PARAMS, airlineId: airline.id, taskTypeId: taskType.id, milestones: { create: DEMO_MILESTONES }, segments: { create: starterSegments(code, BOTH_PARTS) } },
         select: { id: true },
       });
       await tx.airlineTaskType.create({ data: { airlineId: airline.id, taskTypeId: taskType.id, templateId: template.id, isPrimary: true } });
+      await syncAirlineRules(tx, airline.id);
     }
   });
   return missing.length;
@@ -115,6 +117,11 @@ export async function removeIkarusData(): Promise<RemoveResult> {
       const airlines = await tx.airline.findMany({ where: { ikarusImport: true, flights: { none: {} } }, select: { id: true } });
       const airlineIds = airlines.map((a) => a.id);
       if (airlineIds.length > 0) {
+        // Their rules and milestone sets; the times go with the airline.
+        await tx.taskRule.deleteMany({ where: { allAirlines: false, airlines: { some: {}, every: { airlineId: { in: airlineIds } } } } });
+        await tx.airlineTime.deleteMany({ where: { airlineId: { in: airlineIds } } });
+        const templates = await tx.turnaroundTemplate.findMany({ where: { airlineId: { in: airlineIds } }, select: { id: true } });
+        await tx.milestoneSet.deleteMany({ where: { id: { in: templates.map((t) => t.id) } } });
         await tx.airlineTaskType.deleteMany({ where: { airlineId: { in: airlineIds } } });
         await tx.milestoneDefinition.deleteMany({ where: { template: { airlineId: { in: airlineIds } } } });
         await tx.turnaroundTemplate.deleteMany({ where: { airlineId: { in: airlineIds } } });

@@ -4,12 +4,14 @@
 
 ## Mi készült el
 
-- `docs/tervek/feladat-idovonal.md` 2a. lépése: a Ryanair a projekt gazdájának idejeivel és szakaszaival indul a demo adatokban, az Ikarus-importnál és az Adminban felvett Ryanair-sablonnál is (`lib/timeline/starter.ts`). Az adatmigráció (`20261226200000_ryanair_template`) csak a pontosan demo értékű Ryanair-sablont állítja át, és oda ír szakaszokat, ahol még nincs.
+- `docs/tervek/feladat-idovonal.md` 2a. lépése: a Ryanair induló sablonja (demo adatok, adatmigráció, szakaszok).
+- `docs/tervek/feladat-szabalyok.md` 1. lépése: az adatmodell (légitársaság kezelése, jellege és kezelt részei, állóhelyek, géptípusok, mérföldkő-készletek, szabályok, légitársaságonkénti idők, a task sorszáma és „nem szükséges” állapota). A migráció (`20261227090000_task_rules`) a mostani beállításokból szabályokat készít; semmit nem töröl. Kezelt: a Ryanair és a kitalált Demo Fapados.
 
 ## Állapot
 
-- Utolsó kód-commit: `feat: start Ryanair with its own times and segments`.
-- Tesztek: 956 zöld; tsc, lint és build tiszta. A migráció a fejlesztői adatbázison lefutott.
+- Utolsó kód-commit: `feat: add the data model of the task rules`.
+- Tesztek: 959 zöld; tsc, lint és build tiszta. A migráció a fejlesztői adatbázison lefutott.
+- A taskok még a régi beállításokból készülnek (a 3. lépésig); a sablon és a légitársaság feladattípusainak mentése a szabályokat is frissíti, így a kettő nem tér el.
 - Az Ikarus-frissítés a valós forrással és Raspberry Pi-n még nem futott.
 
 ## Eltérések a leírástól
@@ -22,4 +24,4 @@
 
 ## Következő lépés
 
-- `docs/tervek/feladat-szabalyok.md` 1. lépése (a terv jóváhagyva).
+- `docs/tervek/feladat-szabalyok.md` 2. lépése: a kiértékelés.
