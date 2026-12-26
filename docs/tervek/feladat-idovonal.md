@@ -22,6 +22,7 @@ A mostani `travelMinutes`, `postDepartureMinutes` és `departureReportMinutes` h
   - **A legkisebb szünet 60 perc** (a projekt gazdája, 2026. december 26.; a meglévő sablonok értéke az átálláskor nem változik, az új sablonok és a légitársaság-sablon alapértéke 60): ha a csak érkezés vége és a csak indulás kezdete között legalább ennyi szabad idő van, két külön task-rész lesz, különben egy fordulós. A Ryanair-értékekkel ez 25 + 60 + 60 = 145 perc földi időtől válik ketté.
   - Az érkezés és az indulás között mindig legalább a `minTurnaroundMinutes` van (Ryanair: 25 perc).
 - A horgonyok változatlanok (`docs/spec/jaratok.md`, 1. és 2. időszámítási szabály): érkezés előtt az ETA vagy az STA, utána az ATA számít.
+- **Alapérték:** a Ryanair rampás értékei minden légitársaságnál és feladattípusnál, amíg a projekt gazdája mást nem ad meg.
 - **Átállás:** a meglévő sablonok értékei úgy számolódnak át, hogy az ablakaik ugyanazok maradjanak (érkezés előtt = `travelMinutes`; érkezés után = az utolsó érkezési mérföldkő offsetje + `travelMinutes`; indulás előtt = `departureReportMinutes` + `travelMinutes`; indulás után = `postDepartureMinutes`).
 
 ## Szakaszok
