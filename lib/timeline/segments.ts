@@ -1,4 +1,4 @@
-import type { Anchor, FlightKind } from "@/lib/turnaround";
+import { addMinutes, diffMinutes, type Anchor, type FlightKind, type OccupancyWindow, type Timeline } from "@/lib/turnaround";
 
 // The segments of a task's time (docs/tervek/feladat-idovonal.md, "Szakaszok"),
 // e.g. boarding. Pure. They are a plan only: the occupancy, the assignment and
@@ -46,4 +46,95 @@ export function toSegmentDef(row: SegmentRow): SegmentDef {
     start: { anchor: row.startAnchor, offsetMinutes: row.startOffsetMinutes, milestoneId: row.startMilestoneId },
     end: { anchor: row.endAnchor, offsetMinutes: row.endOffsetMinutes, milestoneId: row.endMilestoneId },
   };
+}
+
+/** Ends set by the clock on one flight's task: they stay when the flight is late. */
+export type FixedTimes = ReadonlyMap<string, { start?: Date; end?: Date }>;
+
+export interface PlannedSegment {
+  id: string;
+  name: string;
+  color: string | null;
+  start: Date;
+  end: Date;
+  /** The end is set by the clock on this task and does not follow the flight. */
+  fixedStart: boolean;
+  fixedEnd: boolean;
+  /** The ground time is too short for it: it stays at its start, with no length. */
+  reversed: boolean;
+  /** It would reach out of the window: an end that follows the flight is cut there. */
+  outside: boolean;
+  /** Recorded at the linked milestones; null without a link or a record. */
+  actualStart: Date | null;
+  actualEnd: Date | null;
+  /** Its own parts; they have none. */
+  parts: PlannedSegment[];
+}
+
+export interface WindowSegments {
+  window: OccupancyWindow;
+  segments: PlannedSegment[];
+}
+
+/** A long turnaround has the segments of an arrival and of a departure, as its windows. */
+const CASE_OF: Record<OccupancyWindow["part"], FlightKind> = {
+  WHOLE: "TURNAROUND",
+  ARRIVAL_PART: "ARRIVAL_ONLY",
+  DEPARTURE_PART: "DEPARTURE_ONLY",
+};
+
+/** The clock time as an offset, the form a template keeps. */
+export function toOffset(time: Date, anchor: Date): number {
+  return diffMinutes(time, anchor);
+}
+
+/** The segments of each window of the task, with their times on this flight. */
+export function planSegments(
+  timeline: Pick<Timeline, "arrivalAnchor" | "departureAnchor" | "shape" | "rows">,
+  segments: readonly SegmentDef[],
+  fixed: FixedTimes = new Map(),
+): WindowSegments[] {
+  const rows = new Map(timeline.rows.map((row) => [row.milestone.id, row]));
+
+  const plannedEnd = (end: SegmentEnd): Date => {
+    const row = end.milestoneId ? rows.get(end.milestoneId) : undefined;
+    if (row) return row.planned;
+    // As a milestone, it counts from the anchor there is (time rule 11).
+    const { arrivalAnchor: arrival, departureAnchor: departure } = timeline;
+    return addMinutes((end.anchor === "ARRIVAL" ? (arrival ?? departure) : (departure ?? arrival))!, end.offsetMinutes);
+  };
+  const actualEnd = (end: SegmentEnd) => (end.milestoneId ? (rows.get(end.milestoneId)?.actual ?? null) : null);
+
+  const plan = (def: SegmentDef, window: OccupancyWindow): PlannedSegment => {
+    const clock = fixed.get(def.id) ?? {};
+    const start = clock.start ?? plannedEnd(def.start);
+    const end = clock.end ?? plannedEnd(def.end);
+    const within = (time: Date) => (time < window.start ? window.start : time > window.end ? window.end : time);
+    const shownStart = clock.start ?? within(start);
+    const shownEnd = clock.end ?? within(end);
+    return {
+      id: def.id,
+      name: def.name,
+      color: def.color,
+      start: shownStart,
+      end: shownEnd < shownStart ? shownStart : shownEnd,
+      fixedStart: !!clock.start,
+      fixedEnd: !!clock.end,
+      reversed: end < start,
+      outside: [start, end].some((time) => +within(time) !== +time),
+      actualStart: actualEnd(def.start),
+      actualEnd: actualEnd(def.end),
+      parts: [],
+    };
+  };
+
+  return timeline.shape.windows.map((window) => {
+    const own = segments.filter((def) => def.case === CASE_OF[window.part]).sort((a, b) => a.order - b.order);
+    return {
+      window,
+      segments: own
+        .filter((def) => def.parentId === null)
+        .map((def) => ({ ...plan(def, window), parts: own.filter((part) => part.parentId === def.id).map((part) => plan(part, window)) })),
+    };
+  });
 }
