@@ -68,6 +68,12 @@ A felhasználó adatlapján, az ügynököknél. Az Admin és a Tervező szerkes
   - a tervező számolja a nap járataiból (`docs/spec/tervezo.md`);
   - a jövőbeli napokra még nincs járatlista (az AODB csak a következő órákat mutatja), ezért a legutóbbi azonos napra (az egy héttel korábbira) számol, és a járatrend-import, ha van, felülírja;
   - a nap tényleges járataihoz a kiosztó igazítja a munkát (`docs/tervek/pi-teszt.md`, 3. rész); a hiányt a létszámigény oldal mutatja.
+- **Kötelező létszám az éjszakában** (a projekt gazdája, 2026. december 26.):
+  - minden éjszaka 2 ember; a vasárnapról hétfőre virradó éjszakán 3, a DHL-járatok miatt;
+  - ez akkor is kell, ha a járatokból kevesebb pozíció adódna: a hiányzó helyekre a beosztás-készítő üres éjszakás pozíciót tesz, és ahhoz is embert rendel; ha a járatokból több adódik, a több számít;
+  - az éjszakás műszak a kezdete napjához tartozik (a vasárnap este kezdődő a vasárnaphoz);
+  - beállítás: a hét napja × napszak → legkisebb létszám, így más napszakra is megadható;
+  - ha nem tölthető be, a havi áttekintés kiemelten jelzi.
 - **Nevek:** naponként a pozíciókhoz rendel embereket.
   - Kemény korlátok:
     - a munkajogi keretek;
@@ -124,7 +130,7 @@ A felhasználó adatlapján, az ügynököknél. Az Admin és a Tervező szerkes
    - az új szünetszabály a tervezési beállításokban;
    - a meglévő működés változatlan.
 2. Munkajogi ellenőrzés tiszta függvényként (`lib/rostering/`): napi és heti munkaidő a keret átlagában, napi pihenőidő, egymás utáni munkanapok, havi vasárnap, szünet. Tesztek a határesetekre (11 óra − 1 perc, 6. és 7. egymás utáni nap, hónap vasárnap nélkül, 12 óra fölötti műszak, óraátállítás éjszakája).
-3. Hozzárendelés tiszta függvényként: kemény korlátok, súlyozott párosítás, 3-2 ritmus, fix beosztás, részmunkaidő, preferencia, óraszám, determinisztikus eredmény, okkal jelölt hiány és eltérés. Tesztek.
+3. Hozzárendelés tiszta függvényként: kemény korlátok, súlyozott párosítás, 3-2 ritmus, fix beosztás, részmunkaidő, preferencia, óraszám, kötelező éjszakai létszám (hétköznap 2, vasárnap este 3), determinisztikus eredmény, okkal jelölt hiány és eltérés. Tesztek.
 4. TRN nap: a lejárat előtti elhelyezés, a lejárt jogosítás, kötés a képzéshez. Tesztek.
 5. Szabadságkérés (kérés, jóváhagyás, a 7 napos szabály jelzése) és a havi menet: tervezet 1-jén, publikálás 10-éig; a figyelmeztetés a valós réteg 96 órán belüli módosításakor.
 6. Felület:
