@@ -5,6 +5,7 @@ import { extraFor, importCounts, MARGIN_DAYS, prepareImport } from "@/lib/data/i
 import { applyImport, type ImportSummary } from "@/lib/data/imports";
 import { prisma } from "@/lib/db";
 import { planIkarus } from "@/lib/ikarus/convert";
+import { handledLegs } from "@/lib/ikarus/handled";
 import { errorCounts, mergeSnapshots } from "@/lib/ikarus/merge";
 import { readSnapshotDir } from "@/lib/ikarus/read";
 import type { RecordError } from "@/lib/ikarus/snapshot";
@@ -51,8 +52,9 @@ async function importBackup() {
   const range = { start: from ?? toLocalDate(new Date(Math.min(...times))), end: to ?? toLocalDate(new Date(Math.max(...times))) };
 
   const merged = mergeSnapshots(read.snapshots);
-  const plan = planIkarus(merged.legs, range);
-  let prepared = await prepareImport(plan, merged.legs, range);
+  const { legs, skipped } = handledLegs(merged.legs);
+  const plan = planIkarus(legs, range);
+  let prepared = await prepareImport(plan, legs, range);
 
   const kinds = { TURNAROUND: 0, ARRIVAL_ONLY: 0, DEPARTURE_ONLY: 0 };
   for (const x of plan.turnarounds) kinds[x.imported.kind]++;
@@ -67,7 +69,7 @@ async function importBackup() {
     newAirlines = await createIkarusAirlines(prepared.newAirlineCodes);
     const profileId = await ikarusProfileId(user.id);
     // Again with the airlines made and the profile there.
-    prepared = await prepareImport(plan, merged.legs, range);
+    prepared = await prepareImport(plan, legs, range);
     const c = importCounts(prepared);
     const summary: ImportSummary & Record<string, number> = {
       new: c.new,
@@ -79,7 +81,7 @@ async function importBackup() {
       errors: c.errors,
       unpaired: kinds.ARRIVAL_ONLY + kinds.DEPARTURE_ONLY,
       missing: 0,
-      filteredRows: 0,
+      filteredRows: skipped,
       totalRows: merged.legs.length,
       snapshots: read.snapshots.length,
     };
@@ -104,6 +106,7 @@ async function importBackup() {
     ...(merged.errors.length > 0
       ? [fmt(t.recordErrors, { list: Object.entries(errors).map(([k, n]) => `${t.recordErrorNames[k as RecordError]}: ${n}`).join(", ") })]
       : []),
+    fmt(t.skipped, { count: skipped }),
     fmt(t.turnarounds, {
       total: plan.turnarounds.length,
       paired: kinds.TURNAROUND,

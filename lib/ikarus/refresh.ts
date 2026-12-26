@@ -1,5 +1,6 @@
 import { addDays, localDayRange, toLocalDate } from "@/lib/time";
 import { planIkarus, type IkarusPlan } from "./convert";
+import { HANDLED_AIRLINES, handledLegs } from "./handled";
 import { forgetLegsBefore, legsOf, type IkarusLeg, type LegState } from "./merge";
 
 // The continuous Ikarus refresh (docs/spec/jaratrend-import.md, "Folyamatos
@@ -25,10 +26,14 @@ export const STATE_DAYS = 4;
 
 export const stateStart = (now: Date) => localDayRange(addDays(toLocalDate(now), -STATE_DAYS)).start;
 
-/** The turnarounds to write now; the legs too old to matter are forgotten. */
-export function refreshPlan(state: LegState, now: Date): { plan: IkarusPlan; legs: IkarusLeg[]; range: { start: string; end: string } } {
+/** The turnarounds of the handled airlines to write now; the legs too old to matter are forgotten. */
+export function refreshPlan(
+  state: LegState,
+  now: Date,
+  airlines: ReadonlySet<string> = HANDLED_AIRLINES,
+): { plan: IkarusPlan; legs: IkarusLeg[]; range: { start: string; end: string } } {
   forgetLegsBefore(state, stateStart(now));
-  const legs = legsOf(state);
+  const { legs } = handledLegs(legsOf(state), airlines);
   const start = addDays(toLocalDate(now), -WRITE_DAYS);
   const end = legs.reduce((last, leg) => {
     const day = toLocalDate(leg.scheduled);

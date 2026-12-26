@@ -73,6 +73,7 @@ function madeUpDay(seed: number, count = 40): Snapshot[] {
   return snapshots;
 }
 
+const MADE_UP = new Set(["QQ"]);
 const QQ = { id: "qq", code: "QQ", defaultTemplateId: "tpl" };
 
 /** The flights after an import, as the save (lib/data/imports.ts) leaves them; only what the pairing needs. */
@@ -144,7 +145,7 @@ describe("snapshot by snapshot", () => {
       let before = "";
       for (const snapshot of snapshots) {
         foldSnapshot(state, snapshot);
-        const step = saved(flights, refreshPlan(state, snapshot.takenAt).plan);
+        const step = saved(flights, refreshPlan(state, snapshot.takenAt, MADE_UP).plan);
         expect(step.conflicts, `seed ${seed}`).toBe(0);
         flights = step.flights;
         const pairs = flights.map((f) => `${f.arrivalAodbId}|${f.departureAodbId}`).sort().join();
@@ -166,7 +167,7 @@ describe("snapshot by snapshot", () => {
     const state: LegState = new Map();
     if (parsed.ok) foldSnapshot(state, parsed.snapshot);
     for (let day = 1; day <= 9; day++) {
-      const { plan } = refreshPlan(state, new Date(`2026-10-0${day}T18:30:00Z`));
+      const { plan } = refreshPlan(state, new Date(`2026-10-0${day}T18:30:00Z`), MADE_UP);
       // Written as one turnaround, then not at all; never as two halves.
       for (const { imported } of plan.turnarounds) expect(imported.kind).toBe("TURNAROUND");
     }
