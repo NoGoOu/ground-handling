@@ -13,7 +13,7 @@
 | Részleg | Vezetők | Munkakörök |
 |---|---|---|
 | PAX | manager, lead | check-in agent, DCS koordinátor |
-| **LC (Load Control)** | manager, lead | GOA, boarding |
+| **LC (Load Control)** | manager, lead | GOA, GOA koordinátor |
 | Ramp | manager, lead | rakodó, eszközkezelő, takarító, takarító koordinátor, rakodó és eszközkezelő koordinátor |
 | Oktatás | manager, lead | agent |
 | Planning | manager | planning agent |
@@ -24,7 +24,7 @@ A teszt 63 embere mind GOA, az LC részlegben. A csoportjaik (ATLO, BTLO stb.) a
 
 - Az agentekkel egy szinten van, nem a főnökük.
 - Ő osztja el a feladatokat a hozzá tartozó munkakörök között, és ő felel a taskokért.
-- Hozzá tartozó munkakörök: takarító koordinátor – takarító; rakodó és eszközkezelő koordinátor – rakodó és eszközkezelő; DCS koordinátor – check-in agent.
+- Hozzá tartozó munkakörök: GOA koordinátor – GOA; takarító koordinátor – takarító; rakodó és eszközkezelő koordinátor – rakodó és eszközkezelő; DCS koordinátor – check-in agent.
 - A taskon látszik, ki a felelős koordinátora. Ez nem változtat azon, hogy a mérföldköveket a kiosztott agent rögzíti.
 
 ## Adatok
