@@ -1,3 +1,4 @@
+import { listAdHocTasks } from "@/lib/data/adhoc";
 import { daysOf, listPlanningTasks } from "@/lib/data/planning";
 import { isPublished, listPublicationsInRange } from "@/lib/data/publications";
 import { listShiftsOverlapping, type RosterShift } from "@/lib/data/shifts";
@@ -50,8 +51,9 @@ export async function loadStaffing(start: string, end: string, { draft }: { draf
   const reach = { start: new Date(period.start.getTime() - BLOCK_MARGIN_MS), end: new Date(period.end.getTime() + BLOCK_MARGIN_MS) };
   // The draft is not even loaded for whoever may not see it.
   const layers: RosterSource[] = draft ? ["ACTUAL", "DRAFT"] : ["ACTUAL"];
-  const [tasks, ...shiftsByLayer] = await Promise.all([
+  const [tasks, adHoc, ...shiftsByLayer] = await Promise.all([
     listPlanningTasks(addDays(start, -1), end),
+    listAdHocTasks(period),
     ...layers.map((layer) => listShiftsOverlapping(reach, layer)),
   ]);
   const shifts = shiftsByLayer.flat();
@@ -65,12 +67,16 @@ export async function loadStaffing(start: string, end: string, { draft }: { draf
   const isPublishedDay = (day: string) => isPublished(day, publications);
 
   // Every task of every task type, whatever its status and assignment; a
-  // cancelled part and a task with nothing to do have no window.
-  const windows = demandWindows(tasks.map((task) => ({ taskType: task.taskType.code, windows: task.timeline.shape.windows })));
+  // cancelled part and a task with nothing to do have no window. An ad hoc task
+  // counts once for each person (docs/tervek/adhoc-feladatok.md, "Hol látszik").
+  const windows = demandWindows([
+    ...tasks.map((task) => ({ taskType: task.taskType.code, windows: task.timeline.shape.windows })),
+    ...adHoc.flatMap((task) => task.places.map(() => ({ taskType: task.taskType.code, windows: [task.window] }))),
+  ]);
   const segments = rosterSegments(shifts.map(toStaffShift), isPublishedDay, draft);
 
   return {
     days: daysOf(start, end).map((day) => staffingDay(day, windows, segments, dayRosterLayer(isPublishedDay(day), draft))),
-    taskTypeNames: new Map(tasks.map((task) => [task.taskType.code, task.taskType.name])),
+    taskTypeNames: new Map([...tasks, ...adHoc].map((task) => [task.taskType.code, task.taskType.name])),
   };
 }

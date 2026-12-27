@@ -30,7 +30,10 @@ const requiredTime = z.string().transform((value, ctx) => {
   return time;
 });
 
-const travelMinutes = z
+/** The longest travel before or after a piece of work. */
+export const MAX_TRAVEL_MINUTES = 480;
+
+export const travelMinutes = z
   .string()
   .trim()
   .transform((value) => (value === "" ? "0" : value))
@@ -39,7 +42,7 @@ const travelMinutes = z
       .string()
       .regex(/^\d+$/, e.travel)
       .transform(Number)
-      .pipe(z.number().max(480, e.travel)),
+      .pipe(z.number().max(MAX_TRAVEL_MINUTES, e.travel)),
   );
 
 const checkbox = z.string().transform((value) => value === "on");
