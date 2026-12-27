@@ -1,0 +1,71 @@
+import "dotenv/config";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
+import { defaultImportUser } from "@/lib/data/ikarus";
+import { loadStaff } from "@/lib/data/invented-staff";
+import { prisma } from "@/lib/db";
+import { isInside } from "@/lib/ikarus/folder";
+import { readStaff, staffProblemText } from "@/lib/invented-staff/sheets";
+import { messages } from "@/lib/messages";
+import { fmt } from "@/lib/messages/format";
+import { inventedStaffAllowed } from "@/lib/ops/config";
+import { gridsOf } from "@/lib/sheets/workbook";
+import { toLocalDate } from "@/lib/time";
+
+// The invented staff of the test (docs/tervek/pi-teszt.md, "2. Kitalált
+// személyzet"):
+//   npx tsx scripts/invented-staff.ts load --file <kitöltött .xlsx a repón kívül> [--apply] [--user <név>]
+// Without --apply it is a dry run: the problems and the counts, and nothing written.
+
+const t = messages.inventedStaff.command;
+const REPOSITORY = path.resolve(import.meta.dirname, "..");
+
+function option(name: string): string | null {
+  const at = process.argv.indexOf(`--${name}`);
+  return at > 0 ? (process.argv[at + 1] ?? null) : null;
+}
+
+async function load() {
+  const given = option("file");
+  if (!given) throw new Error(t.usage);
+  const file = path.resolve(given);
+  if (!existsSync(file) || !statSync(file).isFile()) throw new Error(fmt(t.noFile, { file }));
+  if (isInside(file, REPOSITORY)) throw new Error(t.insideRepo);
+  const grids = gridsOf(readFileSync(file));
+  if (!grids) throw new Error(messages.ruleSheets.errors.unreadable);
+
+  const write = process.argv.includes("--apply");
+  const username = option("user");
+  const user = await defaultImportUser(username);
+  if (!user) throw new Error(username ? fmt(messages.ikarus.noUser, { username }) : messages.ikarus.noAdmin);
+  const { errors, warnings, counts } = await loadStaff(readStaff(grids), { userId: user.id, today: toLocalDate(new Date()), write });
+  if (!counts) throw new Error([t.failed, ...errors.map((p) => `  ${staffProblemText(p)}`)].join("\n"));
+
+  const { states } = counts;
+  console.log(
+    [
+      write ? t.applied : t.dryRun,
+      ...(warnings.length > 0 ? [t.warnings, ...warnings.map((p) => `  ${staffProblemText(p)}`)] : []),
+      fmt(t.people, counts.people),
+      fmt(t.paused, { count: counts.paused }),
+      fmt(t.teams, counts.teams),
+      fmt(t.qualifications, counts.qualifications),
+      fmt(t.records, counts.records),
+      fmt(t.states, { valid: states.VALID, expiring: states.EXPIRING, expired: states.EXPIRED, missing: states.MISSING }),
+      ...(write ? [] : [t.applyHint]),
+    ].join("\n"),
+  );
+}
+
+async function main() {
+  if (!inventedStaffAllowed(process.env)) throw new Error(t.refused);
+  if (process.argv[2] === "load") return load();
+  throw new Error(t.usage);
+}
+
+main()
+  .catch((error: unknown) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  })
+  .finally(() => prisma.$disconnect());

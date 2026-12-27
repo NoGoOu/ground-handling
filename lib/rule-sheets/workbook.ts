@@ -1,5 +1,6 @@
 import * as XLSX from "xlsx";
 import { messages } from "@/lib/messages";
+import { gridsOf } from "@/lib/sheets/workbook";
 import { cellsOf, COLUMNS, keyOf, SHEET_KEYS, type Cell, type Setup, type SheetKey } from "./columns";
 import { readSheets, type SheetsRead } from "./setup";
 
@@ -9,16 +10,8 @@ import { readSheets, type SheetsRead } from "./setup";
 const t = messages.ruleSheets;
 
 export function readWorkbook(bytes: Uint8Array): SheetsRead {
-  let sheets: { name: string; rows: Cell[][] }[];
-  try {
-    const workbook = XLSX.read(bytes, { type: "array", raw: true, dense: true });
-    sheets = workbook.SheetNames.map((name) => ({
-      name,
-      rows: XLSX.utils.sheet_to_json<Cell[]>(workbook.Sheets[name], { header: 1, raw: true, defval: null, blankrows: true }),
-    }));
-  } catch {
-    return { setup: {}, problems: [{ sheet: null, row: null, message: t.errors.unreadable }], rowOf: new Map() };
-  }
+  const sheets = gridsOf(bytes);
+  if (!sheets) return { setup: {}, problems: [{ sheet: null, row: null, message: t.errors.unreadable }], rowOf: new Map() };
   return readSheets(sheets);
 }
 

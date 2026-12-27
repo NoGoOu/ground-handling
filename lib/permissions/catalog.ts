@@ -95,6 +95,9 @@ export const EXAMINER_ROLE = "Vizsgáztató";
 /** The default role of the technical staff (docs/spec/eszkozok.md, "Jogosultságok"). */
 export const TECHNICIAN_ROLE = "Műszaki";
 
+/** The default role of those who work on the flights. */
+export const AGENT_ROLE = "Ügynök";
+
 export const DEFAULT_ROLES: { name: string; builtIn: boolean; permissions: Partial<Record<Permission, Scope>> }[] = [
   {
     name: BUILT_IN_ADMIN_ROLE,
@@ -172,7 +175,7 @@ export const DEFAULT_ROLES: { name: string; builtIn: boolean; permissions: Parti
     permissions: { EQUIPMENT_MANAGE: "ALL", FAULT_MANAGE: "ALL", FAULT_REPORT: "ALL", FAULT_VIEW: "ALL" },
   },
   {
-    name: "Ügynök",
+    name: AGENT_ROLE,
     builtIn: false,
     permissions: {
       TASK_VIEW: "SELF",

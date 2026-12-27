@@ -1,6 +1,7 @@
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 import type { AirlineCharacter, FlightCharacter, HandledParts, Handling, StandCondition } from "@/lib/task-rules/evaluate";
+import { choice, entries, info, number, readColumns, text, yesNo, type Cell, type Column, type ColumnError } from "@/lib/sheets/columns";
 import { MAX_TEMPLATE_MINUTES, type Anchor, type Part, type TemplateParams } from "@/lib/turnaround";
 
 // The sheets of the airline workbook (docs/tervek/feladat-szabalyok.md,
@@ -9,6 +10,8 @@ import { MAX_TEMPLATE_MINUTES, type Anchor, type Part, type TemplateParams } fro
 
 const t = messages.ruleSheets;
 const h = t.headers;
+
+export type { Cell, Column };
 
 export interface AirlineRow {
   /** Of the row in the database; a file has none, there the code tells. */
@@ -98,82 +101,9 @@ export type SheetKey = keyof Setup;
 /** In the order of the workbook. */
 export const SHEET_KEYS = ["airlines", "rules", "times", "stands", "aircraftTypes", "taskTypes", "sets"] as const satisfies readonly SheetKey[];
 
-export type Cell = string | number | boolean | null;
-export type Read = { value: unknown } | { error: string };
-
-export interface Column {
-  key: string;
-  header: string;
-  /** Shown to help filling in; never read. */
-  info?: boolean;
-  read(text: string): Read;
-  write(value: unknown): Cell;
-  /** How the form asks for it. */
-  field: { kind: "text" | "number" } | { kind: "choice"; options: readonly { value: string; label: string }[] } | { kind: "lookup"; sheet: "airlines" | "taskTypes" | "sets" };
-  hint?: string;
-  required: boolean;
-}
-
-const fold = (text: string) => text.trim().toLowerCase();
-const plain = (value: unknown) => (value ?? null) as Cell;
-
-function text(key: string, header: string, { max = 100, required = true, check, upper = false }: { max?: number; required?: boolean; check?: [RegExp, string]; upper?: boolean } = {}): Column {
-  return {
-    key,
-    header,
-    required,
-    field: { kind: "text" },
-    write: plain,
-    read: (raw) => {
-      const value = upper ? raw.replace(/\s+/g, "").toUpperCase() : raw.trim();
-      if (!value) return required ? { error: fmt(t.errors.required, { column: header }) } : { value: null };
-      if (value.length > max) return { error: fmt(t.errors.text, { column: header, max }) };
-      if (check && !check[0].test(value)) return { error: fmt(check[1], { column: header }) };
-      return { value };
-    },
-  };
-}
-
 function lookup(key: string, header: string, sheet: "airlines" | "taskTypes" | "sets", required = true): Column {
   return { ...text(key, header, { required, upper: sheet !== "sets" }), field: { kind: "lookup", sheet } };
 }
-
-function number(key: string, header: string, min: number, max: number, fallback?: number | null): Column {
-  return {
-    key,
-    header,
-    required: fallback === undefined,
-    field: { kind: "number" },
-    write: plain,
-    read: (raw) => {
-      const value = raw.trim().replace("−", "-");
-      if (!value) return fallback === undefined ? { error: fmt(t.errors.required, { column: header }) } : { value: fallback };
-      const n = Number(value);
-      return Number.isInteger(n) && n >= min && n <= max ? { value: n } : { error: fmt(t.errors.number, { column: header, min, max }) };
-    },
-  };
-}
-
-/** One of the labels; an empty cell is the fallback, or an error without one. */
-function choice<T>(key: string, header: string, values: readonly (readonly [T, string])[], fallback?: T): Column {
-  const labels = values.map(([, label]) => label);
-  return {
-    key,
-    header,
-    required: fallback === undefined,
-    field: { kind: "choice", options: [...(fallback === null ? [{ value: "", label: "–" }] : []), ...labels.map((label) => ({ value: label, label }))] },
-    write: (value) => values.find(([v]) => v === value)?.[1] ?? null,
-    read: (raw) => {
-      if (!raw.trim()) return fallback === undefined ? { error: fmt(t.errors.required, { column: header }) } : { value: fallback };
-      const found = values.find(([, label]) => fold(label) === fold(raw));
-      return found ? { value: found[0] } : { error: fmt(t.errors.choice, { column: header, values: labels.join(", ") }) };
-    },
-  };
-}
-
-const entries = <K extends string>(labels: Record<K, string>) => Object.entries(labels) as [K, string][];
-const yesNo = (key: string, header: string, fallback?: boolean | null) =>
-  choice<boolean | null>(key, header, [[true, t.values.yesNo.yes], [false, t.values.yesNo.no]], fallback);
 
 function codes(key: string, header: string, hint: string = t.codesHint, required = false): Column {
   return {
@@ -189,8 +119,6 @@ function codes(key: string, header: string, hint: string = t.codesHint, required
     },
   };
 }
-
-const info = (key: string, header: string): Column => ({ key, header, info: true, required: false, field: { kind: "text" }, write: plain, read: () => ({ value: null }) });
 
 const note = text("note", h.note, { max: 500, required: false });
 const minutes = (key: keyof TemplateParams, fallback?: null) => number(key, h[key], 0, MAX_TEMPLATE_MINUTES, fallback);
@@ -288,14 +216,6 @@ export function cellsOf(sheet: SheetKey, row: object, extra: Record<string, Cell
 }
 
 /** Reads one row by column; every problem of it at once. */
-export function readRow<K extends SheetKey>(sheet: K, cell: (column: Column) => string): { row: Setup[K][number] } | { errors: { column: string; message: string }[] } {
-  const row: Record<string, unknown> = {};
-  const errors: { column: string; message: string }[] = [];
-  for (const column of COLUMNS[sheet]) {
-    if (column.info) continue;
-    const read = column.read(cell(column));
-    if ("error" in read) errors.push({ column: column.key, message: read.error });
-    else row[column.key] = read.value;
-  }
-  return errors.length > 0 ? { errors } : { row: row as unknown as Setup[K][number] };
+export function readRow<K extends SheetKey>(sheet: K, cell: (column: Column) => string): { row: Setup[K][number] } | { errors: ColumnError[] } {
+  return readColumns<Setup[K][number]>(COLUMNS[sheet], cell);
 }

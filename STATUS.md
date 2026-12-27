@@ -4,15 +4,15 @@
 
 ## Mi készült el
 
-- `docs/tervek/pi-teszt.md` 2. lépése, 1. rész: a kitalált személyzet adatmodellje (a dolgozó beállításai, szabadságkérés, „kitalált” jelölés, jelszó nélküli felhasználó).
+- `docs/tervek/pi-teszt.md` 2. lépése, 1–2. rész: a kitalált személyzet adatmodellje, és a beolvasása a kitöltött `szemelyzet.xlsx`-ből (`scripts/invented-staff.ts load`; alapból csak ellenőriz).
 - `docs/tervek/feladat-idovonal.md` 4. lépése: az idővonal a task nézetben (terv és tény) és a sávos nézet új részletezőjében; egy konkrét járat szakaszainak átállítása, naplózva. Ezzel a terv minden lépése kész.
 - Ugyanennek 3. lépése: a szakaszok szerkesztője és a kész szakaszok listája; 2a. lépése: a Ryanair induló sablonja.
 - `docs/tervek/feladat-szabalyok.md` mind a 6 lépése: adatmodell, kiértékelés, újraértékelés, importok, Excel és Admin-felület. Kezelt légitársaság: a Ryanair és a kitalált Demo Fapados.
 
 ## Állapot
 
-- Utolsó kód-commit: `feat: store how people work and their leave requests`.
-- Tesztek: 1056 zöld; tsc, lint és build tiszta. A migrációk a fejlesztői adatbázison lefutottak.
+- Utolsó kód-commit: `feat: load the invented staff from the workbook`.
+- Tesztek: 1071 zöld; tsc, lint és build tiszta. A migrációk a fejlesztői adatbázison lefutottak.
 - A szerkesztőt és az idővonalat böngészőben próbáltam ki, telefonméretben is; valódi telefonon még nem.
 - Az Ikarus-frissítés a valós forrással és Raspberry Pi-n, az előkitöltés a valós mentéssel még nem futott.
 
@@ -55,4 +55,4 @@
 
 ## Következő lépés
 
-- `docs/tervek/pi-teszt.md` 2. lépésének további részei: a személyzet-sablon beolvasása, a hiányzó rész generálása, eltávolítás. A tervezésé: a `docs/tervek/feladat-idovonal.md` működésének átírása a `docs/spec/`-be. A Ryanair szakaszaiból egy sincs mérföldkőhöz kötve, ezért tényleges sáv addig nem látszik, amíg a projekt gazdája össze nem köti őket.
+- `docs/tervek/pi-teszt.md` 2. lépésének további részei: személyzet fájl nélkül, szabadságkérések, eltávolítás. A tervezésé: a `docs/tervek/feladat-idovonal.md` működésének átírása a `docs/spec/`-be. A Ryanair szakaszaiból egy sincs mérföldkőhöz kötve, ezért tényleges sáv addig nem látszik, amíg a projekt gazdája össze nem köti őket.

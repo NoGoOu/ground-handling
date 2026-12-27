@@ -127,3 +127,6 @@ export function ikarusAllowed(env: Env): boolean {
   const mode = appMode(env);
   return mode === "development" || mode === "local-test";
 }
+
+/** The invented staff of the test (docs/tervek/pi-teszt.md, "2. Kitalált személyzet"): where the Ikarus import may run. */
+export const inventedStaffAllowed = ikarusAllowed;
