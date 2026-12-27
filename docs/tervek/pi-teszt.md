@@ -1,6 +1,6 @@
 # Terv: folyamatos teszt valós járatokkal egy Raspberry Pi-n
 
-**Állapot:** építés alatt; az 1. lépés kész. A projekt gazdájának döntése (2026. december 1.).
+**Állapot:** építés alatt; az 1–2. lépés kész. A projekt gazdájának döntése (2026. december 1.).
 
 **Cél:** az egész rendszer egyben, valós járatokon, éjjel-nappal: az Ikarus-adat folyamatosan frissül, kitalált ügynökök dolgoznak beosztás és jogosítások szerint, a taskokat egy automatikus kiosztó osztja ki és igazítja a nap közbeni változásokhoz. A projekt gazdájának otthoni Raspberry Pi 4-én fut, és csak ő nézi.
 
@@ -32,8 +32,8 @@ Megépült: `docs/spec/uzemeltetes.md`, „Üzemmódok”, és `docs/spec/jaratr
   - Minden ügynöknek képzési rekordjai lesznek (`docs/spec/kepzes.md`), így az érvényesség vége a rekordokból számolódik.
   - Generáláskor az állapotok aránya: a legtöbb érvényes, néhány hamarosan lejár, néhány lejárt, és van, akinél hiányzik egy-egy.
   - Lejárt jogosítás a TRN nap után újul meg (lent).
-- **Légitársaságok feladatai:** a feladatszabályok szerint (`docs/tervek/feladat-szabalyok.md`), amelyeket a projekt gazdája Excelben ad meg (`docs/sablonok/legitarsasag-feladatok.xlsx`).
-  - Egy parancs az Ikarus-mentésből előre kitölti a sablont (`docs/tervek/feladat-szabalyok.md`, „Beolvasás Excelből”); a projekt gazdájának a szabályokat és az időket kell átnéznie.
+- **Légitársaságok feladatai:** a feladatszabályok szerint (`docs/spec/feladat-szabalyok.md`), amelyeket a projekt gazdája Excelben ad meg (`docs/sablonok/legitarsasag-feladatok.xlsx`).
+  - Egy parancs az Ikarus-mentésből előre kitölti a sablont (`docs/spec/feladat-szabalyok.md`, „Beolvasás Excelből”); a projekt gazdájának a szabályokat és az időket kell átnéznie.
   - Az Excelben nem szereplő légitársaság az Ikarus-import alapbeállítását tartja.
   - A kitöltött és az előkitöltött fájl sem kerül a repóba.
 - **Beosztás:** az automatikus havi beosztás-készítő (`docs/tervek/beosztas-keszito.md`) készíti, egy hónapra előre, a projekt gazdája helyett.
@@ -72,12 +72,12 @@ Feloldás után a rész a kiosztóé: a következő körben mozgathatja.
   - nem operatív rész blokkjában van;
   - más ablaka átfed vele (félig nyitott intervallumokkal);
   - nem érvényes nála az ablak jogosítás-követelménye az ablak kezdőnapján;
-  - ugyanazon a járaton másik taskon dolgozik (más feladattípuson, vagy ugyanannak egy másik sorszámán, `docs/tervek/feladat-szabalyok.md`);
+  - ugyanazon a járaton másik taskon dolgozik (más feladattípuson, vagy ugyanannak egy másik sorszámán, `docs/spec/feladat-szabalyok.md`);
   - a kiosztás után a műszakjában nem maradna hely a munkaközi szünetnek (a szabály: `docs/tervek/beosztas-keszito.md`, „Munkajogi keretek”; legalább ilyen hosszú, feladatmentes rés a megengedett időszakban).
 
   Ezek a meglévő ütközés- és jogosítás-szabályok (`docs/spec/beosztas.md`, `docs/spec/kepzes.md`). A kiosztó csak ütközésmentes kiosztást csinál; amit ütközés nélkül nem tud kiosztani, kiosztatlanul hagyja, okkal („nincs szabad, jogosult ügynök”).
 - **Sorrend:** az ablakok kezdési idő szerint. Több jelöltnél az kapja, aki a legjobban elmarad a saját célpercétől (lent, „Lefedettség”); döntetlennél a név szerinti sorrend. Az eredmény determinisztikus.
-- **Jogosítástól függő task:** az elsődleges taskra a kiosztó előnyben részesíti azt a jelöltet, akinek megvan a feladatszabály feltételében szereplő jogosítás (pl. HDS), hogy ne kelljen külön task. Ha mégis kell, a kiosztás után a feladatszabályok újraértékelése létrehozza, és a kiosztó ugyanabban a körben kiosztja (`docs/tervek/feladat-szabalyok.md`, „Kiértékelés”).
+- **Jogosítástól függő task:** az elsődleges taskra a kiosztó előnyben részesíti azt a jelöltet, akinek megvan a feladatszabály feltételében szereplő jogosítás (pl. HDS), hogy ne kelljen külön task. Ha mégis kell, a kiosztás után a feladatszabályok újraértékelése létrehozza, és a kiosztó ugyanabban a körben kiosztja (`docs/spec/feladat-szabalyok.md`, „Kiértékelés”).
 - **Gyors forduló:** egy ablak, mindkét rész ugyanahhoz az ügynökhöz (8. időszámítási szabály).
 - **Stabilitás:**
   - nap közben a kiosztó egy már kiosztott részt akkor mozgat, ha az ütközik (például egy késés miatt átfed az ügynök másik ablakával, vagy kicsúszott a műszakjából), vagy kiegyenlítés miatt, a „Lefedettség” szakasz feltételeivel;
@@ -134,7 +134,7 @@ A projekt gazdájának döntése (2026. december 7.): egy napon az számít igaz
 ## Lépésterv
 
 1. Kész: helyi teszt mód és folyamatos Ikarus-frissítés
-2. Kitalált személyzet és légitársaság-beállítások (előfeltétel: a feladatszabályok, `docs/tervek/feladat-szabalyok.md`): beolvasás a személyzet-sablonból (soronkénti hibaüzenettel), a hiányzó rész generálása, véletlen szabadságkérések; eltávolító parancs; tesztek (a mintasorok kihagyása, csak kitalált nevek, a fájl mellé nem generál embert, a demo ügynökök inaktívak, az állapotok aránya)
+2. Kész: kitalált személyzet és légitársaság-beállítások (előfeltétel: a feladatszabályok, `docs/spec/feladat-szabalyok.md`): beolvasás a személyzet-sablonból (soronkénti hibaüzenettel), a hiányzó rész generálása, véletlen szabadságkérések; eltávolító parancs; tesztek (a mintasorok kihagyása, csak kitalált nevek, a fájl mellé nem generál embert, a demo ügynökök inaktívak, az állapotok aránya)
 3. Az automatikus havi beosztás-készítő a saját terve szerint (`docs/tervek/beosztas-keszito.md`), és a szimuláció TRN-rekordja
 4. Kiosztó, tiszta függvények (`lib/dispatch/`): jelöltek, sorrend, gyors forduló, stabilitás, mihez nem nyúlhat, lefedettség és kiegyenlítés, munkaközi szünet; tesztek (elkezdett, zárolt, kézi, törölt rész; késés miatti ütközés; jogosítás; ugyanazon járat másik taskja; gépcsere automatikus és zárolt kiosztással; a HDS-jogosítás előnye az elsődleges tasknál; részmunkaidős és teljes műszak azonos lefedettsége; a küszöb alatti különbség nem mozgat; egy rész naponta egyszer mozdul kiegyenlítés miatt; a szünet helye megmarad; determinisztikus eredmény). Előtte az ad hoc feladatok (`docs/tervek/adhoc-feladatok.md`).
 5. Kiosztó a szerveren: zárolás (adatmodell, a kézi kiosztás magától zárol), napi és napközbeni futás, „Rendszer” felhasználó, napló; tesztek

@@ -19,7 +19,7 @@ A járatok foglaltsági ablakaiból a program névtelen pozíciókat (leendő m�
 - Mentéskor a műszak egyetlen operatív részből áll (alapértelmezés szerint a Műszak típussal); a szünet a tervben jelölve marad.
 - **Pozíció foglaltsága:** az ablakai uniója.
 - **Szünet a tervben:** a műszak közepéhez legközelebbi, elég hosszú rés jelölődik (a teljes rés); a minimumig kitolt műszak üres vége is résnek számít.
-- Minden task ablaka bemenet, minden feladattípusból. Egy pozícióba több feladattípus is kerülhet, de ugyanannak a járatnak két különböző feladattípusú taskja nem.
+- Minden task ablaka bemenet, minden feladattípusból. Egy pozícióba több feladattípus is kerülhet, de ugyanannak a járatnak két taskja nem, azonos feladattípusnál sem.
 
 ## Cél és algoritmus
 

@@ -124,8 +124,7 @@ A felhasználó adatlapján, az ügynököknél. Az Admin és a Tervező szerkes
 ## Lépésterv
 
 1. Adatmodell és migráció:
-   - a szabadságkérés;
-   - a dolgozó beállításai (foglalkoztatás, ritmus és a ciklus kezdőnapja, fix beosztás, preferencia);
+   - kész: a szabadságkérés és a dolgozó beállításai (foglalkoztatás, ritmus és a ciklus kezdőnapja, fix beosztás, preferencia);
    - a TRN rész kötése képzéshez;
    - a munkajogi beállítások (napi pihenőidő, a keret hossza);
    - az új szünetszabály a tervezési beállításokban;

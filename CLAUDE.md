@@ -1,6 +1,6 @@
 # Ground Handling App
 
-*Verzió: 68 · 2026. december 26.*
+*Verzió: 69 · 2026. december 27.*
 
 Nyílt forráskódú webalkalmazás repülőtéri földi kiszolgálás (ground handling) szervezésére. Minden járatfordulóhoz feladattípusonként egy task tartozik, benne mérföldkövekkel, amelyeknek van tervezett és tényleges időpontja. A mérföldkövek légitársaságonként testreszabható sablonokból jönnek. A hozzáférés szerepkör alapú. A projekt gazdája a földi kiszolgálásban dolgozik, a domain-szabályok az ő gyakorlatából jönnek, és az alkalmazást ő üzemelteti.
 
@@ -34,6 +34,8 @@ Minden tény egyetlen helyen van leírva; máshol csak hivatkozás áll rá.
 | Fájl | Miről szól |
 |---|---|
 | `docs/spec/jaratok.md` | fogalmak, járat, sablon és mérföldkövek, feladattípusok, task és rögzítés, **időszámítási szabályok**, ügynök-foglaltság, késés és törlés, a járatos nézetek |
+| `docs/spec/feladat-szabalyok.md` | melyik járathoz milyen taskok kellenek: szabályok, légitársaságonkénti idők, állóhelyek, géptípusok, beállítás Excelből |
+| `docs/spec/feladat-idovonal.md` | a task szakaszai, a Ryanair induló szakaszai, az idővonal-szerkesztő |
 | `docs/spec/jogosultsag.md` | szerepkörök, jogosultsági rendszer, hatókör, felhasználók, csapatok |
 | `docs/spec/beosztas.md` | a beosztás rétegei, műszakok és részeik, blokk, sávos nézet, kiosztás és ütközés, „Beosztásom”, naptár |
 | `docs/spec/tervezo.md` | tervezői nézet: automatikus beosztás, pozíciók, a terv, kiosztás átvétele |
@@ -62,11 +64,11 @@ Kód írása előtt olvasd el az érintett leírást. A leírások a mostani, eg
 
 ## Ütemterv
 
-**Kész:** MVP (járatok, taskok, rögzítés); jogosultsági rendszer, beosztás, sávos nézet és kiosztás; járatrend-import; tervezői nézet; feladattípusok; képzések és jogosítások; üzenetek és slot; létszámigény; e-vizsga, OJT és kibocsátás; földi eszközök és hibajegy; ügynöki beosztásnézet és naptár; éles üzemeltetés (helyben kipróbálva, valódi szerveren még nem); Ikarus-import; helyi teszt mód és folyamatos Ikarus-frissítés (kitalált adatokkal kipróbálva, valós forrással még nem); a több állomás 1. lépése (az állomás az adatmodellben, minden adat a BUD-é).
+**Kész:** MVP (járatok, taskok, rögzítés); jogosultsági rendszer, beosztás, sávos nézet és kiosztás; járatrend-import; tervezői nézet; feladattípusok; képzések és jogosítások; üzenetek és slot; létszámigény; e-vizsga, OJT és kibocsátás; földi eszközök és hibajegy; ügynöki beosztásnézet és naptár; éles üzemeltetés (helyben kipróbálva, valódi szerveren még nem); Ikarus-import; helyi teszt mód és folyamatos Ikarus-frissítés (kitalált adatokkal kipróbálva, valós forrással még nem); a több állomás 1. lépése (az állomás az adatmodellben, minden adat a BUD-é); feladatszabályok; a feladat idővonala és szerkesztője; a kitalált személyzet betöltése.
 
 **Most épül, ebben a sorrendben** (mindegyik a szokásos terv-jóváhagyással):
 
-1. Folyamatos teszt valós járatokkal egy Raspberry Pi-n (kitalált személyzet, automatikus kiosztó): `docs/tervek/pi-teszt.md`, az 1. lépése kész. A 2. lépése előtt, ebben a sorrendben: a Ryanair induló sablonja (`docs/tervek/feladat-idovonal.md`, 2a. lépés); a feladatszabályok (melyik járathoz milyen taskok kellenek), `docs/tervek/feladat-szabalyok.md`; a feladat idővonalának 3. lépésétől a szerkesztő, `docs/tervek/feladat-idovonal.md` (az 1–2. lépése kész). Utána a 3. lépésében az automatikus havi beosztás-készítő: `docs/tervek/beosztas-keszito.md`; a 4. lépése (kiosztó) előtt az ad hoc feladatok: `docs/tervek/adhoc-feladatok.md`
+1. Folyamatos teszt valós járatokkal egy Raspberry Pi-n (kitalált személyzet, automatikus kiosztó): `docs/tervek/pi-teszt.md`, az 1–2. lépése kész. Most a 3. lépése jön, az automatikus havi beosztás-készítő: `docs/tervek/beosztas-keszito.md`; a 4. lépése (kiosztó) előtt az ad hoc feladatok: `docs/tervek/adhoc-feladatok.md`
 2. Rögzítések – csak hozzáfűzés: `docs/tervek/rogzites-hozzafuzes.md`
 3. Megfelelés az uniós földi kiszolgálási rendeletnek ((EU) 2025/20, 2028. március 27-től): `docs/tervek/megfeleles-2025-20.md`
 4. 14. mérföldkő, a 2. lépéstől – több állomás egy cégen belül: `docs/tervek/14-tobb-allomas.md`
@@ -91,6 +93,7 @@ Kód írása előtt olvasd el az érintett leírást. A leírások a mostani, eg
 - Szolgáltatások rögzítése taskonként, időpontokkal
 - Kimutatások légitársaságonként (kiszállítás és beszállítás hossza, földi idő, késések), a valós adatok után
 - Több nyelv támogatása
+- A régi `AirlineTaskType` és `TaskRequirement` tábla törlése: a feladatszabályok kiváltották, már csak a demo adatok és a szkriptek írják
 - Prisma 8-ra váltás (a megmaradt 4 biztonsági figyelmeztetés a Prisma parancssori eszközéből jön, és ezzel szűnik meg)
 
 ## Állapotjelentés (`STATUS.md`)

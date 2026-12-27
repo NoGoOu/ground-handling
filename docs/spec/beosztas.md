@@ -40,6 +40,7 @@ Műszakvezetői, tervezői és admin nézet, asztali gépre. Telefonon ne törj�
 - Napválasztó, ugyanaz a naptári nap, mint a napi járatlistán.
 - Egy sáv egy ügynök, akinek arra a napra van valós műszakja. Az operatív részek kiemeltek, a nem operatív részek a típusuk szerinti mintázattal jelennek meg, a műszakon kívüli idő halvány.
 - A taskok a foglaltsági ablakaik szerinti dobozok (`docs/spec/jaratok.md`, Ügynök-foglaltság). Hosszú fordulónál két külön doboz, gyors fordulónál egy. A dobozon a járatszám és az állóhely látszik. A dobozok a hatályos időkből számolnak, így a valós helyzetnek megfelelően mozognak.
+- A dobozra kattintva a részletei nyílnak meg, a feladat idővonalával (`docs/spec/feladat-idovonal.md`, „Hol látszik”).
 - A nem operatív részek blokkjai is megjelennek a sávon.
 - Legfelül „Kiosztatlan” sáv a még ki nem osztott részekkel. Függőleges vonal jelzi a mostani időt.
 - Ha egy ügynöknek van kiosztott taskja, de arra a napra nincs valós műszakja, akkor is kap sávot, megjelölve.
@@ -54,7 +55,7 @@ Műszakvezetői, tervezői és admin nézet, asztali gépre. Telefonon ne törj�
   - egy foglaltsági ablak átfed egy nem operatív rész blokkjával;
   - egy foglaltsági ablak nem esik teljes egészében az ügynök operatív részeibe;
   - a kiosztott ügynöknek hiányzik vagy lejárt egy megkövetelt jogosítása (`docs/spec/kepzes.md`).
-- Ha ugyanazon a járaton két feladattípust ugyanaz az ember kapna, a rendszer figyelmeztet, de engedi (`docs/spec/jaratok.md`).
+- Ha ugyanazon a járaton két taskot ugyanaz az ember kapna, a rendszer figyelmeztet, de engedi (`docs/spec/jaratok.md`).
 - A gyakornok foglaltsága az ütközésvizsgálatba beleszámít.
 
 ## Az ügynök saját beosztása és a naptár

@@ -4,7 +4,7 @@ A járat, a sablon, a feladattípus, a task és a rögzítés szabályai, az id�
 
 ## Fogalmak
 
-- **Forduló (turnaround):** a gép megérkezik, kiszolgálják, majd újra elindul. Egy fordulóhoz feladattípusonként egy task tartozik.
+- **Forduló (turnaround):** a gép megérkezik, kiszolgálják, majd újra elindul. Egy fordulóhoz a feladatszabályok szerinti taskok tartoznak.
 - **STA / ETA / ATA:** tervezett / várható / tényleges érkezés (ATA = on-block).
 - **STD / ETD:** tervezett / várható indulás.
 - **ATD / off-block:** tényleges indulás, amikor a gép elhagyja az állóhelyet.
@@ -24,7 +24,7 @@ A járat, a sablon, a feladattípus, a task és a rögzítés szabályai, az id�
 - **Rendszerből kapott ATA és ATD:** üzenetből (MVT, `docs/spec/uzenetek.md`) vagy az Ikarus-importból (`docs/spec/jaratrend-import.md`) érkezik; kézzel nem állítható. Ha mindkettőből érkezik, az üzenet a mérvadó: az MVT felülírja az Ikarusból jött értéket, az Ikarus-import az üzenetből jöttet nem.
 - **Forrás:** a járat kézzel, járatrend-importból vagy Ikarus-importból jön létre. A járat létrehozásakor a taskok automatikusan létrejönnek (lásd Feladattípusok).
 - **Járat űrlap** (aki járatot kezelhet, alapból a műszakvezető): légitársaság, járatszámok, STA, STD, állóhely, indulóállomás, célállomás, lajstrom. Ha mindkét rész megvan, az STD-nek később kell lennie az STA-nál; csak érkező vagy csak induló járat is felvehető. Sablon az űrlapon nem választható: a sablon a task tulajdonsága.
-- **A járat légitársasága** csak akkor módosítható, ha még nincs rögzítés; ilyenkor a taskok újra létrejönnek.
+- **A járat légitársasága** csak akkor módosítható, ha még nincs rögzítés; ilyenkor a taskok az új légitársaság szabályai szerint változnak, a kiosztás megmarad.
 - **Egy rész elhagyása:** egy rész nem hagyható el a járatból, ha már van hozzá rögzítés vagy rendszerből kapott ATA/ATD.
 - **Állóhely:** nem kötelező; a járatrend-importból jött járatnak nincs, a műszakvezető tölti ki. Az Ikarus-import kitölti és felülírja, ha a mentés ad állóhelyet.
 - **Menetrendi dátum:** a járat üzemnapja, vagyis az indulás napja az indulóállomáson. Ez azonosítja a két részt, és ez szerepel az üzenetek fejlécében is.
@@ -32,7 +32,7 @@ A járat, a sablon, a feladattípus, a task és a rögzítés szabályai, az id�
 
 ## Sablon és mérföldkövek
 
-- A sablon egy légitársaság egy feladattípusához tartozik, és állhat érkezési részből, indulási részből vagy mindkettőből.
+- A sablon egy légitársaság egy feladattípusához tartozik, és állhat érkezési részből, indulási részből vagy mindkettőből. A feladatszabály mérföldkő-készletéből és időiből áll össze (`docs/spec/feladat-szabalyok.md`), szakaszokkal együtt (`docs/spec/feladat-idovonal.md`).
 - **A sablon paraméterei**, percben. Az új sablon a Ryanair rampás értékeivel indul (a projekt gazdája adta meg); a demo sablon értékei helyőrzők.
 
   | Paraméter | Mit jelent | Új sablon | Demo |
@@ -45,10 +45,9 @@ A járat, a sablon, a feladattípus, a task és a rögzítés szabályai, az id�
   | `minBreakMinutes` | a két foglaltsági ablak között legalább ennyi szabad idő kell, különben a forduló gyors; nem lehet negatív | 60 | 15 |
 - **Mérföldkő-definíció:** sorrend, kód, név, horgony (ARRIVAL | DEPARTURE), offset percben, kötelező-e, rész (érkezési | indulási). A horgony és a rész független egymástól.
 - **ATA és ATD mérföldkő:** az `ATA` kódú mérföldkő megvan minden sablonban, amelynek van érkezési része, az `ATD` kódú minden sablonban, amelynek van indulási része. Kötelezők, nem törölhetők, a kódjuk nem módosítható, mert ezekhez kapcsolódik a rendszerből kapott érték. Ezt a szerver is ellenőrzi.
-- **Sablon szerkesztése:** rögzítéssel rendelkező mérföldkő nem törölhető. Az ATA és az ATD horgonya, offsetje, része és kötelező volta zárolt (ATA: ARRIVAL, 0, érkezési; ATD: DEPARTURE, 0, indulási). Az ATA az első, az ATD az utolsó, és az érkezési rész mérföldkövei mind az indulási rész előtt vannak.
-- **A sablon részei** a létrehozásakor dőlnek el.
+- **Módosítás:** a készlet, az idők vagy a szakaszok módosítása új sablonváltozatot ad. Az el nem kezdett taskok az újat kapják, az elkezdett és a lezárt task a sajátjával marad. Az ATA és az ATD horgonya, offsetje, része és kötelező volta zárolt (ATA: ARRIVAL, 0, érkezési; ATD: DEPARTURE, 0, indulási). Az ATA az első, az ATD az utolsó, és az érkezési rész mérföldkövei mind az indulási rész előtt vannak.
 - **Lezárt task pillanatképe:** amikor a task COMPLETED lesz, elmenti a sablon akkori paramétereit és mérföldkő-definícióit. A lezárt task ezután ebből számol, a sablon későbbi módosítása nem változtatja meg.
-- **Lezárt task visszanyitása:** a státusz bármelyik irányba váltható. A pillanatkép minden lezáráskor elkészül; visszanyitáskor törlődik, és újra a sablon aktuális állapota számít.
+- **Lezárt task visszanyitása:** a státusz bármelyik irányba váltható. A pillanatkép minden lezáráskor elkészül; visszanyitáskor törlődik, és újra a task sablonja számít.
 
 ### Demo sablon (demo fapados légitársaság)
 
@@ -69,16 +68,15 @@ A percek helyőrzők, az admin felületen módosíthatók. Az ATA mérföldkő k
 
 ## Feladattípusok
 
-Egy járathoz feladattípusonként egy task tartozik (pl. GOU és HDS). Ezeket különböző emberek végzik, külön időablakkal.
+Egy járathoz a feladatszabályok szerinti taskok tartoznak (pl. GOU és HDS), saját időablakkal: `docs/spec/feladat-szabalyok.md`.
 
 - **Feladattípus:** név és rövid kód (pl. GOU, HDS), az admin kezeli; nem törölhető.
-- **A légitársaság feladattípusai:** légitársaságonként megadható, milyen feladattípusok kellenek a járataihoz, típusonként a használt sablonnal, aktív jelöléssel. A jogosítás-követelmények is itt adhatók meg (`docs/spec/kepzes.md`).
-- **Elsődleges feladattípus:** légitársaságonként egy. Ha nincs rendszerből kapott ATA/ATD, az elsődleges task `ATA`/`ATD` rögzítése a járat hatályos értéke. A többi taskban az ATA és az ATD sora a járat hatályos értékét mutatja; saját rögzítés ott is lehet, de az nem hatályos.
-- **Taskok létrehozása:** a járat létrehozásakor (kézzel vagy importtal) a légitársaság minden aktív feladattípusához létrejön egy task. A feladattípusok későbbi módosítása csak az új járatokat érinti.
-- **A task részei:** azok a részek, amelyek a sablonban és a járat meglévő, nem törölt részei között is megvannak.
+- **Több task egy típusból:** ha a szabály szerint több ember kell, a taskok sorszámot kapnak.
+- **Elsődleges task:** járatonként egy. Ha nincs rendszerből kapott ATA/ATD, az elsődleges task `ATA`/`ATD` rögzítése a járat hatályos értéke. A többi taskban az ATA és az ATD sora a járat hatályos értékét mutatja; saját rögzítés ott is lehet, de az nem hatályos.
+- **A task részei:** azok a részek, amelyek a sablonban, a járat meglévő, nem törölt részei és a járat kezelt részei között is megvannak.
 - **Taskonként önálló:** mérföldkövek és rögzítések, státusz, érkezési és indulási ügynök, forduló típusa (a saját sablonja paramétereivel), foglaltsági ablakok.
 - **Járatszintű, közös:** menetrendi, várható és tényleges idők, késés, törlés, állóhely, járatnapló, üzenetek.
-- **Különböző emberek:** ugyanazon a járaton a különböző feladattípusokat különböző emberek végzik. Ha ugyanaz az ember kapná, a rendszer figyelmeztet, de engedi (kiosztás, sávos nézet).
+- **Különböző emberek:** ugyanazon a járaton minden taskot más ember végez, azonos feladattípusnál is. Ha ugyanaz az ember kapná, a rendszer figyelmeztet, de engedi (kiosztás, sávos nézet).
 - **Megjelenítés:** a napi listán járatonként a taskok, típussal, ügynökkel és státusszal; a task és az ügynök nézetben a feladattípus; a sávos nézet dobozain a feladattípus kódja.
 - **„Alap” feladattípus:** a rendszer alapértelmezett feladattípusa; az Ikarus-import az új légitársaságokhoz ezt veszi fel.
 - A demo adatokban a demo légitársaságnak egy második, helyőrző feladattípusa is van, csak indulási részből álló sablonnal. A valós GOU- és HDS-sablonokat a projekt gazdája adja meg.
@@ -88,7 +86,7 @@ Egy járathoz feladattípusonként egy task tartozik (pl. GOU és HDS). Ezeket k
 
 ## Task, státusz és rögzítés
 
-- **Task:** járatonként és feladattípusonként egy, saját sablonnal; státusza PLANNED, IN_PROGRESS vagy COMPLETED. Van érkezési és indulási ügynöke (mindkettő opcionális, lehet ugyanaz a személy); csak érkező járatnál csak érkezési, csak induló járatnál csak indulási ügynök van.
+- **Task:** a járat egy feladata, saját sablonnal (lásd „Feladattípusok”); státusza PLANNED, IN_PROGRESS vagy COMPLETED. Van érkezési és indulási ügynöke (mindkettő opcionális, lehet ugyanaz a személy); csak érkező járatnál csak érkezési, csak induló járatnál csak indulási ügynök van.
 - A task létrehozáskor PLANNED.
 - Az első mérföldkő rögzítésekor a PLANNED task automatikusan IN_PROGRESS lesz.
 - Ezen kívül a státuszt a taskhoz rendelt ügynök váltja; a műszakvezető és az admin is módosíthatja.
@@ -156,14 +154,14 @@ A foglaltsági ablakokból számol a forduló típusa, a sávos nézet, a tervez
 
 ## Nézetek
 
-- **Napi járatlista** (műszakvezető): a nap járatai idő szerint, járatonként a taskokkal (feladattípus, státusz, érkezési és indulási ügynök), a „Késik”, a „Slot hh:mm” és az „az utolsó importból hiányzik” jelöléssel. Innen is kiosztható az ügynök.
+- **Napi járatlista** (műszakvezető): a nap járatai idő szerint, járatonként a taskokkal (feladattípus, státusz, érkezési és indulási ügynök), a „Késik”, a „Slot hh:mm” és az „az utolsó importból hiányzik” jelöléssel. Innen is kiosztható az ügynök, és itt is állíthatók a járat kezelt részei. A task nélküli járatok a lista alján vannak.
   - A nap: naptári nap (00:00–24:00, Europe/Budapest), dátumválasztóval. Egy járat azon a napon jelenik meg, amelyre az érkezési horgonya (1. időszámítási szabály) vagy a hatályos indulása esik; a hatályos indulás a hatályos ATD, ennek hiányában az indulási horgony (2. szabály). Az éjfélen átnyúló forduló mindkét napon megjelenik. Így a napokat késő járat a tényleges napján látszik, az eredeti napján nem. Rendezés az érkezési horgony szerint. Ugyanez a napszűrés érvényes az ügynök nézetre és a sávos nézetre is.
-- **Task nézet:** mérföldkő-idővonal, soronként tervezett / tényleges / eltérés, „Most” gomb a rögzítéshez, kézi időmódosítás, ki rögzítette és ki módosította, a hiányzó kötelező mérföldkövek jelölése, státuszváltás, a feladattípus; az „Üzenetek” fül (`docs/spec/uzenetek.md`).
+- **Task nézet:** mérföldkő-idővonal, soronként tervezett / tényleges / eltérés, „Most” gomb a rögzítéshez, kézi időmódosítás, ki rögzítette és ki módosította, a hiányzó kötelező mérföldkövek jelölése, státuszváltás, a feladattípus; a feladat idővonala (`docs/spec/feladat-idovonal.md`); az „Üzenetek” fül (`docs/spec/uzenetek.md`).
 - **Ügynök nézet:** a hozzá rendelt taskok, a feladattípussal. Telefonra optimalizálva, nagy gombokkal, mert az ügynökök a forgalmi előtéren telefonról használják. Csak azoknak a járatoknak a taskjait tölti be és számolja ki, amelyeken a felhasználó ügynök vagy gyakornok (a járat többi taskjával együtt, mert a járat napja és sorrendje az elsődleges task szerint dől el).
 - **Ügynök nézet időkerete:** naptári nap, dátumválasztóval, ugyanúgy, mint a műszakvezetői listán.
 - **Az ügynök kezdőoldala:** belépés után a saját taskjai, akkor is, ha a beosztást megtekintheti.
 
 ## Admin
 
-- A légitársaságok, a feladattípusok, a légitársaság feladattípusai és a sablonok szerkesztése (a sablon paraméterei, valamint a mérföldkövek sorrendje, horgonya, offsetje, kötelező volta és része), és a beállítások (eltérés-küszöbök). A felhasználók és a szerepkörök: `docs/spec/jogosultsag.md`.
+- A légitársaságok, a feladattípusok, a feladatszabályok (`docs/spec/feladat-szabalyok.md`, „Beállítás”) és a beállítások (eltérés-küszöbök). A felhasználók és a szerepkörök: `docs/spec/jogosultsag.md`.
 - **Törlés:** légitársaság, sablon, felhasználó és rögzítés egyelőre nem törölhető; a felhasználó inaktiválható, a járat pedig törlés helyett töröltre állítható (lásd „Késés és törlés”). A légitársaságra és a sablonra a végleges szabály még nyitott.

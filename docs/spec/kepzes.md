@@ -17,10 +17,10 @@ A képzési nyilvántartásból adódnak az ügynökök jogosításai, a feladat
 
 ## Követelmények
 
-- A légitársaság feladattípusainál részenként (érkezés, indulás) megadható, milyen jogosítás vagy jogosítások kellenek. Az érkezéshez és az induláshoz jellemzően két külön jogosítás tartozik. Az admin állítja be, a légitársaság kezelésénél.
-- A task egy részének követelménye a légitársaság adott feladattípusának az adott részre megadott jogosításai. Az ügynök akkor felel meg, ha mindegyik érvényes nála a task ablakának kezdőnapján.
+- A feladatszabályban, vagy azt felülírva a légitársaság idejénél, részenként (érkezés, indulás) megadható, milyen jogosítás vagy jogosítások kellenek (`docs/spec/feladat-szabalyok.md`). Az érkezéshez és az induláshoz jellemzően két külön jogosítás tartozik.
+- Az ügynök akkor felel meg, ha mindegyik érvényes nála a task ablakának kezdőnapján.
 - **Gyors forduló követelménye:** az ablak követelménye a két rész követelményeinek uniója.
-- **Követelmény forrása:** mindig a légitársaság feladattípusának mostani beállítása; a taskon nem fagy be.
+- **Követelmény forrása:** mindig a szabály és a légitársaság idejének mostani beállítása; a taskon nem fagy be.
 
 ## Figyelmeztetések
 

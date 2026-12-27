@@ -49,8 +49,9 @@ Tiszta, tesztelt függvények:
 - Az import csak a menetrendi mezőket írja: járatszámok, STA, STD, típus, indulóállomás, célállomás, és a lajstrom, ha a párosítás megadja. Az ETA, ETD, ATA, ATD, a késés, a törlés és a kiosztás érintetlen marad.
 - A menetrendi adat tehát addig érvényes, amíg üzenet (pl. MVT) mást nem mond; ez a pontossági sorrendből következik (STA/STD → ETA/ETD → ATA/ATD).
 - **Azonosítás:** légitársaság + járatszám + menetrendi dátum + állomás. A meglévő járat frissül, nem duplikálódik. A menetrendi dátum a járat üzemnapja: az indulás napja az indulóállomáson.
-- **Légitársaság:** a járatszám légitársasági kódja adja (a mintafájlban az `Al` oszlop); az üzemeltető (`Own`) nem számít. Ha a légitársaság nem létezik, vagy nincs aktív feladattípusa, a sor hibásként jelenik meg az előnézetben.
-- **Taskok:** a járathoz a légitársaság aktív feladattípusai szerinti taskok jönnek létre; az újraimportálás a taskokat nem érinti.
+- **Légitársaság:** a járatszám légitársasági kódja adja (a mintafájlban az `Al` oszlop); az üzemeltető (`Own`) nem számít. Ha a légitársaság nem létezik, vagy nincs rá aktív feladatszabály, a sor hibásként jelenik meg az előnézetben.
+- **Nem kezelt légitársaság** (`docs/spec/feladat-szabalyok.md`, „Adatok”): az új járatai kimaradnak, és az összesítés megszámolja őket; a már bent lévőket az import tovább követi.
+- **Taskok:** a járathoz a feladatszabályok szerinti taskok jönnek létre; újraimportáláskor csak akkor változnak, ha a szabály feltétele (pl. a géptípus) változott.
 - **Hiányzó járat:** ha egy korábban ugyanazzal a profillal importált járat a fájl időszakán belül hiányzik az új fájlból, nem törlődik és nem kerül töröltre, hanem „az utolsó importból hiányzik” jelölést kap (látszik a napi listán és a járaton), és a tervező dönt róla.
 - **Összevonás újraimportáláskor:** ha két korábbi egyoldalú járatból az új fájl szerint forduló lesz, a kettő összevonható, és a kikerülő járat törlődik, de csak akkor, ha az importból jött létre, és nincs rajta üzemi adat (rögzítés, kiosztás, késés, törlés). Minden más esetben „párosítás változott” jelzés, kézi döntés.
 
@@ -122,7 +123,7 @@ A projekt gazdája félóránként menti a repülőtéri AODB járatlistáját a
 
 - Rekordonként (irány + `id`) a legutolsó pillanatkép értékei számítanak. A tényleges idő, a lajstrom és az állóhely, ha egyszer megjelent, megmarad akkor is, ha egy későbbi pillanatképben üres, vagy a járat kiesik az ablakból.
 - A nap nélküli idő (`estimatedTime`, `actualTime`) napja: a menetrendi időhöz legközelebbi (mint az üzeneteknél, `docs/spec/uzenet-formatumok.md`, „Általános szabályok”).
-- **Egyelőre csak a Ryanair (FR) járatai kerülnek be** (a projekt gazdája, 2026. december 26.), mert csak az ő feladatainak az idejét ismerjük; a többit az import kihagyja, és megszámolja. A `handlerCargo` értéke nem számít.
+- **A nem kezelt légitársaságok járatai kimaradnak** (`docs/spec/feladat-szabalyok.md`, „Adatok”); az import megszámolja őket. A `handlerCargo` értéke nem számít.
 - A légitársaság a járatszám légitársaság-kódjából adódik. Ha a rendszerben nincs ilyen légitársaság, létrejön (a neve a kód), az „Alap” feladattípussal, elsődlegesként, az új sablon paramétereivel és a demo sablon mérföldköveivel (`docs/spec/jaratok.md`, „Sablon és mérföldkövek”); „Ikarus-import” jelöléssel, hogy az eltávolításkor felismerhető legyen.
 - Az azonosítás a járatrend-import szabálya szerint (légitársaság + járatszám + menetrendi dátum + állomás), mellette a járatrészen tárolódik az AODB-azonosító, így az újrafuttatás nem duplikál.
 

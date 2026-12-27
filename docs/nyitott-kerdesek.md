@@ -48,8 +48,11 @@ Ezek az értékek működnek, de valós adat alapján megerősítendők. Az ért
 | Az Ikarus-import fordulópárosításának 24 órás határa | `docs/spec/jaratrend-import.md` |
 | Folyamatos Ikarus-frissítés: 5 perces kör, 30 másodperces lekérési korlát, 2 napig visszamenőleges írás, 4 nap a memóriában, 60 napos megőrzés, figyelmeztetés 30 perc után | `docs/spec/jaratrend-import.md`, „Folyamatos frissítés” |
 | Pi-teszt: a frissítés és a napközbeni kiosztás gyakorisága (5 perc), a pillanatképek megőrzése, a „régi lekérés” küszöbe, a véletlen szabadságkérések gyakorisága | `docs/tervek/pi-teszt.md` |
-| Feladatszabályok: az ismeretlen állóhely hidasnak számít; a teher-géptípusok és a teher- és vegyes légitársaságok listája (becslés az Ikarus-mentésből) | `docs/tervek/feladat-szabalyok.md`; a listák az előkitöltött légitársaság-sablonban (nem a repóban) |
-| A Ryanair-szakaszok belső határai (a rajzról becsülve) | `docs/tervek/feladat-idovonal.md`, „Ryanair induló sablonja” |
+| Feladatszabályok: az ismeretlen állóhely hidasnak számít; a teher-géptípusok és a teher- és vegyes légitársaságok listája (becslés az Ikarus-mentésből) | `docs/spec/feladat-szabalyok.md`; a listák az előkitöltött légitársaság-sablonban (nem a repóban) |
+| Feladatszabályok: vegyes légitársaságnál az ismeretlen géptípus utasjárat; hosszú fordulónál a két ügynök egyikének hiányzó jogosítása is hiánynak számít | `docs/spec/feladat-szabalyok.md` |
+| Az idővonal kész elemeinek színei, és az új szakasz 10 perces hossza | `docs/spec/feladat-idovonal.md`, „Szerkesztő” |
+| Kitalált személyzet: a generált jogosítások aránya (80% érvényes, 8% hamarosan lejár, 6% lejárt, 6% hiányzik; a projekt gazdájának fájlja mellett nem számít), a szabadságkérések 90%-a jóváhagyott, havi 2 nap, nyáron és decemberben több | `docs/tervek/pi-teszt.md`, „2. Kitalált személyzet” |
+| A Ryanair-szakaszok belső határai (a rajzról becsülve) | `docs/spec/feladat-idovonal.md`, „Ryanair induló sablonja” |
 | Lefedettség és kiegyenlítés: a napközbeni kiegyenlítés küszöbe (15 százalékpont), a legkorábbi mozgatható rész (30 perc múlva kezdődik), a túlterhelt (90%) és az üresjárat (30%) határa | `docs/tervek/pi-teszt.md`, „Lefedettség” |
 | Megfelelés: a tartalék csomag gyakorisága (30 perc) és időtávja (12 óra), a havi mentések száma (12) | `docs/tervek/megfeleles-2025-20.md`, 7. rész |
 | Beosztás-készítő: a havi menet dátumai (tervezet 1-jén, publikálás 10-éig, szabadságkérés a hónap végéig), a puha szempontok súlya, a TRN nap ideje (09:00–17:00) és elhelyezése (a lejárat előtt legalább 7 nappal), a munkaidőkeret hossza (1 hónap), a napi pihenőidő (11 óra) | `docs/tervek/beosztas-keszito.md` |
