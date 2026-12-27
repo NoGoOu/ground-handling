@@ -8,6 +8,7 @@ import {
   canImportSchedule,
   canManageFaults,
   canManageFlights,
+  canOpenAdHoc,
   canOpenAdmin,
   canOpenFaults,
   canOpenTrainingArea,
@@ -24,6 +25,7 @@ import type { CurrentUser } from "@/lib/session";
 function linksFor(user: CurrentUser, openFaults: number) {
   const links: NavLink[] = [];
   if (canManageFlights(user)) links.push({ href: "/flights", label: messages.nav.flights });
+  if (canOpenAdHoc(user)) links.push({ href: "/ad-hoc", label: messages.nav.adHoc });
   if (canViewBoard(user)) links.push({ href: "/board", label: messages.nav.board });
   if (canViewRoster(user)) links.push({ href: "/shifts", label: messages.nav.shifts });
   if (canImportSchedule(user)) links.push({ href: "/import", label: messages.nav.import });

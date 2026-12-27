@@ -23,3 +23,10 @@ export async function listAirlineOptions() {
   });
   return airlines.map((airline) => ({ id: airline.id, label: `${airline.name} (${airline.iataCode})` }));
 }
+
+/** The task types an ad hoc task may have: every one, its own first. */
+export async function listTaskTypes() {
+  const taskTypes = await prisma.taskType.findMany({ select: { id: true, name: true, code: true }, orderBy: { code: "asc" } });
+  const own = (type: { id: string }) => Number(type.id === AD_HOC_TASK_TYPE.id);
+  return taskTypes.sort((a, b) => own(b) - own(a));
+}

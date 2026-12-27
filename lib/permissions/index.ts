@@ -227,6 +227,8 @@ export const canManageFlights = (actor: Actor) => can(actor, "FLIGHT_MANAGE");
 export const canImportSchedule = (actor: Actor) => can(actor, "SCHEDULE_IMPORT");
 /** Creating, changing and deleting ad hoc tasks (docs/tervek/adhoc-feladatok.md, "Ki hozhatja létre"). */
 export const canManageAdHoc = (actor: Actor) => can(actor, "AD_HOC_MANAGE");
+/** The list of the day: who makes them and who assigns them. */
+export const canOpenAdHoc = (actor: Actor) => can(actor, "AD_HOC_MANAGE") || can(actor, "TASK_ASSIGN");
 export const canAssignTasks = (actor: Actor) => can(actor, "TASK_ASSIGN");
 export const canViewOwnTasks = (actor: Actor) => can(actor, "TASK_VIEW");
 export const canViewBoard = (actor: Actor) => can(actor, "BOARD_VIEW");
@@ -384,6 +386,9 @@ const ROUTE_PERMISSIONS: [prefix: string, permissions: Permission[]][] = [
   ["/admin", ["USER_MANAGE", "ROLE_MANAGE", "TEAM_MANAGE", "AIRLINE_MANAGE", "SETTINGS_MANAGE", "MESSAGING_SETTINGS"]],
   ["/messages", ["MESSAGE_RECORD"]],
   ["/flights", ["FLIGHT_MANAGE"]],
+  // Work not tied to a flight (docs/tervek/adhoc-feladatok.md, "Hol látszik").
+  ["/ad-hoc/new", ["AD_HOC_MANAGE"]],
+  ["/ad-hoc", ["AD_HOC_MANAGE", "TASK_ASSIGN"]],
   ["/import", ["SCHEDULE_IMPORT"]],
   ["/planning/settings", ["PLANNING"]],
   // The roster maker and the leave requests (docs/tervek/beosztas-keszito.md, "Felület").

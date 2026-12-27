@@ -21,7 +21,7 @@ export const SEGMENT_FIELDS = [
 
 export type SegmentFormInput = Record<(typeof SEGMENT_FIELDS)[number], string>;
 
-const requiredTime = z.string().transform((value, ctx) => {
+export const requiredTime = z.string().transform((value, ctx) => {
   const time = parseLocalDateTime(value);
   if (!time) {
     ctx.addIssue({ code: "custom", message: e.time });

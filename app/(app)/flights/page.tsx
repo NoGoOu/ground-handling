@@ -13,18 +13,20 @@ import {
 } from "@/components/badges";
 import { DateNav } from "@/components/date-nav";
 import { TimeStack } from "@/components/time-stack";
+import { listAdHocTasks } from "@/lib/data/adhoc";
 import { currentSlots } from "@/lib/data/slots";
 import { groupByFlight, listFlightsWithoutTask, listTaskViewsForDay, type TaskView } from "@/lib/data/tasks";
 import { listAgentOptions } from "@/lib/data/users";
 import { flightLabel } from "@/lib/flight";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
-import { canManageFlights } from "@/lib/permissions";
+import { canManageAdHoc, canManageFlights, canOpenAdHoc } from "@/lib/permissions";
 import { dateParam } from "@/lib/search-params";
 import { requireCapability } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
 import { slotLateness } from "@/lib/telex/slot";
-import { toLocalDate } from "@/lib/time";
+import { localDayRange, toLocalDate } from "@/lib/time";
+import { AdHocList } from "../ad-hoc/ad-hoc-list";
 import { assignAgents, setHandledParts } from "./actions";
 import { AssignmentForm, type AgentOption } from "./assignment-form";
 import { HandledPartsForm } from "./handled-parts-form";
@@ -50,10 +52,15 @@ function AgentsCell({ task, agents }: { task: TaskView; agents: AgentOption[] })
 }
 
 export default async function FlightsPage(props: PageProps<"/flights">) {
-  await requireCapability(canManageFlights);
+  const user = await requireCapability(canManageFlights);
   const { date: dateValue } = await props.searchParams;
   const date = dateParam(dateValue);
-  const [tasks, withoutTask] = await Promise.all([listTaskViewsForDay(date), listFlightsWithoutTask(date)]);
+  const [tasks, withoutTask, adHoc] = await Promise.all([
+    listTaskViewsForDay(date),
+    listFlightsWithoutTask(date),
+    // The day's work without a flight (docs/tervek/adhoc-feladatok.md, "Hol látszik").
+    canOpenAdHoc(user) ? listAdHocTasks(localDayRange(date)) : null,
+  ]);
   // The list is per flight; its tasks come together, the primary one first
   // (docs/spec/jaratok.md, "Feladattípusok").
   const flights = groupByFlight(tasks);
@@ -80,6 +87,20 @@ export default async function FlightsPage(props: PageProps<"/flights">) {
         </Link>
       </div>
       <DateNav basePath="/flights" date={date} today={toLocalDate(new Date())} />
+
+      {adHoc && (
+        <section className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="font-semibold">{messages.adHoc.title}</h2>
+            {canManageAdHoc(user) && (
+              <Link href={`/ad-hoc/new?date=${date}`} className="text-sm text-sky-700 hover:underline">
+                {messages.adHoc.create}
+              </Link>
+            )}
+          </div>
+          <AdHocList tasks={adHoc} day={date} />
+        </section>
+      )}
 
       {flights.length === 0 ? (
         <p className="rounded-lg border border-dashed border-neutral-300 p-8 text-center text-neutral-600">
