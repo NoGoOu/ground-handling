@@ -15,7 +15,7 @@ A járatok foglaltsági ablakaiból a program névtelen pozíciókat (leendő m�
 
 - Egy pozíció a hozzá rendelt ablakok sorozata. A műszak kezdete az első ablak kezdete, vége az utolsó ablak vége. Ha így rövidebb a minimális műszakhossznál, a vége kitolódik a minimumig. A műszak nem lehet hosszabb a maximális műszakhossznál.
 - Két egymást követő ablak között a rés legalább a pihenőidő. Ha átfedés megengedett, a rés legfeljebb ennyivel lehet negatív. Egyszerre csak az egyik paraméter lehet nullánál nagyobb.
-- Szünet: ha a műszak hosszabb a szünetküszöbnél, a pozícióban kell lennie legalább szünethossznyi feladatmentes résnek; a program ezt a rést szünetként jelöli a tervben.
+- Szünet: ha a műszak hosszabb a szünetküszöbnél, a pozícióban kell lennie legalább szünethossznyi feladatmentes résnek a megengedett időszakban; a hosszabb műszaknál járó további szünet egyben vagy később, külön is kiadható. A program ezeket szünetként jelöli a tervben.
 - Mentéskor a műszak egyetlen operatív részből áll (alapértelmezés szerint a Műszak típussal); a szünet a tervben jelölve marad.
 - **Pozíció foglaltsága:** az ablakai uniója.
 - **Szünet a tervben:** a műszak közepéhez legközelebbi, elég hosszú rés jelölődik (a teljes rés); a minimumig kitolt műszak üres vége is résnek számít.
@@ -41,10 +41,10 @@ A járatok foglaltsági ablakaiból a program névtelen pozíciókat (leendő m�
 
 ## Tervezési beállítások
 
-Beállítás, a „tervezés” jogosultsággal szerkeszthető. Számoláskor a terv lemásolja, így a későbbi módosítás a régi terveket nem változtatja meg. Az értékek helyőrzők, a szünetszabályt a Munka törvénykönyve szerint ellenőrizni kell.
+Beállítás, a „tervezés” jogosultsággal szerkeszthető. Számoláskor a terv lemásolja, így a későbbi módosítás a régi terveket nem változtatja meg. A szünet szabálya a Munka törvénykönyvéé (`docs/spec/beosztas-keszito.md`, „Munkajogi keretek”), a többi érték helyőrző.
 
 - minimális műszakhossz: 240 perc; maximális: 720 perc
-- szünet: 20 perc, ha a műszak hosszabb 360 percnél
+- szünet: 20 perc, ha a műszak hosszabb 360 percnél, további 25 perc, ha hosszabb 540 percnél; a műszak kezdete után 3 és 6 óra között kezdődik
 - pihenőidő két task között: 0 perc; megengedett átfedés: 0 perc (egyszerre csak az egyik lehet nullánál nagyobb)
 - megengedett létszámtöbblet a minimumhoz képest: 0
 

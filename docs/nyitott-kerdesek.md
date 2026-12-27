@@ -20,15 +20,15 @@ Minden, ami még a projekt gazdájának döntésére, adatára vagy megerősít�
 - **Ikarus a Pi-n:** a folyamatos, automatikus lekérés a céges AODB-ből rendben van-e a munkahely szerint. Eléri-e a Pi az otthoni hálózatról a járatlistát sima webes lekéréssel, vagy bejelentkezés, céges VPN is kell hozzá?
 - **Munkajog:** a földi kiszolgálás több műszakos vagy megszakítás nélküli tevékenységnek számít-e (ettől függ, hogy a napi pihenőidő 8 órára csökkenthető-e, és hogy a munkaidőkeret 6 hónapig nyúlhat-e), és mi a vasárnapi rendes munkaidő jogalapja (Mt. 101. §). Munkajogásszal vagy a HR-rel ellenőrizendő; addig az általános, szigorúbb szabály érvényes.
 - **Munkaközi szünet:** nálatok beleszámít-e a munkaidőbe (a 40 órába)? A beosztás-készítő óraszámolásához kell.
+- **Fix beosztás munkaszüneti napon:** dolgoznak-e ilyenkor? Most a saját rendjük szerint igen.
+- **Kevés munka csak a Ryanairrel:** a próbában a 3-2-esek az óraszámuk kb. 30%-át kapták. Bejöjjön-e a többi légitársaság is a tesztbe?
 - **Fix beosztás:** a fix beosztásúak egy részénél a napok és az idők még helyőrzők a tesztadatban.
 - **A többi légitársaság és feladat ablakai:** egyelőre mindenhol a Ryanair rampás értékei számítanak (20, 25, 60, 20 perc, 60 perc szünet; a projekt gazdája, 2026. december 26.), a HDS-nél és a teherjáratoknál is; később pontosítandó. A legkisebb földi idő a többi légitársaságnál szintén 25 perc (helyőrző).
 - **Jogosítások érvényessége:** hány hónapig érvényes egy légitársasági, egy cargo- és a HDS-jogosítás (most 24 hónap, helyőrző)? Egy TRN nap megújíthat-e több jogosítást együtt?
 - **Műszakkezdések:** a napszak-sávok (reggel 4–6, napközi 9–11, délutános 13–16, éjszakás 18–20 kezdés) csak a preferenciát jelentik, vagy minden műszaknak ezekben kell kezdődnie? Most a tervező a pozíciót az első feladat kezdetével indítja, bármikor.
-- **Szabadság a munkaidőkeretben:** a szabadság napja 8 órával (részmunkaidőben arányosan) számít-e, vagy a beosztás szerinti órával.
 - **Híd nélküli állóhelyek:** a „220-as sor” a 220–227, a „270-es sor” a 270–279 (a mentés szerint)? A többi állóhely (pl. 37B, 9LB, 70B–78A, A1, L0–L3, a 100-as és 190-es területek, C1–C4, CL) hidas-e? Most az ismeretlen állóhely hidasnak számít.
 - **Teherjárat:** mi dönti el, hogy egy járat teherjárat: a légitársaság, vagy vegyes légitársaságnál (pl. TK, QR, CA, CZ, ET) a géptípus? A teherjárat két embere két rampás, mindkét részen (érkezés és indulás)?
 - **HDS:** a HDS task a forduló mindkét részére kell, vagy csak az egyikre? Milyen mérföldkövei vannak (a FedEx rampásának készletébe is ezek kerülnek)?
-- **Sürgős ad hoc feladat:** ha nincs szabad ember, a kiosztó elvehessen egy még el nem kezdett járatos taskot (a sajátját, nem zároltat), hogy az ad hoc feladat kiosztható legyen, vagy maradjon kiosztatlan, és a műszakvezető döntsön?
 - **A Pi memóriája:** a Pi 4 2, 4 vagy 8 GB-os? 2 GB-on az alkalmazás és az adatbázis együtt valószínűleg nem fér el.
 
 ## Helyőrző értékek
@@ -39,7 +39,7 @@ Ezek az értékek működnek, de valós adat alapján megerősítendők. Az ért
 |---|---|
 | A sablon percértékei és paraméterei (köztük a `minBreakMinutes`) | `docs/spec/jaratok.md`, „Sablon és mérföldkövek” |
 | Az eltérés színküszöbei | `docs/spec/jaratok.md`, 5. időszámítási szabály |
-| Tervezési beállítások (műszakhossz, szünet, pihenő, átfedés, létszámtöbblet); a szünetszabályt a Munka törvénykönyve szerint ellenőrizni kell | `docs/spec/tervezo.md`, „Tervezési beállítások” |
+| Tervezési beállítások (műszakhossz, szünet, pihenő, átfedés, létszámtöbblet) | `docs/spec/tervezo.md`, „Tervezési beállítások” |
 | „Hamarosan lejár” napjai a jogosításoknál; a fájlok méretkorlátja; az OJT-követelmény küszöbei | `docs/spec/kepzes.md` |
 | „Hamarosan lejár” napjai az eszközöknél; a dokumentumok méretkorlátja | `docs/spec/eszkozok.md` |
 | A fogadó API méretkorlátja; a slot-tűrés; a slot párosítási ablaka; a késéskód-dokumentum méretkorlátja | `docs/spec/uzenetek.md`, `docs/spec/uzenet-formatumok.md` |
@@ -53,17 +53,16 @@ Ezek az értékek működnek, de valós adat alapján megerősítendők. Az ért
 | Az idővonal kész elemeinek színei, és az új szakasz 10 perces hossza | `docs/spec/feladat-idovonal.md`, „Szerkesztő” |
 | Kitalált személyzet: a generált jogosítások aránya (80% érvényes, 8% hamarosan lejár, 6% lejárt, 6% hiányzik; a projekt gazdájának fájlja mellett nem számít), a szabadságkérések 90%-a jóváhagyott, havi 2 nap, nyáron és decemberben több | `docs/tervek/pi-teszt.md`, „2. Kitalált személyzet” |
 | A Ryanair-szakaszok belső határai (a rajzról becsülve) | `docs/spec/feladat-idovonal.md`, „Ryanair induló sablonja” |
-| Lefedettség és kiegyenlítés: a napközbeni kiegyenlítés küszöbe (15 százalékpont), a legkorábbi mozgatható rész (30 perc múlva kezdődik), a túlterhelt (90%) és az üresjárat (30%) határa | `docs/tervek/pi-teszt.md`, „Lefedettség” |
+| Lefedettség és kiegyenlítés: a napközbeni kiegyenlítés küszöbe (15 százalékpont), a legkorábbi mozgatható rész (30 perc múlva kezdődik), a túlterhelt (90%) és az üresjárat (30%) határa | `docs/spec/kioszto.md`, „Lefedettség: az igazságos elosztás mércéje” |
 | Megfelelés: a tartalék csomag gyakorisága (30 perc) és időtávja (12 óra), a havi mentések száma (12) | `docs/tervek/megfeleles-2025-20.md`, 7. rész |
-| Beosztás-készítő: a havi menet dátumai (tervezet 1-jén, publikálás 10-éig, szabadságkérés a hónap végéig), a puha szempontok súlya, a TRN nap ideje (09:00–17:00) és elhelyezése (a lejárat előtt legalább 7 nappal), a munkaidőkeret hossza (1 hónap), a napi pihenőidő (11 óra) | `docs/tervek/beosztas-keszito.md` |
+| Beosztás-készítő: a havi menet dátumai (tervezet 1-jén, publikálás 10-éig, szabadságkérés a hónap végéig), a puha szempontok súlya, a TRN nap ideje (09:00–17:00) és elhelyezése (a lejárat előtt legalább 7 nappal), a munkaidőkeret hossza (1 hónap), a napi pihenőidő (11 óra) | `docs/spec/beosztas-keszito.md` |
 | A terhelési profil és a mentés gyakorisága nagy üzemben | `docs/tervek/15-skalazas.md` |
 
 ## Megerősítendő feltevések
 
-- Gépcsere: a kiosztó nem zárolt kiosztása mellett a fordulók maguktól átrendeződhetnek (`docs/tervek/pi-teszt.md`, „Hogyan oszt ki”).
+- Gépcsere: a kiosztó nem zárolt kiosztása mellett a fordulók maguktól átrendeződhetnek (`docs/spec/kioszto.md`, „Hogyan oszt ki”).
 - Feladat idővonala: az abszolút idő óra szerinti időt jelent, és egy konkrét járat taskján késésnél sem mozdul.
 - Lefedettség: a műszak hasznos idejéből a munkaközi szünet levonódik, a foglaltsági ablak oda- és visszaútja beleszámít (a projekt gazdája nem döntött, a javaslat szerint).
-- Ad hoc feladat: nincs mérföldköve, a „Kezdés” és a „Kész” gomb rögzíti a tényleges kezdést és befejezést; a létrehozó vagy a műszakvezető törölheti, amíg nem kezdődött el; az alap „AD HOC” feladattípus nem törölhető.
 
 - Hosszú fordulónál a szünetben az ügynök bemegy, ezért a foglaltságba beleszámít a vissza- és a kiutazás.
 - Összevonás újraimportáláskor: csak üzemi adat nélküli, importból létrejött járat kerülhet ki (a projekt gazdája nem döntött, a javaslat szerint épült meg).

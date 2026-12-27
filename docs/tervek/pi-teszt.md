@@ -1,6 +1,6 @@
 # Terv: folyamatos teszt valós járatokkal egy Raspberry Pi-n
 
-**Állapot:** építés alatt; az 1–2. lépés kész. A projekt gazdájának döntése (2026. december 1.).
+**Állapot:** építés alatt; az 1–6. lépés kész. A projekt gazdájának döntése (2026. december 1.).
 
 **Cél:** az egész rendszer egyben, valós járatokon, éjjel-nappal: az Ikarus-adat folyamatosan frissül, kitalált ügynökök dolgoznak beosztás és jogosítások szerint, a taskokat egy automatikus kiosztó osztja ki és igazítja a nap közbeni változásokhoz. A projekt gazdájának otthoni Raspberry Pi 4-én fut, és csak ő nézi.
 
@@ -24,7 +24,7 @@ Megépült: `docs/spec/uzemeltetes.md`, „Üzemmódok”, és `docs/spec/jaratr
   - Valódi személy neve nem lehet: a csapatok, a munkaidő, a ritmus és a jogosítások a valódiak, a név kitalált.
   - A kitöltött fájl a repóba nem kerül.
   - Nem tudnak belépni (nincs jelszavuk).
-  - Beállításaik (`docs/tervek/beosztas-keszito.md`, „A dolgozó beállításai”):
+  - Beállításaik (`docs/spec/beosztas-keszito.md`, „A dolgozó beállításai”):
     - többségük teljes, néhány részmunkaidős;
     - a legtöbben 3-2 ritmusban, elcsúsztatott ciklussal, néhányan fix beosztással;
     - a napszak-preferencia vegyes, egy részüknek nincs.
@@ -36,90 +36,14 @@ Megépült: `docs/spec/uzemeltetes.md`, „Üzemmódok”, és `docs/spec/jaratr
   - Egy parancs az Ikarus-mentésből előre kitölti a sablont (`docs/spec/feladat-szabalyok.md`, „Beolvasás Excelből”); a projekt gazdájának a szabályokat és az időket kell átnéznie.
   - Az Excelben nem szereplő légitársaság az Ikarus-import alapbeállítását tartja.
   - A kitöltött és az előkitöltött fájl sem kerül a repóba.
-- **Beosztás:** az automatikus havi beosztás-készítő (`docs/tervek/beosztas-keszito.md`) készíti, egy hónapra előre, a projekt gazdája helyett.
+- **Beosztás:** az automatikus havi beosztás-készítő (`docs/spec/beosztas-keszito.md`) készíti, egy hónapra előre, a projekt gazdája helyett.
 - **Szabadság a szimulációban:** a szimuláció véletlenszerűen, de életszerűen kér szabadságot a kitalált emberek nevében (havonta átlagosan 2 nap emberenként, nyáron és az ünnepek körül több, néha egy-két hetes egyben; helyőrzők), és többnyire jóváhagyja. Így a beosztás-készítő valós helyzetben próbálódik.
 - **TRN nap a szimulációban:** a beosztás-készítő TRN napot tesz a lejáró jogosításhoz; a TRN nap végén a szimuláció sikeres képzési rekordot rögzít, így a jogosítás megújul. Ez csak a szimuláció része; élesben a rekordot a koordinátor rögzíti.
 - Egy parancs a teljes kitalált személyzetet (ügynökök, csapatok, jogosítások, képzési rekordok, beosztás, a hozzájuk tartozó kiosztások) eltávolítja, a járatok érintetlenül maradnak.
 
 ## 3. Automatikus kiosztó
 
-A termék része: a valós réteg ügynökeire osztja ki a taskok részeit, és nap közben igazítja a változásokhoz. A meglévő kézi kiosztás, a sávos nézet és a „Kiosztás átvétele” (`docs/spec/tervezo.md`) változatlanul megmarad mellette.
-
-### Mikor fut
-
-- **Napi kiosztás** minden nap 03:00-kor: a 03:00-tól másnap 03:00-ig kezdődő foglaltsági ablakok kiosztása.
-- **Napközbeni figyelés** 5 percenként (helyőrző), helyi teszt módban az Ikarus-frissítés után: a hatályos időkkel újraszámolja az ablakokat, kiosztja a még kiosztatlan részeket, és rendezi azokat a kiosztásait, amelyek ütköznek.
-- Ki- és bekapcsolható (Admin), és kézzel is indítható („Futtatás most”).
-
-### Mihez nyúlhat
-
-A kiosztó csak a saját kiosztásait és a kiosztatlan részeket mozgatja. Soha nem nyúl:
-
-- **az elkezdett részhez:** a foglaltsági ablaka már elkezdődött, vagy van rögzítése, vagy a task nem PLANNED;
-- **a zárolt részhez:**
-  - a kézzel kiosztott rész magától zárolt;
-  - bármelyik rész zárolható és feloldható gyorsgombbal: a sávos nézetben a dobozon jobb gombbal (telefonon hosszú érintéssel), a napi listán a kiosztás mellett lakat ikonnal;
-  - gyors fordulónál a zárolás mindkét részre szól;
-  - a zárolást az állíthatja, aki taskot oszthat ki;
-  - a zárolt rész lakattal látszik;
-- **a törölt részhez.**
-
-Feloldás után a rész a kiosztóé: a következő körben mozgathatja.
-
-### Hogyan oszt ki
-
-- **Jelölt ügynök egy ablakra:** akinek a valós rétegben operatív része van az ablak teljes idejére, és egyik sem igaz rá:
-  - nem operatív rész blokkjában van;
-  - más ablaka átfed vele (félig nyitott intervallumokkal);
-  - nem érvényes nála az ablak jogosítás-követelménye az ablak kezdőnapján;
-  - ugyanazon a járaton másik taskon dolgozik (más feladattípuson, vagy ugyanannak egy másik sorszámán, `docs/spec/feladat-szabalyok.md`);
-  - a kiosztás után a műszakjában nem maradna hely a munkaközi szünetnek (a szabály: `docs/tervek/beosztas-keszito.md`, „Munkajogi keretek”; legalább ilyen hosszú, feladatmentes rés a megengedett időszakban).
-
-  Ezek a meglévő ütközés- és jogosítás-szabályok (`docs/spec/beosztas.md`, `docs/spec/kepzes.md`). A kiosztó csak ütközésmentes kiosztást csinál; amit ütközés nélkül nem tud kiosztani, kiosztatlanul hagyja, okkal („nincs szabad, jogosult ügynök”).
-- **Sorrend:** az ablakok kezdési idő szerint. Több jelöltnél az kapja, aki a legjobban elmarad a saját célpercétől (lent, „Lefedettség”); döntetlennél a név szerinti sorrend. Az eredmény determinisztikus.
-- **Jogosítástól függő task:** az elsődleges taskra a kiosztó előnyben részesíti azt a jelöltet, akinek megvan a feladatszabály feltételében szereplő jogosítás (pl. HDS), hogy ne kelljen külön task. Ha mégis kell, a kiosztás után a feladatszabályok újraértékelése létrehozza, és a kiosztó ugyanabban a körben kiosztja (`docs/spec/feladat-szabalyok.md`, „Kiértékelés”).
-- **Gyors forduló:** egy ablak, mindkét rész ugyanahhoz az ügynökhöz (8. időszámítási szabály).
-- **Stabilitás:**
-  - nap közben a kiosztó egy már kiosztott részt akkor mozgat, ha az ütközik (például egy késés miatt átfed az ügynök másik ablakával, vagy kicsúszott a műszakjából), vagy kiegyenlítés miatt, a „Lefedettség” szakasz feltételeivel;
-  - ha egy hosszú forduló késés miatt gyorssá válik, az indulási rész a meglévő szabály szerint az érkezési ügynökhöz kerül (8. időszámítási szabály); ha ez ütközést okoz, a kiosztó az egész ablakot rendezi.
-- **Gépcsere** (a párosítás változása az Ikarus-frissítésben, `docs/spec/jaratrend-import.md`, „Fordulók lajstrom alapján”):
-  - a kiosztó saját, nem zárolt kiosztása nem számít üzemi adatnak: a járat átrendeződik, és a kiosztó ugyanabban a körben újra kiosztja;
-  - ha bármelyik érintett rész elkezdődött, van rögzítése, vagy zárolt (kézi) a kiosztása, a párosítás nem változik, és „párosítás változott” jelzés kéri az emberi döntést;
-  - az átrendezés a naplóba kerül.
-- **Ad hoc feladatok:** a napközben felvett, járathoz nem kötött feladatokat (`docs/tervek/adhoc-feladatok.md`) ugyanígy osztja ki: ablakuk ugyanúgy számít a jelöltekbe, az ütközésbe és a lefedettségbe.
-- Tiszta függvényként (`lib/dispatch/`), unit tesztekkel.
-
-### Lefedettség: az igazságos elosztás mércéje
-
-A projekt gazdájának döntése (2026. december 7.): egy napon az számít igazságosnak, ha minden műszakot nagyjából ugyanakkora arányban fednek le taskok.
-
-- **A műszak hasznos ideje:** a valós réteg operatív részeinek ideje aznap, levonva a nem operatív részek blokkjait és a munkaközi szünet hosszát.
-- **A műszak lefedettsége:** a kiosztott foglaltsági ablakai (`docs/spec/jaratok.md`, „Ügynök-foglaltság”, a kiutazással és a visszaúttal együtt) uniójának a műszakba eső része, osztva a hasznos idővel. A teljes műszak számít: a már elvégzett, a folyamatban lévő és a még hátralévő rész együtt. A zárolt, a kézi és az ad hoc kiosztás is beleszámít.
-- **A nap célértéke:** az aznapi összes foglaltsági idő (a kiosztott és a kiosztatlan ablakoké, amelyeket a kiosztó kioszthat) osztva az aznapi műszakok összes hasznos idejével, legfeljebb 100%. **Célperc** egy műszakra: célérték × a műszak hasznos ideje.
-- **A nap különbsége:** a legnagyobb és a legkisebb lefedettség különbsége, százalékpontban. A kiosztó célja ennek csökkentése, a korlátok megtartásával.
-- **Napi kiosztás (03:00):** időrendben kioszt (fent, „Sorrend”), utána áthelyezéssel és cserével csökkenti a különbséget, a „Mihez nyúlhat” és a jelöltszabályok szerint.
-- **Napközben:** a célérték minden körben újraszámolódik (új, késő, törölt járat, ad hoc feladat, feladatszabály-változás). Az új és a kiosztatlan ablak ahhoz kerül, aki a legjobban elmarad a célpercétől. Kiegyenlítés miatt egy már kiosztott részt csak akkor mozgat, ha:
-  - a nap különbsége legalább 15 százalékpont (helyőrző);
-  - a rész még nem kezdődött el, és legalább 30 perc múlva kezdődik (helyőrző);
-  - ezt a részt aznap még nem mozgatta kiegyenlítés miatt;
-  - és a mozgatás a különbséget csökkenti.
-- **Látszik:**
-  - a sávos nézetben minden sáv mellett a műszak lefedettsége (pl. 64%), a nap fejlécében a célérték és a különbség;
-  - az „Automatikus kiosztás” oldalon is;
-  - figyelmeztetés, ha egy műszak lefedettsége 90% fölött (túlterhelt) vagy 30% alatt (üresjárat) van (helyőrzők).
-- A lefedettség a napon belül egyenlít. A havi összesítés későbbi lépés (`CLAUDE.md`, „Később”).
-
-### Napló és felület
-
-- Minden kiosztás, áthelyezés és visszavonás naplózott:
-  - a kiosztó „Rendszer” néven szerepel;
-  - idő, task része, kitől kihez, és az ok (napi kiosztás, kiosztatlan rész, ütközés: melyik, kiegyenlítés: a különbség előtte és utána).
-- **„Automatikus kiosztás” oldal** (Admin, illetve aki taskot oszthat ki):
-  - be- és kikapcsolás, „Futtatás most”;
-  - az utolsó futás ideje és eredménye;
-  - a mai napló;
-  - a kiosztatlanul hagyott részek okkal.
-- A sávos nézetben a kiosztó által kiosztott doboz megkülönböztethető a kézitől, a zárolt pedig lakattal látszik.
+Megépült: `docs/spec/kioszto.md`, az ad hoc feladatok: `docs/spec/adhoc-feladatok.md`, a havi beosztás-készítő: `docs/spec/beosztas-keszito.md`.
 
 ## Raspberry Pi 4 és SD-kártya
 
@@ -133,11 +57,13 @@ A projekt gazdájának döntése (2026. december 7.): egy napon az számít igaz
 
 ## Lépésterv
 
-1. Kész: helyi teszt mód és folyamatos Ikarus-frissítés
-2. Kész: kitalált személyzet és légitársaság-beállítások (előfeltétel: a feladatszabályok, `docs/spec/feladat-szabalyok.md`): beolvasás a személyzet-sablonból (soronkénti hibaüzenettel), a hiányzó rész generálása, véletlen szabadságkérések; eltávolító parancs; tesztek (a mintasorok kihagyása, csak kitalált nevek, a fájl mellé nem generál embert, a demo ügynökök inaktívak, az állapotok aránya)
-3. Az automatikus havi beosztás-készítő a saját terve szerint (`docs/tervek/beosztas-keszito.md`), és a szimuláció TRN-rekordja
-4. Kiosztó, tiszta függvények (`lib/dispatch/`): jelöltek, sorrend, gyors forduló, stabilitás, mihez nem nyúlhat, lefedettség és kiegyenlítés, munkaközi szünet; tesztek (elkezdett, zárolt, kézi, törölt rész; késés miatti ütközés; jogosítás; ugyanazon járat másik taskja; gépcsere automatikus és zárolt kiosztással; a HDS-jogosítás előnye az elsődleges tasknál; részmunkaidős és teljes műszak azonos lefedettsége; a küszöb alatti különbség nem mozgat; egy rész naponta egyszer mozdul kiegyenlítés miatt; a szünet helye megmarad; determinisztikus eredmény). Előtte az ad hoc feladatok (`docs/tervek/adhoc-feladatok.md`).
-5. Kiosztó a szerveren: zárolás (adatmodell, a kézi kiosztás magától zárol), napi és napközbeni futás, „Rendszer” felhasználó, napló; tesztek
-6. Felület: zárolás gyorsgombbal (jobb gomb, hosszú érintés, lakat), „Automatikus kiosztás” oldal, a kiosztó dobozainak jelölése
+1–6. Kész: helyi teszt mód és Ikarus-frissítés; kitalált személyzet; beosztás-készítő; ad hoc feladatok; kiosztó, zárolás és felület.
+
+6a. Finomítások a STATUS.md kérdései alapján, tesztekkel:
+   - **Kiosztó, csere a kiosztatlan részért:** ha egy részre nincs jelölt, a kiosztó megnézi, hogy egy saját, mozgatható kiosztás áthelyezésével felszabadul-e valaki (egy lépés mélységben), és ha igen, áthelyezi. Napközben csak a legalább 30 perc múlva kezdődő részt mozgathatja; zárolt vagy elkezdett részhez nem nyúl. A naplóban külön ok.
+   - **TRN nap csak munkanapra** kerül (általános munkarend), a már lejárt jogosításnál is.
+   - **A lejárt jogosítások TRN napjai szétosztva:** egy napon legfeljebb 6 ember (helyőrző) legyen TRN napon; a legrégebben lejárt kerül előre.
+   - **Szabadság:** a dolgozó visszavonhatja a kérését, amíg nincs elbírálva; a jóváhagyottat csak a tervező változtathatja meg.
+   - **„Task megnyitása” link:** ne látszódjon annak, aki a taskot nem nyithatja meg.
 7. Pi: a folyamatos frissítés kipróbálása a valós forrással; arm64 image, Compose a helyi teszt módhoz, mentés a Pi-n kívülre; README (telepítés a Pi-re, Tailscale, SD-kártya)
-8. STATUS.md; a STATUS.md jelezze, mit kell a `docs/spec/`-ben átírni (a kiosztó a `docs/spec/beosztas.md`-be kerül, a zárolás és a helyi teszt mód a megfelelő leírásba)
+8. STATUS.md; a STATUS.md jelezze, mit kell a `docs/spec/`-ben átírni

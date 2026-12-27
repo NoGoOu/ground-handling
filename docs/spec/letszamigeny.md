@@ -7,6 +7,7 @@ Hány ügynök kell egyszerre, 15 perces sávokban, a foglaltsági ablakokból, 
 - **Sáv:** 15 perc, a naptári napon (00:00–24:00, Europe/Budapest), a nap elejétől számolva. Óraátállítás napján a sávok a valós időt követik (92 vagy 100 sáv).
 - **Igény egy sávban:** a sávon belül a legtöbb egyszerre futó foglaltsági ablak (`docs/spec/jaratok.md`, Ügynök-foglaltság), félig nyitott intervallumokkal: a sáv elejével végződő és a sáv végével kezdődő ablak nem számít bele.
 - **Bemenet:** minden task foglaltsági ablaka, minden feladattípusból, a hatályos időkből, így a késéssel együtt mozog. A törölt részek és a „nincs teendő” taskok kimaradnak. Az éjfélen átnyúló ablak mindkét nap sávjaiba beleszámít. Az igény a kiosztástól független.
+- **Ad hoc feladatok:** az ablakuk beleszámít, a saját feladattípusuk alatt (`docs/spec/adhoc-feladatok.md`).
 - **Bontás:** feladattípusonként és összesen. Az összesen a minden ablakból együtt számolt csúcs, nem a feladattípusonkénti csúcsok összege.
 - **Beosztás:** sávonként azoknak az ügynököknek a száma, akik a nap rétegében (publikált napon a valós, nem publikált napon a tervezet) operatív részben vannak, és éppen nincsenek egy nem operatív rész blokkjában; a sáv értéke a sávon belüli legkisebb szám. A beosztás nincs feladattípusra és jogosításra bontva, mert az ügynökök nincsenek feladattípushoz kötve.
 - **Hiány és többlet:** az összesített igény és a beosztás különbsége sávonként; a hiány kiemelve.

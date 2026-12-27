@@ -1,13 +1,6 @@
-# Terv: ad hoc feladatok napközben
+# Ad hoc feladatok
 
-**Állapot:** a Pi-teszt automatikus kiosztója előtt épül (`docs/tervek/pi-teszt.md`, a 4. lépése előtt), a szokásos terv-jóváhagyással. A projekt gazdájának döntése (2026. december 7.). A termék része.
-
-**Cél:** napközben felmerülő, járathoz nem kötött munkára is lehessen taskot létrehozni, és a rendszer ugyanúgy kezelje, mint a járatos taskokat:
-
-- kiosztás és ütközés;
-- lefedettség;
-- létszámigény;
-- az ügynök saját nézete.
+Napközben felmerülő, járathoz nem kötött munka. A rendszer a kiosztásban, az ütközésben, a lefedettségben, a létszámigényben és az ügynök nézetében ugyanúgy kezeli, mint a járatos taskokat; az adatai külön táblákban vannak. Tiszta függvények: `lib/adhoc.ts`.
 
 ## Az ad hoc feladat
 
@@ -25,15 +18,16 @@
 - **Létszám:** a létszám annyi task, sorszámmal (pl. „Raktár 1”, „Raktár 2”); két task nem kerülhet ugyanahhoz az emberhez.
 - **Mérföldkövek:** nincsenek.
 - **Státusz:** ugyanaz, mint a járatos tasknál (PLANNED, IN_PROGRESS, COMPLETED). Az ügynök a „Kezdés” és a „Kész” gombbal váltja; ez a tényleges kezdést és befejezést is rögzíti, a rögzítés szokásos szabályaival.
-- **Törlés:** a létrehozó vagy a műszakvezető törölheti, amíg nem kezdődött el; utána csak lezárható. A törölt feladat ablaka nem számít sehova.
+- **Törlés:** aki ad hoc feladatot létrehozhat, törölheti, amíg nem kezdődött el; utána csak lezárható. A törölt feladat ablaka nem számít sehova.
+- **Elkezdett feladat:** ha a létszámból bárki elkezdte, az egész feladat zárolt. A „Mégsem kezdődött el” feloldja; a rögzített idő megmarad.
 - **Módosítás:** az idő, a létszám és a követelmény módosítható, amíg nem kezdődött el; a kiosztó a következő körben igazodik hozzá.
 
 ## Ki hozhatja létre
 
-- Új jogosultság: „ad hoc feladat létrehozása”, alapból a műszakvezetőnek és az adminnak (`lib/permissions/catalog.ts`; a szerver is ellenőrzi).
+- Jogosultság: „ad hoc feladat létrehozása”, alapból a műszakvezetőnek és az adminnak (`lib/permissions/catalog.ts`; a szerver is ellenőrzi).
 - Létrehozáskor választható:
   - **„A rendszer osztja ki”** (alapérték): a kiosztó a következő körben kiosztja, és a kör azonnal indul, nem várja meg az 5 percet;
-  - **konkrét ügynök:** ez kézi kiosztás, tehát zárolt (`docs/tervek/pi-teszt.md`, „Mihez nyúlhat”). Az ütközést a rendszer jelzi, de engedi, a meglévő ütközésszabály szerint (`docs/spec/beosztas.md`).
+  - **konkrét ügynök:** ez kézi kiosztás, tehát zárolt (`docs/spec/kioszto.md`, „Mihez nyúlhat”). Az ütközést a rendszer jelzi, de engedi, a meglévő ütközésszabály szerint (`docs/spec/beosztas.md`).
 - Létrehozás, módosítás, törlés és kiosztás naplózott.
 
 ## Hol látszik
@@ -42,21 +36,10 @@
 - **A nap ad hoc feladatai:** lista a napi járatlista mellett (megnevezés, idő, létszám, kiosztás, státusz), innen hozható létre új.
 - **Az ügynök nézete** és a „Beosztásom”: a hozzá rendelt ad hoc feladat a járatos taskjai között, időrendben, a „Kezdés” és a „Kész” gombbal.
 - **Létszámigény:** az ablaka beleszámít, a saját feladattípusa alatt.
-- **Lefedettség:** a kiosztott ad hoc feladat ablaka a műszak lefedettségébe számít (`docs/tervek/pi-teszt.md`, „Lefedettség”).
+- **Lefedettség:** a kiosztott ad hoc feladat ablaka a műszak lefedettségébe számít (`docs/spec/kioszto.md`, „Lefedettség: az igazságos elosztás mércéje”).
 
 ## Kiosztás
 
-- A kiosztó ugyanúgy osztja ki, mint egy járatos task részét: ugyanazok a jelöltszabályok, a lefedettség és a stabilitás (`docs/tervek/pi-teszt.md`, 3. rész).
+- A kiosztó ugyanúgy osztja ki, mint egy járatos task részét: ugyanazok a jelöltszabályok, a lefedettség és a stabilitás (`docs/spec/kioszto.md`).
 - Ha nincs szabad, jogosult ügynök, kiosztatlan marad, okkal, és a nap ad hoc listáján kiemelve látszik.
-
-## Lépésterv
-
-1. Adatmodell és migráció:
-   - az ad hoc feladat;
-   - a task, amely járat vagy ad hoc feladat része;
-   - az alap „AD HOC” feladattípus;
-   - az új jogosultság.
-   - A meglévő járatos működés nem változik.
-2. Foglaltság, ütközés és létszámigény az ad hoc ablakokkal: tiszta függvények, tesztek (oda- és visszaút; létszám; törölt feladat; éjfélen átnyúló feladat).
-3. Felület: létrehozás és módosítás, a nap ad hoc listája, a doboz a sávos nézetben, kézi kiosztás, az ügynök nézete a „Kezdés” és a „Kész” gombbal; tesztek (jogosultság a szerveren).
-4. STATUS.md, a `docs/spec/`-be írandók jelzésével (`docs/spec/jaratok.md` vagy új `docs/spec/` fájl, `docs/spec/beosztas.md`, `docs/spec/letszamigeny.md`).
+- A tervező és a havi beosztás-készítő nem számol az ad hoc feladatokkal.

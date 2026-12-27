@@ -1,6 +1,6 @@
 # Ground Handling App
 
-*Verzió: 72 · 2026. december 27.*
+*Verzió: 73 · 2026. december 27.*
 
 Nyílt forráskódú webalkalmazás repülőtéri földi kiszolgálás (ground handling) szervezésére. Minden járatfordulóhoz feladattípusonként egy task tartozik, benne mérföldkövekkel, amelyeknek van tervezett és tényleges időpontja. A mérföldkövek légitársaságonként testreszabható sablonokból jönnek. A hozzáférés szerepkör alapú. A projekt gazdája a földi kiszolgálásban dolgozik, a domain-szabályok az ő gyakorlatából jönnek, és az alkalmazást ő üzemelteti.
 
@@ -38,6 +38,9 @@ Minden tény egyetlen helyen van leírva; máshol csak hivatkozás áll rá.
 | `docs/spec/feladat-idovonal.md` | a task szakaszai, a Ryanair induló szakaszai, az idővonal-szerkesztő |
 | `docs/spec/jogosultsag.md` | szerepkörök, jogosultsági rendszer, hatókör, felhasználók, csapatok |
 | `docs/spec/beosztas.md` | a beosztás rétegei, műszakok és részeik, blokk, sávos nézet, kiosztás és ütközés, „Beosztásom”, naptár |
+| `docs/spec/beosztas-keszito.md` | automatikus havi beosztás: munkajogi keretek, a dolgozó beállításai, szabadság, TRN nap |
+| `docs/spec/kioszto.md` | automatikus kiosztó: mikor fut, mihez nyúlhat, zárolás, lefedettség, napló |
+| `docs/spec/adhoc-feladatok.md` | napközbeni, járathoz nem kötött feladatok |
 | `docs/spec/tervezo.md` | tervezői nézet: automatikus beosztás, pozíciók, a terv, kiosztás átvétele |
 | `docs/spec/letszamigeny.md` | létszámigény 15 perces sávokban, összevetés a beosztással |
 | `docs/spec/jaratrend-import.md` | járatrend-import fájlból; Ikarus-import (valós járatok helyi kipróbáláshoz) |
@@ -64,11 +67,11 @@ Kód írása előtt olvasd el az érintett leírást. A leírások a mostani, eg
 
 ## Ütemterv
 
-**Kész:** MVP (járatok, taskok, rögzítés); jogosultsági rendszer, beosztás, sávos nézet és kiosztás; járatrend-import; tervezői nézet; feladattípusok; képzések és jogosítások; üzenetek és slot; létszámigény; e-vizsga, OJT és kibocsátás; földi eszközök és hibajegy; ügynöki beosztásnézet és naptár; éles üzemeltetés (helyben kipróbálva, valódi szerveren még nem); Ikarus-import; helyi teszt mód és folyamatos Ikarus-frissítés (kitalált adatokkal kipróbálva, valós forrással még nem); a több állomás 1. lépése (az állomás az adatmodellben, minden adat a BUD-é); feladatszabályok; a feladat idővonala és szerkesztője; a kitalált személyzet betöltése.
+**Kész:** MVP (járatok, taskok, rögzítés); jogosultsági rendszer, beosztás, sávos nézet és kiosztás; járatrend-import; tervezői nézet; feladattípusok; képzések és jogosítások; üzenetek és slot; létszámigény; e-vizsga, OJT és kibocsátás; földi eszközök és hibajegy; ügynöki beosztásnézet és naptár; éles üzemeltetés (helyben kipróbálva, valódi szerveren még nem); Ikarus-import; helyi teszt mód és folyamatos Ikarus-frissítés (kitalált adatokkal kipróbálva, valós forrással még nem); a több állomás 1. lépése (az állomás az adatmodellben, minden adat a BUD-é); feladatszabályok; a feladat idővonala és szerkesztője; a kitalált személyzet betöltése; automatikus havi beosztás-készítő; ad hoc feladatok; automatikus kiosztó (kitalált járatokkal kipróbálva).
 
 **Most épül, ebben a sorrendben** (mindegyik a szokásos terv-jóváhagyással):
 
-1. Folyamatos teszt valós járatokkal egy Raspberry Pi-n (kitalált személyzet, automatikus kiosztó): `docs/tervek/pi-teszt.md`, az 1–2. lépése kész. Most a 3. lépése jön, az automatikus havi beosztás-készítő: `docs/tervek/beosztas-keszito.md`; a 4. lépése (kiosztó) előtt az ad hoc feladatok: `docs/tervek/adhoc-feladatok.md`
+1. Folyamatos teszt valós járatokkal egy Raspberry Pi-n (kitalált személyzet, automatikus kiosztó): `docs/tervek/pi-teszt.md`, az 1–6. lépése kész. Most a 6a. lépése (finomítások), majd a 7. (a Pi) jön
 2. Szervezeti felépítés – részlegek, vezetők, koordinátorok; egyelőre csak a Load Control: `docs/tervek/szervezet.md`
 3. Rögzítések – csak hozzáfűzés: `docs/tervek/rogzites-hozzafuzes.md`
 4. Megfelelés az uniós földi kiszolgálási rendeletnek ((EU) 2025/20, 2028. március 27-től): `docs/tervek/megfeleles-2025-20.md`
@@ -78,7 +81,7 @@ Kód írása előtt olvasd el az érintett leírást. A leírások a mostani, eg
 **Később (most ne építsd):**
 
 - Több gép: az alkalmazás több szerveren, közös fájltárral (pl. S3-kompatibilis), és folyamatos működés (adatbázis-replika, automatikus átállás), ha a mentésből való visszaállítás már nem elég
-- Havi lefedettség-összesítő: emberenként a műszakok lefedettsége a hónapban (`docs/tervek/pi-teszt.md`, „Lefedettség”), és a beosztás-készítő ezt is figyelembe veszi
+- Havi lefedettség-összesítő: emberenként a műszakok lefedettsége a hónapban (`docs/spec/kioszto.md`, „Lefedettség: az igazságos elosztás mércéje”), és a beosztás-készítő ezt is figyelembe veszi
 - Ismétlődő ad hoc feladatok (pl. minden nap ugyanabban az időben)
 - A tényleges idő forrásának tárolása (MVT, AODB) és megjelenítése a járaton
 - Személyre szabható elrendezés: az ügynök drag and droppal állítja be, mit lát és hogyan, felhasználónként mentve; csak azután, hogy a fix elrendezés bevált

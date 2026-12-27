@@ -8,6 +8,7 @@ A műszakbeosztás három rétege, a műszakok és részeik, a sávos idősoros 
 - **Publikált:** a tervező egy szabadon választott időszakot (kezdő és záró nap, Europe/Budapest) publikál; az időszak tervezetei ekkor publikálttá válnak. A publikált beosztás ezután nem módosítható. Egy nap csak egyszer publikálható.
 - **Valós:** publikáláskor a publikált beosztás másolataként jön létre. Minden későbbi változás (csere, új műszak, átalakított részek) ide kerül; a tervező és a műszakvezető módosíthatja.
 - A sávos nézet és a kiosztás mindig a valós rétegből dolgozik.
+- A hónap tervezetét a beosztás-készítő is elkészítheti (`docs/spec/beosztas-keszito.md`); a valós réteg 96 órán belüli módosításakor a felület figyelmeztet.
 
 ## Műszak és műszakrészek
 
@@ -44,6 +45,7 @@ Műszakvezetői, tervezői és admin nézet, asztali gépre. Telefonon ne törj�
 - A nem operatív részek blokkjai is megjelennek a sávon.
 - Legfelül „Kiosztatlan” sáv a még ki nem osztott részekkel. Függőleges vonal jelzi a mostani időt.
 - Ha egy ügynöknek van kiosztott taskja, de arra a napra nincs valós műszakja, akkor is kap sávot, megjelölve.
+- Az ad hoc feladatok is dobozok (`docs/spec/adhoc-feladatok.md`). A kiosztó jelei, a zárolás és a műszakok lefedettsége: `docs/spec/kioszto.md`.
 - Létszámigény ezen a nézeten nem jelenik meg (külön oldal: `docs/spec/letszamigeny.md`).
 - A dobozon a feladattípus kódja is látszik. A gyakornok foglaltsága a saját sávján „OJT” jelöléssel jelenik meg (`docs/spec/kepzes.md`).
 
@@ -68,6 +70,7 @@ Az ügynök a telefonján látja a saját beosztását, a publikáltat és a val
   - a napra koppintva a műszak részei: típus, kezdet, vég, helyszín, leírás; a blokk az oda- és visszautazási idővel;
   - a valós réteg az elsődleges; ahol eltér a publikálttól, kiemelve, a publikált mellette, és hogy mikor módosult (pl. „Publikált: 06:00–14:00 → Valós: 08:00–16:00, módosult: 10. 02. 07:30”). Az eltérés ugyanazzal az összevetéssel számol, mint a beosztás táblázatában. A módosulás ideje a valós műszak vagy bármely részének legutóbbi változása; ehhez a műszak módosítási ideje a részek változásakor is frissül;
   - a még nem publikált napon „Még nincs publikálva”; a nap, amelyen nincs műszakja, „Szabad”.
+- Innen kérhető szabadság is (`docs/spec/beosztas-keszito.md`, „Szabadság”).
 - **Napi összefoglaló:** az ügynök napi taskjai fölött a napi műszak (kezdet, vég, a blokkok), az eltérés jelölésével.
 - **Naptár:** szabványos iCalendar (.ics), így bármelyik naptárral működik (Outlook és Microsoft 365, Google, Apple, Thunderbird stb.). Külső szolgáltatás, regisztráció és céges IT-engedély nem kell hozzá: a saját szerverünk adja, és az alkalmazás üzemeltetője kezeli. Az Outlook-kompatibilitásra külön figyelünk, mert céges környezetben gyakori.
   - **Mentés a naptárba:** a „Beosztásom” nézetből .ics fájl tölthető le a megjelenített hétre vagy egy választott időszakra (legfeljebb 31 nap), amelyet a telefon vagy a gép naptára importál. Ez egyszeri másolat, a későbbi változásokat nem követi.

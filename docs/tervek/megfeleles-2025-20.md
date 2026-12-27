@@ -33,7 +33,7 @@
 | Eseményjelentés | ORGH.GEN.160, 165; 376/2014 | nincs | 4. rész |
 | Kézikönyv, eljárások, változatok | ORGH.DOC.110, GH.OPS.005 | nincs | 5. rész |
 | Forduló: ellenőrzések, koordináció, rakodás | GH.OPS.300, 400–430 | időpontos mérföldkövek vannak, ellenőrző pont nincs | 6. rész |
-| A dolgozók fáradtságának megelőzése | ORGH.MGM.200(b)(4) | a beosztás-készítő munkajogi korlátai (`docs/tervek/beosztas-keszito.md`) | ott épül; itt nincs külön teendő |
+| A dolgozók fáradtságának megelőzése | ORGH.MGM.200(b)(4) | a beosztás-készítő munkajogi korlátai (`docs/spec/beosztas-keszito.md`) | ott épül; itt nincs külön teendő |
 | Elegendő, képzett ember | ORGH.MGM.210(j) | létszámigény, jogosítás-figyelmeztetés | kész |
 
 ## 1. Megőrzés és változásnapló
@@ -67,7 +67,7 @@
   | 12–24 hónap | újraminősítés |
   | több mint 24 hónap | újraképzés az alapprogram szerint |
 
-  Ez a jogosítás-ellenőrzés figyelmeztetései közé kerül (figyelmeztet, nem tilt), és a beosztás-készítő TRN napot tesz hozzá (`docs/tervek/beosztas-keszito.md`). A máshol végzett munkát a koordinátor rögzítheti.
+  Ez a jogosítás-ellenőrzés figyelmeztetései közé kerül (figyelmeztet, nem tilt), és a beosztás-készítő TRN napot tesz hozzá (`docs/spec/beosztas-keszito.md`). A máshol végzett munkát a koordinátor rögzítheti.
 - **Visszavonás:** egy jogosítás (pl. előtéri vezetési engedély) indoklással visszavonható; onnantól nem érvényes, a rekord megmarad.
 - **Másolat a dolgozónak:** a saját képzési rekordjait PDF-ben letöltheti.
 - **Az alkalmazás használata** is felvehető képzésként, jogosítással.

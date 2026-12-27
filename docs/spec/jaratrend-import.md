@@ -54,6 +54,7 @@ Tiszta, tesztelt függvények:
 - **Taskok:** a járathoz a feladatszabályok szerinti taskok jönnek létre; újraimportáláskor csak akkor változnak, ha a szabály feltétele (pl. a géptípus) változott.
 - **Hiányzó járat:** ha egy korábban ugyanazzal a profillal importált járat a fájl időszakán belül hiányzik az új fájlból, nem törlődik és nem kerül töröltre, hanem „az utolsó importból hiányzik” jelölést kap (látszik a napi listán és a járaton), és a tervező dönt róla.
 - **Összevonás újraimportáláskor:** ha két korábbi egyoldalú járatból az új fájl szerint forduló lesz, a kettő összevonható, és a kikerülő járat törlődik, de csak akkor, ha az importból jött létre, és nincs rajta üzemi adat (rögzítés, kiosztás, késés, törlés). Minden más esetben „párosítás változott” jelzés, kézi döntés.
+- Az automatikus kiosztó saját, nem zárolt kiosztása nem számít üzemi adatnak (`docs/spec/kioszto.md`, „Hogyan oszt ki”, Gépcsere).
 
 ### Jogosultság
 

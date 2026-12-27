@@ -1,25 +1,13 @@
-# Terv: automatikus havi beosztás-készítő
+# Automatikus havi beosztás-készítő
 
-**Állapot:** a Pi-teszt 3. lépésében épül (`docs/tervek/pi-teszt.md`), a szokásos terv-jóváhagyással. A projekt gazdájának döntése (2026. december 1.). A termék része, éles használatra is; a Pi-teszt a kitalált személyzettel próbálja ki.
-
-**Cél:** a következő hónap beosztása minden hónap 10-éig elkészül és ki van küldve (publikálva), névvel együtt, a munkajogi keretek között. Szempontjai:
-
-- a 3-2 ritmus;
-- a fix beosztásúak;
-- a teljes és részmunkaidő;
-- az emberek napszak-preferenciája;
-- a kért és jóváhagyott szabadság;
-- a lejáró jogosítások TRN napjai;
-- az egy napon dolgozók egyenletes terhelése.
-
-A meglévő tervezőre (`docs/spec/tervezo.md`) és a beosztás rétegeire (`docs/spec/beosztas.md`) épül; a pozíciókat továbbra is a tervező számolja, ez a terv a nevek hozzárendelését automatizálja, egy hónapra.
+A következő hónap beosztását névvel együtt elkészíti és publikálja, a munkajogi keretek között. A tervezőre (`docs/spec/tervezo.md`) és a beosztás rétegeire (`docs/spec/beosztas.md`) épül. Tiszta függvények a `lib/rostering/` alatt, determinisztikus eredménnyel. Alapból ki van kapcsolva.
 
 ## Munkajogi keretek
 
 A Munka törvénykönyve (2012. évi I. törvény, Mt.) szerint, kollektív szerződés nélkül.
 
 - **Csak az alapján dolgozunk, amit a törvény szövege mond;** ami a tevékenység besorolásán múlik (több műszakos vagy megszakítás nélküli-e a földi kiszolgálás), az feltevés, és munkajogásszal vagy a HR-rel ellenőrizendő (`docs/nyitott-kerdesek.md`).
-- **Időállapot:** a táblázat a 2026. november 14-i szöveggel összevetve (Nemzeti Jogszabálytár, 2026. december 27.). A törvény módosítása napirenden van, ezért építés előtt és utána évente újra ellenőrizendő. A korlátok a kódban egy helyen állnak, hogy változáskor egyszerre módosuljanak.
+- **Időállapot:** a táblázat a 2026. november 14-i szöveggel összevetve (Nemzeti Jogszabálytár, 2026. december 27.). A törvény módosítása napirenden van, ezért évente újra ellenőrizendő. A korlátok a kódban egy helyen állnak (`lib/rostering/limits.ts`).
 - **Az alapértékek a szigorúbb (általános) szabályt követik.** Ahol a törvény a több műszakos tevékenységnél enyhébbet enged, az beállítás.
 
 | Szabály | Érték | Forrás | Megvalósítás |
@@ -38,12 +26,13 @@ A Munka törvénykönyve (2012. évi I. törvény, Mt.) szerint, kollektív szer
 | Munkaszüneti napok | a törvényben felsoroltak, 2026-tól december 24. is (2026. évi LXXII. törvény) | Mt. 102. § | a keret óraszámából kimaradnak; karbantartható lista, az áthelyezett munkanapokkal együtt |
 | Munkaidőkeret | legfeljebb 4 hónap (16 hét); több műszakos, megszakítás nélküli tevékenységnél legfeljebb 6 hónap (26 hét) | Mt. 94. § | a keret hossza beállítás, alapból 1 hónap |
 
-- A szünetszabály a tervezési beállításokban a mostani „20 perc 360 perc fölött” helyett: 20 perc 6 óra fölött, további 25 perc 9 óra fölött, a műszak kezdete után legkorábban 3, legkésőbb 6 órával. Ez a tervező meglévő számolását is érinti (`docs/spec/tervezo.md`, „Pozíció és műszak”, „Tervezési beállítások”).
-- Az éjszakai munka (22:00–06:00) pótléka és az egészségügyi szabályai a beosztást nem korlátozzák; nem része ennek a tervnek.
+- **Beállítások** (a beosztás-készítő beállításainál): a napi pihenőidő, a munkaidőkeret hossza, a legkisebb létszámok, az általános munkarendtől eltérő napok (a munkaszüneti napokat a rendszer magától tudja, az áthelyezett munkanapokat évente fel kell venni), és hogy a munkaközi szünet beleszámít-e a munkaidőbe (alapból igen, helyőrző).
+- A munkaidőkeretek januártól indulnak.
+- Az éjszakai munka (22:00–06:00) pótléka és az egészségügyi szabályai a beosztást nem korlátozzák.
 
 ## A dolgozó beállításai
 
-A felhasználó adatlapján, az ügynököknél. Az Admin és a Tervező szerkeszti.
+A felhasználó adatlapján, az ügynököknél, és a havi áttekintésből. Az Admin és a Tervező szerkeszti. Akinél nincs megadva, az nem kap műszakot, és a havi áttekintés felsorolja.
 
 - **Foglalkoztatás:**
   - teljes munkaidő (heti 40 óra);
@@ -71,17 +60,18 @@ A felhasználó adatlapján, az ügynököknél. Az Admin és a Tervező szerkes
   - minden hónap 1-jén 03:00-kor (helyi idő) a beosztás-készítő elkészíti a következő hónap tervezetét, a hónap végéig beérkezett szabadságkérésekkel;
   - 1-je és 10-e között a tervező átnézheti és módosíthatja a tervezetet, és bármikor publikálhatja;
   - 10-én 03:00-kor, ha még nincs publikálva, a beosztás-készítő publikálja (létrejön a valós réteg is).
-- Így a következő hónap mindig legalább 20 nappal az első napja előtt ki van küldve. A már publikált napokhoz a beosztás-készítő nem nyúl; ami utána változik (pl. később kért szabadság), az a valós rétegben, kézzel módosul.
+- Így a következő hónap mindig legalább 20 nappal az első napja előtt ki van küldve. Ami kimaradt, mert a rendszer nem futott, azt a következő alkalommal pótolja. A már publikált napokhoz nem nyúl; ami utána változik (pl. később kért szabadság), az a valós rétegben, kézzel módosul.
 - **Pozíciók:**
   - a tervező számolja a nap járataiból (`docs/spec/tervezo.md`);
-  - a jövőbeli napokra még nincs járatlista (az AODB csak a következő órákat mutatja), ezért a legutóbbi azonos napra (az egy héttel korábbira) számol, és a járatrend-import, ha van, felülírja;
-  - a nap tényleges járataihoz a kiosztó igazítja a munkát (`docs/tervek/pi-teszt.md`, 3. rész); a hiányt a létszámigény oldal mutatja.
+  - a jövőbeli napokra még nincs járatlista (az AODB csak a következő órákat mutatja), ezért a legutóbbi olyan azonos napból számol, amelyen volt járat (legfeljebb 8 héttel korábbról), és a járatrend-import, ha van, felülírja;
+  - a nap tényleges járataihoz a kiosztó igazítja a munkát (`docs/spec/kioszto.md`); a hiányt a létszámigény oldal mutatja.
 - **Kötelező létszám az éjszakában** (a projekt gazdája, 2026. december 26.):
   - minden éjszaka 2 ember; a vasárnapról hétfőre virradó éjszakán 3, a DHL-járatok miatt;
   - ez akkor is kell, ha a járatokból kevesebb pozíció adódna: a hiányzó helyekre a beosztás-készítő üres éjszakás pozíciót tesz, és ahhoz is embert rendel; ha a járatokból több adódik, a több számít;
   - az éjszakás műszak a kezdete napjához tartozik (a vasárnap este kezdődő a vasárnaphoz);
   - beállítás: a hét napja × napszak → legkisebb létszám, így más napszakra is megadható;
   - az éjszakás műszak alapból 19:00–07:00; a beosztás-készítő a járatokhoz igazítva rövidítheti vagy eltolhatja, legfeljebb 12 órás lehet;
+  - a más napszakra megadott létszám üres helye a napszak kezdetétől 8 óra;
   - ha nem tölthető be, a havi áttekintés kiemelten jelzi.
 - **Nevek:** naponként a pozíciókhoz rendel embereket.
   - Kemény korlátok:
@@ -94,20 +84,21 @@ A felhasználó adatlapján, az ügynököknél. Az Admin és a Tervező szerkes
     1. a 3-2 ritmus;
     2. a keret óraszáma felé haladás;
     3. a napszak-preferencia.
+  - Ha a járatok kevesebb munkát adnak, mint az emberek óraszáma, a hiányzó órák arányosan oszlanak meg.
   - Egy napon belül a terhelés kiegyenlítését a tervező végzi, mert a pozíciók foglaltsági percei már a kiegyenlítés után kerülnek az emberekhez. Ezen felül a hónap során a nagy és kis terhelésű pozíciók rotálnak az emberek között.
   - A hozzárendelés naponként súlyozott párosítás, determinisztikus eredménnyel.
 - **Ha nem megy:**
-  - ha egy pozícióhoz nincs olyan ember, aki minden kemény korlátnak megfelel, a pozíció név nélkül marad, és a tervezői nézet jelzi (okkal);
+  - ha egy pozícióhoz nincs olyan ember, aki minden kemény korlátnak megfelel, a pozíció név nélkül marad, és a havi áttekintés jelzi (okkal, hány embert mi zárt ki);
   - ha a 3-2 ritmustól el kell térni, a beosztás-készítő eltérhet, de jelzi, kinél és melyik napon.
-- A kézzel már tervezett vagy publikált napokhoz nem nyúl. A tervező a tervezetet a publikálás előtt átírhatja, ha a beosztás-készítőt kikapcsolja, vagy a napot kézzel tervezi.
+- A kézzel már tervezett vagy publikált napokhoz nem nyúl. A tervező a tervezetet a publikálás előtt átírhatja; ettől a nap kézinek számít, és onnan adható vissza a beosztás-készítőnek.
 
 ## Szabadság
 
 - **Szabadságkérés:** az ügynök a „Beosztásom” nézetből kér szabadságot (első és utolsó nap, megjegyzés); a tervező jóváhagyja vagy elutasítja. A kérés állapota: kért, jóváhagyott, elutasított.
 - **A következő hónapra** a hónap végéig beérkezett kéréseket veszi figyelembe a beosztás-készítő (az 1-jei tervezetnél); a jóváhagyott szabadság napján az ember nem kap műszakot.
 - **Munkajog:** a dolgozó évente 7 munkanapot a kérésének megfelelő időpontban kaphat, ha legalább 15 nappal előre kéri (Mt. 122. § (2)); a felület jelzi, ha egy kérés ebbe a 7 napba tartozik, és az elutasítás előtt figyelmeztet.
-- **A munkaidőkeretben** a szabadság napja a napi munkaidővel számít (teljes munkaidőben 8 óra, részmunkaidőben arányosan; feltevés, ellenőrizendő).
-- Az éves szabadságkeret (alap- és pótszabadság) nyilvántartása nem része ennek a tervnek.
+- **A munkaidőkeretben** a szabadságnak az általános munkarend szerinti munkanapjai számítanak, a napi munkaidővel (teljes munkaidőben 8 óra, részmunkaidőben arányosan); hétvégén és munkaszüneti napon 0. (Feltevés, a HR-rel ellenőrizendő.)
+- Az éves szabadságkeretet (alap- és pótszabadság) a rendszer nem tartja nyilván.
 
 ## TRN nap a lejáró jogosításhoz
 
@@ -118,6 +109,7 @@ A felhasználó adatlapján, az ügynököknél. Az Admin és a Tervező szerkes
 - **Egy TRN nap több jogosításra:** egy embernek légitársaságonként külön jogosítása van, ezért amelyek 30 napon belül (helyőrző) járnak le egymáshoz képest, azokat egy TRN nap együtt újítja meg.
 - A TRN nap egy nem operatív, blokként megjelenő műszakrész (`docs/spec/beosztas.md`), alapból 09:00–17:00 (helyőrző). A munkaidőbe beleszámít, a ritmusban munkanap.
 - A TRN rész a képzéshez vagy képzésekhez kötődik, amelyek a jogosításokat adják; a „Beosztásom” és a naptár a képzés nevét mutatja.
+- **Tervezéskor** a TRN nap másnapjától a megújuló jogosítás érvényesnek számít, a rekord nélkül is.
 - A TRN nap után a képzési rekordot továbbra is a koordinátor rögzíti (`docs/spec/kepzes.md`). A Pi-tesztben ezt a szimuláció teszi meg (`docs/tervek/pi-teszt.md`).
 
 ## Felület
@@ -126,23 +118,6 @@ A felhasználó adatlapján, az ügynököknél. Az Admin és a Tervező szerkes
   - ember × nap;
   - a műszakok napszak szerint színezve, a TRN napok jelölve;
   - soronként a keret óraszáma és a teljesítés, a preferencia teljesülése és a ritmustól eltérések száma;
-  - napi összesítés: hány pozíció, hány ember, név nélküli pozíciók.
-- Ki- és bekapcsolás, „Futtatás most”.
-
-## Lépésterv
-
-1. Adatmodell és migráció:
-   - kész: a szabadságkérés és a dolgozó beállításai (foglalkoztatás, ritmus és a ciklus kezdőnapja, fix beosztás, preferencia);
-   - a TRN rész kötése képzéshez;
-   - a munkajogi beállítások (napi pihenőidő, a keret hossza);
-   - az új szünetszabály a tervezési beállításokban;
-   - a meglévő működés változatlan.
-2. Munkajogi ellenőrzés tiszta függvényként (`lib/rostering/`): napi és heti munkaidő a keret átlagában, napi pihenőidő, egymás utáni munkanapok, havi vasárnap, szünet. Tesztek a határesetekre (11 óra − 1 perc, 6. és 7. egymás utáni nap, hónap vasárnap nélkül, 12 óra fölötti műszak, december 24. mint munkaszüneti nap, óraátállítás éjszakája).
-3. Hozzárendelés tiszta függvényként: kemény korlátok, súlyozott párosítás, 3-2 ritmus, fix beosztás, részmunkaidő, preferencia, óraszám, kötelező éjszakai létszám (hétköznap 2, vasárnap este 3), változó műszakhossz és a hiányzó órák jelzése, determinisztikus eredmény, okkal jelölt hiány és eltérés. Tesztek.
-4. TRN nap: a lejárat előtti elhelyezés, a lejárt jogosítás, kötés a képzéshez. Tesztek.
-5. Szabadságkérés (kérés, jóváhagyás, a 7 napos szabály jelzése) és a havi menet: tervezet 1-jén, publikálás 10-éig; a figyelmeztetés a valós réteg 96 órán belüli módosításakor.
-6. Felület:
-   - a dolgozó beállításai az adatlapon;
-   - havi áttekintés;
-   - ki- és bekapcsolás.
-7. STATUS.md, a `docs/spec/`-be írandók jelzésével.
+  - napi összesítés: hány pozíció, hány ember, név nélküli pozíciók;
+  - a munkajogi hibák, a kimaradt TRN napok és fix napok.
+- A havi menet ki- és bekapcsolása: ehhez a tervezés és a publikálás joga is kell. A „Futtatás most” a választott hónap tervezetét készíti el; publikálni külön kell, és jelzi, ha egy nap 7 napon belül van.
