@@ -100,6 +100,9 @@ export default async function RulesPage() {
       </Section>
       <Section sheet="times">
         <Rows sheet="times" rows={setup.times} />
+        <Link href="/admin/segment-elements" className="self-start text-sm text-sky-700 hover:underline">
+          {messages.timeline.elements.link}
+        </Link>
       </Section>
       <Section sheet="sets">
         {sets.length === 0 ? (

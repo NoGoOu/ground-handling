@@ -88,6 +88,19 @@ export function toOffset(time: Date, anchor: Date): number {
   return diffMinutes(time, anchor);
 }
 
+type Anchors = Pick<Timeline, "arrivalAnchor" | "departureAnchor">;
+
+/** The time of an anchor; as a milestone, an end counts from the one there is (time rule 11). */
+export function anchorTime({ arrivalAnchor: arrival, departureAnchor: departure }: Anchors, anchor: Anchor): Date {
+  return (anchor === "ARRIVAL" ? (arrival ?? departure) : (departure ?? arrival))!;
+}
+
+/** The planned time of a segment's end, also when it reaches out of the window. */
+export function plannedEndAt(timeline: Anchors & Pick<Timeline, "rows">, end: SegmentEnd): Date {
+  const row = end.milestoneId ? timeline.rows.find((r) => r.milestone.id === end.milestoneId) : undefined;
+  return row?.planned ?? addMinutes(anchorTime(timeline, end.anchor), end.offsetMinutes);
+}
+
 /** The segments of each window of the task, with their times on this flight. */
 export function planSegments(
   timeline: Pick<Timeline, "arrivalAnchor" | "departureAnchor" | "shape" | "rows">,
@@ -95,14 +108,7 @@ export function planSegments(
   fixed: FixedTimes = new Map(),
 ): WindowSegments[] {
   const rows = new Map(timeline.rows.map((row) => [row.milestone.id, row]));
-
-  const plannedEnd = (end: SegmentEnd): Date => {
-    const row = end.milestoneId ? rows.get(end.milestoneId) : undefined;
-    if (row) return row.planned;
-    // As a milestone, it counts from the anchor there is (time rule 11).
-    const { arrivalAnchor: arrival, departureAnchor: departure } = timeline;
-    return addMinutes((end.anchor === "ARRIVAL" ? (arrival ?? departure) : (departure ?? arrival))!, end.offsetMinutes);
-  };
+  const plannedEnd = (end: SegmentEnd) => plannedEndAt(timeline, end);
   const actualEnd = (end: SegmentEnd) => (end.milestoneId ? (rows.get(end.milestoneId)?.actual ?? null) : null);
 
   const plan = (def: SegmentDef, window: OccupancyWindow): PlannedSegment => {

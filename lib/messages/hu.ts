@@ -1369,6 +1369,31 @@ export const hu = {
     scheduled: "Késik · menetrend: {time}",
   },
   /** The task rules in Excel and on the admin page (docs/tervek/feladat-szabalyok.md, "Beolvasás Excelből"). */
+  timeline: {
+    /** Before an offset from the anchor: É+10, I−5. */
+    anchorLetters: { ARRIVAL: "É", DEPARTURE: "I" },
+    errors: {
+      name: "Adj meg egy nevet (legfeljebb 60 karakter).",
+      nameTaken: "Ilyen nevű elem már van.",
+      color: "Válassz egy színt.",
+      order: "A sorrend 0 és 9999 közötti egész szám.",
+      minutes: "Az idő legfeljebb egy nappal (1440 perccel) térhet el.",
+    },
+    elements: {
+      title: "Kész szakaszok",
+      link: "Az idővonal kész szakaszai",
+      hint: "Ezekből választhatsz az idővonal szerkesztőjében. A már felvett szakaszokat a módosítás és a törlés nem érinti.",
+      name: "Név",
+      color: "Szín",
+      order: "Sorrend",
+      create: "Új elem",
+      save: "Mentés",
+      delete: "Törlés",
+      confirmDelete: "Törlöd ezt az elemet a listából?",
+      saved: "Mentve.",
+      empty: "Nincs egy kész elem sem.",
+    },
+  },
   ruleSheets: {
     title: "Feladatszabályok",
     hint: "Melyik járathoz milyen taskok kellenek, milyen időkkel; állóhelyek, géptípusok, mérföldkő-készletek. Excelből is.",

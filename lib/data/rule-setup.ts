@@ -220,6 +220,8 @@ export interface SetupOutcome {
 interface Edit {
   after: Setup;
   rowOf?: ReadonlyMap<object, number>;
+  /** A change the sheets do not have, written with the rest. */
+  also?: () => Promise<void>;
 }
 
 /**
@@ -227,33 +229,36 @@ interface Edit {
  * then the flights nobody has started follow it. A problem that was there
  * before does not stop an edit by hand, only a file.
  */
-async function change(edit: (loaded: LoadedSetup) => Edit, { write, whole }: { write: boolean; whole: boolean }): Promise<SetupOutcome> {
+export async function changeSetup(edit: (loaded: LoadedSetup, tx: Db) => Edit | Promise<Edit>, { write, whole }: { write: boolean; whole: boolean }): Promise<SetupOutcome> {
+  let written = false;
   const outcome = await prisma.$transaction(
     async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('rule-setup'))`;
       const loaded = await loadSetup(tx);
-      const { after, rowOf } = edit(loaded);
+      const { after, rowOf, also } = await edit(loaded, tx);
       const codes = new Set(loaded.qualifications.keys());
       const { errors, warnings } = checkSetup(after, codes, rowOf);
       const known = new Set(whole ? [] : checkSetup(loaded.setup, codes).errors.map((p) => `${p.sheet}|${p.message}`));
       const found = errors.filter((p) => !known.has(`${p.sheet}|${p.message}`));
       const changes = changesOf(loaded.setup, after);
-      if (write && found.length === 0 && changes.length > 0) await writeSetup(tx, loaded, after);
+      written = write && found.length === 0 && (changes.length > 0 || !!also);
+      if (written && changes.length > 0) await writeSetup(tx, loaded, after);
+      if (written) await also?.();
       return { errors: found, warnings, changes, flights: 0 };
     },
     { timeout: 60_000, maxWait: 10_000 },
   );
-  if (write && outcome.errors.length === 0 && outcome.changes.length > 0) outcome.flights = await reevaluateUpcoming();
+  if (written) outcome.flights = await reevaluateUpcoming();
   return outcome;
 }
 
 /** A workbook over what is set now; without `write` it only tells what it would change. */
 export async function importSetup(read: SheetsRead, write: boolean): Promise<SetupOutcome> {
   if (read.problems.length > 0) return { errors: read.problems, warnings: [], changes: [], flights: 0 };
-  return change(({ setup, usedRules }) => ({ after: mergeSetup(setup, read.setup, usedRules), rowOf: read.rowOf }), { write, whole: true });
+  return changeSetup(({ setup, usedRules }) => ({ after: mergeSetup(setup, read.setup, usedRules), rowOf: read.rowOf }), { write, whole: true });
 }
 
 /** An edit by hand on the admin pages. */
 export async function editSetup(edit: (loaded: LoadedSetup) => Setup): Promise<SetupOutcome> {
-  return change((loaded) => ({ after: edit(loaded) }), { write: true, whole: false });
+  return changeSetup((loaded) => ({ after: edit(loaded) }), { write: true, whole: false });
 }

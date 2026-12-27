@@ -1,16 +1,17 @@
 # STATUS
 
-*Frissítve: 2026. december 26. · CLAUDE.md 68. verzió*
+*Frissítve: 2026. december 27. · CLAUDE.md 68. verzió*
 
 ## Mi készült el
 
-- `docs/tervek/feladat-idovonal.md` 2a. lépése: a Ryanair induló sablonja.
+- `docs/tervek/feladat-idovonal.md` 3. lépése (szerkesztő), 1/4. rész: a szerkesztés műveletei, az ellenőrzött mentés, a kész szakaszok listája az Admin felületén. A szerkesztő felülete még nincs meg.
+- Ugyanennek 2a. lépése: a Ryanair induló sablonja.
 - `docs/tervek/feladat-szabalyok.md` mind a 6 lépése: adatmodell, kiértékelés, újraértékelés, importok, Excel és Admin-felület. Kezelt légitársaság: a Ryanair és a kitalált Demo Fapados.
 
 ## Állapot
 
-- Utolsó kód-commit: `fix: keep the names apart when an airline is imported again`.
-- Tesztek: 989 zöld; tsc, lint és build tiszta. A migrációk a fejlesztői adatbázison lefutottak.
+- Utolsó kód-commit: `feat: save an airline's timeline and keep the ready-made segments`.
+- Tesztek: 1022 zöld; tsc, lint és build tiszta. A migrációk a fejlesztői adatbázison lefutottak.
 - Az Ikarus-frissítés a valós forrással és Raspberry Pi-n, az előkitöltés a valós mentéssel még nem futott.
 
 ## A `docs/spec/`-be írandó
@@ -24,6 +25,7 @@
 
 ## Eltérések a leírástól
 
+- A szerkesztő helye a Feladatszabályok „Idők” sora, mert a sablon admin felületét a feladatszabályok kiváltották.
 - Másik légitársaságra váltáskor a járat taskjai nem törlődnek és készülnek újra, hanem a szabályok szerint változnak, a kiosztás megmarad.
 - A járatrend-import a nem kezelt légitársaság új járatait hagyja ki; a már bent lévő járatait tovább követi.
 - A „különböző ember” szabály a kiosztóban a Pi-teszt 4. lépésével épül, mert a kiosztó még nincs meg.

@@ -12,7 +12,7 @@ const end = z.object({
   milestoneCode: z.string().nullable(),
 });
 
-const sourceSegmentSchema = z.object({
+export const sourceSegmentSchema = z.object({
   id: z.string(),
   case: z.enum(["TURNAROUND", "ARRIVAL_ONLY", "DEPARTURE_ONLY"]),
   parentId: z.string().nullable(),
@@ -24,6 +24,8 @@ const sourceSegmentSchema = z.object({
 });
 
 export type SourceSegment = z.output<typeof sourceSegmentSchema>;
+
+export type SourceEnd = SourceSegment["start"];
 
 /** Null when there are none, or the value is not a list of segments. */
 export function readSourceSegments(value: unknown): SourceSegment[] | null {
