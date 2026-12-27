@@ -7,13 +7,15 @@ import { ActionError, actionUser, runAction, type ActionResult } from "@/lib/act
 import { addDelayRecord, removeDelayRecord } from "@/lib/data/delays";
 import { currentSlots } from "@/lib/data/slots";
 import { slotDelay } from "@/lib/telex/slot";
-import { flightPartAgents, getTaskView, loadTaskSegments, taskAssignment, type TaskView } from "@/lib/data/tasks";
+import { flightPartAgents, getTaskView, taskAssignment, type TaskView } from "@/lib/data/tasks";
+import { loadTaskSegments, resetSegments, setSegmentTimes, type SetOutcome } from "@/lib/data/task-timeline";
 import { prisma } from "@/lib/db";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
-import { canChangeTaskStatus, canRecordDelayCodes, canRecordMilestone, traineeOfPart } from "@/lib/permissions";
+import { canChangeTaskStatus, canManageFlights, canRecordDelayCodes, canRecordMilestone, canViewTask, traineeOfPart } from "@/lib/permissions";
 import { templateSnapshotJson } from "@/lib/snapshot";
-import { parseLocalDateTime } from "@/lib/time";
+import { dayAnchors } from "@/lib/flight-day";
+import { parseLocalDateTime, toLocalDate } from "@/lib/time";
 import { hasPart, isPartCancelled, truncateToMinute } from "@/lib/turnaround";
 import { DELAY_RECORD_FIELDS, delayRecordSchema } from "@/lib/validation/delay-code";
 import { fieldErrors, formValues } from "@/lib/validation/form";
@@ -146,6 +148,36 @@ export async function changeStatus(
         return { ok: true, warning: fmt(t.missingOnComplete, { names: missing.map((r) => r.milestone.name).join(", ") }) };
       }
     }
+  });
+}
+
+/** Whoever may change the flight sets its segments (docs/tervek/feladat-idovonal.md, "Szakaszok"). */
+async function timelineActor(taskId: string) {
+  const user = await actionUser(canManageFlights);
+  const task = await loadTask(taskId);
+  if (!canViewTask(user, taskAssignment(task))) throw new ActionError(messages.errors.forbidden);
+  return { user, task };
+}
+
+function timelineResult(outcome: SetOutcome): void {
+  const { errors, own } = messages.timeline;
+  if (outcome === "time") throw new ActionError(errors.time);
+  if (outcome !== "saved" && outcome !== "unchanged") throw new ActionError(own.errors[outcome]);
+  refresh();
+}
+
+export async function setSegment(taskId: string, segmentId: string, _previous: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  return runAction(async () => {
+    const { user, task } = await timelineActor(taskId);
+    const typed = formValues(formData, ["start", "end", "startStamp", "endStamp"] as const);
+    timelineResult(await setSegmentTimes(task, segmentId, typed, toLocalDate(dayAnchors(task.timeline).order), user.id));
+  });
+}
+
+export async function resetTimeline(taskId: string): Promise<ActionResult> {
+  return runAction(async () => {
+    const { user } = await timelineActor(taskId);
+    timelineResult(await resetSegments(taskId, user.id));
   });
 }
 

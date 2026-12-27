@@ -30,6 +30,8 @@ const segmentEndSchema = z.object({
   anchor: z.enum(["ARRIVAL", "DEPARTURE"]),
   offsetMinutes: minutes,
   milestoneId: z.string().nullable(),
+  own: z.boolean().optional(),
+  fixedAt: z.string().optional(),
 });
 
 const snapshotSchema = z.object({

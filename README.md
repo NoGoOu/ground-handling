@@ -109,6 +109,11 @@ Az „Idők” táblázat soraiban az „Idővonal” gomb nyitja meg, miből á
 - Menteni csak a „Mentés” gomb ment. Utána a szakaszok másik légitársaságra vagy feladattípusra is átmásolhatók.
 - A választható elemek listája: „Az idővonal kész szakaszai” link az „Idők” táblázat alatt.
 
+Egy járaton az idővonal a task oldalán látszik (telefonon összecsukva), valódi órákkal: fent a terv, alatta zölden a rögzített idő, ha a szakasz mérföldkőhöz van kötve. A sávos nézeten a dobozra kattintva a doboz sávja alatt nyílik meg.
+
+- **Egy járat szakaszai:** aki a járatot módosíthatja, a task oldalán a szakaszra kattintva átállíthatja a kezdetét és a végét. Az `É+10` vagy `I−5` követi a járatot; a `11:40` rögzített (📌), késésnél sem mozdul. Összekötött szakasznál az üres mező a mérföldkő idejét jelenti.
+- Az átállított járat a saját szakaszaival marad, a sablon módosítása nem hat rá; a „Vissza a sablonhoz” oldja fel. A módosítások naplója az idővonal alatt van. Lezárt task nem állítható.
+
 ### A járatrend-import kipróbálása
 
 A mintafájl: [`tests/fixtures/schedule/ryanair-netline-bud-sample.xlsx`](tests/fixtures/schedule/ryanair-netline-bud-sample.xlsx) (Ryanair NetLine-export, 2024. szeptember – 2025. január; a sorok várt eredménye: [`docs/spec/jaratrend-import.md`](docs/spec/jaratrend-import.md)).

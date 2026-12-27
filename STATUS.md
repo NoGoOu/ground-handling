@@ -4,16 +4,15 @@
 
 ## Mi készült el
 
-- `docs/tervek/feladat-idovonal.md` 4. lépésének 1–2. része: az idővonal a task nézetben, terv és tény, és a sávos nézet új részletezőjében.
-- `docs/tervek/feladat-idovonal.md` 3. lépése: a szakaszok szerkesztője (húzás, átméretezés, az ablak széle, hozzáadás, adatlap, bontás, összekötés mérföldkővel, visszavonás, másolás), és a kész szakaszok listája az Admin felületén.
-- Ugyanennek 2a. lépése: a Ryanair induló sablonja.
+- `docs/tervek/feladat-idovonal.md` 4. lépése: az idővonal a task nézetben (terv és tény) és a sávos nézet új részletezőjében; egy konkrét járat szakaszainak átállítása, naplózva. Ezzel a terv minden lépése kész.
+- Ugyanennek 3. lépése: a szakaszok szerkesztője és a kész szakaszok listája; 2a. lépése: a Ryanair induló sablonja.
 - `docs/tervek/feladat-szabalyok.md` mind a 6 lépése: adatmodell, kiértékelés, újraértékelés, importok, Excel és Admin-felület. Kezelt légitársaság: a Ryanair és a kitalált Demo Fapados.
 
 ## Állapot
 
-- Utolsó kód-commit: `feat: open the details of a box on the board`.
-- Tesztek: 1043 zöld; tsc, lint és build tiszta. A migrációk a fejlesztői adatbázison lefutottak.
-- A szerkesztőt böngészőben próbáltam ki, egérrel és billentyűzettel; érintéssel csak szimulálva, valódi telefonon még nem.
+- Utolsó kód-commit: `feat: set the segments of one flight's task`.
+- Tesztek: 1056 zöld; tsc, lint és build tiszta. A migrációk a fejlesztői adatbázison lefutottak.
+- A szerkesztőt és az idővonalat böngészőben próbáltam ki, telefonméretben is; valódi telefonon még nem.
 - Az Ikarus-frissítés a valós forrással és Raspberry Pi-n, az előkitöltés a valós mentéssel még nem futott.
 
 ## A `docs/spec/`-be írandó
@@ -24,6 +23,8 @@
 - `jaratrend-import.md`: a nem kezelt légitársaságok kihagyása; az előkitöltés (`scripts/ikarus-prefill.ts`).
 - `kepzes.md`: a követelmény a szabályból és a légitársaság idejéből jön.
 - `jaratok.md`, „Sablon és mérföldkövek”: a szakaszok és a szerkesztőjük; mentéskor csak a módosított ablakérték kerül a légitársaság idejéhez, a többi a szabályé marad; a már elavult alapra épülő mentést a rendszer elutasítja.
+- `jaratok.md`, „Nézetek”, és `beosztas.md`, „Sávos idősoros nézet”: az idővonal a task nézetben és a doboz részletezőjében. Az összekötött szakasz tényleges sávja a rögzítésekből jön; ha csak a kezdete van meg, a mostani időpontig tart.
+- `jaratok.md`: egy járat szakaszai (a task saját másolata; `Task.segments`, napló: `TaskTimelineChange`). Az összekötött vég is kaphat saját tervezett időt, a tényleges ideje a mérföldkőé marad.
 - Új rész: a beállítás Excelben (a Feladatszabályok és az Idők lap a teljes lista, a többi lapról semmi nem törlődik).
 
 ## Eltérések a leírástól
@@ -34,7 +35,9 @@
 - A „különböző ember” szabály a kiosztóban a Pi-teszt 4. lépésével épül, mert a kiosztó még nincs meg.
 - Rögzített rész nem vehető ki a kezelt részek közül. Szabály, amelyhez task tartozik, nem törlődik, csak kikapcsol.
 - A szakaszok nincsenek az Excelben: meglévő sornál megmaradnak, új Ryanair-sor az induló szakaszokat kapja.
-- Egy konkrét járat szakaszainak átállítása (óra szerint rögzített idő, naplózva) nem szerepel a lépéstervben; a 4. lépéssel, a task nézettel építem meg.
+- Egy konkrét járat szakaszainak átállítása nem szerepelt a lépéstervben; a 4. lépéssel épült meg. Csak a kezdet és a vég állítható, begépelve; hozzáadni, törölni és húzni itt nem lehet. Az átállított task a sablon módosítása után is a saját szakaszaival marad, a „Vissza a sablonhoz” gombig.
+- Ha a késés a kezdetet a rögzített vég mögé viszi, a szakasz nem a kezdetén, hanem a rögzített végén nulla hosszú, mert az óra szerinti idő nem mozdulhat.
+- A sávos nézetnek nem volt részletezője: a dobozra kattintás eddig a taskot nyitotta meg, most a részleteket, onnan vezet link a taskhoz. Aki a taskot nem nyithatja meg (pl. a tervező), a panelen csak a tervet látja, a rögzített időket nem.
 - Összekötött vég nem húzható. Áthelyezéskor az alszakaszok a szakasszal mozognak, átméretezéskor nem; a szakaszukból kilóghatnak, csak az ablak a határ.
 - Másolni az „Idők” lap meglévő soraira lehet; az ablakok négy értéke csak külön kérésre megy át.
 - A fejléc menüje keskeny képernyőn több sorba törik (eddig az oldalt szélesítette, és a szerkesztő telefonon nem fért ki).
@@ -50,4 +53,4 @@
 
 ## Következő lépés
 
-- `docs/tervek/feladat-idovonal.md` 4. lépése: az idővonal a task nézetben és a sávos nézet részletezőjében. Közben a projekt gazdája pontosíthatja a Ryanair szakaszait, és kitöltheti a légitársaság-sablont.
+- A `docs/tervek/feladat-idovonal.md` működésének átírása a `docs/spec/`-be (tervezés), aztán `docs/tervek/pi-teszt.md` 2. lépése. A Ryanair szakaszaiból egy sincs mérföldkőhöz kötve, ezért tényleges sáv addig nem látszik, amíg a projekt gazdája össze nem köti őket.

@@ -28,6 +28,12 @@ export function windowRange({ window, segments }: WindowSegments): TimeWindow {
   return { start: addMinutes(new Date(Math.min(...all)), -MARGIN_MINUTES), end: addMinutes(new Date(Math.max(...all)), MARGIN_MINUTES) };
 }
 
+/** The plan only, for those who may not see what is recorded on the task. */
+export function withoutRecords(windows: readonly WindowSegments[]): WindowSegments[] {
+  const plan = (s: PlannedSegment): PlannedSegment => ({ ...s, actualStart: null, actualEnd: null, parts: s.parts.map(plan) });
+  return windows.map(({ window, segments }) => ({ window, segments: segments.map(plan) }));
+}
+
 /** Started, and the milestone of its end is still to be recorded. */
 export function isRunning(segment: PlannedSegment, completed: boolean): boolean {
   return !completed && segment.actualStart !== null && segment.actualEnd === null && segment.endLinked;

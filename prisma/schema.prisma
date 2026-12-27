@@ -115,63 +115,64 @@ model User {
 
   roles              UserRole[]
   permissions        UserPermission[]
-  ledTeams           Team[]              @relation("TeamLeader")
-  publications       Publication[]       @relation("PublishedBy")
-  arrivalTasks       Task[]              @relation("ArrivalAgent")
-  departureTasks     Task[]              @relation("DepartureAgent")
-  recordedMilestones MilestoneRecord[]   @relation("RecordedBy")
-  updatedMilestones  MilestoneRecord[]   @relation("UpdatedBy")
+  ledTeams           Team[]               @relation("TeamLeader")
+  publications       Publication[]        @relation("PublishedBy")
+  arrivalTasks       Task[]               @relation("ArrivalAgent")
+  departureTasks     Task[]               @relation("DepartureAgent")
+  recordedMilestones MilestoneRecord[]    @relation("RecordedBy")
+  updatedMilestones  MilestoneRecord[]    @relation("UpdatedBy")
   shifts             Shift[]
-  etaRecords         Flight[]            @relation("EtaRecordedBy")
-  etdRecords         Flight[]            @relation("EtdRecordedBy")
-  arrivalCancels     Flight[]            @relation("ArrivalCancelledBy")
-  departureCancels   Flight[]            @relation("DepartureCancelledBy")
+  etaRecords         Flight[]             @relation("EtaRecordedBy")
+  etdRecords         Flight[]             @relation("EtdRecordedBy")
+  arrivalCancels     Flight[]             @relation("ArrivalCancelledBy")
+  departureCancels   Flight[]             @relation("DepartureCancelledBy")
   flightEvents       FlightEvent[]
+  timelineChanges    TaskTimelineChange[] @relation("TimelineChanges")
   importProfiles     ImportProfile[]
   importRuns         ImportRun[]
   importUploads      ImportUpload[]
-  plansCreated       Plan[]              @relation("PlansCreated")
+  plansCreated       Plan[]               @relation("PlansCreated")
   planPositions      PlanPosition[]
-  trainingRecords    TrainingRecord[]    @relation("TrainingRecords")
-  recordsCreated     TrainingRecord[]    @relation("TrainingRecordsCreated")
-  recordsUpdated     TrainingRecord[]    @relation("TrainingRecordsUpdated")
-  filesUploaded      TrainingFile[]      @relation("TrainingFilesUploaded")
-  filesRemoved       TrainingFile[]      @relation("TrainingFilesRemoved")
-  messagesCreated    Message[]           @relation("MessagesCreated")
-  messagesDiscarded  Message[]           @relation("MessagesDiscarded")
-  delayRecords       DelayRecord[]       @relation("DelayRecordsCreated")
-  delayUpdates       DelayRecord[]       @relation("DelayRecordsUpdated")
+  trainingRecords    TrainingRecord[]     @relation("TrainingRecords")
+  recordsCreated     TrainingRecord[]     @relation("TrainingRecordsCreated")
+  recordsUpdated     TrainingRecord[]     @relation("TrainingRecordsUpdated")
+  filesUploaded      TrainingFile[]       @relation("TrainingFilesUploaded")
+  filesRemoved       TrainingFile[]       @relation("TrainingFilesRemoved")
+  messagesCreated    Message[]            @relation("MessagesCreated")
+  messagesDiscarded  Message[]            @relation("MessagesDiscarded")
+  delayRecords       DelayRecord[]        @relation("DelayRecordsCreated")
+  delayUpdates       DelayRecord[]        @relation("DelayRecordsUpdated")
   apiKeys            ApiKey[]
-  delayDocsUploaded  DelayCodeDocument[] @relation("DelayCodeDocumentsUploaded")
-  delayDocsRemoved   DelayCodeDocument[] @relation("DelayCodeDocumentsRemoved")
+  delayDocsUploaded  DelayCodeDocument[]  @relation("DelayCodeDocumentsUploaded")
+  delayDocsRemoved   DelayCodeDocument[]  @relation("DelayCodeDocumentsRemoved")
   // Training with e-exams, OJT and release (docs/spec/kepzes.md).
-  trainingProcesses  TrainingProcess[]   @relation("TrainingProcesses")
-  processesStarted   TrainingProcess[]   @relation("TrainingProcessesStarted")
-  processesAborted   TrainingProcess[]   @relation("TrainingProcessesAborted")
-  processesReleased  TrainingProcess[]   @relation("TrainingProcessesReleased")
-  attemptsOpened     ExamAttempt[]       @relation("ExamAttemptsOpened")
-  attemptsGraded     ExamAttempt[]       @relation("ExamAttemptsGraded")
-  answersGraded      ExamAnswer[]        @relation("ExamAnswersGraded")
-  ojtAsTrainee       OjtSession[]        @relation("OjtTrainee")
-  ojtAdded           OjtSession[]        @relation("OjtAdded")
-  ojtAsMentor        OjtSession[]        @relation("OjtMentor")
-  practicalExams     PracticalExam[]     @relation("PracticalExaminer")
+  trainingProcesses  TrainingProcess[]    @relation("TrainingProcesses")
+  processesStarted   TrainingProcess[]    @relation("TrainingProcessesStarted")
+  processesAborted   TrainingProcess[]    @relation("TrainingProcessesAborted")
+  processesReleased  TrainingProcess[]    @relation("TrainingProcessesReleased")
+  attemptsOpened     ExamAttempt[]        @relation("ExamAttemptsOpened")
+  attemptsGraded     ExamAttempt[]        @relation("ExamAttemptsGraded")
+  answersGraded      ExamAnswer[]         @relation("ExamAnswersGraded")
+  ojtAsTrainee       OjtSession[]         @relation("OjtTrainee")
+  ojtAdded           OjtSession[]         @relation("OjtAdded")
+  ojtAsMentor        OjtSession[]         @relation("OjtMentor")
+  practicalExams     PracticalExam[]      @relation("PracticalExaminer")
   // Ground equipment and faults (docs/spec/eszkozok.md).
-  equipmentValues    EquipmentValue[]    @relation("EquipmentValuesUpdated")
-  equipmentChanges   EquipmentValueLog[] @relation("EquipmentValueChanges")
-  equipmentEvents    EquipmentEvent[]    @relation("EquipmentEvents")
-  equipmentDocsUp    EquipmentDocument[] @relation("EquipmentDocumentsUploaded")
-  equipmentDocsDown  EquipmentDocument[] @relation("EquipmentDocumentsRemoved")
-  faultsReported     Fault[]             @relation("FaultsReported")
-  faultsTaken        Fault[]             @relation("FaultsTaken")
-  faultsClosed       Fault[]             @relation("FaultsClosed")
-  faultPhotos        FaultPhoto[]        @relation("FaultPhotosUploaded")
-  faultComments      FaultComment[]      @relation("FaultComments")
-  faultEvents        FaultEvent[]        @relation("FaultEvents")
+  equipmentValues    EquipmentValue[]     @relation("EquipmentValuesUpdated")
+  equipmentChanges   EquipmentValueLog[]  @relation("EquipmentValueChanges")
+  equipmentEvents    EquipmentEvent[]     @relation("EquipmentEvents")
+  equipmentDocsUp    EquipmentDocument[]  @relation("EquipmentDocumentsUploaded")
+  equipmentDocsDown  EquipmentDocument[]  @relation("EquipmentDocumentsRemoved")
+  faultsReported     Fault[]              @relation("FaultsReported")
+  faultsTaken        Fault[]              @relation("FaultsTaken")
+  faultsClosed       Fault[]              @relation("FaultsClosed")
+  faultPhotos        FaultPhoto[]         @relation("FaultPhotosUploaded")
+  faultComments      FaultComment[]       @relation("FaultComments")
+  faultEvents        FaultEvent[]         @relation("FaultEvents")
   calendarFeed       CalendarFeed?
   /// The station a user starts on (docs/tervek/14-tobb-allomas.md).
   defaultStationId   String?
-  defaultStation     Station?            @relation("DefaultStation", fields: [defaultStationId], references: [id])
+  defaultStation     Station?             @relation("DefaultStation", fields: [defaultStationId], references: [id])
 }
 
 /// A role is a name plus the permissions ticked for it
@@ -857,19 +858,41 @@ model Task {
   departureAgent   User?              @relation("DepartureAgent", fields: [departureAgentId], references: [id])
   /// Template parameters and milestone definitions frozen when the task is completed.
   templateSnapshot Json?
+  /// The segments of this flight only, once one was set by hand
+  /// (docs/tervek/feladat-idovonal.md, "Szakaszok"); null for the template's.
+  segments         Json?
   createdAt        DateTime           @default(now())
   updatedAt        DateTime           @updatedAt
 
-  records        MilestoneRecord[]
-  planItems      PlanItem[]
+  records         MilestoneRecord[]
+  planItems       PlanItem[]
   /// Trainees next to its agents and practical exams on it
   /// (docs/spec/kepzes.md, "On the job gyakorlás (OJT)").
-  ojtSessions    OjtSession[]
-  practicalExams PracticalExam[]
+  ojtSessions     OjtSession[]
+  practicalExams  PracticalExam[]
+  timelineChanges TaskTimelineChange[]
 
   @@unique([flightId, taskTypeId, number])
   @@index([flightId])
   @@index([ruleId])
+}
+
+/// Log of the segments set on one flight's task (docs/tervek/feladat-idovonal.md,
+/// "Szakaszok"): who, when, what.
+model TaskTimelineChange {
+  id          String   @id @default(cuid())
+  taskId      String
+  task        Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  /// Null when the task went back to its template's segments.
+  segmentName String?
+  /// The two ends of the segment, {start, end}.
+  before      Json?
+  after       Json?
+  createdById String
+  createdBy   User     @relation("TimelineChanges", fields: [createdById], references: [id])
+  createdAt   DateTime @default(now())
+
+  @@index([taskId])
 }
 
 /// Whether the rules still ask for the task (docs/tervek/feladat-szabalyok.md,

@@ -7,9 +7,8 @@ import { TimelineWindows } from "@/components/task-timeline";
 import type { BoardBox } from "@/lib/board";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
-import type { TaskTimelineData } from "@/lib/timeline/display";
 import { formatTimeOnDay } from "@/lib/time";
-import { loadBoxTimeline } from "./actions";
+import { loadBoxTimeline, type BoxTimeline } from "./actions";
 
 const t = messages.board.details;
 
@@ -28,15 +27,15 @@ export function conflictTitle(box: Pick<BoardBox, "conflicts" | "qualificationGa
  * board, also when that is scrolled sideways (docs/tervek/feladat-idovonal.md, "Hol látszik").
  */
 export function BoxDetails({ box, agentName, day, onClose }: { box: BoardBox; agentName: string | null; day: string; onClose: () => void }) {
-  const [timeline, setTimeline] = useState<TaskTimelineData | "loading" | "failed" | null>("loading");
+  const [loaded, setLoaded] = useState<BoxTimeline | "loading" | "failed">("loading");
   const { taskId, part } = box;
   // Again when the box moves, e.g. after a delay.
   const [from, to] = [+box.start, +box.end];
   useEffect(() => {
     let current = true;
     loadBoxTimeline(taskId, part).then(
-      (data) => current && setTimeline(data),
-      () => current && setTimeline("failed"),
+      (data) => current && setLoaded(data),
+      () => current && setLoaded("failed"),
     );
     return () => {
       current = false;
@@ -58,9 +57,11 @@ export function BoxDetails({ box, agentName, day, onClose }: { box: BoardBox; ag
         <SurplusBadge surplus={!!box.surplus} />
         {box.ojt && <OjtBadge />}
         <span className="ml-auto flex items-center gap-4 text-sm">
-          <Link href={`/tasks/${box.taskId}`} className="text-sky-700 hover:underline">
-            {t.open}
-          </Link>
+          {typeof loaded === "object" && loaded.canOpen && (
+            <Link href={`/tasks/${box.taskId}`} className="text-sky-700 hover:underline">
+              {t.open}
+            </Link>
+          )}
           <button type="button" onClick={onClose} className="text-neutral-700 hover:underline">
             {t.close}
           </button>
@@ -74,10 +75,10 @@ export function BoxDetails({ box, agentName, day, onClose }: { box: BoardBox; ag
         {box.late && <p className="text-orange-700">⏱ {box.late}</p>}
         {box.conflicts.length > 0 && <p className="text-red-800">⚠ {conflictTitle(box)}</p>}
       </div>
-      {timeline === "loading" || timeline === "failed" || !timeline ? (
-        <p className="text-sm text-neutral-600">{timeline ? t[timeline] : t.noTimeline}</p>
+      {typeof loaded === "object" && loaded.timeline ? (
+        <TimelineWindows data={loaded.timeline} day={day} />
       ) : (
-        <TimelineWindows data={timeline} day={day} />
+        <p className="text-sm text-neutral-600">{typeof loaded === "object" ? t.noTimeline : t[loaded]}</p>
       )}
     </section>
   );

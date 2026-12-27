@@ -6,13 +6,14 @@ import { assignmentUpdate } from "@/lib/board";
 import { describeBoxConflicts, getBoardForDay } from "@/lib/data/board";
 import { applyTaskRules } from "@/lib/data/task-rules";
 import { mentorWarnings } from "@/lib/data/ojt";
-import { getTaskView, loadTaskTimeline, taskAssignment } from "@/lib/data/tasks";
+import { loadTaskTimeline } from "@/lib/data/task-timeline";
+import { getTaskView, taskAssignment } from "@/lib/data/tasks";
 import { findAssignableAgent } from "@/lib/data/users";
 import { prisma } from "@/lib/db";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
-import { canAssignTasks, canAssignToAgent, canViewBoard } from "@/lib/permissions";
-import type { TaskTimelineData } from "@/lib/timeline/display";
+import { canAssignTasks, canAssignToAgent, canViewBoard, canViewTask } from "@/lib/permissions";
+import { withoutRecords, type TaskTimelineData } from "@/lib/timeline/display";
 import type { Part } from "@/lib/turnaround";
 
 // Dropping a box on a lane. Conflicts only warn, they never block
@@ -33,21 +34,23 @@ async function conflictWarning(localDate: string, boxId: string): Promise<string
   return fmt(t.conflictWarning, { reasons });
 }
 
-/**
- * The timeline of the box that was opened (docs/tervek/feladat-idovonal.md,
- * "Hol látszik"), only its own window; null when there are no segments.
- */
-export async function loadBoxTimeline(taskId: string, part: string): Promise<TaskTimelineData | null> {
-  try {
-    await actionUser(canViewBoard);
-  } catch {
-    return null;
-  }
+export interface BoxTimeline {
+  /** The user may open the task too; without that only the plan is shown. */
+  canOpen: boolean;
+  /** Only the box's own window; null when there are no segments. */
+  timeline: TaskTimelineData | null;
+}
+
+/** The timeline of the box that was opened (docs/tervek/feladat-idovonal.md, "Hol látszik"). */
+export async function loadBoxTimeline(taskId: string, part: string): Promise<BoxTimeline> {
+  const user = await actionUser(canViewBoard);
   const task = typeof taskId === "string" ? await getTaskView(taskId) : null;
-  const data = task && (await loadTaskTimeline(task));
-  if (!data) return null;
-  const windows = data.windows.filter(({ window, segments }) => window.part === part && segments.length > 0);
-  return windows.length > 0 ? { ...data, windows } : null;
+  if (!task) throw new ActionError(messages.errors.notFound);
+  const canOpen = canViewTask(user, taskAssignment(task));
+  const data = await loadTaskTimeline(task);
+  const windows = data?.windows.filter(({ window, segments }) => window.part === part && segments.length > 0) ?? [];
+  if (!data || windows.length === 0) return { canOpen, timeline: null };
+  return { canOpen, timeline: { ...data, windows: canOpen ? windows : withoutRecords(windows) } };
 }
 
 export async function assignBox(localDate: string, _previous: ActionResult | null, formData: FormData): Promise<ActionResult> {

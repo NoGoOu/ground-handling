@@ -9,8 +9,7 @@ import { parseTemplateSnapshot } from "@/lib/snapshot";
 import { getSettings } from "@/lib/settings";
 import { commonParts, partsOf } from "@/lib/task-rules/evaluate";
 import { localDayRange } from "@/lib/time";
-import type { TaskTimelineData } from "@/lib/timeline/display";
-import { planSegments, toSegmentDef, type SegmentDef } from "@/lib/timeline/segments";
+import type { SegmentDef } from "@/lib/timeline/segments";
 import {
   ATA_CODE,
   ATD_CODE,
@@ -363,28 +362,6 @@ export function taskAssignment(task: TaskView) {
     type: task.timeline.shape.type,
     arrivalTraineeId: traineeOf("ARRIVAL_PART"),
     departureTraineeId: traineeOf("DEPARTURE_PART"),
-  };
-}
-
-/** The segments of the task's template, for the snapshot of a completed task (docs/tervek/feladat-idovonal.md, "Szakaszok"). */
-export async function loadTaskSegments(taskId: string): Promise<SegmentDef[]> {
-  const rows = await prisma.templateSegment.findMany({ where: { template: { tasks: { some: { id: taskId } } } }, orderBy: { order: "asc" } });
-  return rows.map(toSegmentDef);
-}
-
-/**
- * The timeline of a task as its views show it (docs/tervek/feladat-idovonal.md,
- * "Hol látszik"); null when it has no segments.
- */
-export async function loadTaskTimeline(task: TaskView): Promise<TaskTimelineData | null> {
-  const { timeline } = task;
-  const windows = planSegments(timeline, task.frozen ? task.frozenSegments : await loadTaskSegments(task.id));
-  if (windows.every((w) => w.segments.length === 0)) return null;
-  return {
-    windows,
-    arrivalAnchor: timeline.arrivalAnchor,
-    departureAnchor: timeline.departureAnchor,
-    completed: task.status === "COMPLETED",
   };
 }
 

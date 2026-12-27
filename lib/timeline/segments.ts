@@ -10,6 +10,10 @@ export interface SegmentEnd {
   offsetMinutes: number;
   /** With a milestone its planned time counts, and its record gives the actual one. */
   milestoneId: string | null;
+  /** Set on one flight's task: the end keeps its own offset, and the milestone gives only the actual time. */
+  own?: boolean;
+  /** Set on one flight's task, by the clock (ISO): it stays when the flight is late. */
+  fixedAt?: string;
 }
 
 export interface SegmentDef {
@@ -48,9 +52,6 @@ export function toSegmentDef(row: SegmentRow): SegmentDef {
   };
 }
 
-/** Ends set by the clock on one flight's task: they stay when the flight is late. */
-export type FixedTimes = ReadonlyMap<string, { start?: Date; end?: Date }>;
-
 export interface PlannedSegment {
   id: string;
   name: string;
@@ -60,7 +61,10 @@ export interface PlannedSegment {
   /** The end is set by the clock on this task and does not follow the flight. */
   fixedStart: boolean;
   fixedEnd: boolean;
-  /** The ground time is too short for it: it stays at its start, with no length. */
+  /**
+   * The ground time is too short for it: it stays at its start, with no
+   * length, or at its end when that is the one set by the clock.
+   */
   reversed: boolean;
   /** It would reach out of the window: an end that follows the flight is cut there. */
   outside: boolean;
@@ -99,7 +103,8 @@ export function anchorTime({ arrivalAnchor: arrival, departureAnchor: departure 
 
 /** The planned time of a segment's end, also when it reaches out of the window. */
 export function plannedEndAt(timeline: Anchors & Pick<Timeline, "rows">, end: SegmentEnd): Date {
-  const row = end.milestoneId ? timeline.rows.find((r) => r.milestone.id === end.milestoneId) : undefined;
+  if (end.fixedAt) return new Date(end.fixedAt);
+  const row = end.milestoneId && !end.own ? timeline.rows.find((r) => r.milestone.id === end.milestoneId) : undefined;
   return row?.planned ?? addMinutes(anchorTime(timeline, end.anchor), end.offsetMinutes);
 }
 
@@ -107,27 +112,27 @@ export function plannedEndAt(timeline: Anchors & Pick<Timeline, "rows">, end: Se
 export function planSegments(
   timeline: Pick<Timeline, "arrivalAnchor" | "departureAnchor" | "shape" | "rows">,
   segments: readonly SegmentDef[],
-  fixed: FixedTimes = new Map(),
 ): WindowSegments[] {
   const rows = new Map(timeline.rows.map((row) => [row.milestone.id, row]));
   const plannedEnd = (end: SegmentEnd) => plannedEndAt(timeline, end);
   const actualEnd = (end: SegmentEnd) => (end.milestoneId ? (rows.get(end.milestoneId)?.actual ?? null) : null);
 
   const plan = (def: SegmentDef, window: OccupancyWindow): PlannedSegment => {
-    const clock = fixed.get(def.id) ?? {};
-    const start = clock.start ?? plannedEnd(def.start);
-    const end = clock.end ?? plannedEnd(def.end);
+    const start = plannedEnd(def.start);
+    const end = plannedEnd(def.end);
     const within = (time: Date) => (time < window.start ? window.start : time > window.end ? window.end : time);
-    const shownStart = clock.start ?? within(start);
-    const shownEnd = clock.end ?? within(end);
+    const shownStart = def.start.fixedAt ? start : within(start);
+    const shownEnd = def.end.fixedAt ? end : within(end);
+    const crossed = shownEnd < shownStart;
+    const endStays = !!def.end.fixedAt && !def.start.fixedAt;
     return {
       id: def.id,
       name: def.name,
       color: def.color,
-      start: shownStart,
-      end: shownEnd < shownStart ? shownStart : shownEnd,
-      fixedStart: !!clock.start,
-      fixedEnd: !!clock.end,
+      start: crossed && endStays ? shownEnd : shownStart,
+      end: crossed && !endStays ? shownStart : shownEnd,
+      fixedStart: !!def.start.fixedAt,
+      fixedEnd: !!def.end.fixedAt,
       reversed: end < start,
       outside: [start, end].some((time) => +within(time) !== +time),
       endLinked: !!def.end.milestoneId && rows.has(def.end.milestoneId),

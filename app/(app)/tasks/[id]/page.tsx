@@ -16,9 +16,9 @@ import {
 } from "@/components/badges";
 import { DelayCodeReference } from "@/components/delay-code-reference";
 import { EstimateNote } from "@/components/estimate-note";
-import { TaskTimeline } from "@/components/task-timeline";
 import { TimeStack } from "@/components/time-stack";
-import { flightPartAgents, getTaskView, listFlightTasks, loadTaskTimeline, primaryTaskView, taskAssignment, type TaskView } from "@/lib/data/tasks";
+import { flightPartAgents, getTaskView, listFlightTasks, primaryTaskView, taskAssignment, type TaskView } from "@/lib/data/tasks";
+import { listTimelineChanges, loadTaskTimeline, loadTimelineEditing } from "@/lib/data/task-timeline";
 import { flightLabel } from "@/lib/flight";
 import { dayAnchors } from "@/lib/flight-day";
 import { messages } from "@/lib/messages";
@@ -48,6 +48,7 @@ import { MilestoneActions } from "./milestone-actions";
 import { OjtSection } from "./ojt-section";
 import { StatusControl } from "./status-control";
 import { TaskTabs } from "./tabs";
+import { TimelineSection } from "./timeline-section";
 
 const t = messages.task;
 const tt = messages.times;
@@ -447,6 +448,9 @@ export default async function TaskPage(props: PageProps<"/tasks/[id]">) {
 
   // The day of the list the task sits in: its arrival, or its departure when it has no arrival.
   const day = toLocalDate(dayAnchors(task.timeline).order);
+  const [editing, changes] = segments
+    ? await Promise.all([canManageFlights(user) && !segments.completed ? loadTimelineEditing(task.id, day) : null, listTimelineChanges(task, day)])
+    : [null, []];
   const ctx: ViewContext = { task, user, day, now: new Date() };
   const backHref = canManageFlights(user) ? `/flights?date=${day}` : homePathFor(user);
   // The messages of the flight (docs/spec/uzenetek.md, "„Üzenetek” fül és
@@ -489,7 +493,7 @@ export default async function TaskPage(props: PageProps<"/tasks/[id]">) {
           <StatusControl current={task.status} action={changeStatus.bind(null, task.id)} />
         </section>
       )}
-      {segments && <TaskTimeline data={segments} day={day} />}
+      {segments && <TimelineSection taskId={task.id} data={segments} day={day} editing={editing} changes={changes} />}
       <PartSection ctx={ctx} part="ARRIVAL_PART" />
       <PartSection ctx={ctx} part="DEPARTURE_PART" />
       <OjtSection task={task} user={user} />

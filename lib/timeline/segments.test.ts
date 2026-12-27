@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_TEMPLATE_PARAMS, DEMO_MILESTONES } from "@/lib/demo-template";
 import { buildTemplateSnapshot, parseTemplateSnapshot } from "@/lib/snapshot";
 import { addMinutes, computeTimeline, diffMinutes, type Anchor, type FlightTimes, type MilestoneDef } from "@/lib/turnaround";
-import { planSegments, toOffset, toSegmentDef, type FixedTimes, type SegmentDef, type SegmentEnd } from "./segments";
+import { planSegments, toOffset, toSegmentDef, type SegmentDef, type SegmentEnd } from "./segments";
 
 // docs/tervek/feladat-idovonal.md, "Szakaszok", with the Ryanair window values.
 
@@ -24,9 +24,9 @@ const segment = (name: string, start: SegmentEnd, stop: SegmentEnd, more: Partia
   ...more,
 });
 
-function plan(flight: FlightTimes, segments: SegmentDef[], { recorded = {}, fixed }: { recorded?: Record<string, Date>; fixed?: FixedTimes } = {}) {
+function plan(flight: FlightTimes, segments: SegmentDef[], { recorded = {} }: { recorded?: Record<string, Date> } = {}) {
   const timeline = computeTimeline({ flight, params: DEFAULT_TEMPLATE_PARAMS, milestones, recorded: new Map(Object.entries(recorded)) });
-  return planSegments(timeline, segments, fixed);
+  return planSegments(timeline, segments);
 }
 /** Start and end in minutes from STA. */
 const minutes = (s: { start: Date; end: Date }) => [diffMinutes(s.start, sta), diffMinutes(s.end, sta)];
@@ -96,6 +96,13 @@ describe("a segment linked to milestones", () => {
     expect(segments[0].actualEnd).toBeNull();
   });
 
+  it("may keep a time of its own on one flight, with the same records", () => {
+    const own = { ...linked, start: { ...linked.start, offsetMinutes: -40, own: true } };
+    const [{ segments }] = plan(ground(60), [own], { recorded: { FIRST_PAX_IN: addMinutes(sta, 33) } });
+    expect(minutes(segments[0])).toEqual([20, 55]);
+    expect(segments[0].actualStart).toEqual(addMinutes(sta, 33));
+  });
+
   it("falls back to its own offset when the milestone is not there", () => {
     const gone = segment("beszállítás", end("DEPARTURE", -20, "DELETED"), end("DEPARTURE", -5));
     const [{ segments }] = plan(ground(60), [gone]);
@@ -106,19 +113,26 @@ describe("a segment linked to milestones", () => {
 
 describe("a time set by the clock", () => {
   it("does not move with a late flight, while the other end does", () => {
-    const fixed: FixedTimes = new Map([["beszállítás", { start: addMinutes(sta, 40) }]]);
-    const onTime = plan(ground(60), [boarding], { fixed })[0].segments[0];
+    const fixed = { ...boarding, start: { ...boarding.start, fixedAt: addMinutes(sta, 40).toISOString() } };
+    const onTime = plan(ground(60), [fixed])[0].segments[0];
     expect(minutes(onTime)).toEqual([40, 55]);
     expect([onTime.fixedStart, onTime.fixedEnd]).toEqual([true, false]);
-    const late = plan({ ...ground(60), etd: addMinutes(sta, 90) }, [boarding], { fixed })[0].segments[0];
+    const late = plan({ ...ground(60), etd: addMinutes(sta, 90) }, [fixed])[0].segments[0];
     expect(minutes(late)).toEqual([40, 85]);
   });
 
   it("is not cut by the window the flight's delay moved away", () => {
-    const fixed: FixedTimes = new Map([["kiutazás", { start: addMinutes(sta, -20), end: addMinutes(sta, -5) }]]);
-    const [{ segments }] = plan({ ...ground(60), eta: addMinutes(sta, 90) }, [travel], { fixed });
+    const at = (minutes: number) => ({ ...end("ARRIVAL", minutes), fixedAt: addMinutes(sta, minutes).toISOString() });
+    const [{ segments }] = plan({ ...ground(60), eta: addMinutes(sta, 90) }, [{ ...travel, start: at(-20), end: at(-5) }]);
     expect(minutes(segments[0])).toEqual([-20, -5]);
     expect(segments[0].outside).toBe(true);
+  });
+
+  it("holds the segment when the flight's delay takes the start past it", () => {
+    const fixed = { ...boarding, end: { ...boarding.end, fixedAt: addMinutes(sta, 50).toISOString() } };
+    const [{ segments }] = plan({ ...ground(60), eta: addMinutes(sta, 45) }, [fixed]);
+    expect(minutes(segments[0])).toEqual([50, 50]);
+    expect(segments[0].reversed).toBe(true);
   });
 
   it("becomes an offset in the template", () => {
@@ -139,7 +153,8 @@ describe("the parts of a segment", () => {
 describe("the segments of a completed task", () => {
   it("are in its snapshot", () => {
     const row = { id: "s1", case: "TURNAROUND" as const, parentId: null, order: 1, name: "kiutazás", color: "#0ea5e9", startAnchor: "ARRIVAL" as const, startOffsetMinutes: -20, startMilestoneId: null, endAnchor: "ARRIVAL" as const, endOffsetMinutes: 0, endMilestoneId: "ATA" };
-    const segments = [toSegmentDef(row)];
+    const fixed = { ...toSegmentDef({ ...row, id: "s2" }), start: { ...end("ARRIVAL", -20, "ATA"), own: true }, end: { ...end("ARRIVAL", 0), fixedAt: sta.toISOString() } };
+    const segments = [toSegmentDef(row), fixed];
     expect(segments[0].end).toEqual(end("ARRIVAL", 0, "ATA"));
     const snapshot = buildTemplateSnapshot({ ...DEFAULT_TEMPLATE_PARAMS, milestones, segments });
     expect(parseTemplateSnapshot(JSON.parse(JSON.stringify(snapshot)))).toEqual(snapshot);

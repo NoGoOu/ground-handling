@@ -35,7 +35,7 @@ export function formatRelative(anchor: Anchor, offsetMinutes: number): string {
  * What was typed, as an end; null when it is neither form, or its anchor is not
  * on this flight. Without a letter it counts from the end's own anchor.
  */
-export function parseEnd(text: string, anchor: Anchor, timeline: Timeline): SourceEnd | null {
+export function parseEnd(text: string, anchor: Anchor, timeline: Pick<Timeline, "arrivalAnchor" | "departureAnchor">): SourceEnd | null {
   const typed = text.trim().toUpperCase().replace(/[−–]/g, "-").replace(/\s+/g, "");
   const clock = parseClock(typed);
   if (clock) {
