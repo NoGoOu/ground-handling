@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import type { Prisma } from "@/generated/prisma/client";
 import { loadRuleBook } from "@/lib/data/rule-book";
 import { applyTaskRules } from "@/lib/data/task-rules";
+import { releaseForPairing } from "@/lib/data/dispatch-log";
+import { listTaskViews } from "@/lib/data/tasks";
 import { prisma } from "@/lib/db";
 import { isFor, isHandled } from "@/lib/task-rules/evaluate";
 import { aircraftTypeOf, type AirlineInfo, type ExistingFlight, type ImportDiff } from "@/lib/import/diff";
@@ -112,9 +114,13 @@ export async function loadExistingFlights(
       importProfileId: true,
       source: true,
       _count: { select: { events: true } },
-      tasks: { select: { arrivalAgentId: true, departureAgentId: true, _count: { select: { records: true } } } },
+      tasks: { select: { id: true, status: true, arrivalAgentId: true, departureAgentId: true, arrivalLocked: true, departureLocked: true, _count: { select: { records: true } } } },
     },
   });
+  // Only the dispatcher's own assignments need it.
+  const own = ikarus ? flights.flatMap((f) => f.tasks.filter((t) => (t.arrivalAgentId && !t.arrivalLocked) || (t.departureAgentId && !t.departureLocked)).map((t) => t.id)) : [];
+  const now = new Date();
+  const begun = new Set((await listTaskViews(own)).filter((view) => view.timeline.shape.windows.some((window) => window.start <= now)).map((view) => view.id));
   return flights.map((flight) => ({
     id: flight.id,
     airline: flight.airline.iataCode,
@@ -138,7 +144,7 @@ export async function loadExistingFlights(
       {
         ...flight,
         events: flight._count.events,
-        tasks: flight.tasks.map((task) => ({ ...task, records: task._count.records })),
+        tasks: flight.tasks.map((task) => ({ ...task, begun: task.status !== "PLANNED" || begun.has(task.id), records: task._count.records })),
       },
       { ikarus },
     ),
@@ -336,6 +342,17 @@ async function writeDiff(
 
   // 0. A merge deletes the one-sided flight that gives its leg away (its task goes with it).
   const mergedAway = diff.entries.flatMap((e) => (e.kind === "changed" && e.merges ? [e.merges] : []));
+  await releaseForPairing(tx, [
+    ...mergedAway.map((flightId) => ({ flightId, parts: ["ARRIVAL_PART", "DEPARTURE_PART"] as const })),
+    ...diff.entries.flatMap((e) =>
+      e.kind === "changed" && e.repair
+        ? [
+            { flightId: e.flightId, parts: [e.kept === "ARRIVAL_PART" ? ("DEPARTURE_PART" as const) : ("ARRIVAL_PART" as const)] },
+            ...(e.takesDepartureOf ? [{ flightId: e.takesDepartureOf, parts: ["DEPARTURE_PART" as const] }] : []),
+          ]
+        : [],
+    ),
+  ]);
   if (mergedAway.length > 0) await tx.flight.deleteMany({ where: { id: { in: mergedAway } } });
 
   // 1. A re-paired flight gives up the leg it loses, so another flight may take it.

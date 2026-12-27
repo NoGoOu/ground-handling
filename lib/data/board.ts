@@ -11,7 +11,7 @@ import { fmt } from "@/lib/messages/format";
 import { shortfalls, windowRequirement } from "@/lib/qualifications";
 import { formatDayShort, formatTime, localDayRange, toLocalDate } from "@/lib/time";
 
-function toBoardTask(task: TaskView): BoardTask {
+export function toBoardTask(task: TaskView): BoardTask {
   return {
     id: task.id,
     flightId: task.flight.id,
@@ -37,7 +37,7 @@ function toBoardTask(task: TaskView): BoardTask {
 }
 
 /** One box for each person of an ad hoc task (docs/tervek/adhoc-feladatok.md, "Hol látszik"). */
-const toAdHocBoxes = (task: AdHocTaskView): BoardTask[] =>
+export const toAdHocBoxes = (task: AdHocTaskView): BoardTask[] =>
   task.places.map((place) => ({
     id: place.id,
     adHocId: task.id,

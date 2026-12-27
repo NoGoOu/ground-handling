@@ -306,6 +306,10 @@ export const hu = {
   },
   dispatch: {
     system: "Rendszer",
+    log: {
+      done: "Automatikus kiosztás: {changes} változás, {open} kiosztatlan.",
+      failed: "Az automatikus kiosztás nem sikerült.",
+    },
   },
   adHoc: {
     title: "Ad hoc feladatok",

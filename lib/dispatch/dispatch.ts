@@ -111,6 +111,17 @@ interface AgentState {
   version: number;
 }
 
+const begun = (window: DispatchWindow, now: Date) => window.started || window.start <= now;
+
+/** Why an empty window stays so; null when it may be given to somebody. */
+export function closedReason(window: DispatchWindow, now: Date): Exclude<OpenReason, "NO_CANDIDATE"> | null {
+  if (window.locked) return "LOCKED";
+  if (window.held) return "HELD";
+  // An ad hoc task often starts at once: it can be given out until it ends.
+  if (window.adHoc ? window.started || window.end <= now : begun(window, now)) return "STARTED";
+  return null;
+}
+
 export function dispatch(input: DispatchInput): DispatchResult {
   const { now, mode, settings, qualified } = input;
   const day = dispatchDayOf(now);
@@ -143,16 +154,7 @@ export function dispatch(input: DispatchInput): DispatchResult {
 
   // --- What the dispatcher may touch ---
   const inDay = (window: TimeWindow) => window.start >= range.start && window.start < range.end;
-  const begun = (window: DispatchWindow) => window.started || window.start <= now;
-  const own = (window: DispatchWindow) => !!window.agentId && inDay(window) && !begun(window) && !window.locked && !window.held;
-  /** Why an empty window stays so; null when it may be given to somebody. */
-  const closed = (window: DispatchWindow): OpenReason | null => {
-    if (window.locked) return "LOCKED";
-    if (window.held) return "HELD";
-    // An ad hoc task often starts at once: it can be given out until it ends.
-    if (window.adHoc ? window.started || window.end <= now : begun(window)) return "STARTED";
-    return null;
-  };
+  const own = (window: DispatchWindow) => !!window.agentId && inDay(window) && !begun(window, now) && !window.locked && !window.held;
 
   const sorted = [...input.windows].sort(byTime);
   const owner = new Map<string, string | null>(sorted.map((window) => [window.id, window.agentId]));
@@ -186,7 +188,7 @@ export function dispatch(input: DispatchInput): DispatchResult {
   const mine: DispatchWindow[] = [];
   for (const window of sorted) {
     if (!window.agentId) {
-      if (inDay(window) && !window.surplus && !closed(window)) free.push(window);
+      if (inDay(window) && !window.surplus && !closedReason(window, now)) free.push(window);
     } else if (own(window)) mine.push(window);
     else agents.get(window.agentId)?.windows.push(window);
   }
@@ -333,7 +335,7 @@ export function dispatch(input: DispatchInput): DispatchResult {
       return to === window.agentId ? [] : [{ windowId: window.id, from: window.agentId, to, reason: reasons.get(window.id)! }];
     }),
     open: sorted.flatMap((window) =>
-      owner.get(window.id) || !inDay(window) || window.surplus ? [] : [{ windowId: window.id, reason: window.agentId ? ("NO_CANDIDATE" as const) : (closed(window) ?? "NO_CANDIDATE") }],
+      owner.get(window.id) || !inDay(window) || window.surplus ? [] : [{ windowId: window.id, reason: window.agentId ? ("NO_CANDIDATE" as const) : (closedReason(window, now) ?? "NO_CANDIDATE") }],
     ),
   };
 }

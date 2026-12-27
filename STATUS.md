@@ -4,8 +4,8 @@
 
 ## Mi készült el
 
-- `docs/tervek/pi-teszt.md` 5. lépésének első fele: a zárolás, a beállítás és a kiosztási napló adatmodellje; a kézi kiosztás magától zárol, és az eddigi kiosztások is zároltak. A felületen még nem látszik.
-- `docs/tervek/pi-teszt.md` 4. lépése: a kiosztó számítása (`lib/dispatch/`), tesztekkel; még semmi nem hívja.
+- `docs/tervek/pi-teszt.md` 5. lépése: zárolás, napi és napközbeni futás, napló, gépcsere. Alapból ki van kapcsolva, és a felületről még nem kapcsolható be.
+- `docs/tervek/pi-teszt.md` 4. lépése: a kiosztó számítása (`lib/dispatch/`), tesztekkel.
 - `docs/tervek/adhoc-feladatok.md` 1–4. lépése: adatmodell, jogosultság, foglaltság, ütközés és létszámigény; létrehozás, módosítás, törlés, napló, a nap listája; doboz a sávos nézeten, kézi kiosztás; „Kezdés”/„Kész” és időjavítás az ügynöknél; „Beosztásom”. Mehet a `docs/spec/`-be: `jaratok.md` (vagy új fájl), `beosztas.md`, `letszamigeny.md`, `jogosultsag.md`. A kiosztóval jön: az automatikus kiosztás, a lefedettség, és a kiosztatlanság oka a listán.
 - `docs/tervek/beosztas-keszito.md` megépült, és mehet a `docs/spec/`-be: adatmodell, szünetszabály, munkajogi ellenőrzés, a napi helyek és a nevek, TRN napok, szabadságkérés, havi menet (alapból kikapcsolva), felület, és a szimuláció képzési rekordja a TRN nap után (csak fejlesztői és helyi teszt módban).
 - A beosztás-készítő próbája egy eldobható másolaton, a betöltött 63 emberrel és kitalált Ryanair járatokkal: 0 munkajogi hiba, minden éjszakai minimum betöltve. Napi kb. 50 járattal egy hónap 3 mp, a forgó beosztásúak a keretük kb. 30%-át kapják (kevés a munka); háromszor ennyi járattal 9 mp, kb. 80%, és a műszakok 18%-a a dolgozó ritmusán kívül esik.
@@ -13,8 +13,8 @@
 
 ## Állapot
 
-- Utolsó kód-commit: `feat: data model and locks of the automatic dispatcher`.
-- Tesztek: 1209 zöld; tsc, lint és build tiszta. A migrációk a fejlesztői adatbázison lefutottak, mentés után.
+- Utolsó kód-commit: `feat: runs of the automatic dispatcher`.
+- Tesztek: 1213 zöld; tsc, lint és build tiszta. A migrációk a fejlesztői adatbázison lefutottak, mentés után.
 - A személyzet betöltésének, a beosztás-készítőnek, a szimulációnak és az ad hoc feladatoknak az adatbázisos részére nincs automatikus teszt, csak kézi próba egy eldobható másolaton.
 - A szerkesztő és az idővonal valódi telefonon, az Ikarus-frissítés a valós forrással és Raspberry Pi-n, az előkitöltés a valós mentéssel még nem futott.
 
@@ -41,6 +41,6 @@
 
 ## Következő lépés
 
-- `docs/tervek/pi-teszt.md` 5. lépése: a kiosztó futása a szerveren és a naplója.
+- `docs/tervek/pi-teszt.md` 6. lépése: a kiosztó felülete.
 - A projekt gazdájáé: a havi menet bekapcsolása („Tervezés” → „Havi beosztás”), amikor indulhat; alapból ki van kapcsolva.
 - A projekt gazdájáé: a légitársaság-sablon kitöltése, és a Ryanair szakaszainak összekötése a mérföldkövekkel (addig nem látszik tényleges sáv).

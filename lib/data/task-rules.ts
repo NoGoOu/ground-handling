@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
 import { loadRuleBook, type Db, type RuleBook } from "@/lib/data/rule-book";
-import { getTaskView } from "@/lib/data/tasks";
+import { getTaskView, type TaskView } from "@/lib/data/tasks";
 import { loadQualificationContext } from "@/lib/data/training";
 import { prisma } from "@/lib/db";
 import { taskShortfalls } from "@/lib/qualifications";
@@ -312,6 +312,32 @@ export async function applyTaskRules(tx: Db, flightIds: readonly string[], known
   }
   if (created.length > 0) await tx.task.createMany({ data: created });
   return empty;
+}
+
+/**
+ * Per flight, the qualifications that save it a task (docs/tervek/pi-teszt.md,
+ * "Hogyan oszt ki", "Jogosítástól függő task"): without one of these the
+ * primary task's agent needs somebody else for it. Only flights with any.
+ */
+export async function savingQualifications(flights: readonly TaskView["flight"][]): Promise<Map<string, string[]>> {
+  const book = await loadRuleBook();
+  const inactive = new Set((await prisma.qualification.findMany({ where: { active: false }, select: { id: true } })).map((q) => q.id));
+  const asked = [...new Set(book.rules.flatMap((rule) => (rule.active && rule.missingQualificationId ? [rule.missingQualificationId] : [])))].filter((id) => !inactive.has(id)).sort();
+  if (asked.length === 0) return new Map();
+  return new Map(
+    flights.flatMap((flight) => {
+      const facts = {
+        airlineId: flight.airlineId,
+        cargo: book.isCargo(flight),
+        bridge: book.bridgeOf(flight.stand),
+        parts: { arrival: !!flight.sta, departure: !!flight.std },
+        handled: flight.handledParts ?? flight.airlineHandledParts,
+      };
+      const without = evaluateFlight(facts, book.rules).tasks.length;
+      const saving = asked.filter((id) => evaluateFlight(facts, book.rules, (lacked) => lacked === id).tasks.length > without);
+      return saving.length > 0 ? [[flight.id, saving] as const] : [];
+    }),
+  );
 }
 
 /** Not yet gone, and at most a day behind its schedule: the tasks of the past stay as they were. */

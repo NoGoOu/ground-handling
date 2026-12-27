@@ -377,6 +377,13 @@ export async function getTaskView(id: string, db: Db = prisma): Promise<TaskView
   return task ? toTaskView(task, settings.deviationThresholds) : null;
 }
 
+/** Some tasks at once, in no order. */
+export async function listTaskViews(ids: readonly string[]): Promise<TaskView[]> {
+  if (ids.length === 0) return [];
+  const [tasks, settings] = await Promise.all([prisma.task.findMany({ where: { id: { in: [...ids] }, ...SHOWN }, include: taskInclude }), getSettings()]);
+  return tasks.map((task) => toTaskView(task, settings.deviationThresholds));
+}
+
 /**
  * Turnarounds that show on the given Budapest day (docs/spec/jaratok.md,
  * "Nézetek"): the day their arrival anchor or effective departure falls on,

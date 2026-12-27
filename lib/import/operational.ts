@@ -7,7 +7,9 @@
 // (docs/spec/jaratrend-import.md, "Ikarus-import"). For its re-runs those do
 // not count, so a pairing it made can still change: an estimate from Ikarus,
 // and an actual time on a part it knows by its AODB id. Anything from a message
-// leaves a log entry, so it still counts.
+// leaves a log entry, so it still counts. Nor does an assignment the automatic
+// dispatcher may still move (docs/tervek/pi-teszt.md, "Hogyan oszt ki",
+// "Gépcsere"): not locked, and not yet begun.
 
 export interface OperationalFacts {
   /** Entries in the flight's log. */
@@ -22,7 +24,20 @@ export interface OperationalFacts {
   departureCancelled: boolean;
   arrivalAodbId: number | null;
   departureAodbId: number | null;
-  tasks: readonly { arrivalAgentId: string | null; departureAgentId: string | null; records: number }[];
+  tasks: readonly {
+    arrivalAgentId: string | null;
+    departureAgentId: string | null;
+    arrivalLocked: boolean;
+    departureLocked: boolean;
+    /** Past the planned status, or an occupancy window of it has begun. */
+    begun: boolean;
+    records: number;
+  }[];
+}
+
+function isAssigned(task: OperationalFacts["tasks"][number], ikarus: boolean): boolean {
+  const counts = (agentId: string | null, locked: boolean) => !!agentId && (!ikarus || locked || task.begun);
+  return counts(task.arrivalAgentId, task.arrivalLocked) || counts(task.departureAgentId, task.departureLocked);
 }
 
 export function isOperational(flight: OperationalFacts, { ikarus = false }: { ikarus?: boolean } = {}): boolean {
@@ -38,6 +53,6 @@ export function isOperational(flight: OperationalFacts, { ikarus = false }: { ik
     actuals ||
     flight.arrivalCancelled ||
     flight.departureCancelled ||
-    flight.tasks.some((task) => !!task.arrivalAgentId || !!task.departureAgentId || task.records > 0)
+    flight.tasks.some((task) => task.records > 0 || isAssigned(task, ikarus))
   );
 }
