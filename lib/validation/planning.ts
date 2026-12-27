@@ -11,6 +11,10 @@ export const PLANNING_SETTINGS_FIELDS = [
   "maxShiftMinutes",
   "breakMinutes",
   "breakAfterMinutes",
+  "extraBreakMinutes",
+  "extraBreakAfterMinutes",
+  "breakEarliestMinutes",
+  "breakLatestMinutes",
   "restMinutes",
   "overlapMinutes",
   "extraPositions",
@@ -36,12 +40,17 @@ export const planningSettingsSchema = z
     maxShiftMinutes: intField(1, DAY_MINUTES, e.minutes),
     breakMinutes: intField(0, DAY_MINUTES, e.minutes),
     breakAfterMinutes: intField(0, DAY_MINUTES, e.minutes),
+    extraBreakMinutes: intField(0, DAY_MINUTES, e.minutes),
+    extraBreakAfterMinutes: intField(0, DAY_MINUTES, e.minutes),
+    breakEarliestMinutes: intField(0, DAY_MINUTES, e.minutes),
+    breakLatestMinutes: intField(0, DAY_MINUTES, e.minutes),
     restMinutes: intField(0, DAY_MINUTES, e.minutes),
     overlapMinutes: intField(0, DAY_MINUTES, e.minutes),
     extraPositions: intField(0, 50, e.extraPositions),
     segmentTypeId: z.string().trim().min(1, e.segmentType),
   })
   .refine((s) => s.maxShiftMinutes >= s.minShiftMinutes, { path: ["maxShiftMinutes"], message: e.shiftOrder })
+  .refine((s) => s.breakLatestMinutes >= s.breakEarliestMinutes, { path: ["breakLatestMinutes"], message: e.breakOrder })
   .refine((s) => s.restMinutes === 0 || s.overlapMinutes === 0, { path: ["overlapMinutes"], message: e.restOrOverlap });
 
 export type PlanningSettingsData = z.output<typeof planningSettingsSchema>;

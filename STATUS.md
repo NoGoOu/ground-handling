@@ -4,27 +4,28 @@
 
 ## Mi készült el
 
-- A feladatszabályokra és a feladat idővonalára mutató hivatkozások a kódban, a sémában és a tesztekben a `docs/spec/` fájljaira mutatnak, a mostani szakaszcímekkel. A működés nem változott.
-- `docs/tervek/pi-teszt.md` 2. lépése: a kitalált személyzet betöltése és eltávolítása (`scripts/invented-staff.ts`, használata a `README.md`-ben).
+- `docs/tervek/beosztas-keszito.md` 1. lépése: az adatmodell (a műszakrész kötése képzésekhez, a munkajogi beállítások, a legkisebb létszám a hét napja és a napszak szerint, az áthelyezett munkanapok listája), a munkaszüneti napok számítása, és az új szünetszabály a tervezőben és a beállításaiban.
+- A kitalált személyzet a projekt gazdájának fájljából betöltve a fejlesztői adatbázisba (63 ember, 8 csapat, 49 jogosítás, 2201 képzési rekord, 74 szabadságkérés).
 
 ## Állapot
 
-- Utolsó kód-commit: `docs: point the comments at the specs of the task rules and the timeline`.
-- Tesztek: 1075 zöld; tsc, lint és build tiszta. A migrációk a fejlesztői adatbázison lefutottak.
-- A projekt gazdájának személyzet-fájlja hiba nélkül beolvasva (63 ember, 8 csapat, 49 jogosítás, 2201 képzési rekord, 74 szabadságkérés), és a fejlesztői adatbázisba betöltve, mentés után.
+- Utolsó kód-commit: `feat: roster maker data model and the break rule of the labour code`.
+- Tesztek: 1085 zöld; tsc, lint és build tiszta. A migrációk a fejlesztői adatbázison lefutottak, mentés után.
 - A személyzet betöltésének adatbázisos részére nincs automatikus teszt, csak kézi próba egy eldobható másolaton.
 - A szerkesztő és az idővonal valódi telefonon, az Ikarus-frissítés a valós forrással és Raspberry Pi-n, az előkitöltés a valós mentéssel még nem futott.
 
 ## Eltérések a leírástól
 
+- `docs/spec/tervezo.md`, „Pozíció és műszak”, „Tervezési beállítások”: a szünet szabálya megváltozott (20 perc 6 óra fölött, további 25 perc 9 óra fölött, a 3. és a 6. óra között kezdve; a további rész egyben vagy később, külön is kiadható). A már kiszámolt tervek a régi szabállyal maradtak.
 - Hat, már lefutott migráció megjegyzése a törölt `docs/tervek/feladat-*.md` fájlokra mutat. Lefutott migráció nem módosítható, ezért így marad.
 - `docs/tervek/pi-teszt.md`, „2. Kitalált személyzet”: az üresen hagyott név, csapat és cikluskezdet cellánként is generálódik, nem csak üres lapnál. A név valódiságát a rendszer nem tudja ellenőrizni: csak a már meglévő felhasználók nevével egyezőre figyelmeztet.
 
 ## Kérdések a tervezéshez
 
-- Nincs új.
+- A munkaközi szünet beleszámít-e a munkaidőbe? Most igen, mert a személyzet-fájl heti 40 órája 5 × 09:00–17:00. Beállítás; a törvény alapesetben nem számítja bele, a HR-rel egyeztetendő.
+- A 2027-es munkarendi rendelet (áthelyezett munkanapok) még nem jelent meg, ezért a lista üres. Megjelenés után fel kell venni.
 
 ## Következő lépés
 
-- `docs/tervek/pi-teszt.md` 3. lépése: az automatikus havi beosztás-készítő (`docs/tervek/beosztas-keszito.md`), jóváhagyás után; és a szimuláció TRN-rekordja.
+- `docs/tervek/beosztas-keszito.md` 2. lépése: a munkajogi ellenőrzés.
 - A projekt gazdájáé: a légitársaság-sablon kitöltése, és a Ryanair szakaszainak összekötése a mérföldkövekkel (addig nem látszik tényleges sáv).

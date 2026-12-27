@@ -135,6 +135,14 @@ export function ownRosterDays<S extends DayShift>(
   });
 }
 
+/**
+ * What a segment is called: its type, with the trainings held in it
+ * (docs/tervek/beosztas-keszito.md, "TRN nap a lejáró jogosításhoz").
+ */
+export function segmentLabel(typeName: string, trainings: readonly { name: string }[] = []): string {
+  return trainings.length > 0 ? `${typeName}: ${trainings.map((t) => t.name).join(", ")}` : typeName;
+}
+
 /** "06:00–14:00" on the shift's own day; "22:00–06:00 (+1)" when it ends on a later day. */
 export function timeSpan(start: Date, end: Date, day: string): string {
   const later = toLocalDate(end) > day && end.getTime() !== localDayRange(toLocalDate(end)).start.getTime();

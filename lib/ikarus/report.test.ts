@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_PLANNING_SETTINGS } from "@/lib/planning/settings";
 import { averages, coverageOf, isCompleteDay, reportCsv, reportText, type ReportDay } from "./report";
 import { sampleRecord } from "./sample.fixture";
 import type { Snapshot } from "./snapshot";
@@ -83,13 +84,14 @@ describe("the report", () => {
 
   it("sums it up with the averages, the incomplete days and the settings", () => {
     const text = reportText(rows, { start: "2026-10-05", end: "2026-10-10" }, {
-      planning: { minShiftMinutes: 240, maxShiftMinutes: 720, breakMinutes: 20, breakAfterMinutes: 360, restMinutes: 0, overlapMinutes: 0 },
+      planning: DEFAULT_PLANNING_SETTINGS,
       templates: [{ params: "25 / 5 / 15 / 40 / 15", tasks: 300 }],
     });
     expect(text).toContain("Időszak: 2026-10-05 – 2026-10-10, 4 nap, ebből teljes: 3");
     expect(text).toContain("Hiányos napok (a mentésben hézag van, vagy a nap még nem ért véget; az átlagokból kimaradnak): 2026-10-07");
     expect(text).toContain("Hétköznap (2 nap átlaga): 120,0 járat, 35,0 pozíció, 240,0 munkaóra, a létszámigény csúcsa 14,0");
     expect(text).toContain("Hétvége (1 nap átlaga): 80,0 járat, 20,0 pozíció, 150,0 munkaóra, a létszámigény csúcsa 9,0");
+    expect(text).toContain("szünet 20 perc 360 perc fölött, további 25 perc 540 perc fölött");
     expect(text).toContain("  25 / 5 / 15 / 40 / 15: 300 task");
   });
 });

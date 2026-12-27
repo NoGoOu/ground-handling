@@ -1,6 +1,9 @@
-// The planner's rules (docs/spec/tervezo.md, "Tervezési beállítások"). The
-// values are placeholders; the break rule still has to be checked against the
-// labour code. A plan day keeps a copy from its calculation.
+import { LABOUR } from "@/lib/rostering/limits";
+
+// The planner's rules (docs/spec/tervezo.md, "Tervezési beállítások"); the
+// shift lengths and the breaks are those of the labour code
+// (docs/tervek/beosztas-keszito.md, "Munkajogi keretek"). A plan day keeps a
+// copy from its calculation.
 
 export interface PlanningSettings {
   minShiftMinutes: number;
@@ -8,6 +11,12 @@ export interface PlanningSettings {
   breakMinutes: number;
   /** A shift longer than this needs a break. */
   breakAfterMinutes: number;
+  /** A shift longer than `extraBreakAfterMinutes` needs this much more, in one piece with the break or later. */
+  extraBreakMinutes: number;
+  extraBreakAfterMinutes: number;
+  /** The break starts this long after the start of the shift, at the earliest and at the latest. */
+  breakEarliestMinutes: number;
+  breakLatestMinutes: number;
   /** Rest between two tasks; only one of rest and overlap may be above zero. */
   restMinutes: number;
   /** Allowed overlap of two tasks. */
@@ -17,10 +26,14 @@ export interface PlanningSettings {
 }
 
 export const DEFAULT_PLANNING_SETTINGS: PlanningSettings = {
-  minShiftMinutes: 240,
-  maxShiftMinutes: 720,
-  breakMinutes: 20,
-  breakAfterMinutes: 360,
+  minShiftMinutes: LABOUR.minDailyMinutes,
+  maxShiftMinutes: LABOUR.maxDailyMinutes,
+  breakMinutes: LABOUR.breakMinutes,
+  breakAfterMinutes: LABOUR.breakAfterMinutes,
+  extraBreakMinutes: LABOUR.extraBreakMinutes,
+  extraBreakAfterMinutes: LABOUR.extraBreakAfterMinutes,
+  breakEarliestMinutes: LABOUR.breakEarliestMinutes,
+  breakLatestMinutes: LABOUR.breakLatestMinutes,
   restMinutes: 0,
   overlapMinutes: 0,
   extraPositions: 0,

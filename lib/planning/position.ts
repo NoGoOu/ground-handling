@@ -13,7 +13,8 @@ import type { PlanningSettings } from "./settings";
 //   from the latest end so far, so a long window counts for every later one.
 // - A shift longer than the break threshold needs a task-free gap of at least
 //   the break length; that gap is marked as the break. Free time at the end of
-//   a shift pushed out to its minimum length counts as such a gap.
+//   a shift pushed out to its minimum length counts as such a gap. When it may
+//   start, and the longer break of a long shift: `breaksOf`.
 // - Two tasks of one flight (different task types) are for different people,
 //   so they never share a position (docs/spec/jaratok.md, "Feladattípusok").
 
@@ -77,25 +78,33 @@ export function needsBreak(windows: readonly PlanWindow[], settings: PlanningSet
 }
 
 /**
- * The break the plan marks: of the gaps long enough, the one nearest the
- * middle of the shift (the earlier one on a tie). Null when no break is
- * needed or none fits.
+ * The break the plan marks (docs/tervek/beosztas-keszito.md, "Munkajogi
+ * keretek"): of the gaps where the break fits and may start in time, the one
+ * nearest the middle of the shift (the earlier one on a tie). A long shift
+ * needs more: that fits in the same gap, or a second, later gap is marked too.
+ * Empty when no break is needed, null when one is needed and does not fit.
  */
-export function breakOf(windows: readonly PlanWindow[], settings: PlanningSettings): TimeWindow | null {
-  if (!needsBreak(windows, settings)) return null;
+export function breaksOf(windows: readonly PlanWindow[], settings: PlanningSettings): TimeWindow[] | null {
+  if (!needsBreak(windows, settings)) return [];
   const shift = shiftOf(windows, settings)!;
+  const at = (offset: number) => shift.start.getTime() + offset * MINUTE_MS;
   const middle = (shift.start.getTime() + shift.end.getTime()) / 2;
-  const long = freeGaps(windows, settings).filter((g) => minutes(g.end.getTime() - g.start.getTime()) >= settings.breakMinutes);
-  let best: TimeWindow | null = null;
-  let bestDistance = Infinity;
-  for (const gap of long) {
-    const distance = Math.abs((gap.start.getTime() + gap.end.getTime()) / 2 - middle);
-    if (distance < bestDistance) {
-      best = gap;
-      bestDistance = distance;
-    }
+  const byDistance = (gaps: TimeWindow[]) => {
+    const distance = (g: TimeWindow) => Math.abs((g.start.getTime() + g.end.getTime()) / 2 - middle);
+    return [...gaps].sort((a, b) => distance(a) - distance(b) || a.start.getTime() - b.start.getTime());
+  };
+  const gaps = freeGaps(windows, settings);
+  const extra = shiftMinutes(windows, settings) > settings.extraBreakAfterMinutes ? settings.extraBreakMinutes : 0;
+  for (const first of byDistance(gaps)) {
+    const start = Math.max(first.start.getTime(), at(settings.breakEarliestMinutes));
+    if (start > at(settings.breakLatestMinutes)) continue;
+    const length = minutes(first.end.getTime() - start);
+    if (length < settings.breakMinutes) continue;
+    if (length >= settings.breakMinutes + extra) return [first];
+    const later = gaps.filter((g) => g.start.getTime() >= first.end.getTime() && minutes(g.end.getTime() - g.start.getTime()) >= extra);
+    if (later.length > 0) return [first, byDistance(later)[0]];
   }
-  return best;
+  return null;
 }
 
 /** The rules the position breaks, each once, in a fixed order. */
@@ -112,7 +121,7 @@ export function violations(windows: readonly PlanWindow[], settings: PlanningSet
     latestEnd = Math.max(latestEnd ?? -Infinity, window.end.getTime());
   }
   if (shiftMinutes(windows, settings) > settings.maxShiftMinutes) found.add("MAX_SHIFT");
-  if (needsBreak(windows, settings) && !breakOf(windows, settings)) found.add("BREAK");
+  if (!breaksOf(windows, settings)) found.add("BREAK");
   const taskOfFlight = new Map<string, string>();
   for (const window of windows) {
     if (!window.flightId) continue;

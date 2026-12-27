@@ -61,9 +61,14 @@ export function PlanningSettingsForm({
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 font-semibold">{t.breakTitle}</legend>
+        <p className="text-sm text-neutral-600">{t.breakHint}</p>
         <div className="grid gap-4 sm:grid-cols-2">
           {field("breakMinutes", t.breakMinutes, t.minutesUnit)}
           {field("breakAfterMinutes", t.breakAfterMinutes, t.minutesUnit)}
+          {field("extraBreakMinutes", t.extraBreakMinutes, t.minutesUnit)}
+          {field("extraBreakAfterMinutes", t.extraBreakAfterMinutes, t.minutesUnit)}
+          {field("breakEarliestMinutes", t.breakEarliestMinutes, t.minutesUnit)}
+          {field("breakLatestMinutes", t.breakLatestMinutes, t.minutesUnit)}
         </div>
       </fieldset>
 

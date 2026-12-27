@@ -3,7 +3,7 @@ import type { CalendarEvent } from "@/lib/calendar/ics";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 import { daysBetween } from "@/lib/qualifications";
-import { formatChangeTime, shiftsSpan, timeSpan, type DayShift, type OwnRosterDay } from "@/lib/roster";
+import { formatChangeTime, segmentLabel, shiftsSpan, timeSpan, type DayShift, type OwnRosterDay } from "@/lib/roster";
 import { addDays, formatTime, formatTimeOnDay, parseLocalDate, startOfWeek } from "@/lib/time";
 
 // The agent's roster as calendar events (docs/spec/beosztas.md, "Az ügynök
@@ -16,6 +16,7 @@ export interface CalendarSegment {
   start: Date;
   end: Date;
   type: { id: string; name: string; operative: boolean };
+  trainings?: readonly { name: string }[];
   location: string | null;
   description: string | null;
   createBlock: boolean;
@@ -36,7 +37,7 @@ export function shiftUid(shiftId: string): string {
 
 /** "Oktatás 09:00–10:30 · Oktatóterem · Veszélyes áru ismétlő · blokk az utazással: 08:40–10:50" */
 function segmentLine(segment: CalendarSegment, day: string): string {
-  const parts = [`${segment.type.name} ${timeSpan(segment.start, segment.end, day)}`];
+  const parts = [`${segmentLabel(segment.type.name, segment.trainings)} ${timeSpan(segment.start, segment.end, day)}`];
   if (segment.location) parts.push(segment.location);
   if (segment.description) parts.push(segment.description);
   if (castsBlock({ operative: segment.type.operative, createBlock: segment.createBlock })) {

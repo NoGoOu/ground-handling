@@ -1,7 +1,7 @@
 import type { TimeWindow } from "@/lib/turnaround";
 import { metricsOf, positionStats, type PlanMetrics, type PositionStats } from "./balance";
 import { compareWindows, sameWindows, windowId, type PlanWindow, type WindowPart } from "./input";
-import { breakOf, shiftOf, violations, type Violation } from "./position";
+import { breaksOf, shiftOf, violations, type Violation } from "./position";
 import type { PlanningSettings } from "./settings";
 
 // What the planner view shows of one plan day (docs/spec/tervezo.md, "Folyamat"
@@ -55,7 +55,7 @@ export interface PlanLane {
   userId: string | null;
   userName: string | null;
   shift: TimeWindow;
-  break: TimeWindow | null;
+  breaks: TimeWindow[];
   violations: Violation[];
   stats: PositionStats;
   boxes: PlanBox[];
@@ -123,7 +123,7 @@ export function planDayView({
       userId: position.userId,
       userName: position.userName,
       shift: shiftOf(windows, settings)!,
-      break: breakOf(windows, settings),
+      breaks: breaksOf(windows, settings) ?? [],
       violations: violations(windows, settings),
       stats: positionStats(windows, settings),
       boxes,

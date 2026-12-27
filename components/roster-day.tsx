@@ -3,7 +3,7 @@ import { castsBlock, blockWindow } from "@/lib/board";
 import type { RosterShift } from "@/lib/data/shifts";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
-import { formatChangeTime, shiftsSpan, timeSpan, type OwnRosterDay } from "@/lib/roster";
+import { formatChangeTime, segmentLabel, shiftsSpan, timeSpan, type OwnRosterDay } from "@/lib/roster";
 import { formatDayShort, formatTimeOnDay, weekdayIndex } from "@/lib/time";
 
 // One day of the agent's own roster (docs/spec/beosztas.md, "Az ügynök saját
@@ -46,7 +46,7 @@ export function SegmentList({ shifts, day, muted = false }: { shifts: RosterShif
         return (
           <li key={segment.id} className="flex flex-col">
             <span>
-              <span className="font-medium">{segment.type.name}</span>{" "}
+              <span className="font-medium">{segmentLabel(segment.type.name, segment.trainings)}</span>{" "}
               <span className="tabular-nums">{timeSpan(segment.start, segment.end, day)}</span>
             </span>
             {segment.location && <span className="text-sm">{segment.location}</span>}
@@ -137,7 +137,7 @@ export function RosterDaySummary({ day }: { day: RosterDayView }) {
             const block = blockWindow(segment);
             return (
               <li key={segment.id} className="text-violet-900">
-                <span className="font-medium">{segment.type.name}</span>{" "}
+                <span className="font-medium">{segmentLabel(segment.type.name, segment.trainings)}</span>{" "}
                 <span className="tabular-nums">{timeSpan(segment.start, segment.end, day.day)}</span>
                 <span className="text-sm text-violet-800">
                   {" · "}

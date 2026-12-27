@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_MULTIPLE_SCORING, DEFAULT_OJT_REQUIREMENT } from "@/lib/exams/defaults";
 import { DEFAULT_PLANNING_SETTINGS } from "@/lib/planning/settings";
+import { DEFAULT_ROSTER_SETTINGS } from "@/lib/rostering/settings";
 import {
   DEFAULT_CALENDAR_REFRESH_MINUTES,
   DEFAULT_EQUIPMENT_WARNING_DAYS,
@@ -40,6 +41,12 @@ describe("the defaults in the schema", () => {
 
   it("agree with the planning settings", () => {
     expect(numberDefaults("PlanningSetting")).toEqual(DEFAULT_PLANNING_SETTINGS);
+  });
+
+  it("agree with the settings of the roster maker", () => {
+    const { dailyRestMinutes, frameMonths, breakIsWork } = DEFAULT_ROSTER_SETTINGS;
+    expect(numberDefaults("RosterSetting")).toEqual({ dailyRestMinutes, frameMonths });
+    expect(/breakIsWork +Boolean +@default\((\w+)\)/.exec(schema)?.[1]).toBe(String(breakIsWork));
   });
 
   it("agree with the OJT requirement", () => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { maxConcurrent, minimalPositions } from "@/lib/planning/assign";
 import { planDay } from "@/lib/planning/balance";
 import type { PlanWindow } from "@/lib/planning/input";
-import { breakOf, freeGaps, shiftOf, violations } from "@/lib/planning/position";
+import { breaksOf, freeGaps, shiftOf, violations } from "@/lib/planning/position";
 import { DEFAULT_PLANNING_SETTINGS, type PlanningSettings } from "@/lib/planning/settings";
 
 // Step 1 of the algorithm and the rules of a position (docs/spec/tervezo.md, "Cél és algoritmus").
@@ -24,6 +24,10 @@ const FREE: PlanningSettings = {
   maxShiftMinutes: 100_000,
   breakMinutes: 0,
   breakAfterMinutes: 100_000,
+  extraBreakMinutes: 0,
+  extraBreakAfterMinutes: 100_000,
+  breakEarliestMinutes: 0,
+  breakLatestMinutes: 100_000,
   restMinutes: 0,
   overlapMinutes: 0,
   extraPositions: 0,
@@ -132,11 +136,12 @@ describe("shift length", () => {
 
 describe("break", () => {
   const rules = { ...FREE, breakMinutes: 20, breakAfterMinutes: 360 };
+  const gap = (from: number, to: number) => ({ start: w("x", from, to).start, end: w("x", from, to).end });
 
   it("is needed only above the threshold", () => {
     const sixHours = [w("a", 0, 180), w("b", 180, 360)];
     expect(violations(sixHours, rules)).toEqual([]);
-    expect(breakOf(sixHours, rules)).toBeNull();
+    expect(breaksOf(sixHours, rules)).toEqual([]);
   });
 
   it("closes a position that would work past the threshold without a gap long enough", () => {
@@ -150,7 +155,7 @@ describe("break", () => {
     expect(violations(windows, rules)).toEqual([]);
     expect(minimalPositions(windows, rules)).toHaveLength(1);
     // Gaps: 100–125, 200–230, 300–330; the shift's middle is 200.
-    expect(breakOf(windows, rules)).toEqual({ start: w("x", 200, 230).start, end: w("x", 200, 230).end });
+    expect(breaksOf(windows, rules)).toEqual([gap(200, 230)]);
   });
 
   it("counts the free end of a shift pushed out to its minimum", () => {
@@ -158,6 +163,34 @@ describe("break", () => {
     const windows = [w("a", 0, 45)];
     expect(freeGaps(windows, long)).toEqual([{ start: w("x", 45, 400).start, end: w("x", 45, 400).end }]);
     expect(violations(windows, long)).toEqual([]);
+  });
+});
+
+describe("the break of the labour code (docs/tervek/beosztas-keszito.md, \"Munkajogi keretek\")", () => {
+  const law = { ...DEFAULT_PLANNING_SETTINGS, minShiftMinutes: 0 };
+  const gap = (from: number, to: number) => ({ start: w("x", from, to).start, end: w("x", from, to).end });
+
+  it("starts at the third hour at the earliest and at the sixth at the latest", () => {
+    // 20 minutes exactly from 3:00, then one minute less.
+    expect(breaksOf([w("a", 0, 100), w("b", 200, 480)], law)).toEqual([gap(100, 200)]);
+    expect(breaksOf([w("a", 0, 100), w("b", 199, 480)], law)).toBeNull();
+    // Starting at 6:00 is in time, a minute later is not.
+    expect(breaksOf([w("a", 0, 360), w("b", 380, 480)], law)).toEqual([gap(360, 380)]);
+    expect(breaksOf([w("a", 0, 361), w("b", 385, 480)], law)).toBeNull();
+  });
+
+  it("is longer above nine hours, in one piece or in two", () => {
+    const nine = (from: number, to: number, end: number) => [w("a", 0, from), w("b", to, end)];
+    expect(breaksOf(nine(240, 260, 540), law)).toEqual([gap(240, 260)]);
+    expect(breaksOf(nine(240, 260, 541), law)).toBeNull();
+    expect(breaksOf(nine(240, 284, 600), law)).toBeNull();
+    expect(breaksOf(nine(240, 285, 600), law)).toEqual([gap(240, 285)]);
+    expect(breaksOf([w("a", 0, 240), w("b", 260, 420), w("c", 445, 600)], law)).toEqual([gap(240, 260), gap(420, 445)]);
+    expect(breaksOf([w("a", 0, 240), w("b", 260, 420), w("c", 444, 600)], law)).toBeNull();
+  });
+
+  it("the second piece is never before the first one", () => {
+    expect(breaksOf([w("a", 0, 60), w("b", 90, 240), w("c", 260, 600)], law)).toBeNull();
   });
 });
 

@@ -43,7 +43,7 @@ export async function publishPeriod(_previous: ActionResult | null, formData: Fo
         layer: "DRAFT",
         segments: { some: { start: { gte: localDayRange(addDays(start, -1)).start, lt: localDayRange(end).end } } },
       },
-      include: { segments: true },
+      include: { segments: { include: { trainings: true } } },
     });
     const inPeriod = drafts.filter((shift) => {
       const first = shift.segments.reduce<Date | null>((min, s) => (!min || s.start < min ? s.start : min), null);
@@ -77,6 +77,7 @@ export async function publishPeriod(_previous: ActionResult | null, formData: Fo
                 createBlock: segment.createBlock,
                 travelBeforeMinutes: segment.travelBeforeMinutes,
                 travelAfterMinutes: segment.travelAfterMinutes,
+                trainings: { create: segment.trainings.map(({ trainingId }) => ({ trainingId })) },
               })),
             },
           },

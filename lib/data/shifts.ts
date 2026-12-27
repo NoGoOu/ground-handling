@@ -8,9 +8,15 @@ import { addDays, localDayRange, toLocalDate } from "@/lib/time";
 // The roster lives in three layers (docs/spec/beosztas.md, "Beosztás rétegei").
 // A shift has no start and end of its own: they come from its segments.
 
+/** The trainings of a segment, by name (docs/tervek/beosztas-keszito.md, "TRN nap a lejáró jogosításhoz"). */
+const SEGMENT_TRAININGS = {
+  select: { training: { select: { id: true, name: true } } },
+  orderBy: { training: { name: "asc" } },
+} satisfies Prisma.ShiftSegment$trainingsArgs;
+
 const shiftInclude = {
   user: { select: { id: true, name: true, active: true } },
-  segments: { include: { segmentType: true }, orderBy: { start: "asc" } },
+  segments: { include: { segmentType: true, trainings: SEGMENT_TRAININGS }, orderBy: { start: "asc" } },
 } satisfies Prisma.ShiftInclude;
 
 type ShiftWithRelations = Prisma.ShiftGetPayload<{ include: typeof shiftInclude }>;
@@ -20,6 +26,8 @@ export interface RosterSegment {
   start: Date;
   end: Date;
   type: { id: string; name: string; code: string; operative: boolean };
+  /** The trainings held in it; none for most segments. */
+  trainings: { id: string; name: string }[];
   location: string | null;
   description: string | null;
   createBlock: boolean;
@@ -55,6 +63,7 @@ export function toRosterShift(shift: ShiftWithRelations): RosterShift {
       code: segment.segmentType.code,
       operative: segment.segmentType.operative,
     },
+    trainings: segment.trainings.map((t) => t.training),
     location: segment.location,
     description: segment.description,
     createBlock: segment.createBlock,

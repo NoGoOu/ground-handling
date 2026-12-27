@@ -82,6 +82,8 @@ model Station {
   setting          StationSetting?
   ikarusRefresh    IkarusRefresh?
   planningSetting  PlanningSetting?
+  rosterSetting    RosterSetting?
+  daypartMinimums  DaypartMinimum[]
   flights          Flight[]
   teams            Team[]
   shifts           Shift[]
@@ -415,25 +417,87 @@ model Shift {
 
 /// A part of a shift: time, type, and optionally a block with travel time.
 model ShiftSegment {
-  id                  String      @id @default(cuid())
+  id                  String                 @id @default(cuid())
   shiftId             String
-  shift               Shift       @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  shift               Shift                  @relation(fields: [shiftId], references: [id], onDelete: Cascade)
   start               DateTime
   end                 DateTime
   segmentTypeId       String
-  segmentType         SegmentType @relation(fields: [segmentTypeId], references: [id])
+  segmentType         SegmentType            @relation(fields: [segmentTypeId], references: [id])
   location            String?
   description         String?
   /// Non-operative segments can show up as a block in the daily assignment.
-  createBlock         Boolean     @default(false)
+  createBlock         Boolean                @default(false)
   /// Travel to and from the segment, in minutes; the block is widened by these.
-  travelBeforeMinutes Int         @default(0)
-  travelAfterMinutes  Int         @default(0)
-  createdAt           DateTime    @default(now())
-  updatedAt           DateTime    @updatedAt
+  travelBeforeMinutes Int                    @default(0)
+  travelAfterMinutes  Int                    @default(0)
+  /// The trainings held in it (docs/tervek/beosztas-keszito.md, "TRN nap a lejáró jogosításhoz").
+  trainings           ShiftSegmentTraining[]
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
 
   @@index([shiftId])
   @@index([start])
+}
+
+/// A training held in a non-operative segment.
+model ShiftSegmentTraining {
+  segmentId  String
+  segment    ShiftSegment @relation(fields: [segmentId], references: [id], onDelete: Cascade)
+  trainingId String
+  training   Training     @relation(fields: [trainingId], references: [id], onDelete: Cascade)
+
+  @@id([segmentId, trainingId])
+  @@index([trainingId])
+}
+
+/// The settings of the roster maker (docs/tervek/beosztas-keszito.md,
+/// "Munkajogi keretek"), one row per station. The limits of the law are in the
+/// code (lib/rostering/limits.ts).
+model RosterSetting {
+  id               String   @id @default(cuid())
+  stationId        String   @unique
+  station          Station  @relation(fields: [stationId], references: [id])
+  /// Rest between two shifts.
+  dailyRestMinutes Int      @default(660)
+  /// The length of the frame of the hours, in months.
+  frameMonths      Int      @default(1)
+  /// Whether the break counts as working time.
+  breakIsWork      Boolean  @default(true)
+  updatedAt        DateTime @updatedAt
+}
+
+/// The fewest people who start in a part of the day, by weekday
+/// (docs/tervek/beosztas-keszito.md, "A beosztás elkészítése").
+model DaypartMinimum {
+  stationId String
+  station   Station         @relation(fields: [stationId], references: [id])
+  /// 1 is Monday, 7 is Sunday: the day the shift starts on.
+  weekday   Int
+  daypart   ShiftPreference
+  people    Int
+
+  @@id([stationId, weekday, daypart])
+}
+
+enum CalendarDayKind {
+  /// Off for everyone, on top of the holidays of the law.
+  HOLIDAY
+  /// A weekday off, worked on another day.
+  REST_DAY
+  /// A day worked although it is a weekend or a holiday.
+  WORKDAY
+}
+
+/// A day that differs from the general working order. The holidays of the law
+/// are in the code (lib/rostering/holidays.ts); the days moved by the yearly
+/// decree are kept here.
+model CalendarDay {
+  date      DateTime        @id @db.Date
+  kind      CalendarDayKind
+  name      String?
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
 }
 
 model Airline {
@@ -1159,25 +1223,30 @@ model ImportUpload {
 /// The rules of the automatic plan (docs/spec/tervezo.md, "Tervezési beállítások").
 /// One row; a plan day keeps its own copy from its calculation.
 model PlanningSetting {
-  id                String       @id @default(cuid())
+  id                     String       @id @default(cuid())
   /// One row per station (docs/tervek/14-tobb-allomas.md).
-  stationId         String       @unique @default("station-bud")
-  station           Station      @relation(fields: [stationId], references: [id])
-  minShiftMinutes   Int          @default(240)
-  maxShiftMinutes   Int          @default(720)
-  breakMinutes      Int          @default(20)
+  stationId              String       @unique @default("station-bud")
+  station                Station      @relation(fields: [stationId], references: [id])
+  minShiftMinutes        Int          @default(240)
+  maxShiftMinutes        Int          @default(720)
+  breakMinutes           Int          @default(20)
   /// A shift longer than this needs a break.
-  breakAfterMinutes Int          @default(360)
+  breakAfterMinutes      Int          @default(360)
+  /// A longer shift needs more; when the break may start (docs/tervek/beosztas-keszito.md, "Munkajogi keretek").
+  extraBreakMinutes      Int          @default(25)
+  extraBreakAfterMinutes Int          @default(540)
+  breakEarliestMinutes   Int          @default(180)
+  breakLatestMinutes     Int          @default(360)
   /// Rest between two tasks; only one of rest and overlap may be above zero.
-  restMinutes       Int          @default(0)
+  restMinutes            Int          @default(0)
   /// Allowed overlap of two tasks.
-  overlapMinutes    Int          @default(0)
+  overlapMinutes         Int          @default(0)
   /// Positions allowed above the minimum, for an even load.
-  extraPositions    Int          @default(0)
+  extraPositions         Int          @default(0)
   /// Type of the single segment "Mentés a tervezetbe" writes (Műszak by default).
-  segmentTypeId     String?
-  segmentType       SegmentType? @relation(fields: [segmentTypeId], references: [id], onDelete: SetNull)
-  updatedAt         DateTime     @updatedAt
+  segmentTypeId          String?
+  segmentType            SegmentType? @relation(fields: [segmentTypeId], references: [id], onDelete: SetNull)
+  updatedAt              DateTime     @updatedAt
 }
 
 /// The part of a task an occupancy window covers: WHOLE on a quick turnaround.
@@ -1309,10 +1378,11 @@ model Training {
   ojtMinCompletenessPercent Int     @default(100)
   ojtMinOnTimePercent       Int     @default(0)
 
-  records    TrainingRecord[]
-  examSheets ExamSheet[]
-  processes  TrainingProcess[]
-  criteria   PracticalCriterion[]
+  records       TrainingRecord[]
+  examSheets    ExamSheet[]
+  processes     TrainingProcess[]
+  criteria      PracticalCriterion[]
+  shiftSegments ShiftSegmentTraining[]
 
   /// The station it belongs to (docs/tervek/14-tobb-allomas.md). BUD by default
   /// only until every page and action gives the station

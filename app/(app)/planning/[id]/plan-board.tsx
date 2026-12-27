@@ -133,15 +133,16 @@ function Lane({
             title={fmt(t.shiftTitle, { from: formatTimeOnDay(lane.shift.start, day), to: formatTimeOnDay(lane.shift.end, day) })}
           />
         )}
-        {lane?.break && (
+        {lane?.breaks.map((gap) => (
           <div
+            key={gap.start.getTime()}
             className="absolute inset-y-1 z-0 flex items-end justify-center overflow-hidden rounded border border-amber-300 bg-amber-50 text-[10px] text-amber-800 [background-image:repeating-linear-gradient(45deg,transparent,transparent_4px,rgba(217,119,6,0.18)_4px,rgba(217,119,6,0.18)_8px)]"
-            style={windowStyle(range, lane.break)}
-            title={fmt(t.breakTitle, { from: formatTimeOnDay(lane.break.start, day), to: formatTimeOnDay(lane.break.end, day) })}
+            style={windowStyle(range, gap)}
+            title={fmt(t.breakTitle, { from: formatTimeOnDay(gap.start, day), to: formatTimeOnDay(gap.end, day) })}
           >
             {t.breakLabel}
           </div>
-        )}
+        ))}
         {lane?.boxes.map((box) => (
           <Box key={box.itemId} box={box} range={range} day={day} broken={broken} draggable={canEdit} />
         ))}

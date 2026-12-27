@@ -1,6 +1,7 @@
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 import { formatTime, localDayRange, weekdayIndex } from "@/lib/time";
+import type { PlanningSettings } from "@/lib/planning/settings";
 import type { TimeWindow } from "@/lib/turnaround";
 import { parseScheduled, type Snapshot } from "./snapshot";
 
@@ -132,7 +133,7 @@ export function reportCsv(rows: readonly ReportDay[]): string {
 
 export interface ReportSettings {
   /** The planning settings the plans were made with. */
-  planning: { minShiftMinutes: number; maxShiftMinutes: number; breakMinutes: number; breakAfterMinutes: number; restMinutes: number; overlapMinutes: number };
+  planning: Omit<PlanningSettings, "extraPositions">;
   /** The template parameters in use, with how many tasks have them. */
   templates: { params: string; tasks: number }[];
 }

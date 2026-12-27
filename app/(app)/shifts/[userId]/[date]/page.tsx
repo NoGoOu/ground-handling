@@ -6,7 +6,7 @@ import { prisma } from "@/lib/db";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 import { canEditLayer, canViewLayer, canViewLayerOf, canViewRoster, visibleLayers } from "@/lib/permissions";
-import { segmentDifferences } from "@/lib/roster";
+import { segmentDifferences, segmentLabel } from "@/lib/roster";
 import { requireCapability } from "@/lib/session";
 import { formatDayShort, formatTimeOnDay, parseLocalDate, toLocalDateTimeInput } from "@/lib/time";
 import { addSegment, createShift, removeSegment, removeShift, updateSegment } from "./actions";
@@ -68,7 +68,7 @@ function SegmentSummary({ segment, date, changed }: { segment: RosterSegment; da
           segment.type.operative ? "bg-sky-50 text-sky-900" : "bg-violet-50 text-violet-900"
         }`}
       >
-        <span className="font-medium">{segment.type.name}</span>{" "}
+        <span className="font-medium">{segmentLabel(segment.type.name, segment.trainings)}</span>{" "}
         <span className="tabular-nums">
           {formatTimeOnDay(segment.start, date)}–{formatTimeOnDay(segment.end, date)}
         </span>

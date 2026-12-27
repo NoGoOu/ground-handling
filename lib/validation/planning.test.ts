@@ -7,6 +7,10 @@ const valid: PlanningSettingsFormInput = {
   maxShiftMinutes: "720",
   breakMinutes: "20",
   breakAfterMinutes: "360",
+  extraBreakMinutes: "25",
+  extraBreakAfterMinutes: "540",
+  breakEarliestMinutes: "180",
+  breakLatestMinutes: "360",
   restMinutes: "0",
   overlapMinutes: "0",
   extraPositions: "0",
@@ -25,6 +29,10 @@ describe("planning settings form", () => {
       maxShiftMinutes: 720,
       breakMinutes: 20,
       breakAfterMinutes: 360,
+      extraBreakMinutes: 25,
+      extraBreakAfterMinutes: 540,
+      breakEarliestMinutes: 180,
+      breakLatestMinutes: 360,
       restMinutes: 0,
       overlapMinutes: 0,
       extraPositions: 0,
@@ -43,6 +51,11 @@ describe("planning settings form", () => {
   it("wants the maximum shift at least the minimum", () => {
     expect(errorsFor({ minShiftMinutes: "300", maxShiftMinutes: "299" })).toHaveProperty("maxShiftMinutes");
     expect(errorsFor({ minShiftMinutes: "300", maxShiftMinutes: "300" })).toEqual({});
+  });
+
+  it("wants the latest start of the break not before the earliest", () => {
+    expect(errorsFor({ breakLatestMinutes: "179" })).toHaveProperty("breakLatestMinutes");
+    expect(errorsFor({ breakLatestMinutes: "180" })).toEqual({});
   });
 
   it("allows rest or overlap, not both", () => {
