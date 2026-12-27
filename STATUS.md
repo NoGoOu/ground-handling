@@ -4,14 +4,14 @@
 
 ## Mi készült el
 
-- `docs/tervek/feladat-idovonal.md` 4. lépésének 1. része: az idővonal a task nézetben, terv és tény.
+- `docs/tervek/feladat-idovonal.md` 4. lépésének 1–2. része: az idővonal a task nézetben, terv és tény, és a sávos nézet új részletezőjében.
 - `docs/tervek/feladat-idovonal.md` 3. lépése: a szakaszok szerkesztője (húzás, átméretezés, az ablak széle, hozzáadás, adatlap, bontás, összekötés mérföldkővel, visszavonás, másolás), és a kész szakaszok listája az Admin felületén.
 - Ugyanennek 2a. lépése: a Ryanair induló sablonja.
 - `docs/tervek/feladat-szabalyok.md` mind a 6 lépése: adatmodell, kiértékelés, újraértékelés, importok, Excel és Admin-felület. Kezelt légitársaság: a Ryanair és a kitalált Demo Fapados.
 
 ## Állapot
 
-- Utolsó kód-commit: `feat: show the timeline of a task with what is recorded`.
+- Utolsó kód-commit: `feat: open the details of a box on the board`.
 - Tesztek: 1043 zöld; tsc, lint és build tiszta. A migrációk a fejlesztői adatbázison lefutottak.
 - A szerkesztőt böngészőben próbáltam ki, egérrel és billentyűzettel; érintéssel csak szimulálva, valódi telefonon még nem.
 - Az Ikarus-frissítés a valós forrással és Raspberry Pi-n, az előkitöltés a valós mentéssel még nem futott.

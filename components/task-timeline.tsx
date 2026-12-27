@@ -141,6 +141,19 @@ function WindowTimeline({ data, shown, day }: { data: TaskTimelineData; shown: W
   );
 }
 
+/** Every window of the data, one under the other. */
+export function TimelineWindows({ data, day }: { data: TaskTimelineData; day: string }) {
+  return (
+    <>
+      {data.windows.map((shown) => (
+        <WindowTimeline key={shown.window.part} data={data} shown={shown} day={day} />
+      ))}
+      <p className="text-xs text-neutral-600">{t.shown.hint}</p>
+    </>
+  );
+}
+
+/** The timeline as a section of the task page. */
 export function TaskTimeline({ data, day }: { data: TaskTimelineData; day: string }) {
   const { open, className, toggle } = useOpen();
   return (
@@ -154,10 +167,7 @@ export function TaskTimeline({ data, day }: { data: TaskTimelineData; day: strin
         </button>
       </h2>
       <div className={`${className} flex-col gap-4`}>
-        {data.windows.map((shown) => (
-          <WindowTimeline key={shown.window.part} data={data} shown={shown} day={day} />
-        ))}
-        <p className="text-xs text-neutral-600">{t.shown.hint}</p>
+        <TimelineWindows data={data} day={day} />
       </div>
     </section>
   );

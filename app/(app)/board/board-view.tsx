@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useActionState, useState, type DragEvent } from "react";
+import { startTransition, useActionState, useState, type DragEvent, type MouseEvent, type ReactNode } from "react";
 import { ActionFeedback } from "@/components/action-feedback";
+import { NowLine } from "@/components/now-line";
 import type { ActionResult } from "@/lib/action";
 import type { Board, BoardBlock, BoardBox } from "@/lib/board";
 import { messages } from "@/lib/messages";
@@ -10,7 +11,7 @@ import { fmt } from "@/lib/messages/format";
 import { formatTime, formatTimeOnDay } from "@/lib/time";
 import type { TimeWindow } from "@/lib/turnaround";
 import { LANE_LABEL_WIDTH, percent, windowStyle, type Range } from "./board-layout";
-import { NowLine } from "@/components/now-line";
+import { BoxDetails, conflictTitle } from "./box-details";
 
 const t = messages.board;
 
@@ -19,27 +20,21 @@ const UNASSIGNED = "";
 
 type Action = (state: ActionResult | null, formData: FormData) => Promise<ActionResult>;
 
-function conflictTitle(box: Pick<BoardBox, "conflicts" | "qualificationGaps">): string {
-  return box.conflicts
-    .map((kind) =>
-      kind === "QUALIFICATION" && box.qualificationGaps
-        ? fmt(t.qualificationConflict, { list: box.qualificationGaps })
-        : t.conflicts[kind],
-    )
-    .join(" · ");
-}
-
 function TaskBox({
   box,
   range,
   day,
   draggable,
+  opened,
+  onOpen,
   onDragStart,
 }: {
   box: BoardBox;
   range: Range;
   day: string;
   draggable: boolean;
+  opened: boolean;
+  onOpen: (box: BoardBox) => void;
   onDragStart: (event: DragEvent<HTMLAnchorElement>, box: BoardBox) => void;
 }) {
   const conflicted = box.conflicts.length > 0;
@@ -58,7 +53,15 @@ function TaskBox({
       href={`/tasks/${box.taskId}`}
       title={title}
       aria-label={title}
+      aria-expanded={opened}
       draggable={draggable}
+      // A plain click opens the details; the address still leads to the task,
+      // e.g. on a new tab.
+      onClick={(event: MouseEvent) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        onOpen(box);
+      }}
       onDragStart={(event) => onDragStart(event, box)}
       style={windowStyle(range, box)}
       className={`absolute inset-y-1.5 z-10 flex flex-col justify-center overflow-hidden rounded-md border px-1.5 text-xs leading-tight ${
@@ -69,7 +72,7 @@ function TaskBox({
           : box.ojt
             ? "border-dashed border-fuchsia-400 bg-fuchsia-50 text-fuchsia-900 hover:bg-fuchsia-100"
             : "border-sky-300 bg-sky-100 text-sky-900 hover:bg-sky-200"
-      }`}
+      } ${opened ? "ring-2 ring-sky-700" : ""}`}
     >
       <span className="truncate font-semibold">
         {box.ojt && <span className="mr-1 text-[10px] font-bold text-fuchsia-800">{messages.ojt.badge}</span>}
@@ -123,6 +126,9 @@ function Lane({
   emptyText,
   dropTarget,
   canAssign,
+  opened,
+  details,
+  onOpen,
   onDragStart,
   onDrop,
 }: {
@@ -136,55 +142,63 @@ function Lane({
   emptyText?: string;
   dropTarget: { id: string; active: boolean };
   canAssign: boolean;
+  /** The id of the box whose details are shown. */
+  opened: string | null;
+  /** Of the opened box, shown under its own lane. */
+  details: ReactNode;
+  onOpen: (box: BoardBox) => void;
   onDragStart: (event: DragEvent<HTMLAnchorElement>, box: BoardBox) => void;
   onDrop: (agentId: string, boxId: string) => void;
 }) {
   const [over, setOver] = useState(false);
 
   return (
-    <div className="flex border-b border-neutral-200 last:border-b-0">
-      <div className={`${LANE_LABEL_WIDTH} border-r border-neutral-200 px-3 py-2`}>
-        <div className="truncate font-medium">{label}</div>
-        {sublabel && <div className="truncate text-xs text-orange-700">{sublabel}</div>}
+    <div className="border-b border-neutral-200 last:border-b-0">
+      <div className="flex">
+        <div className={`${LANE_LABEL_WIDTH} border-r border-neutral-200 px-3 py-2`}>
+          <div className="truncate font-medium">{label}</div>
+          {sublabel && <div className="truncate text-xs text-orange-700">{sublabel}</div>}
+        </div>
+        <div
+          // Both dragenter and dragover have to allow the drop, or some browsers
+          // refuse it.
+          onDragEnter={(event) => {
+            if (!canAssign || !dropTarget.active) return;
+            event.preventDefault();
+            setOver(true);
+          }}
+          onDragOver={(event) => {
+            if (!canAssign || !dropTarget.active) return;
+            event.preventDefault();
+            event.dataTransfer.dropEffect = "move";
+            setOver(true);
+          }}
+          onDragLeave={() => setOver(false)}
+          onDrop={(event) => {
+            event.preventDefault();
+            setOver(false);
+            onDrop(dropTarget.id, event.dataTransfer.getData("text/plain"));
+          }}
+          className={`relative h-16 flex-1 transition-colors ${over ? "bg-sky-100" : "bg-neutral-50"}`}
+        >
+          {shifts?.map((shift, index) => (
+            <div key={index} className="absolute inset-y-1 rounded bg-sky-50" style={windowStyle(range, shift)} />
+          ))}
+          {blocks?.map((block) => (
+            <Block key={block.id} block={block} range={range} day={day} />
+          ))}
+          {boxes.map((box) => (
+            <TaskBox key={box.id} box={box} range={range} day={day} draggable={canAssign} opened={opened === box.id} onOpen={onOpen} onDragStart={onDragStart} />
+          ))}
+          {boxes.length === 0 && !blocks?.length && emptyText && (
+            <span className="absolute inset-0 flex items-center justify-center text-xs text-neutral-500">
+              {over ? t.dropHere : emptyText}
+            </span>
+          )}
+          <NowLine startMs={range.startMs} endMs={range.endMs} />
+        </div>
       </div>
-      <div
-        // Both dragenter and dragover have to allow the drop, or some browsers
-        // refuse it.
-        onDragEnter={(event) => {
-          if (!canAssign || !dropTarget.active) return;
-          event.preventDefault();
-          setOver(true);
-        }}
-        onDragOver={(event) => {
-          if (!canAssign || !dropTarget.active) return;
-          event.preventDefault();
-          event.dataTransfer.dropEffect = "move";
-          setOver(true);
-        }}
-        onDragLeave={() => setOver(false)}
-        onDrop={(event) => {
-          event.preventDefault();
-          setOver(false);
-          onDrop(dropTarget.id, event.dataTransfer.getData("text/plain"));
-        }}
-        className={`relative h-16 flex-1 transition-colors ${over ? "bg-sky-100" : "bg-neutral-50"}`}
-      >
-        {shifts?.map((shift, index) => (
-          <div key={index} className="absolute inset-y-1 rounded bg-sky-50" style={windowStyle(range, shift)} />
-        ))}
-        {blocks?.map((block) => (
-          <Block key={block.id} block={block} range={range} day={day} />
-        ))}
-        {boxes.map((box) => (
-          <TaskBox key={box.id} box={box} range={range} day={day} draggable={canAssign} onDragStart={onDragStart} />
-        ))}
-        {boxes.length === 0 && !blocks?.length && emptyText && (
-          <span className="absolute inset-0 flex items-center justify-center text-xs text-neutral-500">
-            {over ? t.dropHere : emptyText}
-          </span>
-        )}
-        <NowLine startMs={range.startMs} endMs={range.endMs} />
-      </div>
+      {boxes.some((box) => box.id === opened) && details}
     </div>
   );
 }
@@ -206,6 +220,10 @@ export function BoardView({
 }) {
   const [result, formAction, pending] = useActionState(action, null);
   const [lastTarget, setLastTarget] = useState<string | null>(null);
+  const [opened, setOpened] = useState<string | null>(null);
+  const onOpen = (box: BoardBox) => setOpened(box.id === opened ? null : box.id);
+  // From the board, so that a new assignment shows in the details too.
+  const shown = [{ agent: null, boxes: board.unassigned }, ...board.lanes].flatMap(({ agent, boxes }) => boxes.map((box) => ({ box, agent }))).find(({ box }) => box.id === opened);
 
   // The dragged box travels in the drag event itself (id = "<taskId>:<part>"),
   // so no component state has to be up to date when the drop fires.
@@ -226,13 +244,17 @@ export function BoardView({
     startTransition(() => formAction(formData));
   };
 
+  const details = shown && (
+    <BoxDetails key={shown.box.id} box={shown.box} agentName={shown.agent?.name ?? null} day={day} onClose={() => setOpened(null)} />
+  );
+
   const successText =
     lastTarget === UNASSIGNED ? t.cleared : lastTarget === null ? undefined : t.assigned;
 
   return (
     <div className="flex flex-col gap-2">
       {canAssign && <p className="text-sm text-neutral-600">{t.dragHint}</p>}
-      <div className={`overflow-x-auto rounded-xl border border-neutral-200 bg-white ${pending ? "opacity-70" : ""}`}>
+      <div className={`@container overflow-x-auto rounded-xl border border-neutral-200 bg-white ${pending ? "opacity-70" : ""}`}>
         <div className="min-w-[60rem]">
           {/* Hour axis */}
           <div className="flex border-b border-neutral-200 bg-neutral-50">
@@ -266,6 +288,9 @@ export function BoardView({
             emptyText={t.allAssigned}
             dropTarget={{ id: UNASSIGNED, active: true }}
             canAssign={canAssign}
+            opened={opened}
+            details={details}
+            onOpen={onOpen}
             onDragStart={onDragStart}
             onDrop={onDrop}
           />
@@ -282,6 +307,9 @@ export function BoardView({
               blocks={lane.blocks}
               dropTarget={{ id: lane.agent.id, active: true }}
               canAssign={canAssign}
+              opened={opened}
+              details={details}
+              onOpen={onOpen}
               onDragStart={onDragStart}
               onDrop={onDrop}
             />
@@ -289,6 +317,7 @@ export function BoardView({
         </div>
       </div>
       <ActionFeedback result={result} successText={successText} />
+
     </div>
   );
 }

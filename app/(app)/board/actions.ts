@@ -6,12 +6,13 @@ import { assignmentUpdate } from "@/lib/board";
 import { describeBoxConflicts, getBoardForDay } from "@/lib/data/board";
 import { applyTaskRules } from "@/lib/data/task-rules";
 import { mentorWarnings } from "@/lib/data/ojt";
-import { getTaskView, taskAssignment } from "@/lib/data/tasks";
+import { getTaskView, loadTaskTimeline, taskAssignment } from "@/lib/data/tasks";
 import { findAssignableAgent } from "@/lib/data/users";
 import { prisma } from "@/lib/db";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
-import { canAssignTasks, canAssignToAgent } from "@/lib/permissions";
+import { canAssignTasks, canAssignToAgent, canViewBoard } from "@/lib/permissions";
+import type { TaskTimelineData } from "@/lib/timeline/display";
 import type { Part } from "@/lib/turnaround";
 
 // Dropping a box on a lane. Conflicts only warn, they never block
@@ -30,6 +31,23 @@ async function conflictWarning(localDate: string, boxId: string): Promise<string
   if (!box || box.conflicts.length === 0) return undefined;
   const reasons = describeBoxConflicts(box);
   return fmt(t.conflictWarning, { reasons });
+}
+
+/**
+ * The timeline of the box that was opened (docs/tervek/feladat-idovonal.md,
+ * "Hol látszik"), only its own window; null when there are no segments.
+ */
+export async function loadBoxTimeline(taskId: string, part: string): Promise<TaskTimelineData | null> {
+  try {
+    await actionUser(canViewBoard);
+  } catch {
+    return null;
+  }
+  const task = typeof taskId === "string" ? await getTaskView(taskId) : null;
+  const data = task && (await loadTaskTimeline(task));
+  if (!data) return null;
+  const windows = data.windows.filter(({ window, segments }) => window.part === part && segments.length > 0);
+  return windows.length > 0 ? { ...data, windows } : null;
 }
 
 export async function assignBox(localDate: string, _previous: ActionResult | null, formData: FormData): Promise<ActionResult> {

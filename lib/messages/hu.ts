@@ -56,12 +56,22 @@ export const hu = {
     qualificationConflict: "Hiányzó vagy lejárt jogosítás: {list}",
     legend:
       "A műszak ideje kiemelt, a mintázott doboz nem operatív blokk (utazási idővel együtt), a piros szegély ütközést jelez. A dobozok a hatályos időkből számolnak.",
-    dragHint: "A dobozt húzd egy ügynök sávjára a kiosztáshoz, a „Kiosztatlan” sávra a kiosztás törléséhez.",
+    dragHint: "A dobozt húzd egy ügynök sávjára a kiosztáshoz, a „Kiosztatlan” sávra a kiosztás törléséhez. Kattintásra a részletei nyílnak meg.",
     boxTitle: "{flight} · {stand} állóhely · {from}–{to}",
     conflictWarning: "Kiosztva, de ütközés van: {reasons}",
     assigned: "Kiosztva.",
     cleared: "A kiosztás törölve.",
     dropHere: "Ide húzható",
+    details: {
+      place: "{stand} állóhely · {from} – {to}",
+      agent: "Ügynök: {name}",
+      trainee: "Gyakornok: {name}",
+      open: "Task megnyitása",
+      close: "Bezárás",
+      loading: "Az idővonal betöltése…",
+      failed: "Az idővonal most nem tölthető be. Zárd be a részleteket, és nyisd meg újra.",
+      noTimeline: "Ehhez a feladathoz nincsenek szakaszok megadva.",
+    },
   },
   roster: {
     count: "{count} műszak",
