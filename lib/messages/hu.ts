@@ -1584,7 +1584,7 @@ export const hu = {
     },
     command: {
       usage:
-        "Használat:\n  npx tsx scripts/invented-staff.ts load --file <kitöltött .xlsx a repón kívül> [--apply] [--user <felhasználónév>]",
+        "Használat:\n  npx tsx scripts/invented-staff.ts load [--file <kitöltött .xlsx a repón kívül>] [--apply] [--user <felhasználónév>]",
       refused: "A kitalált személyzet csak fejlesztői és helyi teszt (APP_ENV=local-test) módban tölthető be.",
       noFile: "Nincs ilyen fájl: {file}",
       insideRepo: "A kitöltött fájl nem lehet a repóban: tedd a repón kívülre.",

@@ -2,10 +2,11 @@ import "dotenv/config";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { defaultImportUser } from "@/lib/data/ikarus";
-import { loadStaff } from "@/lib/data/invented-staff";
+import { hasOtherStaff, loadStaff } from "@/lib/data/invented-staff";
 import { prisma } from "@/lib/db";
 import { isInside } from "@/lib/ikarus/folder";
-import { readStaff, staffProblemText } from "@/lib/invented-staff/sheets";
+import { inventedPeople } from "@/lib/invented-staff/generate";
+import { readStaff, staffProblemText, type StaffRead } from "@/lib/invented-staff/sheets";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 import { inventedStaffAllowed } from "@/lib/ops/config";
@@ -14,8 +15,8 @@ import { toLocalDate } from "@/lib/time";
 
 // The invented staff of the test (docs/tervek/pi-teszt.md, "2. Kitalált
 // személyzet"):
-//   npx tsx scripts/invented-staff.ts load --file <kitöltött .xlsx a repón kívül> [--apply] [--user <név>]
-// Without --apply it is a dry run: the problems and the counts, and nothing written.
+//   npx tsx scripts/invented-staff.ts load [--file <kitöltött .xlsx a repón kívül>] [--apply] [--user <név>]
+// Without a file the whole staff is made up. Without --apply it is a dry run: the problems and the counts, and nothing written.
 
 const t = messages.inventedStaff.command;
 const REPOSITORY = path.resolve(import.meta.dirname, "..");
@@ -25,20 +26,27 @@ function option(name: string): string | null {
   return at > 0 ? (process.argv[at + 1] ?? null) : null;
 }
 
-async function load() {
-  const given = option("file");
-  if (!given) throw new Error(t.usage);
+function readFile(given: string): StaffRead {
   const file = path.resolve(given);
   if (!existsSync(file) || !statSync(file).isFile()) throw new Error(fmt(t.noFile, { file }));
   if (isInside(file, REPOSITORY)) throw new Error(t.insideRepo);
   const grids = gridsOf(readFileSync(file));
   if (!grids) throw new Error(messages.ruleSheets.errors.unreadable);
+  return readStaff(grids);
+}
+
+async function load() {
+  // "--file" without a name must not turn into a made-up staff.
+  if (process.argv.includes("--file") && !option("file")) throw new Error(t.usage);
+  const given = option("file");
+  const read = given ? readFile(given) : inventedPeople();
+  if (!given && (await hasOtherStaff(read))) throw new Error(t.otherStaff);
 
   const write = process.argv.includes("--apply");
   const username = option("user");
   const user = await defaultImportUser(username);
   if (!user) throw new Error(username ? fmt(messages.ikarus.noUser, { username }) : messages.ikarus.noAdmin);
-  const { errors, warnings, counts } = await loadStaff(readStaff(grids), { userId: user.id, today: toLocalDate(new Date()), write });
+  const { errors, warnings, counts } = await loadStaff(read, { userId: user.id, today: toLocalDate(new Date()), write });
   if (!counts) throw new Error([t.failed, ...errors.map((p) => `  ${staffProblemText(p)}`)].join("\n"));
 
   const { states } = counts;
@@ -52,6 +60,7 @@ async function load() {
       fmt(t.qualifications, counts.qualifications),
       fmt(t.records, counts.records),
       fmt(t.states, { valid: states.VALID, expiring: states.EXPIRING, expired: states.EXPIRED, missing: states.MISSING }),
+      fmt(t.leaves, counts.leaves),
       ...(write ? [] : [t.applyHint]),
     ].join("\n"),
   );

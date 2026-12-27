@@ -39,7 +39,7 @@ const PREFERENCES: readonly (ShiftPreference | null)[] = ["MORNING", "MORNING", 
 export function inventedPeople(size: number = STAFF_SIZE): StaffRead {
   const people = Array.from({ length: size }, (_, i): PersonRow => {
     const code = `K-${String(i + 1).padStart(3, "0")}`;
-    const random = randomOf(`settings ${code}`);
+    const random = randomOf(`person ${code}`);
     const partTime = random() < SHARE_PART_TIME;
     const fixed = random() < SHARE_FIXED;
     return {
@@ -125,10 +125,13 @@ export const worksOn = (cycleStart: string, day: string) => cycleDay(cycleStart,
 /** The empty cycle starts, so that about as many people work on every day; those with the same preference are spread too. */
 export function fillCycles(people: readonly PersonRow[], current: Known, today: string): Map<string, string> {
   const starts = Array.from({ length: CYCLE_DAYS }, (_, i) => addDays(today, i));
+  /** People by the day of the cycle they are on, and people at work by day. */
+  const begun = starts.map(() => 0);
   const load = starts.map(() => 0);
   const cycles = new Map<string, string>();
   const put = (code: string, start: string) => {
     cycles.set(code, start);
+    begun[cycleDay(today, start)]++;
     starts.forEach((day, i) => (load[i] += worksOn(start, day) ? 1 : 0));
   };
   const cycling = people.filter((p) => p.rhythm === "THREE_TWO");
@@ -137,9 +140,10 @@ export function fillCycles(people: readonly PersonRow[], current: Known, today: 
     if (known) put(p.code, known);
   }
   /** How uneven the days would be with one more person. */
-  const cost = (start: string) => starts.reduce((sum, day, i) => sum + (load[i] + (worksOn(start, day) ? 1 : 0)) ** 2, 0);
+  const uneven = (start: string) => starts.reduce((sum, day, i) => sum + (load[i] + (worksOn(start, day) ? 1 : 0)) ** 2, 0);
+  const better = (a: string, b: string) => begun[cycleDay(today, a)] - begun[cycleDay(today, b)] || uneven(a) - uneven(b);
   const rest = cycling.filter((p) => !cycles.has(p.code)).sort((a, b) => (a.preference ?? "").localeCompare(b.preference ?? ""));
-  for (const p of rest) put(p.code, starts.reduce((best, start) => (cost(start) < cost(best) ? start : best)));
+  for (const p of rest) put(p.code, starts.reduce((best, start) => (better(start, best) < 0 ? start : best)));
   return cycles;
 }
 

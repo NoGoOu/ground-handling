@@ -176,10 +176,14 @@ describe("a whole made-up staff", () => {
     expect(new Set(members.map((m) => m.preference)).size).toBe(5);
   });
 
-  it("has about as many people working on every day", () => {
-    const cycling = members.filter((m) => m.cycleStart !== null);
-    const counts = Array.from({ length: CYCLE_DAYS }, (_, i) => cycling.filter((m) => worksOn(m.cycleStart!, addDays("2027-03-01", i))).length);
-    expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1);
+  it("has about as many people working on every day, whatever the size", () => {
+    const spread = (people: typeof members) => {
+      const cycling = people.filter((m) => m.cycleStart !== null);
+      const counts = Array.from({ length: CYCLE_DAYS }, (_, i) => cycling.filter((m) => worksOn(m.cycleStart!, addDays("2027-03-01", i))).length);
+      return Math.max(...counts) - Math.min(...counts);
+    };
+    expect(spread(members)).toBeLessThanOrEqual(1);
+    for (let size = 1; size <= 80; size++) expect(spread(planStaff(inventedPeople(size), NOTHING, TODAY, WARNING).plan!.members)).toBeLessThanOrEqual(1);
   });
 
   it("holds the qualifications in about the planned shares", () => {

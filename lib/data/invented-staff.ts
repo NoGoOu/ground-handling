@@ -1,6 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { dayText, dayValue, qualificationRecords } from "@/lib/data/training";
 import { prisma } from "@/lib/db";
+import { leaveMonths, leaveOfMonth } from "@/lib/invented-staff/leave";
 import { planStaff, usernameOf, USERNAME_PREFIX, type CurrentStaff, type StaffMember, type StaffPlan } from "@/lib/invented-staff/plan";
 import type { StaffProblem, StaffRead } from "@/lib/invented-staff/sheets";
 import { messages } from "@/lib/messages";
@@ -66,9 +67,16 @@ export interface StaffCounts {
   qualifications: { created: number; deactivated: number; total: number };
   records: { created: number; removed: number };
   states: Record<QualificationStatus, number>;
+  leaves: { created: number; from: string; to: string };
 }
 
 export type StaffOutcome = { errors: StaffProblem[]; warnings: StaffProblem[]; counts: StaffCounts | null };
+
+/** Whether people are loaded whom the given staff does not have: a made-up staff is never put beside them. */
+export async function hasOtherStaff(read: StaffRead): Promise<boolean> {
+  const other = await prisma.user.count({ where: { invented: true, active: true, username: { notIn: read.sheets.people.map((p) => usernameOf(p.code)) } } });
+  return other > 0;
+}
 
 class DryRun extends Error {}
 
@@ -104,7 +112,31 @@ async function writeStaff(tx: Tx, plan: StaffPlan, userId: string, today: string
   const held = await qualificationRecords(ids, tx);
   const states: StaffCounts["states"] = { VALID: 0, EXPIRING: 0, EXPIRED: 0, MISSING: 0 };
   for (const id of ids) for (const { status } of agentQualifications(held.get(id) ?? [], active, today, warningDays).values()) states[status]++;
-  return { people, paused: paused.count, teams, qualifications, records, states };
+  const leaves = await writeLeave(tx, idOf, today);
+  return { people, paused: paused.count, teams, qualifications, records, states, leaves };
+}
+
+/** The leave of the coming months; a leave that is there, made earlier or by hand, stays, and nothing is put over it. */
+async function writeLeave(tx: Tx, idOf: ReadonlyMap<string, string>, today: string): Promise<StaffCounts["leaves"]> {
+  const months = leaveMonths(today);
+  const old = await tx.leaveRequest.findMany({ where: { userId: { in: [...idOf.values()] } }, select: { userId: true, firstDay: true, lastDay: true } });
+  const now = new Date();
+  const fresh = [...idOf].flatMap(([code, userId]) => {
+    const own = old.filter((x) => x.userId === userId).map((x) => ({ first: dayText(x.firstDay), last: dayText(x.lastDay) }));
+    return months
+      .flatMap((month) => leaveOfMonth(code, month))
+      .filter((x) => own.every((o) => x.lastDay < o.first || x.firstDay > o.last))
+      .map((x) => ({
+        userId,
+        firstDay: dayValue(x.firstDay),
+        lastDay: dayValue(x.lastDay),
+        note: t.generated.leaveNote,
+        status: x.approved ? ("APPROVED" as const) : ("REJECTED" as const),
+        decidedAt: now,
+      }));
+  });
+  await tx.leaveRequest.createMany({ data: fresh });
+  return { created: fresh.length, from: months[0], to: months[months.length - 1] };
 }
 
 /** What of a person is stored, to tell whether anything changed. */
