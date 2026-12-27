@@ -182,6 +182,7 @@ async function loadWindows(first: string, last: string, today: string, context: 
 export interface RosterRunResult {
   /** The days it wrote. */
   days: number;
+  firstDay: string;
   shifts: number;
   training: number;
   unnamed: number;
@@ -270,7 +271,11 @@ export async function runRosterMaker(month: string, options: { userId: string | 
         const record = latestPassed(records, qualificationId);
         const training = record && trainingOfRecord.get(record.id);
         if (!record?.validUntil || !training) return [];
-        const planned = own.filter((s) => s.trainingIds.some((id) => qualificationOf.get(id) === qualificationId)).map((s) => s.day);
+        // Its own draft of a later month does not count: that one can be made again, and what is due now would be late there.
+        const planned = own
+          .filter((s) => !(s.day > last && s.layer === "DRAFT" && s.madeByRosterMaker))
+          .filter((s) => s.trainingIds.some((id) => qualificationOf.get(id) === qualificationId))
+          .map((s) => s.day);
         return [{ qualificationId, trainingId: training.id, validUntil: record.validUntil, planned }];
       }),
     );
@@ -293,6 +298,7 @@ export async function runRosterMaker(month: string, options: { userId: string | 
   await saveRoster(month, roster, { open, sources, withoutSettings, shiftTypeId: shiftType.id, trainingTypeId: trainingType.id, ...options });
   return {
     days: open.size,
+    firstDay: [...open].sort()[0],
     shifts: roster.slots.filter((s) => s.userId).length,
     training: roster.training.length,
     unnamed: roster.slots.filter((s) => !s.userId).length,

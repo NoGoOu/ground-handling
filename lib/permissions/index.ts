@@ -384,6 +384,9 @@ const ROUTE_PERMISSIONS: [prefix: string, permissions: Permission[]][] = [
   ["/flights", ["FLIGHT_MANAGE"]],
   ["/import", ["SCHEDULE_IMPORT"]],
   ["/planning/settings", ["PLANNING"]],
+  // The roster maker and the leave requests (docs/tervek/beosztas-keszito.md, "Felület").
+  ["/planning/roster", ["PLANNING"]],
+  ["/planning/leave", ["PLANNING"]],
   ["/training/exams", ["EXAM_EDIT"]],
   ["/training/attempts", ["EXAMINING", "RELEASE", "TRAINING_MANAGE"]],
   ["/training/processes", ["TRAINING_VIEW", "TRAINING_MANAGE", "EXAMINING", "RELEASE"]],

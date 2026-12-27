@@ -24,6 +24,9 @@ export default async function PlanningPage() {
         <h1 className="text-2xl font-bold">{t.title}</h1>
         {planner && (
           <nav className="ml-auto flex flex-wrap gap-4 text-sm text-sky-700">
+            <Link href="/planning/roster" className="hover:underline">
+              {messages.rosterMaker.link}
+            </Link>
             <Link href="/planning/leave" className="hover:underline">
               {waiting > 0 ? fmt(l.waitingLink, { count: waiting }) : l.link}
             </Link>

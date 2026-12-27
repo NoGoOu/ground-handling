@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { WorkerSection } from "@/app/(app)/planning/roster/people/[id]/worker-section";
 import { RowButton } from "@/components/row-button";
 import { getCalendarFeed } from "@/lib/data/calendar";
 import { listRoles, listTeams } from "@/lib/data/users";
@@ -7,6 +8,7 @@ import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 import {
   canManageUsers,
+  canPlan,
   INDIVIDUAL_SOURCE,
   isPermission,
   permissionGroups,
@@ -24,7 +26,7 @@ import { UserForm } from "../user-form";
 const t = messages.userPermissions;
 
 export default async function EditUserPage(props: PageProps<"/admin/users/[id]">) {
-  await requireCapability(canManageUsers);
+  const actor = await requireCapability(canManageUsers);
   const { id } = await props.params;
   const [user, roles, teams, effective, feed] = await Promise.all([
     prisma.user.findUnique({ where: { id }, include: { roles: true, permissions: true } }),
@@ -62,6 +64,8 @@ export default async function EditUserPage(props: PageProps<"/admin/users/[id]">
           roleIds: user.roles.map((entry) => entry.roleId),
         }}
       />
+
+      {user.teamId && canPlan(actor) && <WorkerSection userId={user.id} />}
 
       <section className="flex flex-col gap-3 rounded-xl border border-neutral-200 bg-white p-4">
         <h2 className="text-lg font-semibold">{t.title}</h2>

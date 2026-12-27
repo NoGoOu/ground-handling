@@ -1,8 +1,9 @@
-import { dayText } from "@/lib/data/training";
+import { dayText, dayValue } from "@/lib/data/training";
 import { prisma } from "@/lib/db";
 import type { CalendarDayKind, CalendarDays } from "@/lib/rostering/holidays";
 import { DEFAULT_ROSTER_SETTINGS, type RosterSettings } from "@/lib/rostering/settings";
 import { BUD_STATION_ID } from "@/lib/stations";
+import type { WorkerData } from "@/lib/validation/roster-maker";
 
 // The settings of the roster maker (docs/tervek/beosztas-keszito.md); the
 // station is BUD for now (docs/tervek/14-tobb-allomas.md).
@@ -55,4 +56,42 @@ export async function listCalendarDays(): Promise<{ date: string; kind: Calendar
 
 export async function loadCalendar(): Promise<CalendarDays> {
   return new Map((await listCalendarDays()).map((day) => [day.date, day.kind]));
+}
+
+export async function addCalendarDay({ date, kind, name }: { date: string; kind: CalendarDayKind; name: string }): Promise<void> {
+  const data = { kind, name: name || null };
+  await prisma.calendarDay.upsert({ where: { date: dayValue(date) }, create: { date: dayValue(date), ...data }, update: data });
+}
+
+export async function removeCalendarDay(date: string): Promise<void> {
+  await prisma.calendarDay.deleteMany({ where: { date: dayValue(date) } });
+}
+
+/** The working time settings of a person; null when they have none. */
+export async function getWorker(userId: string): Promise<WorkerData | null> {
+  const row = await prisma.workSettings.findUnique({ where: { userId }, include: { fixedDays: { orderBy: { weekday: "asc" } } } });
+  return (
+    row && {
+      employment: row.employment,
+      weeklyHours: row.weeklyHours,
+      rhythm: row.rhythm,
+      cycleStart: row.cycleStart && dayText(row.cycleStart),
+      preference: row.preference,
+      note: row.note,
+      fixedDays: row.fixedDays.map(({ weekday, startMinutes, endMinutes }) => ({ weekday, startMinutes, endMinutes })),
+    }
+  );
+}
+
+/** False when the person is not an agent: agents are the users who belong to a team. */
+export async function saveWorker(userId: string, worker: WorkerData): Promise<boolean> {
+  const { fixedDays, cycleStart, ...plain } = worker;
+  const data = { ...plain, cycleStart: cycleStart === null ? null : dayValue(cycleStart) };
+  return prisma.$transaction(async (tx) => {
+    if (!(await tx.user.findFirst({ where: { id: userId, teamId: { not: null } }, select: { id: true } }))) return false;
+    await tx.workSettings.upsert({ where: { userId }, create: { userId, ...data }, update: data });
+    await tx.fixedWorkDay.deleteMany({ where: { userId } });
+    await tx.fixedWorkDay.createMany({ data: fixedDays.map((day) => ({ userId, ...day })) });
+    return true;
+  });
 }
