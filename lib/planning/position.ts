@@ -86,15 +86,18 @@ export function needsBreak(windows: readonly PlanWindow[], settings: PlanningSet
  */
 export function breaksOf(windows: readonly PlanWindow[], settings: PlanningSettings): TimeWindow[] | null {
   if (!needsBreak(windows, settings)) return [];
-  const shift = shiftOf(windows, settings)!;
+  return breaksIn(shiftOf(windows, settings)!, freeGaps(windows, settings), settings);
+}
+
+/** The same for a shift of given times with its free gaps in time order; the caller tells whether one is needed. */
+export function breaksIn(shift: TimeWindow, gaps: readonly TimeWindow[], settings: PlanningSettings): TimeWindow[] | null {
   const at = (offset: number) => shift.start.getTime() + offset * MINUTE_MS;
   const middle = (shift.start.getTime() + shift.end.getTime()) / 2;
-  const byDistance = (gaps: TimeWindow[]) => {
+  const byDistance = (list: readonly TimeWindow[]) => {
     const distance = (g: TimeWindow) => Math.abs((g.start.getTime() + g.end.getTime()) / 2 - middle);
-    return [...gaps].sort((a, b) => distance(a) - distance(b) || a.start.getTime() - b.start.getTime());
+    return [...list].sort((a, b) => distance(a) - distance(b) || a.start.getTime() - b.start.getTime());
   };
-  const gaps = freeGaps(windows, settings);
-  const extra = shiftMinutes(windows, settings) > settings.extraBreakAfterMinutes ? settings.extraBreakMinutes : 0;
+  const extra = minutes(shift.end.getTime() - shift.start.getTime()) > settings.extraBreakAfterMinutes ? settings.extraBreakMinutes : 0;
   for (const first of byDistance(gaps)) {
     const start = Math.max(first.start.getTime(), at(settings.breakEarliestMinutes));
     if (start > at(settings.breakLatestMinutes)) continue;
