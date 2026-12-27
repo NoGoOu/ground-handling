@@ -35,7 +35,7 @@ function Log({ events }: { events: AdHocEvents }) {
         ][];
         return (
           <li key={event.id}>
-            <span className="text-neutral-500 tabular-nums">{formatDateTime(event.createdAt)}</span> <span className="font-medium">{event.createdBy.name}</span>{" "}
+            <span className="text-neutral-500 tabular-nums">{formatDateTime(event.createdAt)}</span> <span className="font-medium">{event.createdBy?.name ?? messages.dispatch.system}</span>{" "}
             {fmt(t.events[event.kind], {
               place: event.placeNumber ?? "",
               from: event.fromAgent?.name ?? t.unassigned,

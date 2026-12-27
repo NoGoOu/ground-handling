@@ -103,7 +103,7 @@ export async function createAdHocTask(input: AdHocInput, userId: string): Promis
       data: {
         ...fieldsOf(input),
         createdById: userId,
-        places: { create: placeChange([], input.headcount).add.map((number) => ({ number, agentId: number === 1 ? input.agentId : null })) },
+        places: { create: placeChange([], input.headcount).add.map((number) => ({ number, agentId: number === 1 ? input.agentId : null, locked: number === 1 && !!input.agentId })) },
         requirements: { create: input.requires.map((qualificationId) => ({ qualificationId })) },
         events: {
           create: [
@@ -218,7 +218,7 @@ export async function assignAdHocPlace(placeId: string, agentId: string | null, 
     if (!task || !place) return "notFound";
     if (place.agentId === agentId) return "saved";
     if (agentId && task.places.some((p) => p.agentId === agentId)) return "sameTask";
-    await tx.adHocPlace.update({ where: { id: placeId }, data: { agentId } });
+    await tx.adHocPlace.update({ where: { id: placeId }, data: { agentId, locked: !!agentId } });
     await tx.adHocEvent.create({
       data: { taskId: task.id, kind: "ASSIGNED", placeNumber: place.number, fromAgentId: place.agentId, toAgentId: agentId, createdById: userId },
     });

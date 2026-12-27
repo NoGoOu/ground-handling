@@ -2,6 +2,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import type { EstimateSource, HandledParts, TaskStatus } from "@/generated/prisma/enums";
 import type { Db } from "@/lib/data/rule-book";
 import { prisma } from "@/lib/db";
+import type { PartLocks } from "@/lib/dispatch/locks";
 import { readMetrics, type OjtMetrics } from "@/lib/exams/ojt";
 import { lateness, type Lateness } from "@/lib/flight";
 import { candidateWindow, dayAnchors, tasksForDay } from "@/lib/flight-day";
@@ -200,6 +201,8 @@ export interface TaskView {
   /** As assigned; on a quick turnaround the arrival agent does this part instead. */
   departureAgent: PersonRef | null;
   effectiveDepartureAgent: PersonRef | null;
+  /** The automatic dispatcher leaves the part alone (docs/tervek/pi-teszt.md, "Mihez nyúlhat"). */
+  locks: PartLocks;
   params: TemplateParams;
   milestones: MilestoneDef[];
   /** True when a completed task is calculated from its template snapshot. */
@@ -328,6 +331,7 @@ function toTaskView(task: TaskWithRelations, thresholds: DeviationThresholds): T
     departureAgent: task.departureAgent,
     effectiveDepartureAgent:
       departureAgentId === task.arrivalAgentId ? task.arrivalAgent : task.departureAgent,
+    locks: { arrivalLocked: task.arrivalLocked, departureLocked: task.departureLocked },
     params,
     milestones,
     frozen,

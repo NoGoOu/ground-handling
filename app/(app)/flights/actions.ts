@@ -11,6 +11,7 @@ import { getTaskView, listFlightTasks, taskAssignment } from "@/lib/data/tasks";
 import { loadQualificationContext, taskQualificationWarnings } from "@/lib/data/training";
 import { findAssignableAgent } from "@/lib/data/users";
 import { prisma } from "@/lib/db";
+import { locksAfter } from "@/lib/dispatch/locks";
 import { messages } from "@/lib/messages";
 import { canAssignTask, canAssignTasks, canAssignToAgent, canManageFlights } from "@/lib/permissions";
 import { getCurrentUser } from "@/lib/session";
@@ -174,8 +175,8 @@ export async function updateFlight(
         await tx.task.updateMany({
           where: { flightId },
           data: {
-            ...(dropsArrival ? { arrivalAgentId: null } : {}),
-            ...(dropsDeparture ? { departureAgentId: null } : {}),
+            ...(dropsArrival ? { arrivalAgentId: null, arrivalLocked: false } : {}),
+            ...(dropsDeparture ? { departureAgentId: null, departureLocked: false } : {}),
           },
         });
       }
@@ -262,8 +263,10 @@ export async function assignAgents(
       throw new ActionError(messages.errors.forbidden);
     }
 
+    const current = { arrivalAgentId: task.arrivalAgent?.id ?? null, departureAgentId: task.departureAgent?.id ?? null, ...task.locks };
+    const locks = locksAfter(current, { arrivalAgentId, departureAgentId }, shape.type === "QUICK");
     await prisma.$transaction(async (tx) => {
-      await tx.task.update({ where: { id: taskId }, data: { arrivalAgentId, departureAgentId } });
+      await tx.task.update({ where: { id: taskId }, data: { arrivalAgentId, departureAgentId, ...locks } });
       await applyTaskRules(tx, [task.flight.id]);
     });
     refresh();

@@ -304,6 +304,9 @@ export const hu = {
       changed: "Számolás közben valaki publikált, vagy átírta a tervezetet, ezért nem íródott semmi. Futtasd újra.",
     },
   },
+  dispatch: {
+    system: "Rendszer",
+  },
   adHoc: {
     title: "Ad hoc feladatok",
     hint: "Járathoz nem kötött munka, amely napközben merül fel.",

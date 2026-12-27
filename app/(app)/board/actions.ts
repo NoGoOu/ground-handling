@@ -10,6 +10,7 @@ import { mentorWarnings } from "@/lib/data/ojt";
 import { loadTaskTimeline } from "@/lib/data/task-timeline";
 import { getTaskView, taskAssignment } from "@/lib/data/tasks";
 import { findAssignableAgent } from "@/lib/data/users";
+import { locksAfter } from "@/lib/dispatch/locks";
 import { prisma } from "@/lib/db";
 import { messages } from "@/lib/messages";
 import { canAssignTasks, canAssignToAgent, canViewBoard, canViewTask } from "@/lib/permissions";
@@ -68,12 +69,11 @@ export async function assignBox(localDate: string, previous: ActionResult | null
     const actor = await actionUser(canAssignTasks);
     if (!canAssignToAgent(actor, agentId)) throw new ActionError(messages.errors.forbidden);
 
-    const update = assignmentUpdate(part, task.timeline.shape.type, agentId, {
-      arrivalAgentId: task.arrivalAgent?.id ?? null,
-      departureAgentId: task.departureAgent?.id ?? null,
-    });
+    const current = { arrivalAgentId: task.arrivalAgent?.id ?? null, departureAgentId: task.departureAgent?.id ?? null };
+    const update = assignmentUpdate(part, task.timeline.shape.type, agentId, current);
+    const locks = locksAfter({ ...current, ...task.locks }, update, task.timeline.shape.type === "QUICK");
     await prisma.$transaction(async (tx) => {
-      await tx.task.update({ where: { id: taskId }, data: update });
+      await tx.task.update({ where: { id: taskId }, data: { ...update, ...locks } });
       await applyTaskRules(tx, [task.flight.id]);
     });
     refresh();

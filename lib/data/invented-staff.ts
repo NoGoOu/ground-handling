@@ -372,9 +372,9 @@ export async function removeStaff(write: boolean): Promise<RemovedCounts | null>
 async function deleteStaff(tx: Tx, files: string[]): Promise<RemovedCounts> {
   const people = await tx.user.findMany({ where: { invented: true }, select: { id: true } });
   const own = { in: people.map((p) => p.id) };
-  const arrivals = await tx.task.updateMany({ where: { arrivalAgentId: own }, data: { arrivalAgentId: null } });
-  const departures = await tx.task.updateMany({ where: { departureAgentId: own }, data: { departureAgentId: null } });
-  const adHoc = await tx.adHocPlace.updateMany({ where: { agentId: own }, data: { agentId: null } });
+  const arrivals = await tx.task.updateMany({ where: { arrivalAgentId: own }, data: { arrivalAgentId: null, arrivalLocked: false } });
+  const departures = await tx.task.updateMany({ where: { departureAgentId: own }, data: { departureAgentId: null, departureLocked: false } });
+  const adHoc = await tx.adHocPlace.updateMany({ where: { agentId: own }, data: { agentId: null, locked: false } });
 
   // Their own training processes with what hangs on them; a trainee session goes with its process.
   const ofOwn = { process: { userId: own } };

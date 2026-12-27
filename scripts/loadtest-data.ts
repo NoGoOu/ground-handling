@@ -106,6 +106,8 @@ async function create() {
       isPrimary: true,
       arrivalAgentId: agentUsers[i].id,
       departureAgentId: agentUsers[i].id,
+      arrivalLocked: true,
+      departureLocked: true,
     })),
   });
 

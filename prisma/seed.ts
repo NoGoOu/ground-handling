@@ -406,6 +406,8 @@ async function main() {
                 status,
                 arrivalAgentId: userId(arrivalAgent),
                 departureAgentId: userId(departureAgent),
+                arrivalLocked: !!arrivalAgent,
+                departureLocked: !!departureAgent,
                 templateSnapshot: status === "COMPLETED" ? templateSnapshotJson(template) : undefined,
                 records: {
                   create: records.map((r) => ({

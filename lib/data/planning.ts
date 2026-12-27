@@ -7,6 +7,7 @@ import { applyTaskRules } from "@/lib/data/task-rules";
 import { describeShortfalls, loadQualificationContext, type QualificationContext } from "@/lib/data/training";
 import { markHandPlanned } from "@/lib/data/hand-planned";
 import { prisma } from "@/lib/db";
+import { locksAfter } from "@/lib/dispatch/locks";
 import { flightLabel } from "@/lib/flight";
 import { messages } from "@/lib/messages";
 import { planDay } from "@/lib/planning/balance";
@@ -486,7 +487,10 @@ export async function applyTakeover(updates: TakeoverResult["updates"]) {
     async (tx) => {
       const flights = new Set<string>();
       for (const { taskId, arrivalAgentId, departureAgentId } of updates) {
-        const { flightId } = await tx.task.update({ where: { id: taskId }, data: { arrivalAgentId, departureAgentId }, select: { flightId: true } });
+        // Taking over counts as assigning by hand: the parts it fills are locked.
+        const before = await tx.task.findUniqueOrThrow({ where: { id: taskId }, select: { arrivalAgentId: true, departureAgentId: true, arrivalLocked: true, departureLocked: true } });
+        const locks = locksAfter(before, { arrivalAgentId, departureAgentId }, false);
+        const { flightId } = await tx.task.update({ where: { id: taskId }, data: { arrivalAgentId, departureAgentId, ...locks }, select: { flightId: true } });
         flights.add(flightId);
       }
       await applyTaskRules(tx, [...flights]);

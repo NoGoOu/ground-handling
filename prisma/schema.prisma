@@ -83,6 +83,8 @@ model Station {
   ikarusRefresh    IkarusRefresh?
   planningSetting  PlanningSetting?
   rosterSetting    RosterSetting?
+  dispatchSetting  DispatchSetting?
+  dispatchLogs     DispatchLog[]
   rosterMonths     RosterMonth[]
   rosterDays       RosterDay[]
   daypartMinimums  DaypartMinimum[]
@@ -191,6 +193,9 @@ model User {
   adHocEvents        AdHocEvent[]         @relation("AdHocEvents")
   adHocTakenFrom     AdHocEvent[]         @relation("AdHocTakenFrom")
   adHocGivenTo       AdHocEvent[]         @relation("AdHocGivenTo")
+  // The automatic dispatcher (docs/tervek/pi-teszt.md, "3. Automatikus kiosztó").
+  dispatchTaken      DispatchLog[]        @relation("DispatchTakenFrom")
+  dispatchGiven      DispatchLog[]        @relation("DispatchGivenTo")
   /// Invented for the test (docs/tervek/pi-teszt.md, "2. Kitalált személyzet"):
   /// the remove command takes it away.
   invented           Boolean              @default(false)
@@ -1106,6 +1111,10 @@ model Task {
   arrivalAgent     User?              @relation("ArrivalAgent", fields: [arrivalAgentId], references: [id])
   departureAgentId String?
   departureAgent   User?              @relation("DepartureAgent", fields: [departureAgentId], references: [id])
+  /// Set by hand, or locked: the automatic dispatcher leaves it alone, also when
+  /// empty (docs/tervek/pi-teszt.md, "Mihez nyúlhat").
+  arrivalLocked    Boolean            @default(false)
+  departureLocked  Boolean            @default(false)
   /// Template parameters and milestone definitions frozen when the task is completed.
   templateSnapshot Json?
   /// The segments of this flight only, once one was set by hand
@@ -1121,6 +1130,7 @@ model Task {
   ojtSessions     OjtSession[]
   practicalExams  PracticalExam[]
   timelineChanges TaskTimelineChange[]
+  dispatchLogs    DispatchLog[]
 
   @@unique([flightId, taskTypeId, number])
   @@index([flightId])
@@ -1236,10 +1246,13 @@ model AdHocPlace {
   status    TaskStatus @default(PLANNED)
   agentId   String?
   agent     User?      @relation(fields: [agentId], references: [id])
+  /// As on the parts of a task.
+  locked    Boolean    @default(false)
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
 
-  records AdHocRecord[]
+  records      AdHocRecord[]
+  dispatchLogs DispatchLog[]
 
   @@unique([taskId, number])
   /// Two places of a task are for two people.
@@ -1301,11 +1314,74 @@ model AdHocEvent {
   fromAgent   User?          @relation("AdHocTakenFrom", fields: [fromAgentId], references: [id], onDelete: SetNull)
   toAgentId   String?
   toAgent     User?          @relation("AdHocGivenTo", fields: [toAgentId], references: [id], onDelete: SetNull)
-  createdById String
-  createdBy   User           @relation("AdHocEvents", fields: [createdById], references: [id])
+  /// Null: the automatic dispatcher.
+  createdById String?
+  createdBy   User?          @relation("AdHocEvents", fields: [createdById], references: [id], onDelete: Restrict)
   createdAt   DateTime       @default(now())
 
   @@index([taskId, createdAt])
+}
+
+/// The automatic dispatcher (docs/tervek/pi-teszt.md, "3. Automatikus
+/// kiosztó"): off until switched on.
+model DispatchSetting {
+  stationId    String    @id
+  station      Station   @relation(fields: [stationId], references: [id])
+  enabled      Boolean   @default(false)
+  /// While a round runs; an old value is of a round that was cut off.
+  runningSince DateTime?
+  lastRunAt    DateTime?
+  /// The last day with a daily run.
+  lastDay      DateTime? @db.Date
+  /// How many assignments the last round changed.
+  lastChanges  Int       @default(0)
+  /// The windows the last round left with nobody, each with its reason.
+  lastOpen     Json?
+  lastErrorAt  DateTime?
+  updatedAt    DateTime  @updatedAt
+}
+
+enum DispatchReason {
+  /// The daily run gave it out.
+  DAILY
+  /// Nobody had it.
+  OPEN
+  CONFLICT
+  /// The rules do not ask for the task any more.
+  SURPLUS
+  BALANCE
+  /// The Ikarus refresh paired the flight anew.
+  PAIRING
+}
+
+/// What the dispatcher did (docs/tervek/pi-teszt.md, "Napló és felület").
+model DispatchLog {
+  id          String         @id @default(cuid())
+  stationId   String
+  station     Station        @relation(fields: [stationId], references: [id])
+  /// The day of the dispatcher, from 03:00.
+  day         DateTime       @db.Date
+  /// One of the two; null when it is gone since.
+  taskId      String?
+  task        Task?          @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  placeId     String?
+  place       AdHocPlace?    @relation(fields: [placeId], references: [id], onDelete: SetNull)
+  part        WindowPart
+  /// The task type and the flight, or the name of the ad hoc task, as they were.
+  label       String
+  windowStart DateTime?
+  fromAgentId String?
+  fromAgent   User?          @relation("DispatchTakenFrom", fields: [fromAgentId], references: [id], onDelete: SetNull)
+  toAgentId   String?
+  toAgent     User?          @relation("DispatchGivenTo", fields: [toAgentId], references: [id], onDelete: SetNull)
+  reason      DispatchReason
+  /// CONFLICT: the kinds; BALANCE: the spread before and after.
+  detail      Json?
+  createdAt   DateTime       @default(now())
+
+  @@index([stationId, day, createdAt])
+  @@index([taskId])
+  @@index([placeId])
 }
 
 enum FlightEventKind {
