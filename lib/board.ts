@@ -202,6 +202,28 @@ function isCovered(box: TimeWindow, stretches: readonly TimeWindow[]): boolean {
   );
 }
 
+/** What a conflict is told from. */
+export type ConflictWindow = TimeWindow & Pick<BoardBox, "id" | "taskId" | "flightId">;
+
+/** The conflicts of one window with the agent's other ones, operative stretches (merged) and blocks. */
+export function conflictsOf(
+  box: ConflictWindow,
+  others: readonly ConflictWindow[],
+  stretches: readonly TimeWindow[],
+  blocks: readonly TimeWindow[],
+): ConflictKind[] {
+  const kinds = new Set<ConflictKind>();
+  if (!isCovered(box, stretches)) kinds.add("OUTSIDE_SHIFT");
+  for (const other of others) {
+    if (other.id !== box.id && windowsOverlap(box, other)) kinds.add("OVERLAP");
+    // Two task types of one flight: different people should do them
+    // (docs/spec/jaratok.md, "Feladattípusok").
+    if (box.flightId && other.flightId === box.flightId && other.taskId !== box.taskId) kinds.add("SAME_FLIGHT");
+  }
+  if (blocks.some((block) => windowsOverlap(box, block))) kinds.add("BLOCK");
+  return [...kinds];
+}
+
 /**
  * Conflicts of one agent: two occupancy windows overlapping, a window running
  * into a block, and a window outside the operative segments.
@@ -213,20 +235,9 @@ export function conflictsFor(
 ): Map<string, ConflictKind[]> {
   const stretches = mergeWindows(shifts);
   const result = new Map<string, ConflictKind[]>();
-  const add = (id: string, kind: ConflictKind) => {
-    const kinds = result.get(id) ?? [];
-    if (!kinds.includes(kind)) result.set(id, [...kinds, kind]);
-  };
-
   for (const box of boxes) {
-    if (!isCovered(box, stretches)) add(box.id, "OUTSIDE_SHIFT");
-    for (const other of boxes) {
-      if (other.id !== box.id && windowsOverlap(box, other)) add(box.id, "OVERLAP");
-      // Two task types of one flight: different people should do them
-      // (docs/spec/jaratok.md, "Feladattípusok").
-      if (box.flightId && other.flightId === box.flightId && other.taskId !== box.taskId) add(box.id, "SAME_FLIGHT");
-    }
-    if (blocks.some((block) => windowsOverlap(box, block))) add(box.id, "BLOCK");
+    const kinds = conflictsOf(box, boxes, stretches, blocks);
+    if (kinds.length > 0) result.set(box.id, kinds);
   }
   return result;
 }
