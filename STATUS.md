@@ -4,6 +4,7 @@
 
 ## Mi készült el
 
+- `docs/tervek/beosztas-keszito.md` 4. lépése: a TRN napok elhelyezése és a teljes havi számítás tiszta függvényként, tesztekkel.
 - `docs/tervek/beosztas-keszito.md` 3. lépése: a napi helyek (a fix beosztásúak és az éjszakai minimum köré) és a nevek hozzárendelése tiszta függvényként, tesztekkel. Felületről és magától még nem fut.
 - `docs/tervek/beosztas-keszito.md` 2. lépése: a munkajogi ellenőrzés tiszta függvényként (`lib/rostering/`), tesztekkel a határesetekre.
 - `docs/tervek/beosztas-keszito.md` 1. lépése: az adatmodell (a műszakrész kötése képzésekhez, a munkajogi beállítások, a legkisebb létszám a hét napja és a napszak szerint, az áthelyezett munkanapok listája), a munkaszüneti napok számítása, és az új szünetszabály a tervezőben és a beállításaiban.
@@ -11,8 +12,8 @@
 
 ## Állapot
 
-- Utolsó kód-commit: `feat: assign people to the shifts of a month`.
-- Tesztek: 1124 zöld; tsc, lint és build tiszta. A migrációk a fejlesztői adatbázison lefutottak, mentés után.
+- Utolsó kód-commit: `feat: plan training days for expiring qualifications`.
+- Tesztek: 1136 zöld; tsc, lint és build tiszta. A migrációk a fejlesztői adatbázison lefutottak, mentés után.
 - A személyzet betöltésének adatbázisos részére nincs automatikus teszt, csak kézi próba egy eldobható másolaton.
 - A szerkesztő és az idővonal valódi telefonon, az Ikarus-frissítés a valós forrással és Raspberry Pi-n, az előkitöltés a valós mentéssel még nem futott.
 
@@ -26,9 +27,10 @@
 
 - A munkaközi szünet beleszámít-e a munkaidőbe? Most igen, mert a személyzet-fájl heti 40 órája 5 × 09:00–17:00. Beállítás; a törvény alapesetben nem számítja bele, a HR-rel egyeztetendő.
 - A szabadság napja a keretben: az általános munkarend szerinti munkanapjai számítanak, napi 8 órával (részmunkaidőben arányosan), hétvégén és ünnepen 0. Így egy végig szabadságos hónap pont a keret óraszáma. Jó így?
+- TRN nap: a képzés másnapjától a megújuló jogosítás érvényesnek számít a tervezésben, a sikeres rekord nélkül is. A már lejárt jogosítás napja szó szerint az első tervezhető nap, akkor is, ha az hétvége vagy ünnep (pl. január 1.). Csak munkanapra kerüljön?
 - A 2027-es munkarendi rendelet (áthelyezett munkanapok) még nem jelent meg, ezért a lista üres. Megjelenés után fel kell venni.
 
 ## Következő lépés
 
-- `docs/tervek/beosztas-keszito.md` 4. lépése: a TRN napok.
+- `docs/tervek/beosztas-keszito.md` 5. lépése: a szabadságkérés és a havi menet.
 - A projekt gazdájáé: a légitársaság-sablon kitöltése, és a Ryanair szakaszainak összekötése a mérföldkövekkel (addig nem látszik tényleges sáv).
