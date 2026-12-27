@@ -24,7 +24,7 @@ export function conflictTitle(box: Pick<BoardBox, "conflicts" | "qualificationGa
 
 /**
  * The details of the opened box, under its lane; as wide as what is seen of the
- * board, also when that is scrolled sideways (docs/tervek/feladat-idovonal.md, "Hol látszik").
+ * board, also when that is scrolled sideways (docs/spec/feladat-idovonal.md, "Hol látszik").
  */
 export function BoxDetails({ box, agentName, day, onClose }: { box: BoardBox; agentName: string | null; day: string; onClose: () => void }) {
   const [loaded, setLoaded] = useState<BoxTimeline | "loading" | "failed">("loading");

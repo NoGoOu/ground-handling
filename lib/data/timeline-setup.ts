@@ -8,8 +8,8 @@ import { isFor, taskValues, type FlightCharacter } from "@/lib/task-rules/evalua
 import { copyTo, knownLinks, sameDraft, type TimelineDraft, type TimelineFrame } from "@/lib/timeline/edit";
 import type { TemplateParams } from "@/lib/turnaround";
 
-// The timeline of an airline's times (docs/tervek/feladat-idovonal.md,
-// "Szerkesztő (a sablon admin felületén)"): what the segment editor opens and saves.
+// The timeline of an airline's times (docs/spec/feladat-idovonal.md,
+// "Szerkesztő"): what the segment editor opens and saves.
 
 export interface TimelineSetup {
   id: string;

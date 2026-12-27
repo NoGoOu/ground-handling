@@ -4,7 +4,7 @@ import type { SegmentDef } from "./segments";
 import { readSourceSegments, starterSource, toSource } from "./source";
 import { RYANAIR_CODE, starterSegments } from "./starter";
 
-// The segments in an airline's times (docs/tervek/feladat-idovonal.md, "Szakaszok").
+// The segments in an airline's times (docs/spec/feladat-idovonal.md, "Szakaszok").
 
 const segment: SegmentDef = {
   id: "s1",

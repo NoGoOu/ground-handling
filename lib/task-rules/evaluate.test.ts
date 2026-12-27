@@ -11,8 +11,8 @@ import {
   type TaskRuleDef,
 } from "./evaluate";
 
-// The owner's examples (docs/tervek/feladat-szabalyok.md, "Példák a projekt
-// gazdájától (BUD)") as rules: RAMP is the ramp agent's task.
+// The examples the owner gave, as rules: RAMP is the ramp agent's task. How
+// rules are evaluated: docs/spec/feladat-szabalyok.md, "Kiértékelés".
 
 let order = 0;
 const rule = (id: string, taskTypeId: string, more: Partial<TaskRuleDef> = {}): TaskRuleDef => ({

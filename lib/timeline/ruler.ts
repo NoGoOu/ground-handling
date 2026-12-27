@@ -2,7 +2,7 @@ import { addMinutes, diffMinutes, type Anchor, type Timeline } from "@/lib/turna
 import { formatClock, formatRelative, type TimeForm } from "./time-text";
 
 // The marks above the timeline of the segment editor
-// (docs/tervek/feladat-idovonal.md, "Szerkesztő (a sablon admin felületén)"). Pure.
+// (docs/spec/feladat-idovonal.md, "Szerkesztő"). Pure.
 
 export interface Tick {
   at: Date;

@@ -12,7 +12,7 @@ import { readSourceSegments } from "@/lib/timeline/source";
 import type { MilestoneDef, Part, TemplateParams } from "@/lib/turnaround";
 
 // The rules, the airlines' times and the tables they look at, as the pure
-// evaluation takes them (docs/tervek/feladat-szabalyok.md, "Adatok").
+// evaluation takes them (docs/spec/feladat-szabalyok.md, "Adatok").
 
 export type Db = Prisma.TransactionClient;
 

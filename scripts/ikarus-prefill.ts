@@ -13,7 +13,7 @@ import { ikarusAllowed } from "@/lib/ops/config";
 import { writeWorkbook } from "@/lib/rule-sheets/workbook";
 
 // The airline workbook filled in from the AODB backup
-// (docs/tervek/feladat-szabalyok.md, "Beolvasás Excelből"):
+// (docs/spec/feladat-szabalyok.md, "Beolvasás Excelből"):
 //   npx tsx scripts/ikarus-prefill.ts --dir <a mentés mappája> --out <új .xlsx fájl a repón kívül>
 // The file is written outside the repository only; nothing is printed but counts.
 

@@ -3,7 +3,7 @@ import { diffMinutes, type Anchor, type Timeline } from "@/lib/turnaround";
 import { anchorTime, plannedEndAt, toOffset } from "./segments";
 import type { SourceEnd, SourceSegment } from "./source";
 
-// The time of a segment's end as text (docs/tervek/feladat-idovonal.md,
+// The time of a segment's end as text (docs/spec/feladat-idovonal.md,
 // "Szakaszok", relative and absolute time): "É+10" from the anchor, or "12:10"
 // on the clock of the sample flight. The sample's times are plain clock times,
 // kept as UTC. Pure.

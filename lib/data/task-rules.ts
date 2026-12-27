@@ -12,7 +12,7 @@ import { toSegmentDef } from "@/lib/timeline/segments";
 import { toSource, type SourceSegment } from "@/lib/timeline/source";
 import type { MilestoneDef, TemplateParams, TemplateParts } from "@/lib/turnaround";
 
-// The database side of the task rules (docs/tervek/feladat-szabalyok.md): the
+// The database side of the task rules (docs/spec/feladat-szabalyok.md): the
 // tasks of the flights follow them. The evaluation is pure (lib/task-rules).
 
 /**
@@ -233,7 +233,7 @@ async function lacking(db: Db, taskId: string, qualificationIds: readonly string
 
 /**
  * Brings the tasks of the flights to what the rules give now
- * (docs/tervek/feladat-szabalyok.md, "Kiértékelés"), in the caller's
+ * (docs/spec/feladat-szabalyok.md, "Kiértékelés"), in the caller's
  * transaction: after a flight is made, and after every change the rules look
  * at. Returns the flights left without a task to show.
  */

@@ -384,7 +384,7 @@ async function writeDiff(
   }
 
   // 4. The tasks of every flight written, by the rules
-  // (docs/tervek/feladat-szabalyok.md, "Kiértékelés").
+  // (docs/spec/feladat-szabalyok.md, "Kiértékelés").
   const same = new Set(unchanged);
   const written = diff.entries.flatMap((e) => {
     if (e.kind === "changed") return [e.flightId, ...(e.takesDepartureOf ? [e.takesDepartureOf] : [])];

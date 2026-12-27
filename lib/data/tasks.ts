@@ -40,7 +40,7 @@ const primaryActualsInclude = {
   },
 } satisfies Prisma.Flight$tasksArgs;
 
-/** A task no longer needed is not shown and not counted anywhere (docs/tervek/feladat-szabalyok.md, "Kiértékelés"). */
+/** A task no longer needed is not shown and not counted anywhere (docs/spec/feladat-szabalyok.md, "Kiértékelés"). */
 export const SHOWN = { need: { not: "NOT_NEEDED" } } satisfies Prisma.TaskWhereInput;
 
 const taskInclude = {
@@ -167,7 +167,7 @@ export interface TaskView {
     /** Which parts we handle; null: the airline's default. */
     handledParts: HandledParts | null;
     airlineHandledParts: HandledParts;
-    /** No rule gave a primary task (docs/tervek/feladat-szabalyok.md, "Kiértékelés"). */
+    /** No rule gave a primary task (docs/spec/feladat-szabalyok.md, "Kiértékelés"). */
     primaryFallback: boolean;
     /** The arrival part; null on a departure-only flight (time rule 11). */
     inboundFlightNumber: string | null;
@@ -213,7 +213,7 @@ export interface TaskView {
   ojt: OjtSessionView[];
 }
 
-/** "RAMP 1", "RAMP 2" when the flight needs several of the type (docs/tervek/feladat-szabalyok.md, "Kiértékelés"), else the code. */
+/** "RAMP 1", "RAMP 2" when the flight needs several of the type (docs/spec/feladat-szabalyok.md, "Kiértékelés"), else the code. */
 export function taskLabel(task: { number: number; taskType: { code: string }; rule: { count: number } | null }): string {
   return task.number > 1 || (task.rule?.count ?? 1) > 1 ? `${task.taskType.code} ${task.number}` : task.taskType.code;
 }
@@ -454,7 +454,7 @@ export async function listTaskViewsForDay(
 
 /**
  * The flights of a day without a task to show: the rules ask for none, or its
- * part is not handled (docs/tervek/feladat-szabalyok.md, "Kiértékelés"). By
+ * part is not handled (docs/spec/feladat-szabalyok.md, "Kiértékelés"). By
  * their stored times, as there is no task to calculate with.
  */
 export async function listFlightsWithoutTask(localDate: string) {

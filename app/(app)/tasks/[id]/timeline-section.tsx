@@ -13,7 +13,7 @@ import type { TaskTimelineData } from "@/lib/timeline/display";
 import { resetTimeline, setSegment } from "./actions";
 
 // The timeline on the task page, where the segments of this flight may be set
-// (docs/tervek/feladat-idovonal.md, "Szakaszok"). By typing only: on a phone a
+// (docs/spec/feladat-idovonal.md, "Egy járat szakaszai"). By typing only: on a phone a
 // bar would be dragged by accident.
 
 const t = messages.timeline;

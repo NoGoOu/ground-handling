@@ -5,7 +5,7 @@ import { starterSegments } from "@/lib/timeline/starter";
 import { BOTH_PARTS } from "@/lib/turnaround";
 import { segmentElementSchema, timelineDraftSchema } from "./timeline";
 
-// docs/tervek/feladat-idovonal.md, "Szerkesztő (a sablon admin felületén)".
+// docs/spec/feladat-idovonal.md, "Szerkesztő".
 
 const segments = starterSource(starterSegments("FR", BOTH_PARTS));
 const ok = (change: object[], params: object = DEFAULT_TEMPLATE_PARAMS) => timelineDraftSchema.safeParse({ params, segments: change }).success;

@@ -19,8 +19,8 @@ import {
 import { anchorTime, plannedEndAt, toOffset, type SegmentDef } from "./segments";
 import type { SourceEnd, SourceSegment } from "./source";
 
-// The steps of the segment editor (docs/tervek/feladat-idovonal.md,
-// "Szerkesztő (a sablon admin felületén)"). Pure: each gives a new draft and leaves the old one, so it can
+// The steps of the segment editor (docs/spec/feladat-idovonal.md,
+// "Szerkesztő"). Pure: each gives a new draft and leaves the old one, so it can
 // be undone. The times are those of a sample flight; the draft keeps offsets.
 
 /** What is edited: the edges of the windows and the segments in them. */

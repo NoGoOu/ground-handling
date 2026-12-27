@@ -138,7 +138,7 @@ async function main() {
     await tx.importRun.deleteMany();
     await tx.importProfile.deleteMany();
     await tx.importUpload.deleteMany();
-    // The task rules (docs/tervek/feladat-szabalyok.md); the stands and aircraft
+    // The task rules (docs/spec/feladat-szabalyok.md); the stands and aircraft
     // types are not demo data, but the demo replaces everything.
     await tx.taskRule.deleteMany();
     await tx.airlineTime.deleteMany();

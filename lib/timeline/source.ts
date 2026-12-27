@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { SegmentDef } from "./segments";
 import type { StarterSegment } from "./starter";
 
-// The segments an airline's times keep (docs/tervek/feladat-idovonal.md,
+// The segments an airline's times keep (docs/spec/feladat-idovonal.md,
 // "Szakaszok"): AirlineTime.segments. As in a template, but linked to a
 // milestone by its code, since each template has milestones of its own. Pure.
 

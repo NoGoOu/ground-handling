@@ -7,7 +7,7 @@ import { SEED_IMPORT_AIRLINE, SEED_IMPORT_TEMPLATE, SEED_TEMPLATE } from "../../
 import { planSegments, type SegmentDef } from "./segments";
 import { RYANAIR_CODE, starterSegments } from "./starter";
 
-// docs/tervek/feladat-idovonal.md, "Ryanair induló sablonja".
+// docs/spec/feladat-idovonal.md, "Ryanair induló sablonja".
 
 const milestones = DEMO_MILESTONES.map((m) => ({ ...m, id: m.code }));
 const segments: SegmentDef[] = starterSegments(RYANAIR_CODE, BOTH_PARTS).map((s, i) => ({

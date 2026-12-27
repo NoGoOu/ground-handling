@@ -1,6 +1,6 @@
 import { hasPart, partsKind, type Anchor, type FlightKind, type TemplateParts } from "@/lib/turnaround";
 
-// The segments a new template starts with (docs/tervek/feladat-idovonal.md,
+// The segments a new template starts with (docs/spec/feladat-idovonal.md,
 // "Ryanair induló sablonja"): only Ryanair's are known. The edges of the
 // windows are the owner's, the times inside them placeholders. Pure.
 

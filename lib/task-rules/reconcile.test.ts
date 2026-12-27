@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Evaluation, TaskRuleDef } from "./evaluate";
 import { primaryOf, reconcile, type ExistingTask } from "./reconcile";
 
-// docs/tervek/feladat-szabalyok.md, "Kiértékelés".
+// docs/spec/feladat-szabalyok.md, "Kiértékelés".
 
 const rule = { id: "rule" } as TaskRuleDef;
 /** "RAMP1*" is a needed primary task. */

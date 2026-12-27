@@ -86,7 +86,7 @@ function listDay(flight: { sta: Date | null; std: Date | null }): string {
   return toLocalDate((flight.sta ?? flight.std)!);
 }
 
-/** Creates the flight with the tasks the rules give it (docs/tervek/feladat-szabalyok.md, "Kiértékelés"). */
+/** Creates the flight with the tasks the rules give it (docs/spec/feladat-szabalyok.md, "Kiértékelés"). */
 export async function createFlight(_previous: FlightFormState, formData: FormData): Promise<FlightFormState> {
   if (!(await isAllowed())) return { message: messages.errors.forbidden };
   const result = await parse(formData);
@@ -195,7 +195,7 @@ export async function updateFlight(
 
 /**
  * Which parts of the flight we handle, from the daily list
- * (docs/tervek/feladat-szabalyok.md, "Adatok"); logged.
+ * (docs/spec/feladat-szabalyok.md, "Adatok"); logged.
  */
 export async function setHandledParts(flightId: string, _previous: ActionResult | null, formData: FormData): Promise<ActionResult> {
   return runAction(async () => {

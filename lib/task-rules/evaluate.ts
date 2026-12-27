@@ -2,7 +2,7 @@ import type { SourceSegment } from "@/lib/timeline/source";
 import type { Part, TemplateParams, TemplateParts } from "@/lib/turnaround";
 
 // Which tasks a flight needs, and with what values
-// (docs/tervek/feladat-szabalyok.md, "Kiértékelés"). Pure.
+// (docs/spec/feladat-szabalyok.md, "Kiértékelés"). Pure.
 
 export type Handling = "YES" | "NO" | "PAX_ONLY" | "CARGO_ONLY";
 export type AirlineCharacter = "PAX" | "CARGO" | "MIXED";

@@ -4,7 +4,7 @@ import { buildTemplateSnapshot, parseTemplateSnapshot } from "@/lib/snapshot";
 import { addMinutes, computeTimeline, diffMinutes, type Anchor, type FlightTimes, type MilestoneDef } from "@/lib/turnaround";
 import { planSegments, toOffset, toSegmentDef, type SegmentDef, type SegmentEnd } from "./segments";
 
-// docs/tervek/feladat-idovonal.md, "Szakaszok", with the Ryanair window values.
+// docs/spec/feladat-idovonal.md, "Szakaszok", with the Ryanair window values.
 
 const milestones: MilestoneDef[] = DEMO_MILESTONES.map((m) => ({ ...m, id: m.code }));
 const sta = new Date("2026-10-01T10:00:00Z");

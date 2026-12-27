@@ -88,7 +88,7 @@ export async function loadStaff(read: StaffRead, options: { userId: string; toda
   const { errors, warnings, plan } = planStaff(read, await loadCurrent(), options.today, expiryWarningDays);
   if (!plan) return { errors, warnings, counts: null };
   const counts = await inTransaction(options.write, (tx) => writeStaff(tx, plan, options.userId, options.today, expiryWarningDays));
-  // A rule may depend on the qualifications of the agent (docs/tervek/feladat-szabalyok.md, "Kiértékelés").
+  // A rule may depend on the qualifications of the agent (docs/spec/feladat-szabalyok.md, "Kiértékelés").
   if (options.write) await reevaluateUpcoming();
   return { errors, warnings, counts };
 }
@@ -235,7 +235,7 @@ async function writeTeams(tx: Tx, members: readonly StaffMember[], idOf: Readonl
   return { created: names.length - had, total: names.length };
 }
 
-/** A rule or an airline's time that needs the qualification keeps it (docs/tervek/feladat-szabalyok.md, "Adatok"). */
+/** A rule or an airline's time that needs the qualification keeps it (docs/spec/feladat-szabalyok.md, "Adatok"). */
 const UNUSED: Prisma.QualificationWhereInput = {
   requirements: { none: {} },
   ruleRequirements: { none: {} },

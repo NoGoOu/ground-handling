@@ -11,7 +11,7 @@ import { fieldErrors, formValues, type FormState } from "@/lib/validation/form";
 import { ELEMENT_FIELDS, segmentElementSchema, type ElementFormInput } from "@/lib/validation/timeline";
 
 // The ready-made segments of the timeline editor
-// (docs/tervek/feladat-idovonal.md, "Szerkesztő (a sablon admin felületén)"). A segment made from one
+// (docs/spec/feladat-idovonal.md, "Szerkesztő"). A segment made from one
 // keeps its own name and colour, so they can be changed and deleted freely.
 
 export type ElementFormState = FormState<ElementFormInput>;

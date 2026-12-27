@@ -49,7 +49,7 @@ export interface AirlineInfo {
   code: string;
   /** False when no active rule is for the airline, so its flights would get no task. */
   hasRules: boolean;
-  /** Whether we handle its flight with this aircraft type (docs/tervek/feladat-szabalyok.md, "Adatok"). */
+  /** Whether we handle its flight with this aircraft type (docs/spec/feladat-szabalyok.md, "Adatok"). */
   handles(aircraftType: string | null): boolean;
 }
 

@@ -12,7 +12,7 @@ import { starterSegments } from "@/lib/timeline/starter";
 import type { TemplateParams } from "@/lib/turnaround";
 
 // The airlines, the rules and their tables in the database, as the sheets have
-// them (docs/tervek/feladat-szabalyok.md, "Beolvasás Excelből"). The Excel file
+// them (docs/spec/feladat-szabalyok.md, "Beolvasás Excelből"). The Excel file
 // and the admin forms are checked and written here, the same way.
 
 const ALL = messages.ruleSheets.allAirlines;
@@ -188,7 +188,7 @@ async function writeSetup(tx: Db, { setup: before, qualifications }: LoadedSetup
 
   // The sheets have no segments: a row keeps its own, a new one takes over those
   // of the airline's task type, and Ryanair's start with the ones known
-  // (docs/tervek/feladat-idovonal.md, "Ryanair induló sablonja").
+  // (docs/spec/feladat-idovonal.md, "Ryanair induló sablonja").
   const segments = new Map((await tx.airlineTime.findMany({ select: { airlineId: true, taskTypeId: true, segments: true } })).map((r) => [`${r.airlineId}|${r.taskTypeId}`, r.segments]));
   const keptTimes = after.times.flatMap((time) => time.id ?? []);
   await tx.airlineTime.deleteMany({ where: { id: { in: before.times.map((time) => time.id!).filter((id) => !keptTimes.includes(id)) } } });

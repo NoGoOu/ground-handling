@@ -151,7 +151,7 @@ export async function changeStatus(
   });
 }
 
-/** Whoever may change the flight sets its segments (docs/tervek/feladat-idovonal.md, "Szakaszok"). */
+/** Whoever may change the flight sets its segments (docs/spec/feladat-idovonal.md, "Egy járat szakaszai"). */
 async function timelineActor(taskId: string) {
   const user = await actionUser(canManageFlights);
   const task = await loadTask(taskId);

@@ -6,7 +6,7 @@ import { prisma } from "@/lib/db";
 
 export const BASE_TASK_TYPE = { name: "Alap", code: "ALAP" } as const;
 
-/** The airlines a flight may be made for: those we handle (docs/tervek/feladat-szabalyok.md, "Adatok"). */
+/** The airlines a flight may be made for: those we handle (docs/spec/feladat-szabalyok.md, "Adatok"). */
 export async function listAirlineOptions() {
   const airlines = await prisma.airline.findMany({
     where: { handling: { not: "NO" } },

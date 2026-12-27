@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/lib/session";
 import { toLocalDate } from "@/lib/time";
 
 // What is set now as an Excel file, to edit and read back
-// (docs/tervek/feladat-szabalyok.md, "Beolvasás Excelből").
+// (docs/spec/feladat-szabalyok.md, "Beolvasás Excelből").
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return new Response(null, { status: 401 });

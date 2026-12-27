@@ -12,7 +12,7 @@ import { problemText, refOf, replaceRow, replaceSet, type EditableSheet, type Sh
 import { readWorkbook } from "@/lib/rule-sheets/workbook";
 import { getCurrentUser } from "@/lib/session";
 
-// The task rules (docs/tervek/feladat-szabalyok.md, "Beolvasás Excelből"): by
+// The task rules (docs/spec/feladat-szabalyok.md, "Beolvasás Excelből"): by
 // Excel file and by hand, both through the same checks.
 
 const t = messages.ruleSheets;

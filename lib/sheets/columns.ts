@@ -2,7 +2,7 @@ import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 
 // The kinds of columns a workbook or a form made of its columns may have: how
-// a cell is read and written (docs/tervek/feladat-szabalyok.md, "Beolvasás
+// a cell is read and written (docs/spec/feladat-szabalyok.md, "Beolvasás
 // Excelből"; docs/tervek/pi-teszt.md, "2. Kitalált személyzet"). Pure.
 
 const t = messages.ruleSheets;

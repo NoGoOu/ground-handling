@@ -4,7 +4,7 @@ import { gridsOf } from "@/lib/sheets/workbook";
 import { cellsOf, COLUMNS, keyOf, SHEET_KEYS, type Cell, type Setup, type SheetKey } from "./columns";
 import { readSheets, type SheetsRead } from "./setup";
 
-// The airline workbook as a file (docs/tervek/feladat-szabalyok.md,
+// The airline workbook as a file (docs/spec/feladat-szabalyok.md,
 // "Beolvasás Excelből").
 
 const t = messages.ruleSheets;

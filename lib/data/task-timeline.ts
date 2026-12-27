@@ -5,8 +5,8 @@ import type { TaskTimelineData } from "@/lib/timeline/display";
 import { describeEnd, endStamp, endText, ownEndsSchema, ownFrom, readEnd, readOwnSegments, toDefs, type OwnEnd, type OwnSegment } from "@/lib/timeline/own";
 import { plannedEndAt, planSegments, toSegmentDef, type SegmentDef } from "@/lib/timeline/segments";
 
-// The segments of one flight's task (docs/tervek/feladat-idovonal.md,
-// "Szakaszok"): the template's, or its own once one was set by hand.
+// The segments of one flight's task (docs/spec/feladat-idovonal.md,
+// "Egy járat szakaszai"): the template's, or its own once one was set by hand.
 
 const source = {
   segments: true,

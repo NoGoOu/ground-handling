@@ -36,7 +36,7 @@ import type { SourceEnd, SourceSegment } from "./source";
 import { starterSource } from "./source";
 import { starterSegments } from "./starter";
 
-// docs/tervek/feladat-idovonal.md, "Szerkesztő (a sablon admin felületén)", on Ryanair's windows (20/25/60/20).
+// docs/spec/feladat-idovonal.md, "Szerkesztő", on Ryanair's windows (20/25/60/20).
 
 const milestones: MilestoneDef[] = DEMO_MILESTONES.map((m) => ({ ...m, id: m.code }));
 const frame = { parts: BOTH_PARTS, milestones };

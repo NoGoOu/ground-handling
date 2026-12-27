@@ -4,7 +4,7 @@ import { sourceSegmentSchema } from "@/lib/timeline/source";
 import { MAX_TEMPLATE_MINUTES } from "@/lib/turnaround";
 
 // What the segment editor saves, and the ready-made elements it offers
-// (docs/tervek/feladat-idovonal.md, "Szerkesztő (a sablon admin felületén)").
+// (docs/spec/feladat-idovonal.md, "Szerkesztő").
 
 const t = messages.timeline;
 

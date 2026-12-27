@@ -150,7 +150,7 @@ export async function listExpiring(userIds: readonly string[] | null, day: strin
 
 /** What the qualification checks of tasks need (docs/spec/kepzes.md, "Követelmények"): requirements, records, codes. */
 export interface QualificationContext {
-  /** Of the task's rule, with the airline's own over it (docs/tervek/feladat-szabalyok.md, "Adatok"). */
+  /** Of the task's rule, with the airline's own over it (docs/spec/feladat-szabalyok.md, "Adatok"). */
   requirementsOf(task: { ruleId: string | null; flight: CargoFacts }): PartRequirement[];
   recordsOf(agentId: string): QualificationRecord[];
   codeOf(qualificationId: string): string;

@@ -6,7 +6,7 @@ import { cellsOf, COLUMNS, readRow, type AirlineRow, type RuleRow, type SetRow, 
 import { changesOf, checkSetup, mergeSetup, problemText, readSheets, replaceRow, replaceSet } from "./setup";
 import { readWorkbook, writeWorkbook } from "./workbook";
 
-// docs/tervek/feladat-szabalyok.md, "Beolvasás Excelből". Made-up airlines.
+// docs/spec/feladat-szabalyok.md, "Beolvasás Excelből". Made-up airlines.
 
 const t = messages.ruleSheets;
 

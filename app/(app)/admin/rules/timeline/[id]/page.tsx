@@ -13,7 +13,7 @@ const t = messages.timeline;
 const label = (setup: TimelineSetup) =>
   [`${setup.airline} ${setup.airlineName}`, setup.taskType, ...(setup.character === "ANY" ? [] : [messages.ruleSheets.values.flightCharacter[setup.character]])].join(" · ");
 
-/** The segment editor (docs/tervek/feladat-idovonal.md, "Szerkesztő (a sablon admin felületén)") of one airline's times. */
+/** The segment editor (docs/spec/feladat-idovonal.md, "Szerkesztő") of one airline's times. */
 export default async function TimelinePage(props: PageProps<"/admin/rules/timeline/[id]">) {
   await requireCapability(canManageAirlines);
   const { id } = await props.params;

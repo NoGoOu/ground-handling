@@ -1,7 +1,7 @@
 import type { Evaluation, NeededTask } from "./evaluate";
 
 // What a new evaluation of the rules changes on the tasks a flight has
-// (docs/tervek/feladat-szabalyok.md, "Kiértékelés": "Újraértékelés", "Ha egy task
+// (docs/spec/feladat-szabalyok.md, "Kiértékelés": "Újraértékelés", "Ha egy task
 // már nem kell"). Pure. No task is ever deleted.
 
 export type TaskNeed = "NEEDED" | "SURPLUS" | "NOT_NEEDED";

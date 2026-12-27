@@ -116,7 +116,7 @@ export function TaskTypeBadge({ taskType }: { taskType: { name: string; label: s
   );
 }
 
-/** A task the rules do not ask for any more, kept for the work on it (docs/tervek/feladat-szabalyok.md, "Kiértékelés"). */
+/** A task the rules do not ask for any more, kept for the work on it (docs/spec/feladat-szabalyok.md, "Kiértékelés"). */
 export function SurplusBadge({ surplus }: { surplus: boolean }) {
   return surplus ? (
     <span className={`${base} bg-orange-100 text-orange-900`} title={messages.rules.surplusHint}>

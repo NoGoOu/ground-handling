@@ -27,7 +27,7 @@ export interface BoardTask {
   status: TaskStatus;
   /** "Késik" with the original scheduled time, already formatted; null when on time. */
   late: string | null;
-  /** The rules do not ask for it any more (docs/tervek/feladat-szabalyok.md, "Kiértékelés"). */
+  /** The rules do not ask for it any more (docs/spec/feladat-szabalyok.md, "Kiértékelés"). */
   surplus?: boolean;
   /** Null on a one-sided flight: its single box is the part it has. */
   type: TurnaroundType | null;

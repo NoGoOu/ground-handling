@@ -1,6 +1,6 @@
 import { addMinutes, diffMinutes, type Anchor, type FlightKind, type OccupancyWindow, type Timeline } from "@/lib/turnaround";
 
-// The segments of a task's time (docs/tervek/feladat-idovonal.md, "Szakaszok"),
+// The segments of a task's time (docs/spec/feladat-idovonal.md, "Szakaszok"),
 // e.g. boarding. Pure. They are a plan only: the occupancy, the assignment and
 // the demand count the windows.
 

@@ -3,7 +3,7 @@ import { addMinutes } from "@/lib/turnaround";
 import { describeEnd, endStamp, endText, followsMilestone, ownFrom, readEnd, readOwnSegments, toDefs, type OwnEnd } from "./own";
 import type { SegmentDef } from "./segments";
 
-// docs/tervek/feladat-idovonal.md, "Szakaszok": the segments of one flight's task.
+// docs/spec/feladat-idovonal.md, "Egy járat szakaszai": the segments of one flight's task.
 
 const day = "2026-10-01";
 /** 12:00 and 12:25 in Budapest. */

@@ -16,7 +16,7 @@ const current: Setup = {
 };
 const leg = (airline: string, stand: string | null, aircraftType: string | null) => ({ airline, stand, aircraftType });
 
-describe("the workbook filled in from the backup (docs/tervek/feladat-szabalyok.md)", () => {
+describe("the workbook filled in from the backup (docs/spec/feladat-szabalyok.md)", () => {
   const { setup, info } = prefill(current, [
     leg("QQ", "901", "320"),
     leg("QX", "902", "77F"),

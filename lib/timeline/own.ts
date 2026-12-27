@@ -8,7 +8,7 @@ import { sourceSegmentSchema, toSource } from "./source";
 import { formatRelative, parseClock, parseEnd } from "./time-text";
 
 // The segments of one flight's task, once one was set by hand
-// (docs/tervek/feladat-idovonal.md, "Szakaszok"): Task.segments, a copy of the
+// (docs/spec/feladat-idovonal.md, "Egy járat szakaszai"): Task.segments, a copy of the
 // template's. An end follows the flight, or stays where the clock was set. Pure.
 
 const end = sourceSegmentSchema.shape.start.extend({

@@ -29,7 +29,7 @@ export const SEED_AIRLINE = { name: "Demo Fapados", iataCode: "ZZ" };
 export const SEED_TEMPLATE = { name: "Alap", ...DEMO_TEMPLATE_PARAMS };
 /**
  * The airline of the schedule import sample (README), with its own times
- * (docs/tervek/feladat-idovonal.md, "Ryanair induló sablonja") and the demo milestones.
+ * (docs/spec/feladat-idovonal.md, "Ryanair induló sablonja") and the demo milestones.
  */
 export const SEED_IMPORT_AIRLINE = { name: "Ryanair", iataCode: RYANAIR_CODE };
 export const SEED_IMPORT_TEMPLATE = { name: "Alap", ...DEFAULT_TEMPLATE_PARAMS };

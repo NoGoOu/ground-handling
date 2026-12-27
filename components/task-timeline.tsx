@@ -10,7 +10,7 @@ import type { PlannedSegment, WindowSegments } from "@/lib/timeline/segments";
 import { formatTime, formatTimeOnDay, toLocalDate } from "@/lib/time";
 import type { TimeWindow } from "@/lib/turnaround";
 
-// The segments of one flight's task on the clock (docs/tervek/feladat-idovonal.md,
+// The segments of one flight's task on the clock (docs/spec/feladat-idovonal.md,
 // "Hol látszik"): what is planned, and under it what is recorded.
 
 const t = messages.timeline;

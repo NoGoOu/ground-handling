@@ -4,7 +4,7 @@ import type { AirlineCharacter, FlightCharacter, HandledParts, Handling, StandCo
 import { choice, entries, info, number, readColumns, text, yesNo, type Cell, type Column, type ColumnError } from "@/lib/sheets/columns";
 import { MAX_TEMPLATE_MINUTES, type Anchor, type Part, type TemplateParams } from "@/lib/turnaround";
 
-// The sheets of the airline workbook (docs/tervek/feladat-szabalyok.md,
+// The sheets of the airline workbook (docs/spec/feladat-szabalyok.md,
 // "Beolvasás Excelből"): their columns, how a cell is read and written. The
 // admin forms are made of the same columns, so the two take the same. Pure.
 

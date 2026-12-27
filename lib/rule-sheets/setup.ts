@@ -7,7 +7,7 @@ import { templateStructureError } from "@/lib/validation/template";
 import { COLUMNS, keyOf, SHEET_KEYS, type RuleRow, type SetRow, type Setup, type SheetKey } from "./columns";
 
 // Reading the sheets, putting them over what is set now, and checking the
-// whole (docs/tervek/feladat-szabalyok.md, "Beolvasás Excelből"). Pure.
+// whole (docs/spec/feladat-szabalyok.md, "Beolvasás Excelből"). Pure.
 
 const t = messages.ruleSheets;
 const e = t.errors;

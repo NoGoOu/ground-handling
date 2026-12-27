@@ -4,7 +4,7 @@ import { BOTH_PARTS, type FlightKind } from "@/lib/turnaround";
 import { sampleTimeline } from "./edit";
 import { formatClock, formatEnd, formatRelative, formatSpan, parseClock, parseEnd } from "./time-text";
 
-// docs/tervek/feladat-idovonal.md, "Szakaszok": relative or absolute time.
+// docs/spec/feladat-idovonal.md, "Szakaszok": relative or absolute time.
 
 const at = (clock: string, kind: FlightKind = "TURNAROUND", ground = 25) =>
   sampleTimeline({ parts: BOTH_PARTS, milestones: [] }, DEFAULT_TEMPLATE_PARAMS, kind, parseClock(clock)!, ground);

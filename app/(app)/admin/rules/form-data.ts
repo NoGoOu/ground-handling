@@ -2,7 +2,7 @@ import { DEFAULT_TEMPLATE_PARAMS, DEMO_MILESTONES } from "@/lib/demo-template";
 import { cellsOf, COLUMNS, type Setup, type SheetKey } from "@/lib/rule-sheets/columns";
 import { setsByName } from "@/lib/rule-sheets/setup";
 
-// What the admin forms of the rules show (docs/tervek/feladat-szabalyok.md).
+// What the admin forms of the rules show (docs/spec/feladat-szabalyok.md).
 
 export const valuesOf = (sheet: SheetKey, row: object): Record<string, string> =>
   Object.fromEntries(Object.entries(cellsOf(sheet, row)).map(([key, cell]) => [key, cell === null ? "" : String(cell)]));

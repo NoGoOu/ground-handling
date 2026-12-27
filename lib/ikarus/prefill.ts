@@ -3,7 +3,7 @@ import { AIRLINE_CODE, type Cell, type Setup } from "@/lib/rule-sheets/columns";
 import type { IkarusLeg } from "./merge";
 
 // The airline workbook filled in from the backup
-// (docs/tervek/feladat-szabalyok.md, "Beolvasás Excelből", "Előkitöltés az
+// (docs/spec/feladat-szabalyok.md, "Beolvasás Excelből", "Előkitöltés az
 // Ikarus-mentésből"): what flies here, for the owner to say what we handle. Pure.
 
 type Facts = Pick<IkarusLeg, "airline" | "stand" | "aircraftType">;

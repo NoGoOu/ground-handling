@@ -41,7 +41,7 @@ export interface BoxTimeline {
   timeline: TaskTimelineData | null;
 }
 
-/** The timeline of the box that was opened (docs/tervek/feladat-idovonal.md, "Hol látszik"). */
+/** The timeline of the box that was opened (docs/spec/feladat-idovonal.md, "Hol látszik"). */
 export async function loadBoxTimeline(taskId: string, part: string): Promise<BoxTimeline> {
   const user = await actionUser(canViewBoard);
   const task = typeof taskId === "string" ? await getTaskView(taskId) : null;

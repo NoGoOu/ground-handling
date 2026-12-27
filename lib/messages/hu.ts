@@ -1378,7 +1378,7 @@ export const hu = {
     label: "Késik",
     scheduled: "Késik · menetrend: {time}",
   },
-  /** The task rules in Excel and on the admin page (docs/tervek/feladat-szabalyok.md, "Beolvasás Excelből"). */
+  /** The task rules in Excel and on the admin page (docs/spec/feladat-szabalyok.md, "Beolvasás Excelből"). */
   timeline: {
     /** Before an offset from the anchor: É+10, I−5. */
     anchorLetters: { ARRIVAL: "É", DEPARTURE: "I" },
@@ -1761,7 +1761,7 @@ export const hu = {
     save: "Mentés",
     saving: "Mentés…",
   },
-  /** docs/tervek/feladat-szabalyok.md */
+  /** docs/spec/feladat-szabalyok.md */
   rules: {
     surplus: "Már nem szükséges",
     surplusHint: "A szabályok szerint ez a task már nem kell, de van rajta rögzítés vagy kiosztás, ezért megmaradt. A kiosztás törlésével eltűnik.",

@@ -21,7 +21,7 @@ export const FLIGHT_FIELDS = [
   "departureRegistration",
   "arrivalFlightDate",
   "departureFlightDate",
-  // docs/tervek/feladat-szabalyok.md, "Adatok"
+  // docs/spec/feladat-szabalyok.md, "Adatok"
   "handledParts",
 ] as const;
 

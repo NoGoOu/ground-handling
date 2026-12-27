@@ -452,7 +452,7 @@ model Airline {
   delayCodeDocuments DelayCodeDocument[]
   /// Made by the Ikarus import for an unknown code; "remove" takes it away again.
   ikarusImport       Boolean              @default(false)
-  /// Which of its flights are ours (docs/tervek/feladat-szabalyok.md, "Adatok"): the
+  /// Which of its flights are ours (docs/spec/feladat-szabalyok.md, "Adatok"): the
   /// imports leave the others out.
   handling           AirlineHandling      @default(NO)
   /// Passenger or cargo; with MIXED the aircraft type decides.
@@ -497,7 +497,7 @@ enum StandCondition {
   NO_BRIDGE
 }
 
-/// A parking stand (docs/tervek/feladat-szabalyok.md, "Adatok"). The flight keeps
+/// A parking stand (docs/spec/feladat-szabalyok.md, "Adatok"). The flight keeps
 /// its stand as text; a code missing here, or without a value, is unknown.
 model Stand {
   id        String   @id @default(cuid())
@@ -517,7 +517,7 @@ model Stand {
 }
 
 /// An IATA aircraft type; it tells the cargo flights of a mixed airline
-/// (docs/tervek/feladat-szabalyok.md, "Adatok").
+/// (docs/spec/feladat-szabalyok.md, "Adatok").
 model AircraftType {
   id        String   @id @default(cuid())
   code      String   @unique
@@ -553,7 +553,7 @@ model MilestoneSetItem {
   @@unique([setId, code])
 }
 
-/// Which flights need which tasks (docs/tervek/feladat-szabalyok.md,
+/// Which flights need which tasks (docs/spec/feladat-szabalyok.md,
 /// "Kiértékelés"): of the rules of a task type the first that matches gives
 /// the values.
 model TaskRule {
@@ -624,7 +624,7 @@ model RuleRequirement {
   @@id([ruleId, part, qualificationId])
 }
 
-/// An airline's own times for a task type (docs/tervek/feladat-szabalyok.md,
+/// An airline's own times for a task type (docs/spec/feladat-szabalyok.md,
 /// "Adatok", "Légitársaságonkénti idők"): what is set here overrides the rule's
 /// value. A row for passenger or cargo flights is stronger than one for any.
 model AirlineTime {
@@ -642,7 +642,7 @@ model AirlineTime {
   beforeDepartureMinutes Int?
   afterDepartureMinutes  Int?
   minBreakMinutes        Int?
-  /// The segments (docs/tervek/feladat-idovonal.md, "Szakaszok"), linked to
+  /// The segments (docs/spec/feladat-idovonal.md, "Szakaszok"), linked to
   /// milestones by code (lib/timeline/source.ts).
   segments               Json?
   /// Per part: with any here, they replace the rule's.
@@ -781,7 +781,7 @@ enum SegmentCase {
   DEPARTURE_ONLY
 }
 
-/// A stretch of a task's time, e.g. boarding (docs/tervek/feladat-idovonal.md,
+/// A stretch of a task's time, e.g. boarding (docs/spec/feladat-idovonal.md,
 /// "Szakaszok"): a plan only, it changes neither the windows nor the demand.
 model TemplateSegment {
   id                 String               @id @default(cuid())
@@ -810,8 +810,8 @@ model TemplateSegment {
   @@index([parentId])
 }
 
-/// A ready-made segment the editor offers (docs/tervek/feladat-idovonal.md,
-/// "Szerkesztő (a sablon admin felületén)"); a segment made from it has a name and a colour of its own.
+/// A ready-made segment the editor offers (docs/spec/feladat-idovonal.md,
+/// "Szerkesztő"); a segment made from it has a name and a colour of its own.
 model SegmentElement {
   id        String   @id @default(cuid())
   name      String   @unique
@@ -895,13 +895,13 @@ model Flight {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  /// The parts handled on this flight (docs/tervek/feladat-szabalyok.md, "Adatok");
+  /// The parts handled on this flight (docs/spec/feladat-szabalyok.md, "Adatok");
   /// null: as the airline has it.
   handledParts    HandledParts?
-  /// No rule gave a primary task, so the first one is it (docs/tervek/feladat-szabalyok.md, "Kiértékelés").
+  /// No rule gave a primary task, so the first one is it (docs/spec/feladat-szabalyok.md, "Kiértékelés").
   primaryFallback Boolean       @default(false)
 
-  /// The tasks its rules give (docs/tervek/feladat-szabalyok.md, "Kiértékelés").
+  /// The tasks its rules give (docs/spec/feladat-szabalyok.md, "Kiértékelés").
   tasks        Task[]
   events       FlightEvent[]
   messages     Message[]
@@ -928,7 +928,7 @@ model Task {
   flightId         String
   flight           Flight             @relation(fields: [flightId], references: [id], onDelete: Cascade)
   /// A flight may have several tasks of a type, numbered
-  /// (docs/tervek/feladat-szabalyok.md, "Kiértékelés").
+  /// (docs/spec/feladat-szabalyok.md, "Kiértékelés").
   taskTypeId       String
   taskType         TaskType           @relation(fields: [taskTypeId], references: [id])
   /// The task's own template: the one of its task type when the flight was made.
@@ -950,7 +950,7 @@ model Task {
   /// Template parameters and milestone definitions frozen when the task is completed.
   templateSnapshot Json?
   /// The segments of this flight only, once one was set by hand
-  /// (docs/tervek/feladat-idovonal.md, "Szakaszok"); null for the template's.
+  /// (docs/spec/feladat-idovonal.md, "Egy járat szakaszai"); null for the template's.
   segments         Json?
   createdAt        DateTime           @default(now())
   updatedAt        DateTime           @updatedAt
@@ -968,8 +968,8 @@ model Task {
   @@index([ruleId])
 }
 
-/// Log of the segments set on one flight's task (docs/tervek/feladat-idovonal.md,
-/// "Szakaszok"): who, when, what.
+/// Log of the segments set on one flight's task (docs/spec/feladat-idovonal.md,
+/// "Egy járat szakaszai"): who, when, what.
 model TaskTimelineChange {
   id          String   @id @default(cuid())
   taskId      String
@@ -986,7 +986,7 @@ model TaskTimelineChange {
   @@index([taskId])
 }
 
-/// Whether the rules still ask for the task (docs/tervek/feladat-szabalyok.md,
+/// Whether the rules still ask for the task (docs/spec/feladat-szabalyok.md,
 /// "Kiértékelés").
 enum TaskNeed {
   NEEDED
@@ -1036,7 +1036,7 @@ enum FlightEventKind {
   REGISTRATION
   /// Delay codes from a message.
   DELAY_CODES
-  /// Which parts we handle, set by hand (docs/tervek/feladat-szabalyok.md, "Adatok").
+  /// Which parts we handle, set by hand (docs/spec/feladat-szabalyok.md, "Adatok").
   HANDLED_PARTS
 }
 

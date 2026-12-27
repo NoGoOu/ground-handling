@@ -19,8 +19,8 @@ import type { SourceSegment } from "@/lib/timeline/source";
 import { formatEnd, parseEnd, type TimeForm } from "@/lib/timeline/time-text";
 import { BOTH_PARTS, MAX_TEMPLATE_MINUTES, type Anchor, type FlightKind, type TemplateParams, type Timeline } from "@/lib/turnaround";
 
-// What can be done by dragging, as forms (docs/tervek/feladat-idovonal.md,
-// "Szerkesztő (a sablon admin felületén)").
+// What can be done by dragging, as forms (docs/spec/feladat-idovonal.md,
+// "Szerkesztő").
 
 const t = messages.timeline;
 

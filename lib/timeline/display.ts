@@ -2,7 +2,7 @@ import { addMinutes, type TimeWindow } from "@/lib/turnaround";
 import type { PlannedSegment, WindowSegments } from "./segments";
 
 // The timeline of one flight's task as it is shown
-// (docs/tervek/feladat-idovonal.md, "Hol látszik"). Pure.
+// (docs/spec/feladat-idovonal.md, "Hol látszik"). Pure.
 
 /** What the views need of a task. */
 export interface TaskTimelineData {
