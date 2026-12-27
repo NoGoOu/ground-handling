@@ -11,7 +11,7 @@
 
 - Utolsó kód-commit: `docs: point the comments at the specs of the task rules and the timeline`.
 - Tesztek: 1075 zöld; tsc, lint és build tiszta. A migrációk a fejlesztői adatbázison lefutottak.
-- A projekt gazdájának személyzet-fájlja próbán hiba nélkül beolvasható (63 ember, 8 csapat, 49 jogosítás). A fejlesztői adatbázisba még nincs betöltve.
+- A projekt gazdájának személyzet-fájlja hiba nélkül beolvasva (63 ember, 8 csapat, 49 jogosítás, 2201 képzési rekord, 74 szabadságkérés), és a fejlesztői adatbázisba betöltve, mentés után.
 - A személyzet betöltésének adatbázisos részére nincs automatikus teszt, csak kézi próba egy eldobható másolaton.
 - A szerkesztő és az idővonal valódi telefonon, az Ikarus-frissítés a valós forrással és Raspberry Pi-n, az előkitöltés a valós mentéssel még nem futott.
 
