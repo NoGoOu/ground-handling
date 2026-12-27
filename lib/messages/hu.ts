@@ -1584,7 +1584,7 @@ export const hu = {
     },
     command: {
       usage:
-        "Használat:\n  npx tsx scripts/invented-staff.ts load [--file <kitöltött .xlsx a repón kívül>] [--apply] [--user <felhasználónév>]",
+        "Használat:\n  npx tsx scripts/invented-staff.ts load [--file <kitöltött .xlsx a repón kívül>] [--apply] [--user <felhasználónév>]\n  npx tsx scripts/invented-staff.ts remove [--apply]",
       refused: "A kitalált személyzet csak fejlesztői és helyi teszt (APP_ENV=local-test) módban tölthető be.",
       noFile: "Nincs ilyen fájl: {file}",
       insideRepo: "A kitöltött fájl nem lehet a repóban: tedd a repón kívülre.",
@@ -1601,6 +1601,16 @@ export const hu = {
       states: "Jogosítások állapota ma: {valid} érvényes, {expiring} hamarosan lejár, {expired} lejárt, {missing} hiányzik",
       leaves: "Szabadságkérések: {created} új ({from} – {to})",
       applyHint: "Íráshoz futtasd újra a --apply kapcsolóval.",
+      nothing: "Nincs betöltve kitalált személyzet.",
+      removeDryRun: "Kitalált személyzet eltávolítása – próbafuttatás (semmi nem törlődött)",
+      removed: "Kitalált személyzet – eltávolítva",
+      removedPeople: "Törlődik: {people} ember, {teams} csapat, {qualifications} jogosítás, {records} képzési rekord, {shifts} műszak, {leaves} szabadságkérés",
+      assignments: "Ügynök nélkül marad: {count} járatrész (a járatok és a rögzítéseik megmaradnak)",
+      resumed: "Újra aktív: {count} ügynök",
+      kept: "Megmarad, mert szabály vagy más képzési adat hivatkozik rá: {codes}",
+      teamless: "Csapat nélkül marad, mert kitalált csapatban volt: {names}",
+      removeApplyHint: "A törléshez futtasd újra a --apply kapcsolóval. Nem vonható vissza, csak mentésből.",
+      removeBlocked: "Nem távolítottam el semmit: a kitalált személyzet egyik tagjának nevében olyan adat van rögzítve, amely másé is (pl. mentorálás vagy vizsgáztatás).",
     },
   },
   ruleSheets: {

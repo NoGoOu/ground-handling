@@ -1,4 +1,6 @@
-import type { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
+import { reevaluateUpcoming } from "@/lib/data/task-rules";
+import { deleteStoredFile } from "@/lib/data/training-files";
 import { dayText, dayValue, qualificationRecords } from "@/lib/data/training";
 import { prisma } from "@/lib/db";
 import { leaveMonths, leaveOfMonth } from "@/lib/invented-staff/leave";
@@ -85,19 +87,27 @@ export async function loadStaff(read: StaffRead, options: { userId: string; toda
   const { expiryWarningDays } = await getSettings();
   const { errors, warnings, plan } = planStaff(read, await loadCurrent(), options.today, expiryWarningDays);
   if (!plan) return { errors, warnings, counts: null };
-  let counts: StaffCounts | null = null;
+  const counts = await inTransaction(options.write, (tx) => writeStaff(tx, plan, options.userId, options.today, expiryWarningDays));
+  // A rule may depend on the qualifications of the agent (docs/tervek/feladat-szabalyok.md, "Kiértékelés").
+  if (options.write) await reevaluateUpcoming();
+  return { errors, warnings, counts };
+}
+
+/** Without write everything is done and then taken back. */
+async function inTransaction<T>(write: boolean, work: (tx: Tx) => Promise<T>): Promise<T> {
+  let done: { result: T } | null = null;
   try {
     await prisma.$transaction(
       async (tx) => {
-        counts = await writeStaff(tx, plan, options.userId, options.today, expiryWarningDays);
-        if (!options.write) throw new DryRun();
+        done = { result: await work(tx) };
+        if (!write) throw new DryRun();
       },
       { timeout: TIMEOUT },
     );
   } catch (error) {
     if (!(error instanceof DryRun)) throw error;
   }
-  return { errors, warnings, counts };
+  return done!.result;
 }
 
 async function writeStaff(tx: Tx, plan: StaffPlan, userId: string, today: string, warningDays: number): Promise<StaffCounts> {
@@ -318,4 +328,84 @@ async function writeRecords(
   await tx.trainingRecord.deleteMany({ where: { id: { in: gone.map((record) => record.id) } } });
   await tx.trainingRecord.createMany({ data: fresh });
   return { created: fresh.length, removed: gone.length };
+}
+
+export interface RemovedCounts {
+  people: number;
+  teams: number;
+  qualifications: number;
+  /** Still invented, but something of the system's own needs them. */
+  keptQualifications: string[];
+  records: number;
+  shifts: number;
+  leaves: number;
+  /** Flight parts left without an agent. */
+  assignments: number;
+  resumed: number;
+  /** Other users who were put in an invented team and are in none now. */
+  teamless: string[];
+}
+
+/**
+ * Takes the whole invented staff away: people, teams, qualifications,
+ * trainings, records, settings, leave, roster, and their assignments. The
+ * flights stay. Null when something is recorded in the name of one of them
+ * that belongs to others (they cannot sign in, but an admin may have given one
+ * a password): then nothing is removed.
+ */
+export async function removeStaff(write: boolean): Promise<RemovedCounts | null> {
+  const files: string[] = [];
+  try {
+    const counts = await inTransaction(write, (tx) => deleteStaff(tx, files));
+    if (write) {
+      for (const key of files) await deleteStoredFile(key);
+      await reevaluateUpcoming();
+    }
+    return counts;
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") return null;
+    throw error;
+  }
+}
+
+async function deleteStaff(tx: Tx, files: string[]): Promise<RemovedCounts> {
+  const people = await tx.user.findMany({ where: { invented: true }, select: { id: true } });
+  const own = { in: people.map((p) => p.id) };
+  const arrivals = await tx.task.updateMany({ where: { arrivalAgentId: own }, data: { arrivalAgentId: null } });
+  const departures = await tx.task.updateMany({ where: { departureAgentId: own }, data: { departureAgentId: null } });
+
+  // Their own training processes with what hangs on them; a trainee session goes with its process.
+  const ofOwn = { process: { userId: own } };
+  await tx.practicalExam.deleteMany({ where: ofOwn });
+  await tx.ojtSession.deleteMany({ where: ofOwn });
+  await tx.examAttempt.deleteMany({ where: ofOwn });
+  await tx.trainingProcess.deleteMany({ where: { userId: own } });
+  const stored = await tx.trainingFile.findMany({ where: { record: { userId: own }, storageKey: { not: null } }, select: { storageKey: true } });
+  files.push(...stored.map((file) => file.storageKey!));
+  const records = await tx.trainingRecord.deleteMany({ where: { userId: own } });
+
+  const shifts = await tx.shift.deleteMany({ where: { userId: own } });
+  const leaves = await tx.leaveRequest.deleteMany({ where: { userId: own } });
+  const teamless = await tx.user.findMany({ where: { invented: false, team: { invented: true } }, select: { username: true }, orderBy: { username: "asc" } });
+  await tx.user.updateMany({ where: { team: { invented: true } }, data: { teamId: null } });
+  const teams = await tx.team.deleteMany({ where: { invented: true } });
+  await tx.user.deleteMany({ where: { id: own } });
+
+  // What someone else's record, process or sheet uses stays, and so does what a rule needs.
+  await tx.training.deleteMany({ where: { invented: true, records: { none: {} }, processes: { none: {} }, examSheets: { none: {} }, criteria: { none: {} } } });
+  const qualifications = await tx.qualification.deleteMany({ where: { invented: true, trainings: { none: {} }, ...UNUSED } });
+  const kept = await tx.qualification.findMany({ where: { invented: true }, select: { code: true }, orderBy: { code: "asc" } });
+  const resumed = await tx.user.updateMany({ where: { pausedByInvented: true }, data: { active: true, pausedByInvented: false } });
+  return {
+    people: people.length,
+    teams: teams.count,
+    qualifications: qualifications.count,
+    keptQualifications: kept.map((q) => q.code),
+    records: records.count,
+    shifts: shifts.count,
+    leaves: leaves.count,
+    assignments: arrivals.count + departures.count,
+    resumed: resumed.count,
+    teamless: teamless.map((u) => u.username),
+  };
 }

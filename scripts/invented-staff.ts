@@ -2,7 +2,7 @@ import "dotenv/config";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { defaultImportUser } from "@/lib/data/ikarus";
-import { hasOtherStaff, loadStaff } from "@/lib/data/invented-staff";
+import { hasOtherStaff, loadStaff, removeStaff } from "@/lib/data/invented-staff";
 import { prisma } from "@/lib/db";
 import { isInside } from "@/lib/ikarus/folder";
 import { inventedPeople } from "@/lib/invented-staff/generate";
@@ -16,6 +16,7 @@ import { toLocalDate } from "@/lib/time";
 // The invented staff of the test (docs/tervek/pi-teszt.md, "2. Kitalált
 // személyzet"):
 //   npx tsx scripts/invented-staff.ts load [--file <kitöltött .xlsx a repón kívül>] [--apply] [--user <név>]
+//   npx tsx scripts/invented-staff.ts remove [--apply]
 // Without a file the whole staff is made up. Without --apply it is a dry run: the problems and the counts, and nothing written.
 
 const t = messages.inventedStaff.command;
@@ -66,9 +67,35 @@ async function load() {
   );
 }
 
+async function remove() {
+  const write = process.argv.includes("--apply");
+  const counts = await removeStaff(write);
+  if (!counts) throw new Error(t.removeBlocked);
+  if (counts.people + counts.teams + counts.qualifications + counts.resumed === 0) return console.log(t.nothing);
+  console.log(
+    [
+      write ? t.removed : t.removeDryRun,
+      fmt(t.removedPeople, {
+        people: counts.people,
+        teams: counts.teams,
+        qualifications: counts.qualifications,
+        records: counts.records,
+        shifts: counts.shifts,
+        leaves: counts.leaves,
+      }),
+      fmt(t.assignments, { count: counts.assignments }),
+      fmt(t.resumed, { count: counts.resumed }),
+      ...(counts.keptQualifications.length > 0 ? [fmt(t.kept, { codes: counts.keptQualifications.join(", ") })] : []),
+      ...(counts.teamless.length > 0 ? [fmt(t.teamless, { names: counts.teamless.join(", ") })] : []),
+      ...(write ? [] : [t.removeApplyHint]),
+    ].join("\n"),
+  );
+}
+
 async function main() {
   if (!inventedStaffAllowed(process.env)) throw new Error(t.refused);
   if (process.argv[2] === "load") return load();
+  if (process.argv[2] === "remove") return remove();
   throw new Error(t.usage);
 }
 

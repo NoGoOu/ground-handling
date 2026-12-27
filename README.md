@@ -479,6 +479,33 @@ Hiba esetén a következő körben újrapróbálja. Újraindítás után az utol
 
 Az `APP_ENV=local-test` a folyamatos teszt üzemmódja a saját gépeden: valós járatok, demo adat és demo jelszavak nélkül. Saját `AUTH_SECRET` és `POSTGRES_PASSWORD` kell hozzá, domain és HTTPS nem; az első admint a `scripts/create-admin.ts` hozza létre. Csak az otthoni hálózatról legyen elérhető, mert valós járatadat van benne. Ismeretlen `APP_ENV` értékkel a konténer nem indul el.
 
+### Kitalált személyzet
+
+A folyamatos teszthez kitalált ügynökök kellenek: beállításokkal (foglalkoztatás, ritmus, napszak-preferencia), csapattal, jogosításokkal és szabadságkérésekkel. Fejlesztői és helyi teszt módban tölthetők be, éles módban nem. Nincs jelszavuk, ezért nem tudnak belépni.
+
+1. Másold ki a `docs/sablonok/szemelyzet.xlsx` sablont **a repón kívülre** (pl. a repó mellé), és töltsd ki. Csak kitalált nevet írj bele. A `MINTA` kezdetű sorokat a beolvasás kihagyja.
+2. Ellenőrzés, majd írás:
+
+```bash
+# próbafuttatás: a hibák soronként, vagy hogy mi változna; semmi nem íródik
+npx tsx scripts/invented-staff.ts load --file ../szemelyzet.xlsx
+# írás (--user: kinek a nevén legyenek a képzési rekordok; alapból az első admin)
+npx tsx scripts/invented-staff.ts load --file ../szemelyzet.xlsx --apply
+# fájl nélkül: 63 kitalált ügynök 8 csapatban, mindennel együtt
+npx tsx scripts/invented-staff.ts load --apply
+# eltávolítás: előbb megmutatja, mi törlődne, a --apply törli
+npx tsx scripts/invented-staff.ts remove
+npx tsx scripts/invented-staff.ts remove --apply
+```
+
+3. A légitársaság-sablont (`Admin` → `Feladatszabályok`) csak **ezután** olvasd be, mert a személyzet-sablon jogosításkódjaira hivatkozik.
+
+- **Ami üres, azt a rendszer kitalálja:** a nevet, a csapatot (ha senkinél nincs megadva), a ciklus kezdetét (hogy minden nap nagyjából ugyanannyian dolgozzanak), és a teljesen üres lapok tartalmát. Embert a fájl mellé nem talál ki.
+- **Újra beolvasható:** az embereket az azonosítójuk köti össze, a kitalált értékek megmaradnak. Aki kikerült a fájlból, inaktív lesz. A `Jogosítások` lap a teljes lista: ami nincs rajta, annak a beolvasott rekordja törlődik; a kézzel rögzített rekordok megmaradnak.
+- **A többi ügynök** (pl. a demo adatoké) a teszt idejére inaktív, az eltávolítás visszakapcsolja őket. Az adminok, a koordinátor, a műszakvezető és a tervező megmarad.
+- **Szabadságkérések:** a következő három hónapra készülnek. Egy későbbi hónapban futtasd újra ugyanazt a parancsot; csak a hiányzó hónapok kérései jönnek létre.
+- **Az eltávolítás** az embereket, a csapatokat, a jogosításokat, a képzési rekordokat, a beosztást és a kiosztásaikat viszi el. A járatok megmaradnak, és az a jogosítás is, amelyre feladatszabály hivatkozik.
+
 ## Felépítés
 
 | Hely | Tartalom |
@@ -505,6 +532,8 @@ Az `APP_ENV=local-test` a folyamatos teszt üzemmódja a saját gépeden: valós
 | `lib/qualifications.ts`, `lib/training.ts` | Jogosítások: a rekordokból számolt érvényesség és állapot, a task részeinek követelménye és teljesülése; a rekord szabályai és a fájlok ellenőrzése |
 | `lib/import/` | Járatrend-import: fájlbeolvasás, átalakítások, oszlop-párosítás, fordulók képzése, összevetés a meglévő járatokkal; tiszta függvények, tesztek a mintafájllal |
 | `lib/ikarus/` | Az Ikarus-mentés (AODB-pillanatképek): beolvasás, összefésülés, fordulók lajstrom alapján, átalakítás a járatrend-import formájára, a kiértékelő riport, a folyamatos frissítés (lekérés, mappa, időzítés); tiszta függvények, tesztek kitalált mintákkal |
+| `lib/invented-staff/` | A teszt kitalált személyzete: a sablon beolvasása és ellenőrzése, a hiányzó rész és a szabadságkérések generálása (mindig ugyanaz az eredmény); tiszta függvények tesztekkel |
+| `lib/sheets/` | Kitöltött Excel-sablonok olvasása: oszloptípusok, soronkénti hibák, a mintasorok kihagyása |
 | `lib/permissions/` | A jogosultságok katalógusa és a jogosultsági szabályok (a proxy, az oldalak és minden szerverművelet ezt használja) |
 | `lib/time.ts` | Átváltás UTC és Europe/Budapest között |
 | `lib/messages/hu.ts` | A felület összes magyar szövege |

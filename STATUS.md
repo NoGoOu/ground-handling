@@ -4,16 +4,16 @@
 
 ## Mi készült el
 
-- `docs/tervek/pi-teszt.md` 2. lépése, 1–3. rész: a kitalált személyzet adatmodellje; beolvasása a kitöltött `szemelyzet.xlsx`-ből (`scripts/invented-staff.ts load`; alapból csak ellenőriz); a hiányzó rész, fájl nélkül az egész személyzet generálása; véletlen szabadságkérések 3 hónapra.
-- `docs/tervek/feladat-idovonal.md` 4. lépése: az idővonal a task nézetben (terv és tény) és a sávos nézet új részletezőjében; egy konkrét járat szakaszainak átállítása, naplózva. Ezzel a terv minden lépése kész.
-- Ugyanennek 3. lépése: a szakaszok szerkesztője és a kész szakaszok listája; 2a. lépése: a Ryanair induló sablonja.
-- `docs/tervek/feladat-szabalyok.md` mind a 6 lépése: adatmodell, kiértékelés, újraértékelés, importok, Excel és Admin-felület. Kezelt légitársaság: a Ryanair és a kitalált Demo Fapados.
+- `docs/tervek/pi-teszt.md` 2. lépése: a kitalált személyzet (`scripts/invented-staff.ts`): beolvasás a kitöltött `szemelyzet.xlsx`-ből soronkénti hibákkal, a hiányzó rész vagy fájl nélkül az egész generálása, véletlen szabadságkérések 3 hónapra, eltávolítás. Használata a `README.md`-ben.
+- `docs/tervek/feladat-idovonal.md` minden lépése (Ryanair induló sablonja, szerkesztő, megjelenítés, egy járat szakaszainak átállítása).
+- `docs/tervek/feladat-szabalyok.md` mind a 6 lépése. Kezelt légitársaság: a Ryanair és a kitalált Demo Fapados.
 
 ## Állapot
 
-- Utolsó kód-commit: `feat: make up the staff and its leave requests`.
+- Utolsó kód-commit: `feat: remove the invented staff`.
 - Tesztek: 1075 zöld; tsc, lint és build tiszta. A migrációk a fejlesztői adatbázison lefutottak.
 - A szerkesztőt és az idővonalat böngészőben próbáltam ki, telefonméretben is; valódi telefonon még nem.
+- A személyzet betöltését, újratöltését és eltávolítását egy eldobható másolaton próbáltam ki: eltávolítás után csak a várt eltérések maradtak. Automatikus teszt csak a tiszta függvényekre van; az adatbázisos részre (a demo ügynökök inaktiválása, az eltávolítás) nincs. A fejlesztői adatbázisba nem töltöttem személyzetet.
 - Az Ikarus-frissítés a valós forrással és Raspberry Pi-n, az előkitöltés a valós mentéssel még nem futott.
 
 ## A `docs/spec/`-be írandó
@@ -31,6 +31,8 @@
 ## Eltérések a leírástól
 
 - A dolgozó beállításai és a szabadságkérés adatmodellje a `docs/tervek/beosztas-keszito.md` 1. lépéséből előrejött, mert a kitalált személyzet betöltéséhez már kell. A felületük, a TRN-kötés, a munkajogi beállítások és az új szünetszabály a Pi-teszt 3. lépésében marad.
+- A légitársaság-beállításokhoz nem kellett új kód: a feladatszabályok Excel-beolvasása megépült.
+- Az üresen hagyott név, csapat és cikluskezdet cellánként is generálódik, nem csak üres lapnál. A fájlban lévő név valódiságát a rendszer nem tudja ellenőrizni: csak a már meglévő felhasználók nevével egyezőre figyelmeztet.
 - A szerkesztő helye a Feladatszabályok „Idők” sora, mert a sablon admin felületét a feladatszabályok kiváltották.
 - Másik légitársaságra váltáskor a járat taskjai nem törlődnek és készülnek újra, hanem a szabályok szerint változnak, a kiosztás megmarad.
 - A járatrend-import a nem kezelt légitársaság új járatait hagyja ki; a már bent lévő járatait tovább követi.
@@ -47,6 +49,7 @@
 
 ## Kérdések a tervezéshez
 
+- Megerősítendő helyőrzők: a generált jogosítások aránya (80% érvényes, 8% hamarosan lejár, 6% lejárt, 6% hiányzik); a szabadságkérések 90%-a jóváhagyott, a többi elutasított; a havi 2 nap naptári nap, júniusban, júliusban, augusztusban és decemberben több.
 - Az Excel-sablon mintasorai még a régi időket mutatják (5/15/40). Frissítsük a mostaniakra (20/20/60)?
 - Megerősítendő helyőrző: vegyes légitársaságnál az ismeretlen géptípus utasjáratnak számít.
 - Megerősítendő helyőrző: hosszú fordulónál, ha az elsődleges task két ügynöke közül bármelyiknek nincs meg a jogosítása, az hiánynak számít; kiosztás nélkül nem.
@@ -55,4 +58,5 @@
 
 ## Következő lépés
 
-- `docs/tervek/pi-teszt.md` 2. lépésének további részei: az eltávolítás és a README. A tervezésé: a `docs/tervek/feladat-idovonal.md` működésének átírása a `docs/spec/`-be. A Ryanair szakaszaiból egy sincs mérföldkőhöz kötve, ezért tényleges sáv addig nem látszik, amíg a projekt gazdája össze nem köti őket.
+- `docs/tervek/pi-teszt.md` 3. lépése: az automatikus havi beosztás-készítő (`docs/tervek/beosztas-keszito.md`), és a szimuláció TRN-rekordja. A projekt gazdájáé közben: a személyzet- és a légitársaság-sablon kitöltése. A tervezésé: az idővonal működésének átírása a `docs/spec/`-be.
+- A Ryanair szakaszaiból egy sincs mérföldkőhöz kötve, ezért tényleges sáv addig nem látszik, amíg a projekt gazdája össze nem köti őket.
