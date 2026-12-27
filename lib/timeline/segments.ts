@@ -64,6 +64,8 @@ export interface PlannedSegment {
   reversed: boolean;
   /** It would reach out of the window: an end that follows the flight is cut there. */
   outside: boolean;
+  /** A milestone gives its actual end. */
+  endLinked: boolean;
   /** Recorded at the linked milestones; null without a link or a record. */
   actualStart: Date | null;
   actualEnd: Date | null;
@@ -128,6 +130,7 @@ export function planSegments(
       fixedEnd: !!clock.end,
       reversed: end < start,
       outside: [start, end].some((time) => +within(time) !== +time),
+      endLinked: !!def.end.milestoneId && rows.has(def.end.milestoneId),
       actualStart: actualEnd(def.start),
       actualEnd: actualEnd(def.end),
       parts: [],

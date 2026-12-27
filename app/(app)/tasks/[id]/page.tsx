@@ -16,8 +16,9 @@ import {
 } from "@/components/badges";
 import { DelayCodeReference } from "@/components/delay-code-reference";
 import { EstimateNote } from "@/components/estimate-note";
+import { TaskTimeline } from "@/components/task-timeline";
 import { TimeStack } from "@/components/time-stack";
-import { flightPartAgents, getTaskView, listFlightTasks, primaryTaskView, taskAssignment, type TaskView } from "@/lib/data/tasks";
+import { flightPartAgents, getTaskView, listFlightTasks, loadTaskTimeline, primaryTaskView, taskAssignment, type TaskView } from "@/lib/data/tasks";
 import { flightLabel } from "@/lib/flight";
 import { dayAnchors } from "@/lib/flight-day";
 import { messages } from "@/lib/messages";
@@ -436,7 +437,8 @@ export default async function TaskPage(props: PageProps<"/tasks/[id]">) {
   const { id } = await props.params;
   const task = await getTaskView(id);
   if (!task || !canViewTask(user, taskAssignment(task))) notFound();
-  const siblings = (await listFlightTasks(task.flight.id)).filter(
+  const [flightTasks, segments] = await Promise.all([listFlightTasks(task.flight.id), loadTaskTimeline(task)]);
+  const siblings = flightTasks.filter(
     (sibling) =>
       sibling.id !== task.id &&
       // The permission rules on the stored agents; a quick turnaround's departure follows the arrival one.
@@ -487,6 +489,7 @@ export default async function TaskPage(props: PageProps<"/tasks/[id]">) {
           <StatusControl current={task.status} action={changeStatus.bind(null, task.id)} />
         </section>
       )}
+      {segments && <TaskTimeline data={segments} day={day} />}
       <PartSection ctx={ctx} part="ARRIVAL_PART" />
       <PartSection ctx={ctx} part="DEPARTURE_PART" />
       <OjtSection task={task} user={user} />

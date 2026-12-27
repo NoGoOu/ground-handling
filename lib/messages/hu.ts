@@ -1448,6 +1448,15 @@ export const hu = {
     unchanged: "Nincs módosítás",
     saved: "Mentve. {count} el nem kezdett járat újraértékelve.",
     leave: "Nem mentett módosításaid vannak. Elhagyod az oldalt?",
+    /** On the task page and in the band view. */
+    shown: {
+      windowTitle: { WHOLE: "Forduló", ARRIVAL_PART: "Érkezés", DEPARTURE_PART: "Indulás" },
+      actual: "tény: {time}",
+      running: "folyamatban",
+      hint: "Fent a terv, alatta zölden a rögzített idő, ahol a szakasz mérföldkőhöz van kötve; a vékony piros vonal a mostani idő. Rögzíteni a mérföldkövek listájában kell.",
+      show: "Idővonal megnyitása",
+      hide: "Idővonal összecsukása",
+    },
     elements: {
       title: "Kész szakaszok",
       link: "Az idővonal kész szakaszai",

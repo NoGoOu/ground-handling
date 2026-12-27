@@ -10,7 +10,7 @@ import { fmt } from "@/lib/messages/format";
 import { formatTime, formatTimeOnDay } from "@/lib/time";
 import type { TimeWindow } from "@/lib/turnaround";
 import { LANE_LABEL_WIDTH, percent, windowStyle, type Range } from "./board-layout";
-import { NowLine } from "./now-line";
+import { NowLine } from "@/components/now-line";
 
 const t = messages.board;
 

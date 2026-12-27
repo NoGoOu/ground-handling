@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useState, type DragEvent } from "react";
 import { LANE_LABEL_WIDTH, percent, windowStyle, type Range } from "@/app/(app)/board/board-layout";
-import { NowLine } from "@/app/(app)/board/now-line";
+import { NowLine } from "@/components/now-line";
 import { ActionFeedback } from "@/components/action-feedback";
 import type { ActionResult } from "@/lib/action";
 import { messages } from "@/lib/messages";

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type R
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 import { canMove, limitDrag, moveEdge, moveSegment, resizeSegment, type Side, type TimelineDraft } from "@/lib/timeline/edit";
+import { DEFAULT_COLOR, MARGIN_MINUTES } from "@/lib/timeline/display";
 import { rulerTicks } from "@/lib/timeline/ruler";
 import type { PlannedSegment, WindowSegments } from "@/lib/timeline/segments";
 import type { SourceSegment } from "@/lib/timeline/source";
@@ -12,9 +13,6 @@ import { addMinutes, type OccupancyWindow, type TimeWindow, type Timeline } from
 import { useDrag, type Drag } from "./use-drag";
 
 const t = messages.timeline;
-const DEFAULT_COLOR = "#bae6fd";
-/** Room on both sides of the windows. */
-const MARGIN_MINUTES = 5;
 const LABEL = "w-28 shrink-0 sm:w-44";
 
 /** The time the view covers. */

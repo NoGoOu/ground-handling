@@ -9,7 +9,8 @@ import { parseTemplateSnapshot } from "@/lib/snapshot";
 import { getSettings } from "@/lib/settings";
 import { commonParts, partsOf } from "@/lib/task-rules/evaluate";
 import { localDayRange } from "@/lib/time";
-import { toSegmentDef, type SegmentDef } from "@/lib/timeline/segments";
+import type { TaskTimelineData } from "@/lib/timeline/display";
+import { planSegments, toSegmentDef, type SegmentDef } from "@/lib/timeline/segments";
 import {
   ATA_CODE,
   ATD_CODE,
@@ -204,6 +205,8 @@ export interface TaskView {
   milestones: MilestoneDef[];
   /** True when a completed task is calculated from its template snapshot. */
   frozen: boolean;
+  /** The segments of that snapshot; an older one has none. */
+  frozenSegments: SegmentDef[];
   /** Agent records keyed by milestone definition id. */
   records: Map<string, RecordInfo>;
   timeline: Timeline;
@@ -221,9 +224,10 @@ function templateFor(task: TaskWithRelations): {
   milestones: MilestoneDef[];
   parts: TemplateParts;
   frozen: boolean;
+  frozenSegments: SegmentDef[];
 } {
   const snapshot = task.status === "COMPLETED" ? parseTemplateSnapshot(task.templateSnapshot) : null;
-  if (snapshot) return { params: snapshot.params, milestones: snapshot.milestones, parts: snapshot.parts ?? BOTH_PARTS, frozen: true };
+  if (snapshot) return { params: snapshot.params, milestones: snapshot.milestones, parts: snapshot.parts ?? BOTH_PARTS, frozen: true, frozenSegments: snapshot.segments ?? [] };
   const { template, flight } = task;
   const own = { arrival: template.arrivalPart, departure: template.departurePart };
   // Only the parts we handle; a task left without any (a surplus one) keeps its own.
@@ -233,6 +237,7 @@ function templateFor(task: TaskWithRelations): {
     milestones: template.milestones,
     parts: handled.arrival || handled.departure ? handled : own,
     frozen: false,
+    frozenSegments: [],
   };
 }
 
@@ -246,7 +251,7 @@ function primaryRecordsFor(task: TaskWithRelations): { ata: Date | null; atd: Da
 
 function toTaskView(task: TaskWithRelations, thresholds: DeviationThresholds): TaskView {
   const { flight } = task;
-  const { params, milestones, parts, frozen } = templateFor(task);
+  const { params, milestones, parts, frozen, frozenSegments } = templateFor(task);
   const records = new Map<string, RecordInfo>(
     task.records.map((r) => [
       r.milestoneDefinitionId,
@@ -327,6 +332,7 @@ function toTaskView(task: TaskWithRelations, thresholds: DeviationThresholds): T
     params,
     milestones,
     frozen,
+    frozenSegments,
     records,
     timeline,
     ojt: task.ojtSessions.map((session) => ({
@@ -364,6 +370,22 @@ export function taskAssignment(task: TaskView) {
 export async function loadTaskSegments(taskId: string): Promise<SegmentDef[]> {
   const rows = await prisma.templateSegment.findMany({ where: { template: { tasks: { some: { id: taskId } } } }, orderBy: { order: "asc" } });
   return rows.map(toSegmentDef);
+}
+
+/**
+ * The timeline of a task as its views show it (docs/tervek/feladat-idovonal.md,
+ * "Hol látszik"); null when it has no segments.
+ */
+export async function loadTaskTimeline(task: TaskView): Promise<TaskTimelineData | null> {
+  const { timeline } = task;
+  const windows = planSegments(timeline, task.frozen ? task.frozenSegments : await loadTaskSegments(task.id));
+  if (windows.every((w) => w.segments.length === 0)) return null;
+  return {
+    windows,
+    arrivalAnchor: timeline.arrivalAnchor,
+    departureAnchor: timeline.departureAnchor,
+    completed: task.status === "COMPLETED",
+  };
 }
 
 export async function getTaskView(id: string, db: Db = prisma): Promise<TaskView | null> {
