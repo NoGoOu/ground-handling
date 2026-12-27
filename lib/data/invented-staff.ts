@@ -385,6 +385,8 @@ async function deleteStaff(tx: Tx, files: string[]): Promise<RemovedCounts> {
   const records = await tx.trainingRecord.deleteMany({ where: { userId: own } });
 
   const shifts = await tx.shift.deleteMany({ where: { userId: own } });
+  // The places the roster maker calculated stay without a name; its notes on people go with them.
+  await tx.rosterMonth.updateMany({ data: { notes: Prisma.DbNull } });
   const leaves = await tx.leaveRequest.deleteMany({ where: { userId: own } });
   const teamless = await tx.user.findMany({ where: { invented: false, team: { invented: true } }, select: { username: true }, orderBy: { username: "asc" } });
   await tx.user.updateMany({ where: { team: { invented: true } }, data: { teamId: null } });

@@ -1,14 +1,16 @@
 "use server";
 
 import { refresh } from "next/cache";
-import type { RosterLayer } from "@/generated/prisma/client";
+import type { Prisma, RosterLayer } from "@/generated/prisma/client";
 import { ActionError, actionUser, runAction, type ActionResult } from "@/lib/action";
+import { markHandPlanned } from "@/lib/data/hand-planned";
 import { prisma } from "@/lib/db";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 import { canEditLayer } from "@/lib/permissions";
+import { changeTooLate } from "@/lib/rostering/schedule";
 import type { CurrentUser } from "@/lib/session";
-import { formatDateTime } from "@/lib/time";
+import { formatDateTime, toLocalDate } from "@/lib/time";
 import { fieldErrors } from "@/lib/validation/form";
 import { findOverlap, segmentSchema, SEGMENT_FIELDS, type SegmentData } from "@/lib/validation/shift";
 
@@ -69,6 +71,15 @@ async function assertFreeForAgent(
   if (clash) throw new ActionError(overlapMessage(e.shiftOverlap, clash));
 }
 
+/** A warning when the told roster changes too close to the shift, before or after the change. */
+function lateChange(layer: RosterLayer, starts: readonly Date[]): ActionResult {
+  const now = new Date();
+  const late = layer === "ACTUAL" && starts.some((start) => changeTooLate(start, now));
+  return late ? { ok: true, warning: messages.shiftForm.lateChange } : { ok: true };
+}
+
+const startOf = (segments: readonly { start: Date }[]) => new Date(Math.min(...segments.map((s) => s.start.getTime())));
+
 async function loadShift(shiftId: string) {
   const shift = await prisma.shift.findUnique({
     where: { id: shiftId },
@@ -76,6 +87,22 @@ async function loadShift(shiftId: string) {
   });
   if (!shift) throw new ActionError(e.notFound);
   return shift;
+}
+
+/**
+ * Saves the shift with its segment, so the agent sees when it changed. A draft
+ * changed by hand is the planner's: the roster maker leaves its days alone
+ * (docs/tervek/beosztas-keszito.md, "A beosztás elkészítése").
+ */
+async function changeShift(
+  tx: Prisma.TransactionClient,
+  shift: Awaited<ReturnType<typeof loadShift>>,
+  data: { note: string | null } | { updatedAt: Date },
+  starts: readonly Date[],
+) {
+  const draft = shift.layer === "DRAFT";
+  await tx.shift.update({ where: { id: shift.id }, data: draft ? { ...data, rosterDayId: null } : data });
+  if (draft) await markHandPlanned(tx, [startOf(shift.segments), ...starts].map(toLocalDate));
 }
 
 /** The span of a shift after applying one changed or added segment. */
@@ -122,15 +149,19 @@ export async function createShift(
     await assertBlockAllowed(segment);
     await assertFreeForAgent(userId, layer, segment, null);
 
-    await prisma.shift.create({
-      data: {
-        userId,
-        layer,
-        note: segment.note || null,
-        segments: { create: [segmentData(segment)] },
-      },
+    await prisma.$transaction(async (tx) => {
+      await tx.shift.create({
+        data: {
+          userId,
+          layer,
+          note: segment.note || null,
+          segments: { create: [segmentData(segment)] },
+        },
+      });
+      if (layer === "DRAFT") await markHandPlanned(tx, [toLocalDate(segment.start)]);
     });
     refresh();
+    return lateChange(layer, [segment.start]);
   });
 }
 
@@ -147,13 +178,15 @@ export async function addSegment(
     const segment = parseSegment(formData);
     await assertBlockAllowed(segment);
     await assertFreeInShift(shiftId, segment, null);
-    await assertFreeForAgent(shift.userId, shift.layer, spanWith(shift.segments, segment, null), shiftId);
+    const span = spanWith(shift.segments, segment, null);
+    await assertFreeForAgent(shift.userId, shift.layer, span, shiftId);
 
-    await prisma.$transaction([
-      prisma.shiftSegment.create({ data: { shiftId, ...segmentData(segment) } }),
-      prisma.shift.update({ where: { id: shiftId }, data: { note: segment.note || null } }),
-    ]);
+    await prisma.$transaction(async (tx) => {
+      await tx.shiftSegment.create({ data: { shiftId, ...segmentData(segment) } });
+      await changeShift(tx, shift, { note: segment.note || null }, [span.start]);
+    });
     refresh();
+    return lateChange(shift.layer, [startOf(shift.segments), span.start]);
   });
 }
 
@@ -172,13 +205,15 @@ export async function updateSegment(
     const segment = parseSegment(formData);
     await assertBlockAllowed(segment);
     await assertFreeInShift(shift.id, segment, segmentId);
-    await assertFreeForAgent(shift.userId, shift.layer, spanWith(shift.segments, segment, segmentId), shift.id);
+    const span = spanWith(shift.segments, segment, segmentId);
+    await assertFreeForAgent(shift.userId, shift.layer, span, shift.id);
 
-    await prisma.$transaction([
-      prisma.shiftSegment.update({ where: { id: segmentId }, data: segmentData(segment) }),
-      prisma.shift.update({ where: { id: shift.id }, data: { note: segment.note || null } }),
-    ]);
+    await prisma.$transaction(async (tx) => {
+      await tx.shiftSegment.update({ where: { id: segmentId }, data: segmentData(segment) });
+      await changeShift(tx, shift, { note: segment.note || null }, [span.start]);
+    });
     refresh();
+    return lateChange(shift.layer, [startOf(shift.segments), span.start]);
   });
 }
 
@@ -193,11 +228,13 @@ export async function removeSegment(segmentId: string): Promise<ActionResult> {
 
     // The shift changes with its segment, so the agent sees when
     // (docs/spec/beosztas.md, "Az ügynök saját beosztása és a naptár").
-    await prisma.$transaction([
-      prisma.shiftSegment.delete({ where: { id: segmentId } }),
-      prisma.shift.update({ where: { id: shift.id }, data: { updatedAt: new Date() } }),
-    ]);
+    const left = startOf(shift.segments.filter((s) => s.id !== segmentId));
+    await prisma.$transaction(async (tx) => {
+      await tx.shiftSegment.delete({ where: { id: segmentId } });
+      await changeShift(tx, shift, { updatedAt: new Date() }, [left]);
+    });
     refresh();
+    return lateChange(shift.layer, [startOf(shift.segments), left]);
   });
 }
 
@@ -207,7 +244,11 @@ export async function removeShift(shiftId: string): Promise<ActionResult> {
     const shift = await loadShift(shiftId);
     assertLayerEditable(actor, shift.layer);
 
-    await prisma.shift.delete({ where: { id: shiftId } });
+    await prisma.$transaction(async (tx) => {
+      await tx.shift.delete({ where: { id: shiftId } });
+      if (shift.layer === "DRAFT" && shift.segments.length > 0) await markHandPlanned(tx, [toLocalDate(startOf(shift.segments))]);
+    });
     refresh();
+    return shift.segments.length > 0 ? lateChange(shift.layer, [startOf(shift.segments)]) : { ok: true };
   });
 }

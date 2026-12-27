@@ -4,6 +4,7 @@
 
 ## Mi készült el
 
+- `docs/tervek/beosztas-keszito.md` 5. lépése: szabadságkérés a „Beosztásom” nézetből és a tervező döntése (a saját 7 nap jelzésével); a havi menet (tervezet 1-jén, publikálás 10-én 03:00-kor „Rendszer” néven, kimaradás után bepótolva), alapból kikapcsolva; figyelmeztetés a valós réteg 96 órán belüli módosításakor. A kézzel átírt vagy a tervezőből mentett napokhoz a beosztás-készítő nem nyúl.
 - `docs/tervek/beosztas-keszito.md` 4. lépése: a TRN napok elhelyezése és a teljes havi számítás tiszta függvényként, tesztekkel.
 - `docs/tervek/beosztas-keszito.md` 3. lépése: a napi helyek (a fix beosztásúak és az éjszakai minimum köré) és a nevek hozzárendelése tiszta függvényként, tesztekkel. Felületről és magától még nem fut.
 - `docs/tervek/beosztas-keszito.md` 2. lépése: a munkajogi ellenőrzés tiszta függvényként (`lib/rostering/`), tesztekkel a határesetekre.
@@ -12,8 +13,8 @@
 
 ## Állapot
 
-- Utolsó kód-commit: `feat: plan training days for expiring qualifications`.
-- Tesztek: 1136 zöld; tsc, lint és build tiszta. A migrációk a fejlesztői adatbázison lefutottak, mentés után.
+- Utolsó kód-commit: `feat: leave requests and the monthly run of the roster maker`.
+- Tesztek: 1146 zöld; tsc, lint és build tiszta. A migrációk a fejlesztői adatbázison lefutottak, mentés után.
 - A személyzet betöltésének adatbázisos részére nincs automatikus teszt, csak kézi próba egy eldobható másolaton.
 - A szerkesztő és az idővonal valódi telefonon, az Ikarus-frissítés a valós forrással és Raspberry Pi-n, az előkitöltés a valós mentéssel még nem futott.
 
@@ -28,9 +29,10 @@
 - A munkaközi szünet beleszámít-e a munkaidőbe? Most igen, mert a személyzet-fájl heti 40 órája 5 × 09:00–17:00. Beállítás; a törvény alapesetben nem számítja bele, a HR-rel egyeztetendő.
 - A szabadság napja a keretben: az általános munkarend szerinti munkanapjai számítanak, napi 8 órával (részmunkaidőben arányosan), hétvégén és ünnepen 0. Így egy végig szabadságos hónap pont a keret óraszáma. Jó így?
 - TRN nap: a képzés másnapjától a megújuló jogosítás érvényesnek számít a tervezésben, a sikeres rekord nélkül is. A már lejárt jogosítás napja szó szerint az első tervezhető nap, akkor is, ha az hétvége vagy ünnep (pl. január 1.). Csak munkanapra kerüljön?
+- Szabadság: a dolgozó visszavonhatja-e a kérését? Most nem; a tervező viszont a döntését később megváltoztathatja.
 - A 2027-es munkarendi rendelet (áthelyezett munkanapok) még nem jelent meg, ezért a lista üres. Megjelenés után fel kell venni.
 
 ## Következő lépés
 
-- `docs/tervek/beosztas-keszito.md` 5. lépése: a szabadságkérés és a havi menet.
+- `docs/tervek/beosztas-keszito.md` 6. lépése: a felület (a dolgozó beállításai, havi áttekintés, ki- és bekapcsolás, „Futtatás most”).
 - A projekt gazdájáé: a légitársaság-sablon kitöltése, és a Ryanair szakaszainak összekötése a mérföldkövekkel (addig nem látszik tényleges sáv).

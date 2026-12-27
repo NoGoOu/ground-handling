@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { countWaitingLeave } from "@/lib/data/leave";
 import { listPlans } from "@/lib/data/planning";
 import { messages } from "@/lib/messages";
+import { fmt } from "@/lib/messages/format";
 import { canPlan, canViewPlans } from "@/lib/permissions";
 import { requireCapability } from "@/lib/session";
 import { addDays, formatDateTime, toLocalDate } from "@/lib/time";
@@ -8,21 +10,27 @@ import { createPlanAction } from "./actions";
 import { CreatePlanForm } from "./create-plan-form";
 
 const t = messages.planning;
+const l = messages.leave.planner;
 
 export default async function PlanningPage() {
   const user = await requireCapability(canViewPlans);
-  const plans = await listPlans();
   const today = toLocalDate(new Date());
   const planner = canPlan(user);
+  const [plans, waiting] = await Promise.all([listPlans(), planner ? countWaitingLeave(today) : 0]);
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-bold">{t.title}</h1>
         {planner && (
-          <Link href="/planning/settings" className="ml-auto text-sm text-sky-700 hover:underline">
-            {t.settingsLink}
-          </Link>
+          <nav className="ml-auto flex flex-wrap gap-4 text-sm text-sky-700">
+            <Link href="/planning/leave" className="hover:underline">
+              {waiting > 0 ? fmt(l.waitingLink, { count: waiting }) : l.link}
+            </Link>
+            <Link href="/planning/settings" className="hover:underline">
+              {t.settingsLink}
+            </Link>
+          </nav>
         )}
       </div>
       <p className="max-w-3xl text-sm text-neutral-600">{t.intro}</p>

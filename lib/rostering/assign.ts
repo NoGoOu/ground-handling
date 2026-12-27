@@ -160,13 +160,13 @@ function blockerOf(state: State, slot: Slot, settings: LabourSettings): Blocker 
 const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value));
 
 /** The soft cost of the pair. */
-function costOf(state: State, slot: Slot, averageLoad: number, settings: LabourSettings): number {
+function costOf(state: State, slot: Slot, averageLoad: number, share: number, settings: LabourSettings): number {
   const { person } = state;
   let cost = isRhythmDay(person.rhythm, slot.day) ? 0 : WEIGHTS.offRhythm;
   // Behind the pace a long shift is cheap, ahead of it dear.
   const soFar = state.shifts.filter((s) => s.day <= slot.day && state.worked.has(s.day)).reduce((sum, s) => sum + workMinutesOf(s, settings), 0) / 60;
   const passed = state.paceDays.filter((day) => day <= slot.day).length;
-  const pace = state.paceDays.length === 0 ? 0 : (person.targetMinutes / 60) * (passed / state.paceDays.length);
+  const pace = state.paceDays.length === 0 ? 0 : ((person.targetMinutes * share) / 60) * (passed / state.paceDays.length);
   const hours = workMinutesOf(slot, settings) / 60;
   cost += clamp((soFar + hours - pace) ** 2 - (soFar - pace) ** 2, WEIGHTS.hoursLimit);
   if (person.preference === null) cost += WEIGHTS.noPreference;
@@ -214,6 +214,14 @@ export function assignNames({ first, last, slots, people, settings }: NamesInput
   // The fixed workers' own days are known from the start.
   for (const list of slots.values()) for (const slot of list) if (slot.personId) take(states.get(slot.personId)!, slot);
 
+  // When the places have less work than the people's hours, everyone's pace is
+  // that much slower, so the missing hours are shared in proportion.
+  const rotating = [...states.values()].filter((state) => state.person.rhythm.kind !== "FIXED");
+  const wanted = rotating.reduce((sum, state) => sum + Math.max(0, state.person.targetMinutes), 0);
+  const had = rotating.reduce((sum, state) => sum + state.minutes, 0);
+  const offered = [...slots.values()].flat().reduce((sum, slot) => sum + (slot.personId ? 0 : workMinutesOf(slot, settings)), 0);
+  const share = wanted === 0 ? 1 : Math.min(1, (had + offered) / wanted);
+
   const result: NamedSlot[] = [];
   for (const day of days) {
     const list = slots.get(day) ?? [];
@@ -225,7 +233,7 @@ export function assignNames({ first, last, slots, people, settings }: NamesInput
     const costs = open.map((slot, i) => {
       // The dearer empty place of the fewest people: every pair of it is that much cheaper.
       const bonus = slot.kind === "MINIMUM" ? WEIGHTS.empty - WEIGHTS.emptyMinimum : 0;
-      return candidates.map((state, p) => (blockers[i][p] ? null : costOf(state, slot, averageLoad, settings) + bonus));
+      return candidates.map((state, p) => (blockers[i][p] ? null : costOf(state, slot, averageLoad, share, settings) + bonus));
     });
     const matched = cheapestMatching(costs, WEIGHTS.empty);
     const named = new Map<Slot, NamedSlot>();

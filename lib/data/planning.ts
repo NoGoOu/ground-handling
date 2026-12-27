@@ -5,6 +5,7 @@ import { listRosterAgents } from "@/lib/data/shifts";
 import { getTaskView, listTaskViewsForDay, taskLabel, type TaskView } from "@/lib/data/tasks";
 import { applyTaskRules } from "@/lib/data/task-rules";
 import { describeShortfalls, loadQualificationContext, type QualificationContext } from "@/lib/data/training";
+import { markHandPlanned } from "@/lib/data/hand-planned";
 import { prisma } from "@/lib/db";
 import { flightLabel } from "@/lib/flight";
 import { messages } from "@/lib/messages";
@@ -387,6 +388,16 @@ export async function saveDraftShifts(planId: string, note: (day: string, number
   const draft = draftPlan(positions, plan.days, publications);
   const replaced = days.filter((d) => draft.savedDays.includes(dayText(d.date))).map((d) => d.id);
 
+  // The days planned here are the planner's from now on: they replace the shifts
+  // of the roster maker, all but its TRN days (docs/tervek/beosztas-keszito.md,
+  // "A beosztás elkészítése").
+  const planned = [...new Set(draft.shifts.map((s) => s.day))];
+  const replacedRoster: Prisma.ShiftWhereInput = {
+    layer: "DRAFT",
+    rosterDay: { date: { in: planned.map(dateValue) } },
+    segments: { every: { segmentType: { operative: true } } },
+  };
+
   // The agents' other draft shifts around the period; the ones this save replaces do not count.
   const around = { start: localDayRange(addDays(plan.start, -1)).start, end: localDayRange(addDays(plan.end, 2)).end };
   const others = await prisma.shift.findMany({
@@ -394,6 +405,7 @@ export async function saveDraftShifts(planId: string, note: (day: string, number
       layer: "DRAFT",
       userId: { in: [...new Set(draft.shifts.map((s) => s.userId))] },
       OR: [{ planDayId: null }, { planDayId: { notIn: replaced } }],
+      NOT: replacedRoster,
       segments: { some: { start: { lt: around.end }, end: { gt: around.start } } },
     },
     select: { userId: true, segments: { select: { start: true, end: true } } },
@@ -414,6 +426,8 @@ export async function saveDraftShifts(planId: string, note: (day: string, number
 
   await prisma.$transaction(async (tx) => {
     await tx.shift.deleteMany({ where: { layer: "DRAFT", planDayId: { in: replaced } } });
+    await tx.shift.deleteMany({ where: replacedRoster });
+    await markHandPlanned(tx, planned);
     for (const shift of draft.shifts) {
       await tx.shift.create({
         data: {

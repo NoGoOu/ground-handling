@@ -163,6 +163,16 @@ describe("the names", () => {
     expect(result.filter((s) => s.userId === "b")).toHaveLength(10);
   });
 
+  it("share the missing hours in proportion when there is little work", () => {
+    // One place of eight hours a day for three people, one of them half time.
+    const people = [person("a", { partTime: true, targetMinutes: 80 * 60 }), person("b"), person("c")];
+    const result = names(all.map((day) => slot(day, 8, 16)), people.map((p) => ({ ...p, rhythm: { kind: "THREE_TWO", cycleStart: p.id === "a" ? "2027-01-01" : p.id === "b" ? "2027-01-02" : "2027-01-04" } })));
+    const count = (id: string) => result.filter((s) => s.userId === id).length;
+    expect(count("a")).toBeGreaterThanOrEqual(5);
+    expect(count("a")).toBeLessThanOrEqual(8);
+    expect(Math.abs(count("b") - count("c"))).toBeLessThanOrEqual(2);
+  });
+
   it("do not depend on the order of the people", () => {
     const people = Array.from({ length: 5 }, (_, i) => person(`p${i}`, { rhythm: { kind: "THREE_TWO", cycleStart: addDays("2027-01-01", i) } }));
     const slots = all.flatMap((day) => [slot(day, 5, 14), slot(day, 14, 23)]);

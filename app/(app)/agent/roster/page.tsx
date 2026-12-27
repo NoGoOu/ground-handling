@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { RosterDayCard } from "@/components/roster-day";
+import { LeaveBadge } from "@/components/leave-badge";
 import { WeekNav } from "@/components/week-nav";
 import { publicBaseUrl } from "@/lib/calendar/public-url";
 import { MAX_DOWNLOAD_DAYS } from "@/lib/calendar/roster";
 import { getCalendarFeed } from "@/lib/data/calendar";
+import { listOwnLeave } from "@/lib/data/leave";
 import { listOwnRoster } from "@/lib/data/shifts";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
@@ -13,6 +15,8 @@ import { requireCapability } from "@/lib/session";
 import { addDays, formatDateTime, formatDayShort, startOfWeek, toLocalDate } from "@/lib/time";
 import { createFeedAction, revokeFeedAction } from "./actions";
 import { CalendarPanel } from "./calendar-panel";
+import { requestLeaveAction } from "./leave-actions";
+import { LeaveForm } from "./leave-form";
 
 // "Beosztásom" (docs/spec/beosztas.md, "Az ügynök saját beosztása és a
 // naptár"): the agent's own week on the phone. The actual layer leads; where it
@@ -21,6 +25,7 @@ import { CalendarPanel } from "./calendar-panel";
 
 const r = messages.myRoster;
 const c = messages.calendar;
+const l = messages.leave;
 
 export default async function MyRosterPage(props: PageProps<"/agent/roster">) {
   const user = await requireCapability((u) => canViewRosterOf(u, u.id));
@@ -28,7 +33,7 @@ export default async function MyRosterPage(props: PageProps<"/agent/roster">) {
   const today = toLocalDate(new Date());
   const weekStart = startOfWeek(dateParam(date));
   const weekEnd = addDays(weekStart, 6);
-  const [days, feed] = await Promise.all([listOwnRoster(user.id, weekStart, 7), getCalendarFeed(user.id)]);
+  const [days, feed, leave] = await Promise.all([listOwnRoster(user.id, weekStart, 7), getCalendarFeed(user.id), listOwnLeave(user.id, today)]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -50,6 +55,30 @@ export default async function MyRosterPage(props: PageProps<"/agent/roster">) {
           <RosterDayCard key={day.day} day={day} today={today} />
         ))}
       </ul>
+
+      {/* Leave (docs/tervek/beosztas-keszito.md, "Szabadság"); agents are the users who belong to a team. */}
+      {user.teamId && (
+        <section className="flex flex-col gap-3 rounded-xl border border-neutral-200 bg-white p-4">
+          <div>
+            <h2 className="text-lg font-semibold">{l.title}</h2>
+            <p className="text-sm text-neutral-600">{l.hint}</p>
+          </div>
+          {leave.length === 0 ? (
+            <p className="text-sm text-neutral-600">{l.none}</p>
+          ) : (
+            <ul className="flex flex-col divide-y divide-neutral-100">
+              {leave.map((request) => (
+                <li key={request.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
+                  <span className="font-medium tabular-nums">{fmt(l.period, { first: request.firstDay, last: request.lastDay })}</span>
+                  <LeaveBadge status={request.status} ownRight={request.ownRight} />
+                  {request.note && <span className="text-neutral-600">{request.note}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+          <LeaveForm action={requestLeaveAction} firstDay={addDays(today, 1)} />
+        </section>
+      )}
 
       <section className="flex flex-col gap-4 rounded-xl border border-neutral-200 bg-white p-4">
         <div>

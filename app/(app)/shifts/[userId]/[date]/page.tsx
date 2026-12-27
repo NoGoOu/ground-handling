@@ -7,8 +7,10 @@ import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 import { canEditLayer, canViewLayer, canViewLayerOf, canViewRoster, visibleLayers } from "@/lib/permissions";
 import { segmentDifferences, segmentLabel } from "@/lib/roster";
+import { atMinutes } from "@/lib/rostering/daypart";
+import { changeTooLate } from "@/lib/rostering/schedule";
 import { requireCapability } from "@/lib/session";
-import { formatDayShort, formatTimeOnDay, parseLocalDate, toLocalDateTimeInput } from "@/lib/time";
+import { addDays, formatDayShort, formatTimeOnDay, parseLocalDate, toLocalDateTimeInput } from "@/lib/time";
 import { addSegment, createShift, removeSegment, removeShift, updateSegment } from "./actions";
 import { RemoveButton, SegmentForm, type SegmentTypeOption, type SegmentValues } from "./shift-forms";
 
@@ -107,6 +109,10 @@ function LayerSection({
           <span className="text-xs text-neutral-500">{layer === "PUBLISHED" ? t.locked : t.readOnly}</span>
         )}
       </div>
+
+      {editable && layer === "ACTUAL" && changeTooLate(atMinutes(addDays(date, 1), 0), new Date()) && (
+        <p className="text-sm font-medium text-orange-700">⚠ {t.lateChange}</p>
+      )}
 
       {shifts.length === 0 && <p className="text-sm text-neutral-600">{t.empty}</p>}
 
