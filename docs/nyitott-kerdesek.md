@@ -11,6 +11,7 @@ Minden, ami még a projekt gazdájának döntésére, adatára vagy megerősít�
 - **Forduló utólag:** összekapcsolható-e utólag egy csak érkező és egy későbbi csak induló járat fordulóvá a kézzel felvett és a járatrend-importból jött járatoknál (az Ikarus-import lajstrom alapján már párosít)?
 - **Megőrzési idők:** a rendelet szerinti legrövidebb idők a tervben vannak (`docs/tervek/megfeleles-2025-20.md`, 1. rész). Előír-e magyar szabály vagy a cég hosszabbat, és mennyi idő után kell a személyes adatot törölni (GDPR)? A cég adatvédelmi felelősével egyeztetendő.
 - **Eseményjelentés:** van-e a cégnek saját jelentőrendszere? Ha van, az alkalmazás csak odairányítson, vagy legyen saját modul? Kapjon-e a névtelen bejelentő kódot a válasz megnézéséhez?
+- **Szervezet (`docs/tervek/szervezet.md`):** az LC-ben nincs koordinátor a rajzon: ki osztja el a GOA-k taskjait és felel értük, a lead? Mit tehet pontosan a manager, a lead és az igazgató (a táblázat javaslat)? Lehet-e egy embernek több munkaköre (pl. GOA és boarding)?
 - **Megfelelés, a cég döntései:** ki a biztonsági, a képzési és a földi eszközökért felelős ember; ki a forduló koordinátora egy járaton (az elsődleges task ügynöke?); milyen ellenőrző pontok kellenek a fordulóban.
 - **A rendelet szövege:** a terv kivonatból készült. Építés előtt az eredeti, egységes szöveggel összevetendő, éles használat előtt a cég megfelelési felelősével is.
 - **OJT-követelmény:** a valós értékek képzésenként.

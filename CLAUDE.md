@@ -1,6 +1,6 @@
 # Ground Handling App
 
-*Verzió: 69 · 2026. december 27.*
+*Verzió: 70 · 2026. december 27.*
 
 Nyílt forráskódú webalkalmazás repülőtéri földi kiszolgálás (ground handling) szervezésére. Minden járatfordulóhoz feladattípusonként egy task tartozik, benne mérföldkövekkel, amelyeknek van tervezett és tényleges időpontja. A mérföldkövek légitársaságonként testreszabható sablonokból jönnek. A hozzáférés szerepkör alapú. A projekt gazdája a földi kiszolgálásban dolgozik, a domain-szabályok az ő gyakorlatából jönnek, és az alkalmazást ő üzemelteti.
 
@@ -69,10 +69,11 @@ Kód írása előtt olvasd el az érintett leírást. A leírások a mostani, eg
 **Most épül, ebben a sorrendben** (mindegyik a szokásos terv-jóváhagyással):
 
 1. Folyamatos teszt valós járatokkal egy Raspberry Pi-n (kitalált személyzet, automatikus kiosztó): `docs/tervek/pi-teszt.md`, az 1–2. lépése kész. Most a 3. lépése jön, az automatikus havi beosztás-készítő: `docs/tervek/beosztas-keszito.md`; a 4. lépése (kiosztó) előtt az ad hoc feladatok: `docs/tervek/adhoc-feladatok.md`
-2. Rögzítések – csak hozzáfűzés: `docs/tervek/rogzites-hozzafuzes.md`
-3. Megfelelés az uniós földi kiszolgálási rendeletnek ((EU) 2025/20, 2028. március 27-től): `docs/tervek/megfeleles-2025-20.md`
-4. 14. mérföldkő, a 2. lépéstől – több állomás egy cégen belül: `docs/tervek/14-tobb-allomas.md`
-5. 15. mérföldkő – skálázás 3000 egyidejű felhasználóra: `docs/tervek/15-skalazas.md`
+2. Szervezeti felépítés – részlegek, vezetők, koordinátorok; egyelőre csak a Load Control: `docs/tervek/szervezet.md`
+3. Rögzítések – csak hozzáfűzés: `docs/tervek/rogzites-hozzafuzes.md`
+4. Megfelelés az uniós földi kiszolgálási rendeletnek ((EU) 2025/20, 2028. március 27-től): `docs/tervek/megfeleles-2025-20.md`
+5. 14. mérföldkő, a 2. lépéstől – több állomás egy cégen belül: `docs/tervek/14-tobb-allomas.md`
+6. 15. mérföldkő – skálázás 3000 egyidejű felhasználóra: `docs/tervek/15-skalazas.md`
 
 **Később (most ne építsd):**
 
