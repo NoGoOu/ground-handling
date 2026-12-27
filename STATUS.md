@@ -4,13 +4,14 @@
 
 ## Mi készült el
 
+- `docs/tervek/beosztas-keszito.md` 2. lépése: a munkajogi ellenőrzés tiszta függvényként (`lib/rostering/`), tesztekkel a határesetekre.
 - `docs/tervek/beosztas-keszito.md` 1. lépése: az adatmodell (a műszakrész kötése képzésekhez, a munkajogi beállítások, a legkisebb létszám a hét napja és a napszak szerint, az áthelyezett munkanapok listája), a munkaszüneti napok számítása, és az új szünetszabály a tervezőben és a beállításaiban.
 - A kitalált személyzet a projekt gazdájának fájljából betöltve a fejlesztői adatbázisba (63 ember, 8 csapat, 49 jogosítás, 2201 képzési rekord, 74 szabadságkérés).
 
 ## Állapot
 
-- Utolsó kód-commit: `feat: roster maker data model and the break rule of the labour code`.
-- Tesztek: 1085 zöld; tsc, lint és build tiszta. A migrációk a fejlesztői adatbázison lefutottak, mentés után.
+- Utolsó kód-commit: `feat: check a roster against the labour code`.
+- Tesztek: 1100 zöld; tsc, lint és build tiszta. A migrációk a fejlesztői adatbázison lefutottak, mentés után.
 - A személyzet betöltésének adatbázisos részére nincs automatikus teszt, csak kézi próba egy eldobható másolaton.
 - A szerkesztő és az idővonal valódi telefonon, az Ikarus-frissítés a valós forrással és Raspberry Pi-n, az előkitöltés a valós mentéssel még nem futott.
 
@@ -23,9 +24,10 @@
 ## Kérdések a tervezéshez
 
 - A munkaközi szünet beleszámít-e a munkaidőbe? Most igen, mert a személyzet-fájl heti 40 órája 5 × 09:00–17:00. Beállítás; a törvény alapesetben nem számítja bele, a HR-rel egyeztetendő.
+- A szabadság napja a keretben: az általános munkarend szerinti munkanapjai számítanak, napi 8 órával (részmunkaidőben arányosan), hétvégén és ünnepen 0. Így egy végig szabadságos hónap pont a keret óraszáma. Jó így?
 - A 2027-es munkarendi rendelet (áthelyezett munkanapok) még nem jelent meg, ezért a lista üres. Megjelenés után fel kell venni.
 
 ## Következő lépés
 
-- `docs/tervek/beosztas-keszito.md` 2. lépése: a munkajogi ellenőrzés.
+- `docs/tervek/beosztas-keszito.md` 3. lépése: a napi helyek és a nevek hozzárendelése.
 - A projekt gazdájáé: a légitársaság-sablon kitöltése, és a Ryanair szakaszainak összekötése a mérföldkövekkel (addig nem látszik tényleges sáv).
