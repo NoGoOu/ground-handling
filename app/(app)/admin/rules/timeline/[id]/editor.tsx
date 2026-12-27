@@ -5,10 +5,12 @@ import { FormField } from "@/components/form-field";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 import {
+  addPart,
   addSegment,
   arranged,
   casesOf,
   commit,
+  copyCase,
   firstFree,
   historyOf,
   redo,
@@ -19,12 +21,14 @@ import {
   toDefs,
   undo,
   type TimelineDraft,
+  type Added,
   type TimelineFrame,
 } from "@/lib/timeline/edit";
 import { planSegments } from "@/lib/timeline/segments";
 import { formatClock, parseClock, type TimeForm } from "@/lib/timeline/time-text";
 import { addMinutes, diffMinutes, type FlightKind } from "@/lib/turnaround";
 import type { SaveResult } from "./actions";
+import { CopyForm, type CopyTarget } from "./copy-form";
 import { SegmentSheet, WindowSheet } from "./sheets";
 import { TimelineView, viewRange } from "./timeline-view";
 import { useDrag, type Drag } from "./use-drag";
@@ -61,11 +65,13 @@ function useLeaveGuard(dirty: boolean) {
   }, [dirty]);
 }
 
-export function TimelineEditor({ frame, opened, elements, save }: {
+export function TimelineEditor({ frame, opened, elements, targets, save, copy }: {
   frame: TimelineFrame;
   opened: TimelineDraft;
   elements: readonly { id: string; name: string; color: string }[];
+  targets: readonly CopyTarget[];
   save: (base: TimelineDraft, draft: TimelineDraft) => Promise<SaveResult>;
+  copy: (base: TimelineDraft, targets: string[], withWindows: boolean) => Promise<SaveResult>;
 }) {
   const cases = casesOf(frame.parts);
   // What the database has: the draft the page opened with, then the last one saved.
@@ -114,15 +120,15 @@ export function TimelineEditor({ frame, opened, elements, save }: {
   /** The draft with the element at a time, or at the first free one. */
   const withNew = ({ name, color }: Element, at?: Date) => {
     const [{ window }] = windows;
-    const own = draft.segments.filter((s) => s.case === kind);
+    const own = draft.segments.filter((s) => s.case === kind && s.parentId === null);
     return addSegment(draft.segments, { kind, timeline, window, at: at ?? firstFree(timeline, window, own), name, color });
   };
-  const add = (element: Element, at?: Date) => {
-    const made = withNew(element, at);
+  const show = (made: Added) => {
     setSegments(made.segments);
     setSelected(made.id);
     setAdded(made.id);
   };
+  const add = (element: Element, at?: Date) => show(withNew(element, at));
   /** The time under the pointer; null when it is not over the timeline. */
   const timeAt = ({ x, y }: Drag): Date | null => {
     const box = lane.current?.getBoundingClientRect();
@@ -232,6 +238,8 @@ export function TimelineEditor({ frame, opened, elements, save }: {
             form={form}
             onSegments={setSegments}
             segments={segments}
+            frame={frame}
+            onAddPart={() => show(addPart(segments, timeline, current, t.newName))}
             onRemove={() => remove(current.id)}
             onClose={() => setSelected(null)}
           />
@@ -263,7 +271,33 @@ export function TimelineEditor({ frame, opened, elements, save }: {
         </section>
       )}
 
+      {!split && cases.length > 1 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-base font-semibold">{t.copy.caseTitle}</h2>
+          <p className="text-sm text-neutral-600">{fmt(t.copy.caseHint, { case: t.cases[kind] })}</p>
+          <div className="flex flex-wrap gap-2">
+            {cases
+              .filter((c) => c !== kind)
+              .map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  disabled={!segments.some((s) => s.case === c)}
+                  onClick={() => {
+                    setSelected(null);
+                    change(copyCase(frame, { params, segments }, c, kind));
+                  }}
+                  className="btn btn-secondary"
+                >
+                  {fmt(t.copy.fromCase, { case: t.cases[c] })}
+                </button>
+              ))}
+          </div>
+        </section>
+      )}
+
       <WindowSheet params={params} kinds={cases} kind={split ? null : kind} onChange={(next) => change({ params: next, segments })} />
+      <CopyForm targets={targets} ready={!dirty} copy={(ids, withWindows) => copy(base, ids, withWindows)} />
 
       <div className="sticky bottom-0 z-30 flex flex-wrap items-center gap-2 border-t border-neutral-200 bg-white py-3">
         <button type="button" onClick={onSave} disabled={!dirty || saving} className="btn btn-primary">

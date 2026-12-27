@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_TEMPLATE_PARAMS } from "@/lib/demo-template";
 import { BOTH_PARTS, type FlightKind } from "@/lib/turnaround";
 import { sampleTimeline } from "./edit";
-import { formatClock, formatEnd, formatRelative, parseClock, parseEnd } from "./time-text";
+import { formatClock, formatEnd, formatRelative, formatSpan, parseClock, parseEnd } from "./time-text";
 
 // docs/tervek/feladat-idovonal.md, "Szakaszok": relative or absolute time.
 
@@ -37,6 +37,14 @@ describe("the time of an end as text", () => {
     for (const text of ["", "10", "25:00", "12:60", "X+5", "É+", "É+1,5"]) expect(parseEnd(text, "ARRIVAL", timeline), text).toBeNull();
     expect(parseEnd("I+5", "ARRIVAL", at("12:00", "ARRIVAL_ONLY"))).toBeNull();
     expect(parseEnd("É+5", "DEPARTURE", at("12:00", "DEPARTURE_ONLY"))).toBeNull();
+  });
+
+  it("is that of its milestone when it is linked", () => {
+    const ata = { id: "ATA", code: "ATA", order: 1, name: "ATA", anchor: "ARRIVAL" as const, offsetMinutes: 0, required: true, part: "ARRIVAL_PART" as const };
+    const timeline = sampleTimeline({ parts: BOTH_PARTS, milestones: [ata] }, DEFAULT_TEMPLATE_PARAMS, "TURNAROUND", parseClock("12:00")!, 25);
+    const segment = { id: "a", case: "TURNAROUND" as const, parentId: null, order: 1, name: "a", color: null, start: { ...end("ARRIVAL", 7), milestoneCode: "ATA" }, end: end("DEPARTURE", 5) };
+    expect(formatSpan(timeline, segment, "relative")).toBe("🔗É → I+5");
+    expect(formatSpan(timeline, segment, "clock")).toBe("🔗12:00 → 12:30");
   });
 
   it("is shown in both forms, and reads back the same", () => {

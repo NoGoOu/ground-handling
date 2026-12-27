@@ -2,16 +2,22 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_TEMPLATE_PARAMS, DEMO_MILESTONES } from "@/lib/demo-template";
 import { addMinutes, BOTH_PARTS, diffMinutes, type MilestoneDef } from "@/lib/turnaround";
 import {
+  addPart,
   addSegment,
   arranged,
   casesOf,
   commit,
+  copyCase,
+  copyTo,
   endAt,
   endTime,
   firstFree,
   historyOf,
+  knownLinks,
   HISTORY_STEPS,
   limitDrag,
+  linkedEnd,
+  milestonesOf,
   moveEdge,
   moveSegment,
   redo,
@@ -23,6 +29,7 @@ import {
   splitGroundMinutes,
   toDefs,
   undo,
+  unlinkedEnd,
 } from "./edit";
 import { planSegments } from "./segments";
 import type { SourceEnd, SourceSegment } from "./source";
@@ -211,6 +218,106 @@ describe("the other edits", () => {
     expect(sameDraft({ params, segments: ryanair }, { params, segments: [...ryanair].reverse() })).toBe(true);
     expect(sameDraft({ params, segments: ryanair }, { params, segments: moveSegment(ryanair, "TURNAROUND-1", 1) })).toBe(false);
     expect(sameDraft({ params, segments: [] }, { params: { ...params, minBreakMinutes: 61 }, segments: [] })).toBe(false);
+  });
+});
+
+describe("the parts of a segment", () => {
+  const parent = segment("a", arr(0), arr(10), { color: "#99f6e4" });
+
+  it("are added inside it, one after the other", () => {
+    const first = addPart([parent], sample(), parent, "Ajtónyitás");
+    expect(of(first.segments, first.id)).toMatchObject({ parentId: "a", case: "TURNAROUND", start: arr(0), end: arr(5), color: "#99f6e4" });
+    const second = addPart(first.segments, sample(), parent, "Lépcső");
+    expect(of(second.segments, second.id)).toMatchObject({ parentId: "a", start: arr(5), end: arr(10) });
+  });
+
+  it("are added to one with no length too", () => {
+    const flat = segment("a", arr(5), arr(5));
+    const { id, segments } = addPart([flat], sample(), flat, "Rész");
+    expect(offsets(of(segments, id))).toEqual([5, 5]);
+  });
+});
+
+describe("a link to a milestone", () => {
+  const first = milestones.find((m) => m.code === "FIRST_PAX_IN")!;
+
+  it("is offered for the milestones of the case", () => {
+    expect(milestonesOf(frame, "ARRIVAL_ONLY").map((m) => m.code)).toEqual(["ATA", "FRONT_DOOR_OPEN", "BACK_DOOR_OPEN", "FIRST_PAX_OUT", "LAST_PAX_OUT"]);
+    expect(milestonesOf(frame, "TURNAROUND")).toHaveLength(10);
+  });
+
+  it("puts the end at the milestone's time, and leaves it there when it is taken off", () => {
+    const linked = linkedEnd("TURNAROUND", first);
+    expect(linked).toEqual(dep(-30, "FIRST_PAX_IN"));
+    // On a quick turnaround the milestone waits for the one before it (time rule 3).
+    const time = endTime(sample(), linked);
+    expect(time).toEqual(addMinutes(noon, 10));
+    expect(unlinkedEnd("TURNAROUND", sample(), linked)).toEqual(dep(-15));
+  });
+
+  it("counts from the anchor its case has", () => {
+    expect(linkedEnd("ARRIVAL_ONLY", { ...first, offsetMinutes: 3 }).anchor).toBe("ARRIVAL");
+  });
+
+  it("is a plain time when the set has no such milestone", () => {
+    const s = segment("a", arr(3, "NO_SUCH"), dep(0, "ATD"));
+    expect(knownLinks(frame, [s])[0]).toMatchObject({ start: arr(3), end: dep(0, "ATD") });
+  });
+});
+
+describe("taking over the segments of another case", () => {
+  const before = [
+    segment("boarding", arr(10), dep(0, "ATD")),
+    segment("p", arr(12), arr(14), { parentId: "boarding" }),
+    segment("push", dep(0), dep(5), { order: 2 }),
+    segment("old", arr(0), arr(5), { case: "ARRIVAL_ONLY" }),
+    segment("other", dep(0), dep(5), { case: "DEPARTURE_ONLY" }),
+  ];
+
+  it("replaces its own, on the anchor it has, without what is out of the window", () => {
+    const { segments } = copyCase(frame, { params, segments: before }, "TURNAROUND", "ARRIVAL_ONLY");
+    const own = segments.filter((s) => s.case === "ARRIVAL_ONLY");
+    expect(own.map((s) => [s.name, s.start, s.end])).toEqual([
+      ["boarding", arr(10), arr(25)],
+      ["p", arr(12), arr(14)],
+    ]);
+    expect(own[1].parentId).toBe(own[0].id);
+    expect(segments.filter((s) => s.case !== "ARRIVAL_ONLY")).toEqual(before.filter((s) => s.case !== "ARRIVAL_ONLY"));
+    expect(new Set(segments.map((s) => s.id)).size).toBe(segments.length);
+  });
+
+  it("keeps a link to a milestone the case has", () => {
+    const { segments } = copyCase(frame, { params, segments: before }, "TURNAROUND", "DEPARTURE_ONLY");
+    expect(segments.filter((s) => s.case === "DEPARTURE_ONLY").map((s) => [s.name, s.start, s.end])).toEqual([
+      ["boarding", dep(-15), dep(0, "ATD")],
+      ["push", dep(0), dep(5)],
+      ["p", dep(-13), dep(-11)],
+    ]);
+  });
+});
+
+describe("copying to another airline", () => {
+  const source = { frame, draft: { params, segments: [segment("a", arr(0), arr(10, "LAST_PAX_OUT")), segment("b", dep(0), dep(5), { case: "DEPARTURE_ONLY" })] } };
+  const others = { ...params, beforeArrivalMinutes: 5, minBreakMinutes: 15, minTurnaroundMinutes: 40 };
+  const old = segment("old", arr(0), arr(5), { case: "ARRIVAL_ONLY" });
+  const target = { frame: { parts: BOTH_PARTS, milestones: milestones.filter((m) => m.code === "ATA" || m.code === "ATD") }, draft: { params: others, segments: [old] } };
+
+  it("replaces its segments, and drops the links it cannot keep", () => {
+    const { params: kept, segments } = copyTo(source, target, false);
+    expect(kept).toEqual(others);
+    expect(segments.map((s) => [s.name, s.case, s.end])).toEqual([
+      ["a", "TURNAROUND", arr(10)],
+      ["b", "DEPARTURE_ONLY", dep(5)],
+    ]);
+  });
+
+  it("takes only the four values of the windows, when asked", () => {
+    expect(copyTo(source, target, true).params).toEqual({ ...others, beforeArrivalMinutes: 20 });
+  });
+
+  it("leaves the cases the source does not have", () => {
+    const departures = { ...source, frame: { ...frame, parts: { arrival: false, departure: true } } };
+    expect(copyTo(departures, target, false).segments.map((s) => s.name)).toEqual(["old", "b"]);
   });
 });
 

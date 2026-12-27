@@ -5,6 +5,7 @@ import {
   diffMinutes,
   hasPart,
   MAX_TEMPLATE_MINUTES,
+  milestonesFor,
   partsKind,
   type Anchor,
   type FlightKind,
@@ -152,15 +153,13 @@ function freeId(segments: readonly SourceSegment[], kind: FlightKind): string {
 
 /** The anchor a time is told from on its own: the departure from the departure on. */
 export function anchorFor(kind: FlightKind, timeline: Timeline, time: Date): Anchor {
-  if (kind !== "TURNAROUND") return kind === "ARRIVAL_ONLY" ? "ARRIVAL" : "DEPARTURE";
-  return time >= timeline.departureAnchor! ? "DEPARTURE" : "ARRIVAL";
+  return anchorIn(kind, timeline.departureAnchor && time >= timeline.departureAnchor ? "DEPARTURE" : "ARRIVAL");
 }
 
-/** Where a segment goes that is added without a place: the first free time of the window, or else its start. */
-export function firstFree(timeline: Timeline, window: TimeWindow, segments: readonly SourceSegment[]): Date {
+/** Where a segment goes that is added without a place: the first time none of the others has, or else the start. */
+export function firstFree(timeline: Timeline, window: TimeWindow, others: readonly SourceSegment[]): Date {
   let free = window.start;
-  const taken = segments
-    .filter((s) => s.parentId === null)
+  const taken = others
     .map((s) => ({ start: endTime(timeline, s.start), end: endTime(timeline, s.end) }))
     .sort((a, b) => +a.start - +b.start);
   for (const { start, end } of taken) {
@@ -175,18 +174,125 @@ export interface Added {
   id: string;
 }
 
-/** A new segment from a time of the sample flight, cut at the end of the window. */
+interface NewSegment {
+  kind: FlightKind;
+  timeline: Timeline;
+  window: TimeWindow;
+  at: Date;
+  name: string;
+  color: string | null;
+  parentId?: string | null;
+  minutes?: number;
+}
+
+/** A new segment from a time of the sample flight, inside the window. */
 export function addSegment(
   segments: readonly SourceSegment[],
-  { kind, timeline, window, at, name, color }: { kind: FlightKind; timeline: Timeline; window: TimeWindow; at: Date; name: string; color: string | null },
+  { kind, timeline, window, at, name, color, parentId = null, minutes = NEW_SEGMENT_MINUTES }: NewSegment,
 ): Added {
-  const latest = addMinutes(window.end, -Math.min(NEW_SEGMENT_MINUTES, diffMinutes(window.end, window.start)));
+  const length = Math.min(minutes, diffMinutes(window.end, window.start));
+  const latest = addMinutes(window.end, -length);
   const start = at < window.start ? window.start : at > latest ? latest : at;
-  const end = addMinutes(start, Math.min(NEW_SEGMENT_MINUTES, diffMinutes(window.end, start)));
+  const end = addMinutes(start, length);
   const anchor = anchorFor(kind, timeline, start);
   const id = freeId(segments, kind);
   const order = Math.max(0, ...segments.filter((s) => s.case === kind).map((s) => s.order)) + 1;
-  return { id, segments: [...segments, { id, case: kind, parentId: null, order, name, color, start: endAt(timeline, anchor, start), end: endAt(timeline, anchor, end) }] };
+  return { id, segments: [...segments, { id, case: kind, parentId, order, name, color, start: endAt(timeline, anchor, start), end: endAt(timeline, anchor, end) }] };
+}
+
+/** A part of a segment, on its first free time; at first it takes up at most half of it. */
+export function addPart(segments: readonly SourceSegment[], timeline: Timeline, parent: SourceSegment, name: string): Added {
+  const start = endTime(timeline, parent.start);
+  const end = endTime(timeline, parent.end);
+  const window = { start, end: end < start ? start : end };
+  const minutes = Math.min(NEW_SEGMENT_MINUTES, Math.ceil(diffMinutes(window.end, start) / 2));
+  const at = firstFree(timeline, window, segments.filter((s) => s.parentId === parent.id));
+  return addSegment(segments, { kind: parent.case, timeline, window, at, name, color: parent.color, parentId: parent.id, minutes });
+}
+
+/** The milestones an end can be linked to in a case. */
+export function milestonesOf(frame: TimelineFrame, kind: FlightKind): MilestoneDef[] {
+  return milestonesFor(partsKind(kind, frame.parts), frame.milestones);
+}
+
+const anchorIn = (kind: FlightKind, anchor: Anchor): Anchor => (kind === "TURNAROUND" ? anchor : kind === "ARRIVAL_ONLY" ? "ARRIVAL" : "DEPARTURE");
+
+/** An end at a milestone; the milestone's own offset stays with it, for a set without that milestone. */
+export function linkedEnd(kind: FlightKind, milestone: MilestoneDef): SourceEnd {
+  return { anchor: anchorIn(kind, milestone.anchor), offsetMinutes: milestone.offsetMinutes, milestoneCode: milestone.code };
+}
+
+/** Without a link it stays where it is on the sample flight. */
+export function unlinkedEnd(kind: FlightKind, timeline: Timeline, end: SourceEnd): SourceEnd {
+  return endAt(timeline, anchorIn(kind, end.anchor), endTime(timeline, end));
+}
+
+/** Segments put to others under ids of their own; the parts follow theirs. */
+function joined(segments: readonly SourceSegment[], more: readonly SourceSegment[]): SourceSegment[] {
+  const all = [...segments];
+  const ids = new Map<string, string>();
+  for (const s of [...more].sort((a, b) => Number(a.parentId !== null) - Number(b.parentId !== null))) {
+    const id = freeId(all, s.case);
+    ids.set(s.id, id);
+    all.push({ ...s, id, parentId: s.parentId === null ? null : ids.get(s.parentId)! });
+  }
+  return all;
+}
+
+/**
+ * The segments of a case taken over from another, in the place of its own. An
+ * anchor the case does not have is replaced on a flight with the shortest
+ * ground time; what is out of the window there is left out.
+ */
+export function copyCase(frame: TimelineFrame, { params, segments }: TimelineDraft, from: FlightKind, to: FlightKind): TimelineDraft {
+  const [source, target] = [from, to].map((kind) => sampleTimeline(frame, params, kind, new Date(0), params.minTurnaroundMinutes));
+  const { windows } = target.shape;
+  const window = { start: windows[0].start, end: windows[windows.length - 1].end };
+  const codes = new Set(milestonesOf(frame, to).map((m) => m.code));
+  const end = (e: SourceEnd): SourceEnd =>
+    e.milestoneCode && codes.has(e.milestoneCode)
+      ? { ...e, anchor: anchorIn(to, e.anchor) }
+      : endAt(target, anchorIn(to, e.anchor), endTime(source, e));
+  const inside = (s: SourceSegment) => endTime(source, s.start) < window.end && endTime(source, s.end) > window.start;
+  const taken = segments.filter((s) => s.case === from && inside(s));
+  const kept = new Set(taken.map((s) => s.id));
+  const copies = taken
+    .filter((s) => s.parentId === null || kept.has(s.parentId))
+    .map((s) => ({ ...s, case: to, start: end(s.start), end: end(s.end) }));
+  return { params, segments: joined(segments.filter((s) => s.case !== to), copies) };
+}
+
+const WINDOW_KEYS = ["beforeArrivalMinutes", "afterArrivalMinutes", "beforeDepartureMinutes", "afterDepartureMinutes"] as const;
+
+/**
+ * The timeline of another airline or task type with these segments in the
+ * place of its own, in the cases both have. A link its milestone set does not
+ * have becomes a plain time.
+ */
+export function copyTo(
+  source: { frame: TimelineFrame; draft: TimelineDraft },
+  target: { frame: TimelineFrame; draft: TimelineDraft },
+  withWindows: boolean,
+): TimelineDraft {
+  const { params, segments } = source.draft;
+  const cases = casesOf(source.frame.parts).filter((kind) => casesOf(target.frame.parts).includes(kind));
+  const copies = cases.flatMap((kind) => {
+    const timeline = sampleTimeline(source.frame, params, kind, new Date(0), params.minTurnaroundMinutes);
+    const codes = new Set(milestonesOf(target.frame, kind).map((m) => m.code));
+    const end = (e: SourceEnd) => (e.milestoneCode && !codes.has(e.milestoneCode) ? unlinkedEnd(kind, timeline, e) : e);
+    return segments.filter((s) => s.case === kind).map((s) => ({ ...s, start: end(s.start), end: end(s.end) }));
+  });
+  return {
+    params: withWindows ? { ...target.draft.params, ...Object.fromEntries(WINDOW_KEYS.map((key) => [key, params[key]])) } : target.draft.params,
+    segments: joined(target.draft.segments.filter((s) => !cases.includes(s.case)), copies),
+  };
+}
+
+/** The links that no milestone answers are plain times, as in the templates made from it. */
+export function knownLinks(frame: TimelineFrame, segments: readonly SourceSegment[]): SourceSegment[] {
+  const codes = new Set(frame.milestones.map((m) => m.code));
+  const end = (e: SourceEnd) => (e.milestoneCode && !codes.has(e.milestoneCode) ? { ...e, milestoneCode: null } : e);
+  return segments.map((s) => ({ ...s, start: end(s.start), end: end(s.end) }));
 }
 
 /** The rows follow the clock, on a flight with the shortest ground time. */

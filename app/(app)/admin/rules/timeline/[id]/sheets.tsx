@@ -3,7 +3,18 @@
 import { useState, type ReactNode } from "react";
 import { FormField } from "@/components/form-field";
 import { messages } from "@/lib/messages";
-import { casesOf, endAt, endTime, renameSegment, setEnd, type Side } from "@/lib/timeline/edit";
+import {
+  casesOf,
+  endAt,
+  endTime,
+  linkedEnd,
+  milestonesOf,
+  renameSegment,
+  setEnd,
+  unlinkedEnd,
+  type Side,
+  type TimelineFrame,
+} from "@/lib/timeline/edit";
 import type { SourceSegment } from "@/lib/timeline/source";
 import { formatEnd, parseEnd, type TimeForm } from "@/lib/timeline/time-text";
 import { BOTH_PARTS, MAX_TEMPLATE_MINUTES, type Anchor, type FlightKind, type TemplateParams, type Timeline } from "@/lib/turnaround";
@@ -23,13 +34,14 @@ function Sheet({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /** Text taken when the field is left or on Enter; what cannot be read stays, with the reason. */
-function TextField({ label, hint, value, take, maxLength }: {
+function TextField({ label, hint, value, take, maxLength, disabled }: {
   label: string;
   hint?: string;
   value: string;
   /** Null when it was taken, else what is wrong. */
   take: (text: string) => string | null;
   maxLength?: number;
+  disabled?: boolean;
 }) {
   const [typed, setTyped] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -43,6 +55,7 @@ function TextField({ label, hint, value, take, maxLength }: {
       <input
         value={typed ?? value}
         maxLength={maxLength}
+        disabled={disabled}
         onChange={(event) => setTyped(event.target.value)}
         onBlur={done}
         onKeyDown={(event) => event.key === "Enter" && done()}
@@ -52,25 +65,31 @@ function TextField({ label, hint, value, take, maxLength }: {
   );
 }
 
-export function SegmentSheet({ segment, segments, timeline, form, onSegments, onRemove, onClose }: {
+export function SegmentSheet({ segment, segments, frame, timeline, form, onSegments, onAddPart, onRemove, onClose }: {
   segment: SourceSegment;
   segments: readonly SourceSegment[];
+  frame: TimelineFrame;
   timeline: Timeline;
   form: TimeForm;
   onSegments: (segments: SourceSegment[]) => void;
+  onAddPart: () => void;
   onRemove: () => void;
   onClose: () => void;
 }) {
   const { id } = segment;
   const anchors: Anchor[] = segment.case === "TURNAROUND" ? ["ARRIVAL", "DEPARTURE"] : segment.case === "ARRIVAL_ONLY" ? ["ARRIVAL"] : ["DEPARTURE"];
 
+  const milestones = milestonesOf(frame, segment.case);
+
   const side = (key: Side) => {
     const end = segment[key];
+    const linked = end.milestoneCode;
     return (
       <div key={key} className="flex flex-wrap gap-3">
         <div className="w-32">
           <TextField
             label={t.sides[key]}
+            disabled={!!linked}
             value={formatEnd(timeline, end, form)}
             take={(text) => {
               const read = parseEnd(text, end.anchor, timeline);
@@ -80,7 +99,7 @@ export function SegmentSheet({ segment, segments, timeline, form, onSegments, on
             }}
           />
         </div>
-        {anchors.length > 1 && (
+        {anchors.length > 1 && !linked && (
           <div className="w-36">
             <FormField label={t.anchorLabels[key]}>
               <select
@@ -97,6 +116,25 @@ export function SegmentSheet({ segment, segments, timeline, form, onSegments, on
             </FormField>
           </div>
         )}
+        <div className="w-52">
+          <FormField label={t.linkLabels[key]}>
+            <select
+              value={linked ?? ""}
+              onChange={(event) => {
+                const milestone = milestones.find((m) => m.code === event.target.value);
+                onSegments(setEnd(segments, id, key, milestone ? linkedEnd(segment.case, milestone) : unlinkedEnd(segment.case, timeline, end)));
+              }}
+              className="input"
+            >
+              <option value="">{t.noLink}</option>
+              {milestones.map((milestone) => (
+                <option key={milestone.code} value={milestone.code}>
+                  {milestone.name}
+                </option>
+              ))}
+            </select>
+          </FormField>
+        </div>
       </div>
     );
   };
@@ -119,11 +157,18 @@ export function SegmentSheet({ segment, segments, timeline, form, onSegments, on
         <ColorField value={segment.color} onChange={(color) => onSegments(renameSegment(segments, id, { color }))} />
       </div>
       <div className="flex flex-wrap gap-x-8 gap-y-3">{(["start", "end"] as const).map(side)}</div>
-      <p className="text-sm text-neutral-600">{t.timeHint}</p>
+      <p className="text-sm text-neutral-600">
+        {t.timeHint} {t.linkHint}
+      </p>
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={onClose} className="btn btn-secondary">
           {t.close}
         </button>
+        {segment.parentId === null && (
+          <button type="button" onClick={onAddPart} className="btn btn-secondary">
+            {t.addPart}
+          </button>
+        )}
         <button type="button" onClick={onRemove} className="btn btn-danger">
           {t.remove}
         </button>

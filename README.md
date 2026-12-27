@@ -98,6 +98,17 @@ Az `Admin → Feladatszabályok` oldal mondja meg, melyik járathoz milyen tasko
 - A módosítás a még el nem kezdett járatok taskjaira azonnal hat; az elkezdett és a lezárt task a saját sablonjával marad.
 - A kitöltött fájl nem kerülhet a repóba.
 
+#### A feladat idővonala
+
+Az „Idők” táblázat soraiban az „Idővonal” gomb nyitja meg, miből áll a feladat ideje: az ablakot (az ügynök foglaltságát) és benne a szakaszokat (kiutazás, tankolás, beszállítás stb.), egy mintajáraton.
+
+- **Eset:** a fordulónak, a csak érkezésnek és a csak indulásnak saját szakaszai vannak; egyik a másikból átvehető. A földi idő csúszkáján látszik, mikor válik ketté a forduló.
+- **Szerkesztés:** a sáv közepe áthelyezi, a széle átméretezi a szakaszt; az ablak széle is húzható. Új szakasz a lenti elemekre koppintva vagy azokat az idővonalra húzva kerül fel.
+- **Adatlap:** a szakaszra kattintva nyílik: név, szín, kezdet és vég (`É+10`, `I−5` vagy `12:10` alakban), összekötés mérföldkővel, alszakasz, törlés.
+- **Billentyűzet:** a nyilak mozgatják a kijelölt sávot, a Shift és a nyilak a végét állítják, a Delete törli; Ctrl+Z visszavon.
+- Menteni csak a „Mentés” gomb ment. Utána a szakaszok másik légitársaságra vagy feladattípusra is átmásolhatók.
+- A választható elemek listája: „Az idővonal kész szakaszai” link az „Idők” táblázat alatt.
+
 ### A járatrend-import kipróbálása
 
 A mintafájl: [`tests/fixtures/schedule/ryanair-netline-bud-sample.xlsx`](tests/fixtures/schedule/ryanair-netline-bud-sample.xlsx) (Ryanair NetLine-export, 2024. szeptember – 2025. január; a sorok várt eredménye: [`docs/spec/jaratrend-import.md`](docs/spec/jaratrend-import.md)).

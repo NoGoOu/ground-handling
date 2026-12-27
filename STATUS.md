@@ -4,14 +4,15 @@
 
 ## Mi készült el
 
-- `docs/tervek/feladat-idovonal.md` 3. lépése (szerkesztő), 3/4. rész: a Feladatszabályok „Idők” soraiból nyíló idővonal: húzás, átméretezés, az ablak széle, hozzáadás, adatlap, visszavonás, mentés; telefonról és billentyűzetről is. Hátravan a bontás, az összekötés és a másolás.
+- `docs/tervek/feladat-idovonal.md` 3. lépése: a szakaszok szerkesztője (húzás, átméretezés, az ablak széle, hozzáadás, adatlap, bontás, összekötés mérföldkővel, visszavonás, másolás), és a kész szakaszok listája az Admin felületén.
 - Ugyanennek 2a. lépése: a Ryanair induló sablonja.
 - `docs/tervek/feladat-szabalyok.md` mind a 6 lépése: adatmodell, kiértékelés, újraértékelés, importok, Excel és Admin-felület. Kezelt légitársaság: a Ryanair és a kitalált Demo Fapados.
 
 ## Állapot
 
-- Utolsó kód-commit: `feat: drag the segments and the windows of a timeline`.
-- Tesztek: 1025 zöld; tsc, lint és build tiszta. A migrációk a fejlesztői adatbázison lefutottak.
+- Utolsó kód-commit: `feat: split, link and copy the segments of a timeline`.
+- Tesztek: 1037 zöld; tsc, lint és build tiszta. A migrációk a fejlesztői adatbázison lefutottak.
+- A szerkesztőt böngészőben próbáltam ki, egérrel és billentyűzettel; érintéssel csak szimulálva, valódi telefonon még nem.
 - Az Ikarus-frissítés a valós forrással és Raspberry Pi-n, az előkitöltés a valós mentéssel még nem futott.
 
 ## A `docs/spec/`-be írandó
@@ -21,6 +22,7 @@
 - `jaratok.md`, `tervezo.md`, `beosztas.md`: ugyanazon a járaton két task akkor sem lehet egy emberé, ha a feladattípusuk azonos.
 - `jaratrend-import.md`: a nem kezelt légitársaságok kihagyása; az előkitöltés (`scripts/ikarus-prefill.ts`).
 - `kepzes.md`: a követelmény a szabályból és a légitársaság idejéből jön.
+- `jaratok.md`, „Sablon és mérföldkövek”: a szakaszok és a szerkesztőjük; mentéskor csak a módosított ablakérték kerül a légitársaság idejéhez, a többi a szabályé marad; a már elavult alapra épülő mentést a rendszer elutasítja.
 - Új rész: a beállítás Excelben (a Feladatszabályok és az Idők lap a teljes lista, a többi lapról semmi nem törlődik).
 
 ## Eltérések a leírástól
@@ -31,6 +33,10 @@
 - A „különböző ember” szabály a kiosztóban a Pi-teszt 4. lépésével épül, mert a kiosztó még nincs meg.
 - Rögzített rész nem vehető ki a kezelt részek közül. Szabály, amelyhez task tartozik, nem törlődik, csak kikapcsol.
 - A szakaszok nincsenek az Excelben: meglévő sornál megmaradnak, új Ryanair-sor az induló szakaszokat kapja.
+- Egy konkrét járat szakaszainak átállítása (óra szerint rögzített idő, naplózva) nem szerepel a lépéstervben; a 4. lépéssel, a task nézettel építem meg.
+- Összekötött vég nem húzható. Áthelyezéskor az alszakaszok a szakasszal mozognak, átméretezéskor nem; a szakaszukból kilóghatnak, csak az ablak a határ.
+- Másolni az „Idők” lap meglévő soraira lehet; az ablakok négy értéke csak külön kérésre megy át.
+- A fejléc menüje keskeny képernyőn több sorba törik (eddig az oldalt szélesítette, és a szerkesztő telefonon nem fért ki).
 - A csak érkezési vagy csak indulási részből álló Ryanair-sablon csak a saját esetének szakaszait kapja.
 
 ## Kérdések a tervezéshez
@@ -38,8 +44,9 @@
 - Az Excel-sablon mintasorai még a régi időket mutatják (5/15/40). Frissítsük a mostaniakra (20/20/60)?
 - Megerősítendő helyőrző: vegyes légitársaságnál az ismeretlen géptípus utasjáratnak számít.
 - Megerősítendő helyőrző: hosszú fordulónál, ha az elsődleges task két ügynöke közül bármelyiknek nincs meg a jogosítása, az hiánynak számít; kiosztás nélkül nem.
+- Megerősítendő helyőrzők: a kész szakaszok színei, és az új szakasz 10 perces hossza.
 - A régi `AirlineTaskType` és `TaskRequirement` táblát már csak a demo adatok és a szkriptek írják. Törölhetők egy későbbi migrációban?
 
 ## Következő lépés
 
-- `docs/tervek/feladat-idovonal.md` 3. lépése: a szerkesztő. Közben a projekt gazdája kitöltheti a légitársaság-sablont.
+- `docs/tervek/feladat-idovonal.md` 4. lépése: az idővonal a task nézetben és a sávos nézet részletezőjében. Közben a projekt gazdája pontosíthatja a Ryanair szakaszait, és kitöltheti a légitársaság-sablont.

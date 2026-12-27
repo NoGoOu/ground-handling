@@ -77,6 +77,8 @@ export function TimelineView({ timeline, windows, draft, lane, form, selected, a
   const end = frozen && frozen.end > range.end ? frozen.end : range.end;
   const percent = (time: Date) => ((+time - +start) / (+end - +start)) * 100;
   const span = (range: { start: Date; end: Date }) => ({ left: `${percent(range.start)}%`, width: `${percent(range.end) - percent(range.start)}%` });
+  /** The segments whose parts are not shown. */
+  const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
   const byId = new Map(segments.map((s) => [s.id, s]));
 
   // A key can move a row past another, which takes the focus off its bar.
@@ -146,28 +148,57 @@ export function TimelineView({ timeline, windows, draft, lane, form, selected, a
   // The anchors have their own labels.
   const ticks = rulerTicks(timeline, start, end, form).filter(({ at }) => !anchors.some((anchor) => +(anchor.at ?? 0) === +at));
 
+  const names = new Map(timeline.rows.map(({ milestone }) => [milestone.code, milestone.name]));
+  const linkNames = ({ start, end }: SourceSegment) => [start, end].flatMap((side) => (side.milestoneCode && names.get(side.milestoneCode)) || []);
+  // The selected part is always shown, e.g. the one just added.
+  const isFolded = ({ id, parts }: PlannedSegment) => closed.has(id) && !parts.some((part) => part.id === selected);
+  const toggle = (planned: PlannedSegment) => {
+    const next = new Set(closed);
+    next.delete(planned.id);
+    if (!isFolded(planned)) {
+      next.add(planned.id);
+      if (planned.parts.some((part) => part.id === selected)) onSelect(null);
+    }
+    setClosed(next);
+  };
+
   const row = (planned: PlannedSegment, window: WindowSegments["window"]) => {
+    const part = byId.get(planned.id)!.parentId !== null;
+    const folded = isFolded(planned);
     const segment = byId.get(planned.id)!;
-    const text = formatSpan(timeline, segment, planned, form);
+    const text = formatSpan(timeline, segment, form);
     const flagged = planned.reversed || planned.outside;
     const chosen = selected === planned.id;
     return (
       <div key={planned.id} className={`border-t border-neutral-100 ${chosen ? "bg-sky-50/70" : ""}`}>
         <div className="flex items-stretch">
-          <button
-            type="button"
-            disabled={readOnly}
-            aria-expanded={chosen}
-            onClick={() => onSelect(chosen ? null : planned.id)}
-            className={`${LABEL} flex min-w-0 flex-col justify-center py-1 pr-2 text-left leading-tight`}
-          >
-            <span className="w-full truncate text-sm font-medium text-neutral-900">
-              {flagged && <span className="mr-1 text-orange-700">⚠</span>}
-              {planned.name}
-            </span>
-            <span className="w-full truncate text-xs text-neutral-600">{text}</span>
-          </button>
-          <div className="relative h-12 flex-1">
+          <div className={`${LABEL} flex items-stretch`}>
+            {planned.parts.length > 0 && (
+              <button
+                type="button"
+                aria-expanded={!folded}
+                aria-label={fmt(folded ? t.unfold : t.fold, { name: planned.name })}
+                onClick={() => toggle(planned)}
+                className="-ml-1 w-7 shrink-0 text-neutral-600 hover:text-neutral-900"
+              >
+                {folded ? "▸" : "▾"}
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={readOnly}
+              aria-expanded={chosen}
+              onClick={() => onSelect(chosen ? null : planned.id)}
+              className={`flex min-w-0 flex-1 flex-col justify-center py-1 pr-2 text-left leading-tight ${part ? "pl-6" : ""}`}
+            >
+              <span className="w-full truncate text-sm font-medium text-neutral-900">
+                {flagged && <span className="mr-1 text-orange-700">⚠</span>}
+                {planned.name}
+              </span>
+              <span className="w-full truncate text-xs text-neutral-600">{text}</span>
+            </button>
+          </div>
+          <div className={`relative flex-1 ${part ? "h-10" : "h-12"}`}>
             <div
               role="button"
               tabIndex={readOnly ? -1 : 0}
@@ -175,7 +206,7 @@ export function TimelineView({ timeline, windows, draft, lane, form, selected, a
               aria-pressed={chosen}
               aria-disabled={readOnly}
               aria-label={fmt(t.barLabel, { name: planned.name, time: text })}
-              title={`${planned.name} · ${text}`}
+              title={[planned.name, text, ...linkNames(segment)].join(" · ")}
               {...bind}
               onPointerDown={(event) => onPointerDown(event, window, segment)}
               onClick={() => !readOnly && onSelect(planned.id)}
@@ -243,7 +274,7 @@ export function TimelineView({ timeline, windows, draft, lane, form, selected, a
               ))}
             </div>
           </div>
-          {windows.flatMap(({ window, segments: planned }) => planned.map((s) => row(s, window)))}
+          {windows.flatMap(({ window, segments: planned }) => planned.flatMap((s) => [row(s, window), ...(isFolded(s) ? [] : s.parts.map((p) => row(p, window)))]))}
           {windows.every((w) => w.segments.length === 0) && <p className="border-t border-neutral-100 py-3 text-sm text-neutral-600">{t.noSegments}</p>}
         </div>
       </div>

@@ -1,21 +1,26 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { listSegmentElements, loadTimelineSetup } from "@/lib/data/timeline-setup";
+import { listSegmentElements, loadTimelineSetups, type TimelineSetup } from "@/lib/data/timeline-setup";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 import { canManageAirlines } from "@/lib/permissions";
 import { requireCapability } from "@/lib/session";
-import { saveTimeline } from "./actions";
+import { copyTimeline, saveTimeline } from "./actions";
 import { TimelineEditor } from "./editor";
 
 const t = messages.timeline;
+
+const label = (setup: TimelineSetup) =>
+  [`${setup.airline} ${setup.airlineName}`, setup.taskType, ...(setup.character === "ANY" ? [] : [messages.ruleSheets.values.flightCharacter[setup.character]])].join(" · ");
 
 /** The segment editor (docs/tervek/feladat-idovonal.md, "Szerkesztő (a sablon admin felületén)") of one airline's times. */
 export default async function TimelinePage(props: PageProps<"/admin/rules/timeline/[id]">) {
   await requireCapability(canManageAirlines);
   const { id } = await props.params;
-  const [setup, elements] = await Promise.all([loadTimelineSetup(id), listSegmentElements()]);
+  const [setups, elements] = await Promise.all([loadTimelineSetups(), listSegmentElements()]);
+  const setup = setups.get(id);
   if (!setup) notFound();
+  const others = [...setups.values()].filter((other): other is TimelineSetup => other !== "noRule" && other.id !== id);
 
   return (
     <div className="flex flex-col gap-4">
@@ -29,12 +34,16 @@ export default async function TimelinePage(props: PageProps<"/admin/rules/timeli
         </>
       ) : (
         <>
-          <h1 className="text-2xl font-bold">
-            {fmt(t.heading, { airline: `${setup.airline} ${setup.airlineName}`, taskType: setup.taskType })}
-            {setup.character !== "ANY" && ` · ${messages.ruleSheets.values.flightCharacter[setup.character]}`}
-          </h1>
+          <h1 className="text-2xl font-bold">{fmt(t.heading, { name: label(setup) })}</h1>
           <p className="max-w-3xl text-sm text-neutral-600">{fmt(t.intro, { rule: setup.rule })}</p>
-          <TimelineEditor frame={setup.frame} opened={setup.draft} elements={elements} save={saveTimeline.bind(null, id)} />
+          <TimelineEditor
+            frame={setup.frame}
+            opened={setup.draft}
+            elements={elements}
+            targets={others.map((other) => ({ id: other.id, label: label(other), segments: other.draft.segments.length }))}
+            save={saveTimeline.bind(null, id)}
+            copy={copyTimeline.bind(null, id)}
+          />
         </>
       )}
     </div>
