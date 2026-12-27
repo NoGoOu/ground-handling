@@ -225,6 +225,8 @@ export function rosterVisibleUserIds(actor: Actor): string[] | null {
 // Thin, readable wrappers over `can`. They check permissions, never role names.
 export const canManageFlights = (actor: Actor) => can(actor, "FLIGHT_MANAGE");
 export const canImportSchedule = (actor: Actor) => can(actor, "SCHEDULE_IMPORT");
+/** Creating, changing and deleting ad hoc tasks (docs/tervek/adhoc-feladatok.md, "Ki hozhatja létre"). */
+export const canManageAdHoc = (actor: Actor) => can(actor, "AD_HOC_MANAGE");
 export const canAssignTasks = (actor: Actor) => can(actor, "TASK_ASSIGN");
 export const canViewOwnTasks = (actor: Actor) => can(actor, "TASK_VIEW");
 export const canViewBoard = (actor: Actor) => can(actor, "BOARD_VIEW");

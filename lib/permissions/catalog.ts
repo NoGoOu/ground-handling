@@ -28,6 +28,8 @@ export const PERMISSIONS = {
   TASK_RECORD: { label: "Mérföldkő rögzítése", scoped: true, group: "Taskok" },
   TASK_STATUS: { label: "Task státuszának váltása", scoped: true, group: "Taskok" },
   TASK_ASSIGN: { label: "Task kiosztása", scoped: true, group: "Taskok" },
+  // Work not tied to a flight (docs/tervek/adhoc-feladatok.md, "Ki hozhatja létre").
+  AD_HOC_MANAGE: { label: "Ad hoc feladat létrehozása", scoped: false, group: "Taskok" },
   FLIGHT_MANAGE: { label: "Járatok kezelése", scoped: false, group: "Járatok" },
   SCHEDULE_IMPORT: { label: "Járatrend importálása", scoped: false, group: "Járatok" },
   BOARD_VIEW: { label: "Sávos nézet megtekintése", scoped: false, group: "Beosztás" },
@@ -130,6 +132,7 @@ export const DEFAULT_ROLES: { name: string; builtIn: boolean; permissions: Parti
       TASK_RECORD: "ALL",
       TASK_STATUS: "ALL",
       TASK_ASSIGN: "ALL",
+      AD_HOC_MANAGE: "ALL",
       FLIGHT_MANAGE: "ALL",
       BOARD_VIEW: "ALL",
       ROSTER_VIEW: "ALL",

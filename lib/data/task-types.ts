@@ -6,6 +6,14 @@ import { prisma } from "@/lib/db";
 
 export const BASE_TASK_TYPE = { name: "Alap", code: "ALAP" } as const;
 
+/**
+ * The base task type of the tasks not tied to a flight
+ * (docs/tervek/adhoc-feladatok.md, "Az ad hoc feladat"). It may be renamed, so
+ * its fixed id tells it; the migration and the seed make it. The rules of the
+ * flights do not offer it.
+ */
+export const AD_HOC_TASK_TYPE = { id: "task-type-ad-hoc", name: "AD HOC", code: "ADHOC" } as const;
+
 /** The airlines a flight may be made for: those we handle (docs/spec/feladat-szabalyok.md, "Adatok"). */
 export async function listAirlineOptions() {
   const airlines = await prisma.airline.findMany({

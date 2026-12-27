@@ -235,12 +235,13 @@ async function writeTeams(tx: Tx, members: readonly StaffMember[], idOf: Readonl
   return { created: names.length - had, total: names.length };
 }
 
-/** A rule or an airline's time that needs the qualification keeps it (docs/spec/feladat-szabalyok.md, "Adatok"). */
+/** A rule, an airline's time or an ad hoc task that needs the qualification keeps it (docs/spec/feladat-szabalyok.md, "Adatok"). */
 const UNUSED: Prisma.QualificationWhereInput = {
   requirements: { none: {} },
   ruleRequirements: { none: {} },
   timeRequirements: { none: {} },
   missingInRules: { none: {} },
+  adHoc: { none: {} },
 };
 
 async function writeQualifications(tx: Tx, plan: StaffPlan) {
@@ -339,7 +340,7 @@ export interface RemovedCounts {
   records: number;
   shifts: number;
   leaves: number;
-  /** Flight parts left without an agent. */
+  /** Flight parts and ad hoc places left without an agent. */
   assignments: number;
   resumed: number;
   /** Other users who were put in an invented team and are in none now. */
@@ -373,6 +374,7 @@ async function deleteStaff(tx: Tx, files: string[]): Promise<RemovedCounts> {
   const own = { in: people.map((p) => p.id) };
   const arrivals = await tx.task.updateMany({ where: { arrivalAgentId: own }, data: { arrivalAgentId: null } });
   const departures = await tx.task.updateMany({ where: { departureAgentId: own }, data: { departureAgentId: null } });
+  const adHoc = await tx.adHocPlace.updateMany({ where: { agentId: own }, data: { agentId: null } });
 
   // Their own training processes with what hangs on them; a trainee session goes with its process.
   const ofOwn = { process: { userId: own } };
@@ -406,7 +408,7 @@ async function deleteStaff(tx: Tx, files: string[]): Promise<RemovedCounts> {
     records: records.count,
     shifts: shifts.count,
     leaves: leaves.count,
-    assignments: arrivals.count + departures.count,
+    assignments: arrivals.count + departures.count + adHoc.count,
     resumed: resumed.count,
     teamless: teamless.map((u) => u.username),
   };

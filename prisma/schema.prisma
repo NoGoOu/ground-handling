@@ -87,6 +87,7 @@ model Station {
   rosterDays       RosterDay[]
   daypartMinimums  DaypartMinimum[]
   flights          Flight[]
+  adHocTasks       AdHocTask[]
   teams            Team[]
   shifts           Shift[]
   publications     Publication[]
@@ -182,6 +183,14 @@ model User {
   workSettings       WorkSettings?
   leaveRequests      LeaveRequest[]       @relation("LeaveRequests")
   leaveDecisions     LeaveRequest[]       @relation("LeaveDecisions")
+  // Work not tied to a flight (docs/tervek/adhoc-feladatok.md).
+  adHocCreated       AdHocTask[]          @relation("AdHocCreated")
+  adHocPlaces        AdHocPlace[]
+  adHocRecorded      AdHocRecord[]        @relation("AdHocRecorded")
+  adHocUpdated       AdHocRecord[]        @relation("AdHocUpdated")
+  adHocEvents        AdHocEvent[]         @relation("AdHocEvents")
+  adHocTakenFrom     AdHocEvent[]         @relation("AdHocTakenFrom")
+  adHocGivenTo       AdHocEvent[]         @relation("AdHocGivenTo")
   /// Invented for the test (docs/tervek/pi-teszt.md, "2. Kitalált személyzet"):
   /// the remove command takes it away.
   invented           Boolean              @default(false)
@@ -833,6 +842,7 @@ model TaskType {
   tasks     Task[]
   rules     TaskRule[]
   times     AirlineTime[]
+  adHoc     AdHocTask[]
 }
 
 /// The task types an airline's flights need, each with its template. One of
@@ -1054,6 +1064,7 @@ model Flight {
   events       FlightEvent[]
   messages     Message[]
   delayRecords DelayRecord[]
+  adHocTasks   AdHocTask[]
 
   /// The station it belongs to (docs/tervek/14-tobb-allomas.md). BUD by default
   /// only until every page and action gives the station
@@ -1172,6 +1183,129 @@ enum EstimateSource {
   MESSAGE
   /// From the AODB backup (Ikarus import).
   IKARUS
+}
+
+/// Work not tied to a flight (docs/tervek/adhoc-feladatok.md, "Az ad hoc
+/// feladat"). It has no template and no milestones, so it is apart from Task;
+/// the two meet at the occupancy window.
+model AdHocTask {
+  id                  String    @id @default(cuid())
+  name                String
+  description         String?
+  taskTypeId          String
+  taskType            TaskType  @relation(fields: [taskTypeId], references: [id])
+  /// The work itself; the travel is around it.
+  start               DateTime
+  end                 DateTime
+  travelBeforeMinutes Int       @default(0)
+  travelAfterMinutes  Int       @default(0)
+  location            String?
+  /// For information only.
+  flightId            String?
+  flight              Flight?   @relation(fields: [flightId], references: [id], onDelete: SetNull)
+  createdById         String
+  createdBy           User      @relation("AdHocCreated", fields: [createdById], references: [id])
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  /// Deleted: it counts nowhere, only its log stays.
+  deletedAt           DateTime?
+
+  /// One for each person it needs.
+  places       AdHocPlace[]
+  /// The qualifications every person on it needs.
+  requirements AdHocRequirement[]
+  events       AdHocEvent[]
+
+  /// The station it belongs to (docs/tervek/14-tobb-allomas.md). BUD by default
+  /// only until every page and action gives the station
+  /// (docs/tervek/14-tobb-allomas.md, step 4).
+  stationId String  @default("station-bud")
+  station   Station @relation(fields: [stationId], references: [id])
+
+  @@index([start])
+  @@index([flightId])
+  @@index([stationId])
+}
+
+/// The work of one person on it, numbered.
+model AdHocPlace {
+  id        String     @id @default(cuid())
+  taskId    String
+  task      AdHocTask  @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  number    Int
+  status    TaskStatus @default(PLANNED)
+  agentId   String?
+  agent     User?      @relation(fields: [agentId], references: [id])
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  records AdHocRecord[]
+
+  @@unique([taskId, number])
+  /// Two places of a task are for two people.
+  @@unique([taskId, agentId])
+  @@index([agentId])
+}
+
+enum AdHocMoment {
+  START
+  END
+}
+
+/// When the work really started and ended; corrected, never deleted, like a MilestoneRecord.
+model AdHocRecord {
+  id           String      @id @default(cuid())
+  placeId      String
+  place        AdHocPlace  @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  moment       AdHocMoment
+  /// Minute precision (seconds cut off).
+  actualTime   DateTime
+  recordedById String
+  recordedBy   User        @relation("AdHocRecorded", fields: [recordedById], references: [id])
+  recordedAt   DateTime    @default(now())
+  /// Set on the first correction, null until then.
+  updatedById  String?
+  updatedBy    User?       @relation("AdHocUpdated", fields: [updatedById], references: [id])
+  updatedAt    DateTime?
+
+  @@unique([placeId, moment])
+}
+
+model AdHocRequirement {
+  taskId          String
+  task            AdHocTask     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  qualificationId String
+  qualification   Qualification @relation(fields: [qualificationId], references: [id])
+
+  @@id([taskId, qualificationId])
+}
+
+enum AdHocEventKind {
+  CREATED
+  CHANGED
+  DELETED
+  ASSIGNED
+}
+
+/// The log (docs/tervek/adhoc-feladatok.md, "Ki hozhatja létre").
+model AdHocEvent {
+  id          String         @id @default(cuid())
+  taskId      String
+  task        AdHocTask      @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  kind        AdHocEventKind
+  /// CHANGED: the changed values before and after, {field: [before, after]}.
+  changes     Json?
+  /// ASSIGNED: the place, and who had it and has it; null: nobody.
+  placeNumber Int?
+  fromAgentId String?
+  fromAgent   User?          @relation("AdHocTakenFrom", fields: [fromAgentId], references: [id], onDelete: SetNull)
+  toAgentId   String?
+  toAgent     User?          @relation("AdHocGivenTo", fields: [toAgentId], references: [id], onDelete: SetNull)
+  createdById String
+  createdBy   User           @relation("AdHocEvents", fields: [createdById], references: [id])
+  createdAt   DateTime       @default(now())
+
+  @@index([taskId, createdAt])
 }
 
 enum FlightEventKind {
@@ -1434,7 +1568,8 @@ model Qualification {
   requirements     TaskRequirement[]
   ruleRequirements RuleRequirement[]
   timeRequirements TimeRequirement[]
-  missingInRules   TaskRule[]        @relation("MissingQualification")
+  missingInRules   TaskRule[]         @relation("MissingQualification")
+  adHoc            AdHocRequirement[]
 }
 
 model Training {

@@ -2,7 +2,7 @@ import "dotenv/config";
 import bcrypt from "bcryptjs";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
-import { BASE_TASK_TYPE } from "@/lib/data/task-types";
+import { AD_HOC_TASK_TYPE, BASE_TASK_TYPE } from "@/lib/data/task-types";
 import { processText } from "@/lib/data/messages";
 import * as storage from "@/lib/data/storage";
 import { deleteStoredFile, storeFile } from "@/lib/data/training-files";
@@ -101,6 +101,8 @@ async function main() {
     // others are the seed's.
     await tx.airport.deleteMany({ where: { station: null } });
     await tx.plan.deleteMany();
+    // The ad hoc tasks (docs/tervek/adhoc-feladatok.md) point at users and task types.
+    await tx.adHocTask.deleteMany();
     // The sign-in log (docs/spec/uzemeltetes.md, "Biztonság") goes with the users.
     await tx.loginAttempt.deleteMany();
     // Ground equipment and faults (docs/spec/eszkozok.md) point at users.
@@ -203,6 +205,7 @@ async function main() {
 
     // Everything made before the task types (docs/spec/jaratok.md, "Feladattípusok") is "Alap".
     const baseType = await tx.taskType.create({ data: BASE_TASK_TYPE });
+    await tx.taskType.create({ data: AD_HOC_TASK_TYPE });
     const airline = await tx.airline.create({ data: { ...SEED_AIRLINE, handling: "YES" } });
     const template = await tx.turnaroundTemplate.create({
       data: {

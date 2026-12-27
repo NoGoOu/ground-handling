@@ -1,6 +1,7 @@
 import { Prisma } from "@/generated/prisma/client";
 import type { Db } from "@/lib/data/rule-book";
 import { reevaluateUpcoming } from "@/lib/data/task-rules";
+import { AD_HOC_TASK_TYPE } from "@/lib/data/task-types";
 import { prisma } from "@/lib/db";
 import type { RuleRow, Setup, TimeRow } from "@/lib/rule-sheets/columns";
 import { keyOf } from "@/lib/rule-sheets/columns";
@@ -52,7 +53,7 @@ export async function loadSetup(db: Db = prisma): Promise<LoadedSetup> {
   });
   const stands = await db.stand.findMany({ orderBy: { code: "asc" } });
   const aircraftTypes = await db.aircraftType.findMany({ orderBy: { code: "asc" } });
-  const taskTypes = await db.taskType.findMany({ orderBy: { code: "asc" } });
+  const taskTypes = await db.taskType.findMany({ where: { id: { not: AD_HOC_TASK_TYPE.id } }, orderBy: { code: "asc" } });
   const sets = await db.milestoneSet.findMany({ include: { items: { orderBy: { order: "asc" } } }, orderBy: { name: "asc" } });
   const qualifications = await db.qualification.findMany({ select: { id: true, code: true } });
   const used = await db.task.findMany({ where: { ruleId: { not: null } }, distinct: ["ruleId"], select: { ruleId: true } });

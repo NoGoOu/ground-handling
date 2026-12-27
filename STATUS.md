@@ -4,21 +4,21 @@
 
 ## Mi készült el
 
-- `docs/tervek/beosztas-keszito.md` 7. lépése és próbája, ezzel a terv megépült, és mehet a `docs/spec/`-be: a kitalált emberek TRN napja után a szimuláció sikeres képzési rekordot rögzít (csak fejlesztői és helyi teszt módban, a futó alkalmazás 5 percenként nézi). A tervező kiegyenlítése gyorsabb lett, ugyanazzal az eredménnyel; a havi számítás napokra bontva fut, közben az alkalmazás válaszol.
-- Próba egy eldobható másolaton, a betöltött 63 emberrel és kitalált Ryanair járatokkal: 0 munkajogi hiba, minden éjszakai minimum betöltve. Napi kb. 50 járattal egy hónap 3 mp, a forgó beosztásúak a keretük kb. 30%-át kapják (kevés a munka); háromszor ennyi járattal 9 mp, kb. 80%, és a műszakok 18%-a a dolgozó ritmusán kívül esik.
-- `docs/tervek/beosztas-keszito.md` 6. lépése: a „Tervezés” alatt havi áttekintés (ember × nap, napi összesítés, név nélküli helyek okkal, „Futtatás most”, a havi menet ki- és bekapcsolása, publikálás), a beosztás-készítő beállításai és az áthelyezett napok listája; a dolgozó munkaideje és ritmusa az áttekintésből és a felhasználó adatlapjáról.
-- `docs/tervek/beosztas-keszito.md` 1–5. lépése: adatmodell, munkaszüneti napok és szünetszabály; munkajogi ellenőrzés; a napi helyek és a nevek; TRN napok; szabadságkérés és a tervező döntése; a havi menet (tervezet 1-jén, publikálás 10-én 03:00-kor „Rendszer” néven, alapból kikapcsolva); a kézzel átírt napokhoz nem nyúl.
+- `docs/tervek/adhoc-feladatok.md` 1. lépése: az adatmodell (az ad hoc feladat, a helyei, a tényleges idők, a követelmények, a napló), az alap „AD HOC” feladattípus és az „Ad hoc feladat létrehozása” jogosultság. Felületről még nem használható.
+- `docs/tervek/beosztas-keszito.md` megépült, és mehet a `docs/spec/`-be: adatmodell, szünetszabály, munkajogi ellenőrzés, a napi helyek és a nevek, TRN napok, szabadságkérés, havi menet (alapból kikapcsolva), felület, és a szimuláció képzési rekordja a TRN nap után (csak fejlesztői és helyi teszt módban).
+- A beosztás-készítő próbája egy eldobható másolaton, a betöltött 63 emberrel és kitalált Ryanair járatokkal: 0 munkajogi hiba, minden éjszakai minimum betöltve. Napi kb. 50 járattal egy hónap 3 mp, a forgó beosztásúak a keretük kb. 30%-át kapják (kevés a munka); háromszor ennyi járattal 9 mp, kb. 80%, és a műszakok 18%-a a dolgozó ritmusán kívül esik.
 - A kitalált személyzet a projekt gazdájának fájljából betöltve a fejlesztői adatbázisba (63 ember, 8 csapat, 49 jogosítás, 2201 képzési rekord, 74 szabadságkérés).
 
 ## Állapot
 
-- Utolsó kód-commit: `feat: training records of the simulation and a faster roster maker`.
-- Tesztek: 1156 zöld; tsc, lint és build tiszta. A migrációk a fejlesztői adatbázison lefutottak, mentés után.
+- Utolsó kód-commit: `feat: data model of the ad hoc tasks`.
+- Tesztek: 1157 zöld; tsc, lint és build tiszta. A migrációk a fejlesztői adatbázison lefutottak, mentés után.
 - A személyzet betöltésének, a beosztás-készítőnek és a szimulációnak az adatbázisos részére nincs automatikus teszt, csak kézi próba egy eldobható másolaton.
 - A szerkesztő és az idővonal valódi telefonon, az Ikarus-frissítés a valós forrással és Raspberry Pi-n, az előkitöltés a valós mentéssel még nem futott.
 
 ## Eltérések a leírástól
 
+- `docs/tervek/adhoc-feladatok.md`, „Lépésterv” 1.: az ad hoc feladat külön táblákban van, nem a járatos task egyik fajtája (a projekt gazdája jóváhagyta). A járatos task minden sorához járat és sablon kell, és sok fájl épít erre; a kettő a foglaltsági ablaknál találkozik.
 - `docs/spec/tervezo.md`, „Pozíció és műszak”, „Tervezési beállítások”: a szünet szabálya megváltozott (20 perc 6 óra fölött, további 25 perc 9 óra fölött, a 3. és a 6. óra között kezdve; a további rész egyben vagy később, külön is kiadható). A már kiszámolt tervek a régi szabállyal maradtak.
 - Hat, már lefutott migráció megjegyzése a törölt `docs/tervek/feladat-*.md` fájlokra mutat. Lefutott migráció nem módosítható, ezért így marad.
 - `docs/tervek/beosztas-keszito.md`, „Ha nem megy”: a név nélküli helyeket és okukat a havi áttekintés mutatja, nem a napi tervezői nézet, mert a beosztás-készítő helyei nem tartoznak egy tervhez.
@@ -38,6 +38,6 @@
 
 ## Következő lépés
 
-- `docs/tervek/adhoc-feladatok.md`, a Pi-teszt 4. lépése (automatikus kiosztó) előtt; terv-jóváhagyással.
+- `docs/tervek/adhoc-feladatok.md` 2. lépése: foglaltság, ütközés és létszámigény az ad hoc ablakokkal.
 - A projekt gazdájáé: a havi menet bekapcsolása („Tervezés” → „Havi beosztás”), amikor indulhat; alapból ki van kapcsolva.
 - A projekt gazdájáé: a légitársaság-sablon kitöltése, és a Ryanair szakaszainak összekötése a mérföldkövekkel (addig nem látszik tényleges sáv).

@@ -9,6 +9,7 @@ import {
   canRecordMilestone,
   canEditLayer,
   canEditExams,
+  canManageAdHoc,
   canManageEquipment,
   canManageFaults,
   canReportFault,
@@ -213,6 +214,13 @@ describe("default roles keep the current behaviour", () => {
     expect(can(planner, "ROSTER_PUBLISH")).toBe(true);
     expect(can(planner, "FLIGHT_MANAGE")).toBe(false);
     expect(canViewTask(planner, longTask)).toBe(false);
+  });
+});
+
+describe("ad hoc tasks", () => {
+  it("are made by the shift lead and the admin by default", () => {
+    const makers = DEFAULT_ROLES.filter((role) => canManageAdHoc(actorWith("x", [role.name]))).map((role) => role.name);
+    expect(makers.sort()).toEqual(["Admin", "Műszakvezető"]);
   });
 });
 
