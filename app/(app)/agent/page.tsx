@@ -5,6 +5,7 @@ import { DateNav } from "@/components/date-nav";
 import { RosterDaySummary } from "@/components/roster-day";
 import { TimeStack } from "@/components/time-stack";
 import type { BoardBlock } from "@/lib/board";
+import { listAdHocTasks } from "@/lib/data/adhoc";
 import { listAgentBlocks, listOwnRoster } from "@/lib/data/shifts";
 import { listTaskViewsForDay, taskAssignment, worksOnTask, type TaskView } from "@/lib/data/tasks";
 import { flightLabel } from "@/lib/flight";
@@ -14,8 +15,9 @@ import { fmt } from "@/lib/messages/format";
 import { assignedParts, canReportFault, canViewOwnTasks, canViewRosterOf, canViewTask, traineeParts } from "@/lib/permissions";
 import { dateParam } from "@/lib/search-params";
 import { requireCapability, type CurrentUser } from "@/lib/session";
-import { formatTimeOnDay, toLocalDate } from "@/lib/time";
+import { formatTimeOnDay, localDayRange, toLocalDate } from "@/lib/time";
 import { hasPart } from "@/lib/turnaround";
+import { OwnPlaceCard } from "../ad-hoc/place";
 
 const t = messages.agent;
 const tt = messages.times;
@@ -113,23 +115,29 @@ export default async function AgentPage(props: PageProps<"/agent">) {
   // The day's own shift above the tasks (docs/spec/beosztas.md, "Az ügynök
   // saját beosztása és a naptár").
   const showRoster = canViewRosterOf(user, user.id);
-  const [taskViews, blocks, rosterDays] = await Promise.all([
+  const [taskViews, adHoc, blocks, rosterDays] = await Promise.all([
     // Only the flights the agent works on, as an agent or a trainee
     // (docs/spec/kepzes.md, "On the job gyakorlás (OJT)"), are loaded and
     // worked out (docs/spec/jaratok.md, "Nézetek").
     listTaskViewsForDay(date, (view) => worksOnTask(view, user.id), { personId: user.id }),
+    listAdHocTasks(localDayRange(date), user.id),
     listAgentBlocks(user.id, date),
     showRoster ? listOwnRoster(user.id, date, 1) : Promise.resolve([]),
   ]);
   const tasks = taskViews.filter((task) => canViewTask(user, taskAssignment(task)));
 
-  // Tasks and blocks share one list, in time order.
+  // Tasks, ad hoc tasks and blocks share one list, in time order.
   const items = [
     ...tasks.map((task) => ({
       key: task.id,
       at: task.timeline.shape.windows[0]?.start ?? dayAnchors(task.timeline).order,
       node: <TaskCard task={task} user={user} day={date} />,
     })),
+    ...adHoc.flatMap((task) =>
+      task.places
+        .filter((place) => place.agentId === user.id)
+        .map((place) => ({ key: place.id, at: task.window.start, node: <OwnPlaceCard task={task} place={place} viewer={user} day={date} /> })),
+    ),
     ...blocks.map((block) => ({ key: block.id, at: block.start, node: <BlockCard block={block} day={date} /> })),
   ].sort((a, b) => a.at.getTime() - b.at.getTime());
 

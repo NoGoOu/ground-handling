@@ -18,8 +18,11 @@ export type ConflictKind = "OVERLAP" | "BLOCK" | "OUTSIDE_SHIFT" | "SAME_FLIGHT"
 /** What the view needs from a task; the data layer maps a TaskView onto this. */
 export interface BoardTask {
   id: string;
-  /** The place of an ad hoc task (docs/tervek/adhoc-feladatok.md): its name and location stand for the flight and the stand. */
-  adHoc?: boolean;
+  /**
+   * The ad hoc task whose place this is (docs/tervek/adhoc-feladatok.md); its
+   * name and location stand for the flight and the stand.
+   */
+  adHocId?: string;
   /** The flight, to tell two task types of it given to one agent (docs/spec/jaratok.md, "Feladattípusok"). */
   flightId?: string;
   /** Shown on the box (docs/spec/jaratok.md, "Feladattípusok"). */
@@ -109,7 +112,7 @@ export interface BoardBox extends TimeWindow {
   id: string;
   taskId: string;
   part: Part | "WHOLE";
-  adHoc?: boolean;
+  adHocId?: string;
   flightId?: string;
   taskTypeCode?: string;
   flightLabel: string;
@@ -152,7 +155,7 @@ export function taskBoxes(task: BoardTask): BoardBox[] {
     flightId: task.flightId,
     taskTypeCode: task.taskTypeCode,
     ...(task.surplus ? { surplus: true } : {}),
-    ...(task.adHoc ? { adHoc: true } : {}),
+    ...(task.adHocId ? { adHocId: task.adHocId } : {}),
     start: window.start,
     end: window.end,
     flightLabel: task.flightLabel,

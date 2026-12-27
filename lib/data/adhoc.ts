@@ -1,9 +1,9 @@
-import { Prisma } from "@/generated/prisma/client";
-import { adHocWindow, hasStarted, placeChange } from "@/lib/adhoc";
+import { Prisma, type AdHocMoment } from "@/generated/prisma/client";
+import { adHocWindow, afterStep, hasStarted, placeChange, type AdHocStep } from "@/lib/adhoc";
 import { prisma } from "@/lib/db";
 import { flightLabel } from "@/lib/flight";
 import { localDayRange } from "@/lib/time";
-import { windowsOverlap, type OccupancyWindow, type TimeWindow } from "@/lib/turnaround";
+import { truncateToMinute, windowsOverlap, type OccupancyWindow, type TimeWindow } from "@/lib/turnaround";
 import type { AdHocInput } from "@/lib/validation/adhoc";
 import { MAX_TRAVEL_MINUTES } from "@/lib/validation/shift";
 
@@ -198,4 +198,62 @@ export async function deleteAdHocTask(id: string, userId: string): Promise<"dele
     await tx.adHocEvent.create({ data: { taskId: id, kind: "DELETED", createdById: userId } });
     return "deleted";
   });
+}
+
+/** The task of a place; null when the task is deleted. */
+export async function getAdHocPlace(placeId: string): Promise<{ task: AdHocTaskView; place: AdHocPlaceView } | null> {
+  const found = await prisma.adHocPlace.findUnique({ where: { id: placeId }, select: { taskId: true } });
+  const task = found && (await getAdHocTask(found.taskId));
+  const place = task?.places.find((p) => p.id === placeId);
+  return task && place ? { task, place } : null;
+}
+
+/** Gives the place to the agent, or to nobody. Two places of a task are for two people. */
+export async function assignAdHocPlace(placeId: string, agentId: string | null, userId: string): Promise<"saved" | "notFound" | "sameTask"> {
+  const found = await prisma.adHocPlace.findUnique({ where: { id: placeId }, select: { taskId: true } });
+  if (!found) return "notFound";
+  return prisma.$transaction(async (tx) => {
+    const task = await lockTask(tx, found.taskId);
+    const place = task?.places.find((p) => p.id === placeId);
+    if (!task || !place) return "notFound";
+    if (place.agentId === agentId) return "saved";
+    if (agentId && task.places.some((p) => p.agentId === agentId)) return "sameTask";
+    await tx.adHocPlace.update({ where: { id: placeId }, data: { agentId } });
+    await tx.adHocEvent.create({
+      data: { taskId: task.id, kind: "ASSIGNED", placeNumber: place.number, fromAgentId: place.agentId, toAgentId: agentId, createdById: userId },
+    });
+    return "saved";
+  });
+}
+
+type RecordWrite = { placeId: string; moment: AdHocMoment; actualTime: Date; userId: string };
+
+/** The one record of the moment: made, or corrected. */
+async function writeRecord(tx: Tx, { placeId, moment, actualTime, userId }: RecordWrite) {
+  await tx.adHocRecord.upsert({
+    where: { placeId_moment: { placeId, moment } },
+    create: { placeId, moment, actualTime, recordedById: userId },
+    update: { actualTime, updatedById: userId, updatedAt: new Date() },
+  });
+}
+
+/** "Kezdés", "Kész" and a step back; "stale" when the place is not in the status the button was shown for. */
+export async function stepAdHocPlace(placeId: string, step: AdHocStep, userId: string, now: Date): Promise<"saved" | "notFound" | "stale"> {
+  const found = await prisma.adHocPlace.findUnique({ where: { id: placeId }, select: { taskId: true } });
+  if (!found) return "notFound";
+  return prisma.$transaction(async (tx) => {
+    const task = await lockTask(tx, found.taskId);
+    const place = task?.places.find((p) => p.id === placeId);
+    if (!place) return "notFound";
+    const next = afterStep(place.status, step);
+    if (!next) return "stale";
+    await tx.adHocPlace.update({ where: { id: placeId }, data: { status: next.status } });
+    if (next.moment) await writeRecord(tx, { placeId, moment: next.moment, actualTime: truncateToMinute(now), userId });
+    return "saved";
+  });
+}
+
+/** Corrects a recorded time. */
+export async function correctAdHocRecord(write: RecordWrite): Promise<void> {
+  await prisma.$transaction((tx) => writeRecord(tx, { ...write, actualTime: truncateToMinute(write.actualTime) }));
 }

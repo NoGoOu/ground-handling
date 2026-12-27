@@ -2,7 +2,7 @@ import { DateNav } from "@/components/date-nav";
 import { boardRange, hourTicks } from "@/lib/board";
 import { getBoardForDay } from "@/lib/data/board";
 import { messages } from "@/lib/messages";
-import { canAssignTasks, canViewBoard } from "@/lib/permissions";
+import { canAssignTasks, canOpenAdHoc, canViewBoard } from "@/lib/permissions";
 import { dateParam } from "@/lib/search-params";
 import { requireCapability } from "@/lib/session";
 import { localDayRange, toLocalDate } from "@/lib/time";
@@ -37,6 +37,7 @@ export default async function BoardPage(props: PageProps<"/board">) {
           ticks={hourTicks(window)}
           day={date}
           canAssign={canAssignTasks(user)}
+          openAdHoc={canOpenAdHoc(user)}
           action={assignBox.bind(null, date)}
         />
       )}

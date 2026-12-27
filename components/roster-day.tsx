@@ -64,7 +64,7 @@ export function SegmentList({ shifts, day, muted = false }: { shifts: RosterShif
 }
 
 /** A day of "Beosztásom": tapping it opens the segments. */
-export function RosterDayCard({ day, today }: { day: RosterDayView; today: string }) {
+export function RosterDayCard({ day, today, adHoc = [] }: { day: RosterDayView; today: string; adHoc?: { id: string; text: string }[] }) {
   const headline = rosterHeadline(day);
   const parts = day.actualShifts.some((s) => s.segments.length > 0) || (day.differs && day.publishedShifts.length > 0);
   const header = (
@@ -78,6 +78,15 @@ export function RosterDayCard({ day, today }: { day: RosterDayView; today: strin
         <span className={headline.muted ? "text-base text-neutral-500" : "text-xl font-bold tabular-nums"}>{headline.text}</span>
       </div>
       <RosterDifference day={day} />
+      {adHoc.length > 0 && (
+        <ul className="flex flex-col gap-1 text-sm text-teal-900">
+          {adHoc.map(({ id, text }) => (
+            <li key={id} className="rounded bg-teal-50 px-2 py-1">
+              {text}
+            </li>
+          ))}
+        </ul>
+      )}
     </>
   );
   const frame = `rounded-xl border bg-white shadow-sm ${day.day === today ? "border-sky-300" : "border-neutral-200"}`;

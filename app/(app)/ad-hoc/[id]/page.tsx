@@ -1,18 +1,22 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { listAgentOptions } from "@/lib/data/users";
 import { StatusBadge, TaskTypeBadge } from "@/components/badges";
 import { RowButton } from "@/components/row-button";
 import { hasStarted, placeLabel } from "@/lib/adhoc";
 import { getAdHocTask, listAdHocEvents, type AdHocLogged } from "@/lib/data/adhoc";
+import { describeBoxConflicts, getBoardForDay } from "@/lib/data/board";
 import { flightLabel } from "@/lib/flight";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
-import { canManageAdHoc, canOpenAdHoc } from "@/lib/permissions";
+import { canAssignTask, canAssignToAgent, canManageAdHoc, canOpenAdHoc, placeAssignment } from "@/lib/permissions";
 import { requireCapability } from "@/lib/session";
 import { formatDateTime, formatTimeOnDay, toLocalDate, toLocalDateTimeInput } from "@/lib/time";
 import { AdHocForm } from "../ad-hoc-form";
 import { deleteAdHoc, updateAdHoc } from "../actions";
 import { loadAdHocChoices } from "../form-data";
+import { PlaceState } from "../place";
+import { PlaceAssignment } from "../place-forms";
 
 const t = messages.adHoc;
 
@@ -59,7 +63,13 @@ export default async function AdHocTaskPage(props: PageProps<"/ad-hoc/[id]">) {
   const day = toLocalDate(task.start);
   const started = hasStarted(task.places);
   const editable = canManageAdHoc(user) && !started;
-  const [events, choices] = await Promise.all([listAdHocEvents(id), editable ? loadAdHocChoices(day, task.flightId) : null]);
+  const [events, choices, board, agents] = await Promise.all([
+    listAdHocEvents(id),
+    editable ? loadAdHocChoices(day, task.flightId) : null,
+    getBoardForDay(day),
+    listAgentOptions(task.places.map((place) => place.agentId)),
+  ]);
+  const boxes = new Map(board.lanes.flatMap((lane) => lane.boxes).map((box) => [box.taskId, box]));
 
   return (
     <div className="flex flex-col gap-4">
@@ -86,13 +96,27 @@ export default async function AdHocTaskPage(props: PageProps<"/ad-hoc/[id]">) {
       <section className="flex flex-col gap-3 rounded-xl border border-neutral-200 bg-white p-4">
         <h2 className="font-semibold">{t.places}</h2>
         <ul className="flex flex-col divide-y divide-neutral-100">
-          {task.places.map((place) => (
-            <li key={place.id} className="flex flex-wrap items-center gap-3 py-2">
-              <span className="font-medium">{placeLabel(task.name, place.number, task.places.length)}</span>
-              <span>{place.agent?.name ?? t.unassigned}</span>
-              <StatusBadge status={place.status} />
-            </li>
-          ))}
+          {task.places.map((place) => {
+            const label = placeLabel(task.name, place.number, task.places.length);
+            const box = boxes.get(place.id);
+            // Whom the viewer may give it to, and whoever has it now.
+            const offered = agents.filter((agent) => agent.id === place.agentId || (agent.active && canAssignToAgent(user, agent.id)));
+            return (
+              <li key={place.id} className="flex flex-col gap-2 py-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="font-medium">{label}</span>
+                  <StatusBadge status={place.status} />
+                  {canAssignTask(user, placeAssignment(place.agentId)) ? (
+                    <PlaceAssignment placeId={place.id} agentId={place.agentId} agents={offered.map(({ id, name }) => ({ id, name }))} label={label} />
+                  ) : (
+                    <span>{place.agent?.name ?? t.unassigned}</span>
+                  )}
+                </div>
+                {box && box.conflicts.length > 0 && <p className="text-sm text-red-800">⚠ {describeBoxConflicts(box)}</p>}
+                <PlaceState place={place} viewer={user} day={day} />
+              </li>
+            );
+          })}
         </ul>
       </section>
 

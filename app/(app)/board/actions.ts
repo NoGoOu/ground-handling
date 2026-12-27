@@ -3,7 +3,8 @@
 import { refresh } from "next/cache";
 import { ActionError, actionUser, runAction, type ActionResult } from "@/lib/action";
 import { assignmentUpdate } from "@/lib/board";
-import { describeBoxConflicts, getBoardForDay } from "@/lib/data/board";
+import { boxWarning } from "@/lib/data/board";
+import { assignPlace } from "../ad-hoc/actions";
 import { applyTaskRules } from "@/lib/data/task-rules";
 import { mentorWarnings } from "@/lib/data/ojt";
 import { loadTaskTimeline } from "@/lib/data/task-timeline";
@@ -11,7 +12,6 @@ import { getTaskView, taskAssignment } from "@/lib/data/tasks";
 import { findAssignableAgent } from "@/lib/data/users";
 import { prisma } from "@/lib/db";
 import { messages } from "@/lib/messages";
-import { fmt } from "@/lib/messages/format";
 import { canAssignTasks, canAssignToAgent, canViewBoard, canViewTask } from "@/lib/permissions";
 import { withoutRecords, type TaskTimelineData } from "@/lib/timeline/display";
 import type { Part } from "@/lib/turnaround";
@@ -19,19 +19,8 @@ import type { Part } from "@/lib/turnaround";
 // Dropping a box on a lane. Conflicts only warn, they never block
 // (docs/spec/beosztas.md, "Kiosztás és ütközés").
 
-const t = messages.board;
-
 function isPart(value: unknown): value is Part | "WHOLE" {
   return value === "WHOLE" || value === "ARRIVAL_PART" || value === "DEPARTURE_PART";
-}
-
-/** The conflicts of one box after the change, as a warning message. */
-async function conflictWarning(localDate: string, boxId: string): Promise<string | undefined> {
-  const board = await getBoardForDay(localDate);
-  const box = board.lanes.flatMap((lane) => lane.boxes).find((candidate) => candidate.id === boxId);
-  if (!box || box.conflicts.length === 0) return undefined;
-  const reasons = describeBoxConflicts(box);
-  return fmt(t.conflictWarning, { reasons });
 }
 
 export interface BoxTimeline {
@@ -53,7 +42,10 @@ export async function loadBoxTimeline(taskId: string, part: string): Promise<Box
   return { canOpen, timeline: { ...data, windows: canOpen ? windows : withoutRecords(windows) } };
 }
 
-export async function assignBox(localDate: string, _previous: ActionResult | null, formData: FormData): Promise<ActionResult> {
+export async function assignBox(localDate: string, previous: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  // A box of an ad hoc task: its id is the place.
+  const place = formData.get("placeId");
+  if (typeof place === "string") return assignPlace(place, previous, formData);
   return runAction(async () => {
     await actionUser(canAssignTasks);
 
@@ -90,7 +82,7 @@ export async function assignBox(localDate: string, _previous: ActionResult | nul
     // "On the job gyakorlás (OJT)").
     const updated = await getTaskView(taskId);
     const mentor = updated ? await mentorWarnings(updated, taskAssignment(updated)) : [];
-    const conflicts = agentId ? await conflictWarning(localDate, `${taskId}:${part}`) : undefined;
+    const conflicts = agentId ? await boxWarning(localDate, `${taskId}:${part}`) : undefined;
     const warnings = [...(conflicts ? [conflicts] : []), ...mentor];
     return { ok: true, warning: warnings.length > 0 ? warnings.join(" · ") : undefined };
   });

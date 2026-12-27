@@ -26,12 +26,26 @@ export function conflictTitle(box: Pick<BoardBox, "conflicts" | "qualificationGa
  * The details of the opened box, under its lane; as wide as what is seen of the
  * board, also when that is scrolled sideways (docs/spec/feladat-idovonal.md, "Hol látszik").
  */
-export function BoxDetails({ box, agentName, day, onClose }: { box: BoardBox; agentName: string | null; day: string; onClose: () => void }) {
+export function BoxDetails({
+  box,
+  agentName,
+  openAdHoc,
+  day,
+  onClose,
+}: {
+  box: BoardBox;
+  agentName: string | null;
+  openAdHoc: boolean;
+  day: string;
+  onClose: () => void;
+}) {
   const [loaded, setLoaded] = useState<BoxTimeline | "loading" | "failed">("loading");
-  const { taskId, part } = box;
+  const { taskId, part, adHocId } = box;
   // Again when the box moves, e.g. after a delay.
   const [from, to] = [+box.start, +box.end];
   useEffect(() => {
+    // An ad hoc task has no segments.
+    if (adHocId) return;
     let current = true;
     loadBoxTimeline(taskId, part).then(
       (data) => current && setLoaded(data),
@@ -40,7 +54,8 @@ export function BoxDetails({ box, agentName, day, onClose }: { box: BoardBox; ag
     return () => {
       current = false;
     };
-  }, [taskId, part, from, to]);
+  }, [taskId, part, adHocId, from, to]);
+  const href = adHocId ? openAdHoc && `/ad-hoc/${adHocId}` : typeof loaded === "object" && loaded.canOpen && `/tasks/${taskId}`;
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => event.key === "Escape" && onClose();
@@ -57,9 +72,9 @@ export function BoxDetails({ box, agentName, day, onClose }: { box: BoardBox; ag
         <SurplusBadge surplus={!!box.surplus} />
         {box.ojt && <OjtBadge />}
         <span className="ml-auto flex items-center gap-4 text-sm">
-          {typeof loaded === "object" && loaded.canOpen && (
-            <Link href={`/tasks/${box.taskId}`} className="text-sky-700 hover:underline">
-              {t.open}
+          {href && (
+            <Link href={href} className="text-sky-700 hover:underline">
+              {adHocId ? t.openAdHoc : t.open}
             </Link>
           )}
           <button type="button" onClick={onClose} className="text-neutral-700 hover:underline">
@@ -69,13 +84,13 @@ export function BoxDetails({ box, agentName, day, onClose }: { box: BoardBox; ag
       </div>
       <div className="flex flex-col gap-0.5 text-sm text-neutral-700">
         <p>
-          {fmt(t.place, { stand: box.stand, from: formatTimeOnDay(box.start, day), to: formatTimeOnDay(box.end, day) })} ·{" "}
+          {fmt(adHocId ? t.adHocPlace : t.place, { stand: box.stand, from: formatTimeOnDay(box.start, day), to: formatTimeOnDay(box.end, day) })} ·{" "}
           {agentName ? fmt(box.ojt ? t.trainee : t.agent, { name: agentName }) : messages.board.unassigned}
         </p>
         {box.late && <p className="text-orange-700">⏱ {box.late}</p>}
         {box.conflicts.length > 0 && <p className="text-red-800">⚠ {conflictTitle(box)}</p>}
       </div>
-      {typeof loaded === "object" && loaded.timeline ? (
+      {adHocId ? null : typeof loaded === "object" && loaded.timeline ? (
         <TimelineWindows data={loaded.timeline} day={day} />
       ) : (
         <p className="text-sm text-neutral-600">{typeof loaded === "object" ? t.noTimeline : t[loaded]}</p>

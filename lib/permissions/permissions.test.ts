@@ -10,6 +10,7 @@ import {
   canEditLayer,
   canEditExams,
   canManageAdHoc,
+  placeAssignment,
   canManageEquipment,
   canManageFaults,
   canReportFault,
@@ -218,6 +219,16 @@ describe("default roles keep the current behaviour", () => {
 });
 
 describe("ad hoc tasks", () => {
+  it("are recorded by their agent and by the shift lead", () => {
+    const own = placeAssignment("anna");
+    expect([canViewTask(anna, own), canChangeTaskStatus(anna, own), canRecordMilestone(anna, own, "ARRIVAL_PART", null)]).toEqual([true, true, true]);
+    // Someone else's record is not the agent's to correct.
+    expect(canRecordMilestone(anna, own, "ARRIVAL_PART", { recordedById: "lead" })).toBe(false);
+    expect(canRecordMilestone(lead, own, "ARRIVAL_PART", { recordedById: "anna" })).toBe(true);
+    const others = placeAssignment("bela");
+    expect([canViewTask(anna, others), canChangeTaskStatus(anna, others), canRecordMilestone(anna, others, "ARRIVAL_PART", null)]).toEqual([false, false, false]);
+  });
+
   it("are made by the shift lead and the admin by default", () => {
     const makers = DEFAULT_ROLES.filter((role) => canManageAdHoc(actorWith("x", [role.name]))).map((role) => role.name);
     expect(makers.sort()).toEqual(["Admin", "Műszakvezető"]);

@@ -1,4 +1,6 @@
 import { buildBoard, type Board, type BoardBox, type BoardTask } from "@/lib/board";
+import { placeLabel } from "@/lib/adhoc";
+import { listAdHocTasks, type AdHocTaskView } from "@/lib/data/adhoc";
 import { listShiftsForDay } from "@/lib/data/shifts";
 import { listTaskViewsForDay, type TaskView } from "@/lib/data/tasks";
 import { describeShortfalls, loadQualificationContext } from "@/lib/data/training";
@@ -7,7 +9,7 @@ import { flightLabel } from "@/lib/flight";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 import { shortfalls, windowRequirement } from "@/lib/qualifications";
-import { formatDayShort, formatTime, toLocalDate } from "@/lib/time";
+import { formatDayShort, formatTime, localDayRange, toLocalDate } from "@/lib/time";
 
 function toBoardTask(task: TaskView): BoardTask {
   return {
@@ -34,12 +36,33 @@ function toBoardTask(task: TaskView): BoardTask {
   };
 }
 
+/** One box for each person of an ad hoc task (docs/tervek/adhoc-feladatok.md, "Hol látszik"). */
+const toAdHocBoxes = (task: AdHocTaskView): BoardTask[] =>
+  task.places.map((place) => ({
+    id: place.id,
+    adHocId: task.id,
+    taskTypeCode: task.taskType.code,
+    flightLabel: placeLabel(task.name, place.number, task.places.length),
+    stand: task.location ?? messages.flightForm.none,
+    status: place.status,
+    late: null,
+    type: null,
+    arrivalAgentId: place.agentId,
+    departureAgentId: null,
+    windows: [task.window],
+  }));
+
 /** The band view of one Budapest day: lanes, boxes and conflicts. */
 export async function getBoardForDay(localDate: string): Promise<Board> {
-  const [tasks, shifts] = await Promise.all([listTaskViewsForDay(localDate), listShiftsForDay(localDate, "ACTUAL")]);
+  const [tasks, adHoc, shifts] = await Promise.all([
+    listTaskViewsForDay(localDate),
+    listAdHocTasks(localDayRange(localDate)),
+    listShiftsForDay(localDate, "ACTUAL"),
+  ]);
   const agents = await listAgentOptions([
     ...tasks.flatMap((task) => [task.arrivalAgent?.id ?? null, task.departureAgent?.id ?? null]),
     ...tasks.flatMap((task) => task.ojt.map((session) => session.trainee.id)),
+    ...adHoc.flatMap((task) => task.places.map((place) => place.agentId)),
     ...shifts.map((shift) => shift.user.id),
   ]);
 
@@ -47,10 +70,11 @@ export async function getBoardForDay(localDate: string): Promise<Board> {
   // (docs/spec/kepzes.md, "Követelmények").
   const context = await loadQualificationContext(agents.map((agent) => agent.id));
   const byId = new Map(tasks.map((task) => [task.id, task]));
+  const adHocRequires = new Map(adHoc.map((task) => [task.id, task.requirements.filter((r) => r.qualification.active).map((r) => r.qualification.id)]));
   const qualificationGaps = (box: BoardBox, agentId: string) => {
     const task = byId.get(box.taskId);
-    if (!task) return null;
-    const required = windowRequirement(context.requirementsOf(task), box.part);
+    const required = box.adHocId ? adHocRequires.get(box.adHocId) : task && windowRequirement(context.requirementsOf(task), box.part);
+    if (!required) return null;
     const missing = shortfalls(required, context.recordsOf(agentId), toLocalDate(box.start));
     return missing.length > 0 ? describeShortfalls(missing, context.codeOf) : null;
   };
@@ -59,7 +83,7 @@ export async function getBoardForDay(localDate: string): Promise<Board> {
   // non-operative ones may cast a block.
   return buildBoard({
     qualificationGaps,
-    tasks: tasks.map(toBoardTask),
+    tasks: [...tasks.map(toBoardTask), ...adHoc.flatMap(toAdHocBoxes)],
     segments: shifts.flatMap((shift) =>
       shift.segments.map((segment) => ({
         id: segment.id,
@@ -88,4 +112,12 @@ export function describeBoxConflicts(box: Pick<BoardBox, "conflicts" | "qualific
         : messages.board.conflicts[kind],
     )
     .join(", ");
+}
+
+/** The conflicts of one box as they are now, as a warning message (docs/spec/beosztas.md, "Kiosztás és ütközés"). */
+export async function boxWarning(localDate: string, boxId: string): Promise<string | undefined> {
+  const board = await getBoardForDay(localDate);
+  const box = board.lanes.flatMap((lane) => lane.boxes).find((candidate) => candidate.id === boxId);
+  if (!box || box.conflicts.length === 0) return undefined;
+  return fmt(messages.board.conflictWarning, { reasons: describeBoxConflicts(box) });
 }

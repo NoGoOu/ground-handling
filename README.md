@@ -9,6 +9,7 @@ Mindegyik téma részletes leírása a hivatkozott fájlban van.
 - **Járatok és taskok:** napi járatlista, task nézet a mérföldkövek rögzítésével, telefonra szabott ügynök nézet, késés és törlés, feladatszabályok (melyik járathoz milyen taskok kellenek, milyen időkkel), Excelből is – [jaratok.md](docs/spec/jaratok.md)
 - **Jogosultságok:** beállítható szerepkörök, egyéni jogosultságok, felhasználók és csapatok – [jogosultsag.md](docs/spec/jogosultsag.md)
 - **Beosztás:** műszakok három rétegben, sávos idősoros nézet áthúzható taskokkal, „Beosztásom” és naptár – [beosztas.md](docs/spec/beosztas.md)
+- **Ad hoc feladatok:** napközben felmerülő, járathoz nem kötött munka: létrehozás, kiosztás a sávos nézeten, „Kezdés” és „Kész” az ügynöknél – [adhoc-feladatok.md](docs/tervek/adhoc-feladatok.md)
 - **Járatrend-import:** menetrend betöltése Excel- vagy CSV-fájlból próbafuttatással; valós járatok helyi kipróbáláshoz – [jaratrend-import.md](docs/spec/jaratrend-import.md)
 - **Tervező:** automatikus terv a legkevesebb pozícióval, névadás, mentés a tervezetbe, a kiosztás átvétele – [tervezo.md](docs/spec/tervezo.md)
 - **Létszámigény:** hány ember kell 15 percenként, a beosztással összevetve – [letszamigeny.md](docs/spec/letszamigeny.md)
@@ -163,6 +164,13 @@ A seed négy eszköztípust (Pushback, Szalagkocsi, Utasbusz és a nem motoros U
 3. Lent a „Naptár” részben „A megjelenített hét letöltése (.ics)” egy fájlt ad, amelyet a naptár importál.
 4. A feliratkozáshoz a szervernek nyilvános HTTPS-cím kell (lásd „Naptár-feliratkozás” lent). Helyi próbához indítsd így: `APP_PUBLIC_URL=http://localhost:3000 docker compose up -d`. Ekkor a „Feliratkozási link kérése” gomb ad egy linket, amely a böngészőben megnyitva a naptárfájlt adja, és a gépen futó naptárprogram (pl. Thunderbird, asztali Outlook) is feliratkozhat rá; a felhős naptárak (Outlook a weben, Google) a `localhost`-ot nem érik el.
 5. `admin`-ként az `Admin → Felhasználók` listán a „Naptárlink” oszlop mutatja, kinek van élő linkje és mikor kérték le utoljára; a felhasználó oldalán visszavonható. A javasolt frissítési idő: `Admin → Beállítások`.
+
+### Az ad hoc feladatok kipróbálása
+
+1. `vezeto`-ként az `Ad hoc feladatok` menüben (vagy a napi járatlista fölött) hozz létre egy feladatot a mai napra, 2 fővel, ügynök nélkül. A listán két hely látszik, sorszámmal.
+2. A `Sávos nézet`en a két zöldeskék doboz a „Kiosztatlan” sávon van. Az egyiket húzd Kiss Péter sávjára; a másikat ugyanoda húzva hibát kapsz, mert két hely két embernek szól. Ütközésnél a kiosztás megtörténik, figyelmeztetéssel.
+3. `ugynok1`-ként (Kiss Péter) a `Taskjaim` oldalon a feladat a járatos taskok között áll: „Kezdés”, majd „Kész”. Az idők a „Javítás” gombbal módosíthatók, a „Mégsem kész” egy lépést visszalép. A feladat a „Beosztásom” oldalon is látszik.
+4. Ha valaki már elkezdte, a feladat nem módosítható és nem törölhető. A feladat oldalán a napló mutatja, ki mit változtatott.
 
 ### Hasznos parancsok
 
@@ -517,6 +525,7 @@ npx tsx scripts/invented-staff.ts remove --apply
 | `STATUS.md` | Hol tart az építés |
 | `lib/turnaround.ts` | Időszámítási és foglaltsági szabályok, tiszta függvények tesztekkel |
 | `lib/board.ts` | A sávos nézet modellje: dobozok, sávok, blokkok, a háromféle ütközés |
+| `lib/adhoc.ts` | Az ad hoc feladatok számításai: foglaltsági ablak, a helyek, a „Kezdés”/„Kész” lépései; tiszta függvények tesztekkel |
 | `lib/roster.ts` | Beosztás-segédfüggvények: publikált napok, a publikált és a valós réteg eltérései, az ügynök napjai a módosulás idejével |
 | `lib/ops/` | Üzemeltetés: az éles beállítások ellenőrzése, az első admin, a belépési korlát és a kéréskorlátok, a mentések állapota, a lemez figyelése, a futó verzió, a terhelési próba segédfüggvényei; tesztekkel |
 | `ops/`, `docker/` | Az éles szerver szkriptjei (frissítés, mentés, visszaállítás, próba-visszaállítás, terhelési próba); a konténerek indító, mentő és állapotellenőrző szkriptjei, a Caddyfile |

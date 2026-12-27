@@ -6,13 +6,15 @@ import { publicBaseUrl } from "@/lib/calendar/public-url";
 import { MAX_DOWNLOAD_DAYS } from "@/lib/calendar/roster";
 import { getCalendarFeed } from "@/lib/data/calendar";
 import { listOwnLeave } from "@/lib/data/leave";
+import { placeLabel } from "@/lib/adhoc";
+import { listAdHocTasks } from "@/lib/data/adhoc";
 import { listOwnRoster } from "@/lib/data/shifts";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 import { canViewOwnTasks, canViewRosterOf } from "@/lib/permissions";
 import { dateParam } from "@/lib/search-params";
 import { requireCapability } from "@/lib/session";
-import { addDays, formatDateTime, formatDayShort, startOfWeek, toLocalDate } from "@/lib/time";
+import { addDays, formatDateTime, formatDayShort, formatTimeOnDay, localDayRange, startOfWeek, toLocalDate } from "@/lib/time";
 import { createFeedAction, revokeFeedAction } from "./actions";
 import { CalendarPanel } from "./calendar-panel";
 import { requestLeaveAction } from "./leave-actions";
@@ -33,7 +35,22 @@ export default async function MyRosterPage(props: PageProps<"/agent/roster">) {
   const today = toLocalDate(new Date());
   const weekStart = startOfWeek(dateParam(date));
   const weekEnd = addDays(weekStart, 6);
-  const [days, feed, leave] = await Promise.all([listOwnRoster(user.id, weekStart, 7), getCalendarFeed(user.id), listOwnLeave(user.id, today)]);
+  const week = { start: localDayRange(weekStart).start, end: localDayRange(weekEnd).end };
+  const [days, feed, leave, adHoc] = await Promise.all([
+    listOwnRoster(user.id, weekStart, 7),
+    getCalendarFeed(user.id),
+    listOwnLeave(user.id, today),
+    listAdHocTasks(week, user.id),
+  ]);
+  // The own ad hoc tasks on the day they start (docs/tervek/adhoc-feladatok.md, "Hol látszik").
+  const adHocOn = (day: string) =>
+    adHoc
+      .filter((task) => toLocalDate(task.start) === day)
+      .map((task) => {
+        const own = task.places.find((place) => place.agentId === user.id)!;
+        const text = `${formatTimeOnDay(task.start, day)}–${formatTimeOnDay(task.end, day)} ${placeLabel(task.name, own.number, task.places.length)}`;
+        return { id: task.id, text: task.location ? `${text} · ${task.location}` : text };
+      });
 
   return (
     <div className="flex flex-col gap-4">
@@ -52,7 +69,7 @@ export default async function MyRosterPage(props: PageProps<"/agent/roster">) {
       <WeekNav basePath="/agent/roster" weekStart={weekStart} thisWeek={startOfWeek(today)} />
       <ul className="flex flex-col gap-3">
         {days.map((day) => (
-          <RosterDayCard key={day.day} day={day} today={today} />
+          <RosterDayCard key={day.day} day={day} today={today} adHoc={adHocOn(day.day)} />
         ))}
       </ul>
 

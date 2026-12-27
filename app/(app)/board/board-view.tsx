@@ -41,7 +41,7 @@ function TaskBox({
   // A trainee's box is not dragged: the trainee is set on the task page
   // (docs/spec/kepzes.md, "On the job gyakorlás (OJT)").
   if (box.ojt) draggable = false;
-  const title = `${box.ojt ? `${messages.ojt.badge} · ` : ""}${box.taskTypeCode ? `${box.taskTypeCode} · ` : ""}${fmt(t.boxTitle, {
+  const title = `${box.ojt ? `${messages.ojt.badge} · ` : ""}${box.taskTypeCode ? `${box.taskTypeCode} · ` : ""}${fmt(box.adHocId ? t.adHocTitle : t.boxTitle, {
     flight: box.flightLabel,
     stand: box.stand,
     from: formatTimeOnDay(box.start, day),
@@ -50,7 +50,7 @@ function TaskBox({
 
   return (
     <Link
-      href={`/tasks/${box.taskId}`}
+      href={box.adHocId ? `/ad-hoc/${box.adHocId}` : `/tasks/${box.taskId}`}
       title={title}
       aria-label={title}
       aria-expanded={opened}
@@ -71,6 +71,8 @@ function TaskBox({
           ? "border-2 border-red-500 bg-red-50 text-red-900"
           : box.ojt
             ? "border-dashed border-fuchsia-400 bg-fuchsia-50 text-fuchsia-900 hover:bg-fuchsia-100"
+            : box.adHocId
+              ? "border-teal-400 bg-teal-50 text-teal-900 hover:bg-teal-100"
             : "border-sky-300 bg-sky-100 text-sky-900 hover:bg-sky-200"
       } ${opened ? "ring-2 ring-sky-700" : ""}`}
     >
@@ -209,6 +211,7 @@ export function BoardView({
   ticks,
   day,
   canAssign,
+  openAdHoc,
   action,
 }: {
   board: Board;
@@ -216,6 +219,8 @@ export function BoardView({
   ticks: Date[];
   day: string;
   canAssign: boolean;
+  /** Whether the pages of the ad hoc tasks are open to the viewer. */
+  openAdHoc: boolean;
   action: Action;
 }) {
   const [result, formAction, pending] = useActionState(action, null);
@@ -237,7 +242,9 @@ export function BoardView({
     if (!canAssign || separator < 0) return;
 
     const formData = new FormData();
-    formData.set("taskId", boxId.slice(0, separator));
+    const id = boxId.slice(0, separator);
+    const adHoc = [board.unassigned, ...board.lanes.map((lane) => lane.boxes)].flat().find((box) => box.id === boxId)?.adHocId;
+    formData.set(adHoc ? "placeId" : "taskId", id);
     formData.set("part", boxId.slice(separator + 1));
     formData.set("agentId", agentId);
     setLastTarget(agentId);
@@ -245,7 +252,7 @@ export function BoardView({
   };
 
   const details = shown && (
-    <BoxDetails key={shown.box.id} box={shown.box} agentName={shown.agent?.name ?? null} day={day} onClose={() => setOpened(null)} />
+    <BoxDetails key={shown.box.id} box={shown.box} agentName={shown.agent?.name ?? null} openAdHoc={openAdHoc} day={day} onClose={() => setOpened(null)} />
   );
 
   const successText =

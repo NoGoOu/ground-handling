@@ -96,6 +96,9 @@ export interface TaskAssignment {
   departureTraineeId?: string | null;
 }
 
+/** A place of an ad hoc task as a one-part task: the same rules hold for viewing, recording and assigning it. */
+export const placeAssignment = (agentId: string | null): TaskAssignment => ({ arrivalAgentId: agentId, departureAgentId: null, type: null });
+
 /** The trainee of a part: on a quick turnaround the arrival trainee does both, like the agent (time rule 8). */
 export function traineeOfPart(task: TaskAssignment, part: Part): string | null {
   return effectiveTraineeId(task.type, part, { arrival: task.arrivalTraineeId ?? null, departure: task.departureTraineeId ?? null });

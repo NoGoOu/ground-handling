@@ -86,7 +86,7 @@ describe("an ad hoc task on the band view and in the staffing demand", () => {
   const window = adHocWindow(times("2027-01-12T10:00", "2027-01-12T11:00", 15, 15));
   const box = (id: string, agentId: string | null): BoardTask => ({
     id,
-    adHoc: true,
+    adHocId: "task",
     taskTypeCode: "ADHOC",
     flightLabel: "Raktár",
     stand: "–",
@@ -99,7 +99,7 @@ describe("an ad hoc task on the band view and in the staffing demand", () => {
   });
   const flight: BoardTask = {
     ...box("flight", "anna"),
-    adHoc: undefined,
+    adHocId: undefined,
     flightId: "f1",
     type: "QUICK",
     windows: [{ part: "WHOLE", start: at("2027-01-12T11:10"), end: at("2027-01-12T12:00") }],
@@ -121,9 +121,9 @@ describe("an ad hoc task on the band view and in the staffing demand", () => {
 
   it("conflicts with a flight through its travel back", () => {
     const board = buildBoard({ tasks: [box("p1", "anna"), flight], segments: [shift], agents });
-    expect(board.lanes[0].boxes.map((b) => [b.taskId, b.adHoc ?? false, b.conflicts])).toEqual([
-      ["p1", true, ["OVERLAP"]],
-      ["flight", false, ["OVERLAP"]],
+    expect(board.lanes[0].boxes.map((b) => [b.taskId, b.adHocId ?? null, b.conflicts])).toEqual([
+      ["p1", "task", ["OVERLAP"]],
+      ["flight", null, ["OVERLAP"]],
     ]);
   });
 
