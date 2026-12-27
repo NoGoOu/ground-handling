@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { DateNav } from "@/components/date-nav";
 import { listAdHocTasks } from "@/lib/data/adhoc";
+import { getDispatchState } from "@/lib/data/dispatch";
 import { messages } from "@/lib/messages";
 import { canManageAdHoc, canOpenAdHoc } from "@/lib/permissions";
 import { dateParam } from "@/lib/search-params";
@@ -13,7 +14,7 @@ const t = messages.adHoc;
 export default async function AdHocPage(props: PageProps<"/ad-hoc">) {
   const user = await requireCapability(canOpenAdHoc);
   const date = dateParam((await props.searchParams).date);
-  const tasks = await listAdHocTasks(localDayRange(date));
+  const [tasks, { lastOpen }] = await Promise.all([listAdHocTasks(localDayRange(date)), getDispatchState()]);
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -28,7 +29,7 @@ export default async function AdHocPage(props: PageProps<"/ad-hoc">) {
         )}
       </div>
       <DateNav basePath="/ad-hoc" date={date} today={toLocalDate(new Date())} />
-      <AdHocList tasks={tasks} day={date} />
+      <AdHocList tasks={tasks} day={date} open={lastOpen} />
     </div>
   );
 }

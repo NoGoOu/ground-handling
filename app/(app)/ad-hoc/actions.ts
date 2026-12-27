@@ -2,6 +2,8 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { dispatchNow } from "@/lib/data/dispatch";
 import { ActionError, actionUser, runAction, type ActionResult } from "@/lib/action";
 import type { AdHocMoment } from "@/generated/prisma/enums";
 import { AD_HOC_STEPS, momentsOf } from "@/lib/adhoc";
@@ -42,6 +44,8 @@ export async function createAdHoc(_previous: AdHocFormState, formData: FormData)
   }
   const id = await createAdHocTask(parsed.data, user.id);
   if (id === "reference") return { message: t.errors.reference, values };
+  // Given out at once (docs/tervek/pi-teszt.md, "Mikor fut"), without holding up the page.
+  after(dispatchNow);
   redirect(`/ad-hoc/${id}`);
 }
 
@@ -55,6 +59,7 @@ export async function updateAdHoc(id: string, _previous: AdHocFormState, formDat
   if (typeof result === "object") return { message: fmt(t.confirmRemove, { names: result.losing.join(", ") }), values, confirm: true };
   if (result === "notFound") return { message: messages.errors.notFound, values };
   if (result === "started" || result === "reference") return { message: t.errors[result], values };
+  if (result === "saved") after(dispatchNow);
   refresh();
   return { notice: result === "saved" ? t.saved : t.unchanged };
 }

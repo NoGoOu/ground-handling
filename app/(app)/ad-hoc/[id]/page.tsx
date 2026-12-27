@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getDispatchState } from "@/lib/data/dispatch";
 import { listAgentOptions } from "@/lib/data/users";
 import { StatusBadge, TaskTypeBadge } from "@/components/badges";
 import { RowButton } from "@/components/row-button";
@@ -15,6 +16,7 @@ import { formatDateTime, formatTimeOnDay, toLocalDate, toLocalDateTimeInput } fr
 import { AdHocForm } from "../ad-hoc-form";
 import { deleteAdHoc, updateAdHoc } from "../actions";
 import { loadAdHocChoices } from "../form-data";
+import { LockButton } from "../../dispatch/lock-button";
 import { PlaceState } from "../place";
 import { PlaceAssignment } from "../place-forms";
 
@@ -63,11 +65,12 @@ export default async function AdHocTaskPage(props: PageProps<"/ad-hoc/[id]">) {
   const day = toLocalDate(task.start);
   const started = hasStarted(task.places);
   const editable = canManageAdHoc(user) && !started;
-  const [events, choices, board, agents] = await Promise.all([
+  const [events, choices, board, agents, { inUse }] = await Promise.all([
     listAdHocEvents(id),
     editable ? loadAdHocChoices(day, task.flightId) : null,
     getBoardForDay(day),
     listAgentOptions(task.places.map((place) => place.agentId)),
+    getDispatchState(),
   ]);
   const boxes = new Map(board.lanes.flatMap((lane) => lane.boxes).map((box) => [box.taskId, box]));
 
@@ -111,6 +114,7 @@ export default async function AdHocTaskPage(props: PageProps<"/ad-hoc/[id]">) {
                   ) : (
                     <span>{place.agent?.name ?? t.unassigned}</span>
                   )}
+                  {inUse && canAssignTask(user, placeAssignment(place.agentId)) && <LockButton boxId={`${place.id}:WHOLE`} adHoc locked={place.locked} />}
                 </div>
                 {box && box.conflicts.length > 0 && <p className="text-sm text-red-800">⚠ {describeBoxConflicts(box)}</p>}
                 <PlaceState place={place} viewer={user} day={day} />

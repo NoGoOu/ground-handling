@@ -14,10 +14,11 @@ import { dayCoverage, minutesOf, type DayCoverage, type Duty } from "@/lib/dispa
 import { dispatchDayOf, dispatchRange } from "@/lib/dispatch/day";
 import { closedReason, dispatch, type DispatchInput, type DispatchResult, type DispatchWindow, type OpenReason, type Practice } from "@/lib/dispatch/dispatch";
 import { isDue, modeAt } from "@/lib/dispatch/due";
-import { isLocked } from "@/lib/dispatch/locks";
+import { isLocked, lockUpdate } from "@/lib/dispatch/locks";
 import { shortfalls, windowRequirement } from "@/lib/qualifications";
 import { BUD_STATION_ID } from "@/lib/stations";
 import { addDays, localDayRange, toLocalDate } from "@/lib/time";
+import type { TimeWindow } from "@/lib/turnaround";
 
 // The database side of the automatic dispatcher (docs/tervek/pi-teszt.md, "3.
 // Automatikus kiosztó"): loads the day, lets the pure part decide
@@ -27,6 +28,8 @@ import { addDays, localDayRange, toLocalDate } from "@/lib/time";
 const LEASE_MS = 10 * 60_000;
 /** New tasks of the rules are given out in the same round; this many times at most. */
 const MAX_PASSES = 3;
+
+const where = { stationId: BUD_STATION_ID };
 
 interface LoadedDay {
   input: Omit<DispatchInput, "now" | "mode">;
@@ -119,7 +122,46 @@ async function loadDay(day: string): Promise<LoadedDay> {
 
 /** The coverage of the day's shifts (docs/tervek/pi-teszt.md, "Lefedettség: az igazságos elosztás mércéje"). */
 export async function getDayCoverage(day: string, now = new Date()): Promise<DayCoverage> {
-  const { windows, duties, settings } = (await loadDay(day)).input;
+  return coverageOf(day, await loadDay(day), now);
+}
+
+export interface OpenRow extends TimeWindow, OpenWindow {
+  label: string;
+}
+
+/** For the page of the dispatcher: the coverage, and what the last run left with nobody and still has nobody. */
+export async function getDispatchDay(day: string, now: Date): Promise<{ coverage: DayCoverage; open: OpenRow[]; names: Map<string, string> }> {
+  const [loaded, { lastOpen }] = await Promise.all([loadDay(day), getDispatchState()]);
+  const coverage = coverageOf(day, loaded, now);
+  const people = await listAgentOptions(coverage.duties.map((duty) => duty.agentId));
+  return {
+    coverage,
+    names: new Map(people.map((person) => [person.id, person.name])),
+    open: lastOpen.flatMap((window) => {
+      const box = loaded.boxes.get(window.windowId);
+      return box && !box.agentId ? [{ ...window, start: box.start, end: box.end, label: labelOf(box) }] : [];
+    }),
+  };
+}
+
+/** What the dispatcher did on the day, the latest first. */
+export async function listDispatchLog(day: string) {
+  const person = { select: { name: true } } as const;
+  return prisma.dispatchLog.findMany({
+    where: { ...where, day: dayValue(day) },
+    include: { fromAgent: person, toAgent: person },
+    orderBy: [{ createdAt: "desc" }, { windowStart: "asc" }, { id: "asc" }],
+    take: 500,
+  });
+}
+
+export async function setTaskLock(taskId: string, part: BoardBox["part"], locked: boolean): Promise<void> {
+  await prisma.task.update({ where: { id: taskId }, data: lockUpdate(part, locked) });
+}
+
+const labelOf = (box: BoardBox) => `${box.taskTypeCode} · ${box.flightLabel}`;
+
+function coverageOf(day: string, { input: { windows, duties, settings } }: LoadedDay, now: Date): DayCoverage {
   const range = dispatchRange(day);
   const open = windows.filter((w) => !w.agentId && !w.surplus && w.start >= range.start && w.start < range.end && !closedReason(w, now));
   return dayCoverage(
@@ -146,7 +188,7 @@ async function writeChanges(result: DispatchResult, { boxes, input }: LoadedDay,
       const flights = new Set<string>();
       const entryOf = (change: DispatchResult["changes"][number], box: BoardBox) => ({
         part: box.part,
-        label: `${box.taskTypeCode} · ${box.flightLabel}`,
+        label: labelOf(box),
         windowStart: box.start,
         fromAgentId: change.from,
         toAgentId: change.to,
@@ -201,8 +243,6 @@ async function writeChanges(result: DispatchResult, { boxes, input }: LoadedDay,
     { timeout: 60_000, maxWait: 10_000 },
   );
 }
-
-const where = { stationId: BUD_STATION_ID };
 
 /** A window left with nobody, as the last round saw it. */
 export interface OpenWindow {

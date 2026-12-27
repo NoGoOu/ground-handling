@@ -18,14 +18,17 @@ import { currentSlots } from "@/lib/data/slots";
 import { groupByFlight, listFlightsWithoutTask, listTaskViewsForDay, type TaskView } from "@/lib/data/tasks";
 import { listAgentOptions } from "@/lib/data/users";
 import { flightLabel } from "@/lib/flight";
+import { getDispatchState } from "@/lib/data/dispatch";
+import { isLocked } from "@/lib/dispatch/locks";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
-import { canManageAdHoc, canManageFlights, canOpenAdHoc } from "@/lib/permissions";
+import { canAssignTasks, canManageAdHoc, canManageFlights, canOpenAdHoc } from "@/lib/permissions";
 import { dateParam } from "@/lib/search-params";
 import { requireCapability } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
 import { slotLateness } from "@/lib/telex/slot";
 import { localDayRange, toLocalDate } from "@/lib/time";
+import { LockButton } from "../dispatch/lock-button";
 import { AdHocList } from "../ad-hoc/ad-hoc-list";
 import { assignAgents, setHandledParts } from "./actions";
 import { AssignmentForm, type AgentOption } from "./assignment-form";
@@ -34,20 +37,29 @@ import { HandledPartsForm } from "./handled-parts-form";
 const t = messages.flights;
 const tt = messages.times;
 
-function AgentsCell({ task, agents }: { task: TaskView; agents: AgentOption[] }) {
+function AgentsCell({ task, agents, withLocks }: { task: TaskView; agents: AgentOption[]; withLocks: boolean }) {
   // A task without a part of the flight (docs/spec/jaratok.md,
   // "Feladattípusok") has nobody to assign.
   const { kind } = task.timeline;
   if (!kind) return <span className="text-neutral-500">{messages.flightKind.NONE}</span>;
   return (
-    <AssignmentForm
-      action={assignAgents.bind(null, task.id)}
-      type={task.timeline.shape.type}
-      kind={kind}
-      agents={agents}
-      arrivalAgentId={task.arrivalAgent?.id ?? null}
-      departureAgentId={task.departureAgent?.id ?? null}
-    />
+    <div className="flex items-start gap-1">
+      <AssignmentForm
+        action={assignAgents.bind(null, task.id)}
+        type={task.timeline.shape.type}
+        kind={kind}
+        agents={agents}
+        arrivalAgentId={task.arrivalAgent?.id ?? null}
+        departureAgentId={task.departureAgent?.id ?? null}
+      />
+      {withLocks && (
+        <div className="flex flex-col gap-1">
+          {task.timeline.shape.windows.map(({ part }) => (
+            <LockButton key={part} boxId={`${task.id}:${part}`} locked={isLocked(part, task.locks)} label={part === "WHOLE" ? undefined : part === "ARRIVAL_PART" ? messages.assignment.arrival : messages.assignment.departure} />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -55,11 +67,12 @@ export default async function FlightsPage(props: PageProps<"/flights">) {
   const user = await requireCapability(canManageFlights);
   const { date: dateValue } = await props.searchParams;
   const date = dateParam(dateValue);
-  const [tasks, withoutTask, adHoc] = await Promise.all([
+  const [tasks, withoutTask, adHoc, dispatching] = await Promise.all([
     listTaskViewsForDay(date),
     listFlightsWithoutTask(date),
     // The day's work without a flight (docs/tervek/adhoc-feladatok.md, "Hol látszik").
     canOpenAdHoc(user) ? listAdHocTasks(localDayRange(date)) : null,
+    getDispatchState(),
   ]);
   // The list is per flight; its tasks come together, the primary one first
   // (docs/spec/jaratok.md, "Feladattípusok").
@@ -98,7 +111,7 @@ export default async function FlightsPage(props: PageProps<"/flights">) {
               </Link>
             )}
           </div>
-          <AdHocList tasks={adHoc} day={date} />
+          <AdHocList tasks={adHoc} day={date} open={dispatching.lastOpen} />
         </section>
       )}
 
@@ -184,7 +197,7 @@ export default async function FlightsPage(props: PageProps<"/flights">) {
                             <StatusBadge status={task.status} />
                             <SurplusBadge surplus={task.surplus} />
                           </Link>
-                          <AgentsCell task={task} agents={agents} />
+                          <AgentsCell task={task} agents={agents} withLocks={dispatching.inUse && canAssignTasks(user)} />
                         </li>
                       ))}
                     </ul>

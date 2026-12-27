@@ -226,6 +226,11 @@ export async function assignAdHocPlace(placeId: string, agentId: string | null, 
   });
 }
 
+/** Whether the automatic dispatcher leaves the place alone (docs/tervek/pi-teszt.md, "Mihez nyúlhat"). */
+export async function setAdHocLock(placeId: string, locked: boolean): Promise<void> {
+  await prisma.adHocPlace.update({ where: { id: placeId }, data: { locked } });
+}
+
 type RecordWrite = { placeId: string; moment: AdHocMoment; actualTime: Date; userId: string };
 
 /** The one record of the moment: made, or corrected. */

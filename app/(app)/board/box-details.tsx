@@ -8,6 +8,7 @@ import type { BoardBox } from "@/lib/board";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 import { formatTimeOnDay } from "@/lib/time";
+import { LockButton } from "../dispatch/lock-button";
 import { loadBoxTimeline, type BoxTimeline } from "./actions";
 
 const t = messages.board.details;
@@ -30,12 +31,17 @@ export function BoxDetails({
   box,
   agentName,
   openAdHoc,
+  showLock,
+  canLock,
   day,
   onClose,
 }: {
   box: BoardBox;
   agentName: string | null;
   openAdHoc: boolean;
+  /** Whether the automatic dispatcher is used, and the viewer may lock. */
+  showLock: boolean;
+  canLock: boolean;
   day: string;
   onClose: () => void;
 }) {
@@ -71,6 +77,7 @@ export function BoxDetails({
         <StatusBadge status={box.status} />
         <SurplusBadge surplus={!!box.surplus} />
         {box.ojt && <OjtBadge />}
+        {showLock && canLock && !box.ojt && <LockButton boxId={box.id} adHoc={!!box.adHocId} locked={!!box.locked} withText />}
         <span className="ml-auto flex items-center gap-4 text-sm">
           {href && (
             <Link href={href} className="text-sky-700 hover:underline">

@@ -1,19 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useActionState, useState, type DragEvent, type MouseEvent, type ReactNode } from "react";
+import { startTransition, useActionState, useRef, useState, useTransition, type DragEvent, type MouseEvent, type ReactNode } from "react";
 import { ActionFeedback } from "@/components/action-feedback";
 import { NowLine } from "@/components/now-line";
 import type { ActionResult } from "@/lib/action";
+import { loadLevel, type DutyCoverage } from "@/lib/dispatch/coverage";
 import type { Board, BoardBlock, BoardBox } from "@/lib/board";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 import { formatTime, formatTimeOnDay } from "@/lib/time";
 import type { TimeWindow } from "@/lib/turnaround";
 import { LANE_LABEL_WIDTH, percent, windowStyle, type Range } from "./board-layout";
+import { setLock } from "../dispatch/actions";
 import { BoxDetails, conflictTitle } from "./box-details";
 
 const t = messages.board;
+const d = messages.dispatch;
+
+const LONG_TOUCH_MS = 550;
+const LEVEL_STYLE = { OVERLOADED: "font-semibold text-red-700", IDLE: "text-orange-700", NORMAL: "text-neutral-600" };
 
 /** The unassigned lane has no agent id. */
 const UNASSIGNED = "";
@@ -26,8 +32,10 @@ function TaskBox({
   day,
   draggable,
   opened,
+  marked,
   onOpen,
   onDragStart,
+  onLock,
 }: {
   box: BoardBox;
   range: Range;
@@ -36,8 +44,16 @@ function TaskBox({
   opened: boolean;
   onOpen: (box: BoardBox) => void;
   onDragStart: (event: DragEvent<HTMLAnchorElement>, box: BoardBox) => void;
+  marked: boolean;
+  onLock: ((box: BoardBox) => void) | null;
 }) {
   const conflicted = box.conflicts.length > 0;
+  const mark = !marked || box.ojt ? null : box.locked ? "LOCKED" : box.agentId ? "AUTO" : null;
+  // A long touch does what the right button does; the browser's own menu and
+  // the click after the touch are held back.
+  const touch = useRef<{ timer: number; done: boolean } | null>(null);
+  const lock = box.ojt ? null : onLock;
+  const endTouch = () => window.clearTimeout(touch.current?.timer);
   // A trainee's box is not dragged: the trainee is set on the task page
   // (docs/spec/kepzes.md, "On the job gyakorlás (OJT)").
   if (box.ojt) draggable = false;
@@ -46,7 +62,7 @@ function TaskBox({
     stand: box.stand,
     from: formatTimeOnDay(box.start, day),
     to: formatTimeOnDay(box.end, day),
-  })}${box.late ? ` · ${box.late}` : ""}${box.surplus ? ` · ${messages.rules.surplus}` : ""}${conflicted ? ` · ${conflictTitle(box)}` : ""}`;
+  })}${box.late ? ` · ${box.late}` : ""}${box.surplus ? ` · ${messages.rules.surplus}` : ""}${mark ? ` · ${mark === "LOCKED" ? d.lock.lockedShort : d.lock.auto}` : ""}${conflicted ? ` · ${conflictTitle(box)}` : ""}`;
 
   return (
     <Link
@@ -60,7 +76,30 @@ function TaskBox({
       onClick={(event: MouseEvent) => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        onOpen(box);
+        const locked = touch.current?.done;
+        touch.current = null;
+        if (!locked) onOpen(box);
+      }}
+      onTouchStart={() => {
+        if (!lock) return;
+        const started = { timer: 0, done: false };
+        started.timer = window.setTimeout(() => {
+          started.done = true;
+          lock(box);
+        }, LONG_TOUCH_MS);
+        touch.current = started;
+      }}
+      onTouchMove={endTouch}
+      onTouchEnd={endTouch}
+      onTouchCancel={endTouch}
+      onContextMenu={(event: MouseEvent) => {
+        if (!lock) return;
+        event.preventDefault();
+        // Android opens a menu on a long touch too, and may end the touch with it; iOS has only the timer.
+        if (touch.current?.done) return;
+        endTouch();
+        if (touch.current) touch.current.done = true;
+        lock(box);
       }}
       onDragStart={(event) => onDragStart(event, box)}
       style={windowStyle(range, box)}
@@ -76,6 +115,8 @@ function TaskBox({
             : "border-sky-300 bg-sky-100 text-sky-900 hover:bg-sky-200"
       } ${opened ? "ring-2 ring-sky-700" : ""}`}
     >
+      {/* In the corner, so that a narrow box keeps its text. */}
+      {mark && <span className="absolute top-0 right-0.5 text-[9px] leading-3">{mark === "LOCKED" ? "🔒" : "⚙"}</span>}
       <span className="truncate font-semibold">
         {box.ojt && <span className="mr-1 text-[10px] font-bold text-fuchsia-800">{messages.ojt.badge}</span>}
         {box.late && <span className="mr-1 text-orange-700">⏱</span>}
@@ -130,9 +171,12 @@ function Lane({
   canAssign,
   opened,
   details,
+  marked,
   onOpen,
   onDragStart,
   onDrop,
+  onLock,
+  coverage,
 }: {
   label: string;
   sublabel?: string;
@@ -148,9 +192,14 @@ function Lane({
   opened: string | null;
   /** Of the opened box, shown under its own lane. */
   details: ReactNode;
+  /** Whether the locks and the dispatcher's own boxes are marked. */
+  marked: boolean;
   onOpen: (box: BoardBox) => void;
   onDragStart: (event: DragEvent<HTMLAnchorElement>, box: BoardBox) => void;
   onDrop: (agentId: string, boxId: string) => void;
+  /** Null when there are no locks to set. */
+  onLock: ((box: BoardBox) => void) | null;
+  coverage?: readonly DutyCoverage[];
 }) {
   const [over, setOver] = useState(false);
 
@@ -160,6 +209,15 @@ function Lane({
         <div className={`${LANE_LABEL_WIDTH} border-r border-neutral-200 px-3 py-2`}>
           <div className="truncate font-medium">{label}</div>
           {sublabel && <div className="truncate text-xs text-orange-700">{sublabel}</div>}
+          {coverage?.map(({ dutyId, ratio }) => {
+            const level = loadLevel(ratio);
+            const text = fmt(d.coverage.lane, { percent: Math.round(ratio! * 100) });
+            return (
+              <div key={dutyId} title={level ? `${text} · ${d.coverage.levels[level]}` : text} className={`truncate text-xs tabular-nums ${LEVEL_STYLE[level ?? "NORMAL"]}`}>
+                {level ? `${Math.round(ratio! * 100)}% · ${d.coverage.levels[level]}` : text}
+              </div>
+            );
+          })}
         </div>
         <div
           // Both dragenter and dragover have to allow the drop, or some browsers
@@ -190,7 +248,7 @@ function Lane({
             <Block key={block.id} block={block} range={range} day={day} />
           ))}
           {boxes.map((box) => (
-            <TaskBox key={box.id} box={box} range={range} day={day} draggable={canAssign} opened={opened === box.id} onOpen={onOpen} onDragStart={onDragStart} />
+            <TaskBox key={box.id} box={box} range={range} day={day} draggable={canAssign} opened={opened === box.id} onOpen={onOpen} onDragStart={onDragStart} onLock={onLock} marked={marked} />
           ))}
           {boxes.length === 0 && !blocks?.length && emptyText && (
             <span className="absolute inset-0 flex items-center justify-center text-xs text-neutral-500">
@@ -212,6 +270,7 @@ export function BoardView({
   day,
   canAssign,
   openAdHoc,
+  coverage,
   action,
 }: {
   board: Board;
@@ -221,11 +280,15 @@ export function BoardView({
   canAssign: boolean;
   /** Whether the pages of the ad hoc tasks are open to the viewer. */
   openAdHoc: boolean;
+  /** Of the shifts; null while the automatic dispatcher is not used, and then no locks show either. */
+  coverage: readonly DutyCoverage[] | null;
   action: Action;
 }) {
   const [result, formAction, pending] = useActionState(action, null);
   const [lastTarget, setLastTarget] = useState<string | null>(null);
   const [opened, setOpened] = useState<string | null>(null);
+  const [locking, startLock] = useTransition();
+  const [lockResult, setLockResult] = useState<ActionResult | null>(null);
   const onOpen = (box: BoardBox) => setOpened(box.id === opened ? null : box.id);
   // From the board, so that a new assignment shows in the details too.
   const shown = [{ agent: null, boxes: board.unassigned }, ...board.lanes].flatMap(({ agent, boxes }) => boxes.map((box) => ({ box, agent }))).find(({ box }) => box.id === opened);
@@ -251,8 +314,14 @@ export function BoardView({
     startTransition(() => formAction(formData));
   };
 
+  const onLock =
+    coverage && canAssign
+      ? (box: BoardBox) =>
+          startLock(async () => setLockResult(await setLock(box.id, !!box.adHocId, !box.locked)))
+      : null;
+
   const details = shown && (
-    <BoxDetails key={shown.box.id} box={shown.box} agentName={shown.agent?.name ?? null} openAdHoc={openAdHoc} day={day} onClose={() => setOpened(null)} />
+    <BoxDetails key={shown.box.id} box={shown.box} agentName={shown.agent?.name ?? null} openAdHoc={openAdHoc} showLock={!!coverage} canLock={canAssign} day={day} onClose={() => setOpened(null)} />
   );
 
   const successText =
@@ -261,7 +330,7 @@ export function BoardView({
   return (
     <div className="flex flex-col gap-2">
       {canAssign && <p className="text-sm text-neutral-600">{t.dragHint}</p>}
-      <div className={`@container overflow-x-auto rounded-xl border border-neutral-200 bg-white ${pending ? "opacity-70" : ""}`}>
+      <div className={`@container overflow-x-auto rounded-xl border border-neutral-200 bg-white ${pending || locking ? "opacity-70" : ""}`}>
         <div className="min-w-[60rem]">
           {/* Hour axis */}
           <div className="flex border-b border-neutral-200 bg-neutral-50">
@@ -294,9 +363,11 @@ export function BoardView({
             boxes={board.unassigned}
             emptyText={t.allAssigned}
             dropTarget={{ id: UNASSIGNED, active: true }}
+            onLock={onLock}
             canAssign={canAssign}
             opened={opened}
             details={details}
+            marked={!!coverage}
             onOpen={onOpen}
             onDragStart={onDragStart}
             onDrop={onDrop}
@@ -307,6 +378,8 @@ export function BoardView({
               key={lane.agent.id}
               label={lane.agent.name}
               sublabel={lane.hasShift ? undefined : t.noShift}
+              coverage={coverage?.filter((duty) => duty.agentId === lane.agent.id && duty.ratio !== null)}
+              onLock={onLock}
               range={range}
               day={day}
               boxes={lane.boxes}
@@ -316,6 +389,7 @@ export function BoardView({
               canAssign={canAssign}
               opened={opened}
               details={details}
+              marked={!!coverage}
               onOpen={onOpen}
               onDragStart={onDragStart}
               onDrop={onDrop}
@@ -324,7 +398,7 @@ export function BoardView({
         </div>
       </div>
       <ActionFeedback result={result} successText={successText} />
-
+      {lockResult?.ok === false && <ActionFeedback result={lockResult} />}
     </div>
   );
 }

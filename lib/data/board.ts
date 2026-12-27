@@ -28,6 +28,7 @@ export function toBoardTask(task: TaskView): BoardTask {
     arrivalAgentId: task.arrivalAgent?.id ?? null,
     departureAgentId: task.effectiveDepartureAgent?.id ?? null,
     surplus: task.surplus,
+    locks: task.locks,
     windows: task.timeline.shape.windows,
     trainees: {
       arrival: task.ojt.find((session) => session.part === "ARRIVAL_PART")?.trainee.id ?? null,
@@ -50,6 +51,7 @@ export const toAdHocBoxes = (task: AdHocTaskView): BoardTask[] =>
     arrivalAgentId: place.agentId,
     departureAgentId: null,
     windows: [task.window],
+    locks: { arrivalLocked: place.locked, departureLocked: false },
   }));
 
 /** The band view of one Budapest day: lanes, boxes and conflicts. */

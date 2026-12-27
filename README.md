@@ -10,6 +10,7 @@ Mindegyik téma részletes leírása a hivatkozott fájlban van.
 - **Jogosultságok:** beállítható szerepkörök, egyéni jogosultságok, felhasználók és csapatok – [jogosultsag.md](docs/spec/jogosultsag.md)
 - **Beosztás:** műszakok három rétegben, sávos idősoros nézet áthúzható taskokkal, „Beosztásom” és naptár – [beosztas.md](docs/spec/beosztas.md)
 - **Ad hoc feladatok:** napközben felmerülő, járathoz nem kötött munka: létrehozás, kiosztás a sávos nézeten, „Kezdés” és „Kész” az ügynöknél – [adhoc-feladatok.md](docs/tervek/adhoc-feladatok.md)
+- **Automatikus kiosztás:** 03:00-kor kiosztja a napot a műszakban lévő, jogosult ügynököknek, napközben követi a változásokat; a kézi és a zárolt kiosztáshoz nem nyúl – [pi-teszt.md](docs/tervek/pi-teszt.md)
 - **Járatrend-import:** menetrend betöltése Excel- vagy CSV-fájlból próbafuttatással; valós járatok helyi kipróbáláshoz – [jaratrend-import.md](docs/spec/jaratrend-import.md)
 - **Tervező:** automatikus terv a legkevesebb pozícióval, névadás, mentés a tervezetbe, a kiosztás átvétele – [tervezo.md](docs/spec/tervezo.md)
 - **Létszámigény:** hány ember kell 15 percenként, a beosztással összevetve – [letszamigeny.md](docs/spec/letszamigeny.md)
@@ -171,6 +172,14 @@ A seed négy eszköztípust (Pushback, Szalagkocsi, Utasbusz és a nem motoros U
 2. A `Sávos nézet`en a két zöldeskék doboz a „Kiosztatlan” sávon van. Az egyiket húzd Kiss Péter sávjára; a másikat ugyanoda húzva hibát kapsz, mert két hely két embernek szól. Ütközésnél a kiosztás megtörténik, figyelmeztetéssel.
 3. `ugynok1`-ként (Kiss Péter) a `Taskjaim` oldalon a feladat a járatos taskok között áll: „Kezdés”, majd „Kész”. Az idők a „Javítás” gombbal módosíthatók, a „Mégsem kész” egy lépést visszalép. A feladat a „Beosztásom” oldalon is látszik.
 4. Ha valaki már elkezdte, a feladat nem módosítható és nem törölhető. A feladat oldalán a napló mutatja, ki mit változtatott.
+
+### Az automatikus kiosztás kipróbálása
+
+Alapból ki van kapcsolva; amíg nem használod, a sávos nézeten és a járatlistán sem látszik lakat.
+
+1. `vezeto`-ként az `Automatikus kiosztás` oldalon nyomd meg a „Futtatás most” gombot: egyetlen kört futtat, kikapcsolt állapotban is. A mai nap szabad részeit a műszakban lévő, jogosult ügynökök kapják meg; ami senkinek nem adható, az okkal a „Kiosztatlanul maradt” listára kerül.
+2. A `Sávos nézet`en a ⚙ a rendszer kiosztása, a 🔒 a zárolt: ehhez a rendszer nem nyúl. A kézi kiosztás magától zárol. A dobozon jobb gombbal (telefonon hosszú érintéssel), a részleteinél vagy a járatlistán a lakattal váltható. Az ügynökök neve alatt a műszakjuk lefedettsége áll.
+3. `admin`-ként ugyanitt kapcsolható be: ettől 03:00-kor kiosztja a napot, 5 percenként, az Ikarus-frissítés és egy új ad hoc feladat után pedig igazítja a változásokhoz. A nap naplója mutatja, mit változtatott és miért.
 
 ### Hasznos parancsok
 

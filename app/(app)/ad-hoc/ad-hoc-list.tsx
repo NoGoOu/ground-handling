@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { StatusBadge, TaskTypeBadge } from "@/components/badges";
 import type { AdHocTaskView } from "@/lib/data/adhoc";
+import type { OpenWindow } from "@/lib/data/dispatch";
 import { flightLabel } from "@/lib/flight";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
@@ -10,7 +11,8 @@ const t = messages.adHoc;
 const c = t.columns;
 
 /** The ad hoc tasks of a day (docs/tervek/adhoc-feladatok.md, "Hol látszik"); a place without an agent stands out. */
-export function AdHocList({ tasks, day }: { tasks: readonly AdHocTaskView[]; day: string }) {
+export function AdHocList({ tasks, day, open }: { tasks: readonly AdHocTaskView[]; day: string; /** What the automatic dispatcher left with nobody. */ open: readonly OpenWindow[] }) {
+  const reasons = new Map(open.map((window) => [window.windowId, window.reason]));
   const places = tasks.flatMap((task) => task.places);
   if (tasks.length === 0) return <p className="text-sm text-neutral-600">{t.empty}</p>;
   return (
@@ -56,6 +58,7 @@ export function AdHocList({ tasks, day }: { tasks: readonly AdHocTaskView[]; day
                         ) : (
                           <span className="rounded bg-orange-100 px-1.5 font-medium text-orange-900">{t.unassigned}</span>
                         )}
+                        {!place.agent && reasons.has(`${place.id}:WHOLE`) && <span className="text-orange-800">{messages.dispatch.open.reasons[reasons.get(`${place.id}:WHOLE`)!]}</span>}
                         <StatusBadge status={place.status} />
                       </li>
                     ))}

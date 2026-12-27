@@ -1,4 +1,5 @@
 import type { TaskStatus } from "@/generated/prisma/enums";
+import { isLocked, type PartLocks } from "@/lib/dispatch/locks";
 import { windowsOverlap, type OccupancyWindow, type Part, type TimeWindow, type TurnaroundType } from "@/lib/turnaround";
 
 // Model of the band view (docs/spec/beosztas.md, "Sávos idősoros nézet"). Pure functions:
@@ -40,6 +41,8 @@ export interface BoardTask {
   /** As assigned; on a quick turnaround the arrival agent covers both parts. */
   departureAgentId: string | null;
   windows: OccupancyWindow[];
+  /** What the automatic dispatcher leaves alone (docs/tervek/pi-teszt.md, "Mihez nyúlhat"). */
+  locks?: PartLocks;
   /**
    * The trainees next to the agents, as stored (docs/spec/kepzes.md, "On the
    * job gyakorlás (OJT)"); on a quick turnaround the arrival one does both.
@@ -120,6 +123,7 @@ export interface BoardBox extends TimeWindow {
   status: TaskStatus;
   late: string | null;
   surplus?: boolean;
+  locked?: boolean;
   agentId: string | null;
   conflicts: ConflictKind[];
   /** The missing or expired qualifications, named, with a QUALIFICATION conflict. */
@@ -156,6 +160,7 @@ export function taskBoxes(task: BoardTask): BoardBox[] {
     taskTypeCode: task.taskTypeCode,
     ...(task.surplus ? { surplus: true } : {}),
     ...(task.adHocId ? { adHocId: task.adHocId } : {}),
+    ...(task.locks && isLocked(window.part, task.locks) ? { locked: true } : {}),
     start: window.start,
     end: window.end,
     flightLabel: task.flightLabel,
