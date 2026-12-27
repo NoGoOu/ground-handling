@@ -12,9 +12,10 @@ import type { Rhythm, RosterPerson } from "@/lib/rostering/assign";
 import { frameMinutes, frameOf, leaveMinutes, workMinutesOf, type WorkShift } from "@/lib/rostering/labour";
 import { daysOfLeaves } from "@/lib/rostering/leave";
 import { LABOUR } from "@/lib/rostering/limits";
-import { makeRoster, type Roster } from "@/lib/rostering/roster";
+import { rosterSteps, type Roster } from "@/lib/rostering/roster";
 import { dueSteps, monthOf, monthRange, type MonthState } from "@/lib/rostering/schedule";
 import { moveWindows } from "@/lib/rostering/slots";
+import { inSteps } from "@/lib/rostering/steps";
 import type { Renewal } from "@/lib/rostering/training";
 import { getSettings } from "@/lib/settings";
 import { BUD_STATION_ID } from "@/lib/stations";
@@ -283,18 +284,20 @@ export async function runRosterMaker(month: string, options: { userId: string | 
   if (people.length === 0) throw new RosterRunFailure("noPeople");
 
   const { windows, sources } = await loadWindows(addDays(first, -1), addDays(last, 1), today, context);
-  const roster = makeRoster({
-    first,
-    last,
-    open,
-    people,
-    renewalsOf: (id) => renewals.get(id) ?? [],
-    windows,
-    minimums: settings.minimums,
-    labour: settings,
-    planning,
-    warningDays: expiryWarningDays,
-  });
+  const roster = await inSteps(
+    rosterSteps({
+      first,
+      last,
+      open,
+      people,
+      renewalsOf: (id) => renewals.get(id) ?? [],
+      windows,
+      minimums: settings.minimums,
+      labour: settings,
+      planning,
+      warningDays: expiryWarningDays,
+    }),
+  );
   await saveRoster(month, roster, { open, sources, withoutSettings, shiftTypeId: shiftType.id, trainingTypeId: trainingType.id, ...options });
   return {
     days: open.size,

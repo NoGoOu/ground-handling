@@ -1,5 +1,6 @@
 import type { PlanWindow } from "@/lib/planning/input";
 import { compareWindows } from "@/lib/planning/input";
+import { minimalPositions } from "@/lib/planning/assign";
 import { planDay, positionStats } from "@/lib/planning/balance";
 import { breaksIn, busyMinutes, busyStretches, shiftOf, violations } from "@/lib/planning/position";
 import type { PlanningSettings } from "@/lib/planning/settings";
@@ -9,6 +10,7 @@ import type { TimeWindow } from "@/lib/turnaround";
 import { daypartOf, defaultShift, moveDays } from "./daypart";
 import { lengthOf } from "./labour";
 import { DAYPARTS, type Daypart, type RosterSettings } from "./settings";
+import { finish, type Steps } from "./steps";
 
 // The places of a day before anyone is named (docs/tervek/beosztas-keszito.md,
 // "A beosztás elkészítése"). Pure functions.
@@ -88,9 +90,9 @@ function fitsShell(shell: TimeWindow, windows: readonly PlanWindow[], settings: 
 
 const load = (shell: Shell) => busyMinutes(shell.windows) / lengthOf(shell);
 
-/** The average load of the day's positions, when the planner makes all of them. */
+/** About the average load of the day's positions, when the planner makes all of them; before balancing, which hardly changes it. */
 function averageLoad(windows: readonly PlanWindow[], settings: PlanningSettings): number {
-  const stats = planDay(windows, { ...settings, extraPositions: 0 }).map((p) => positionStats(p, settings));
+  const stats = minimalPositions(windows, settings).map((p) => positionStats(p, settings));
   const work = stats.reduce((sum, s) => sum + s.shiftMinutes, 0);
   return work === 0 ? 0 : stats.reduce((sum, s) => sum + s.busyMinutes, 0) / work;
 }
@@ -122,12 +124,16 @@ function fillShells(shells: Shell[], windows: readonly PlanWindow[], fixedLoad: 
 }
 
 /** The places of every day of the period. Deterministic. */
-export function buildSlots(input: SlotInput): Map<string, Slot[]> {
+export const buildSlots = (input: SlotInput): Map<string, Slot[]> => finish(slotSteps(input));
+
+/** The same in steps, one for each day: the caller may let others run between them. */
+export function* slotSteps(input: SlotInput): Steps<Map<string, Slot[]>> {
   const { settings } = input;
   const result = new Map<string, Slot[]>();
   // The night before the first day takes the early windows of that day.
   let taken = new Set<PlanWindow>();
   for (let day = addDays(input.first, -1); day <= input.last; day = addDays(day, 1)) {
+    yield;
     const staffing = input.staffing(day);
     const own = (input.windows.get(day) ?? []).filter((w) => !taken.has(w));
     const missing = (daypart: Daypart, have: number) => {

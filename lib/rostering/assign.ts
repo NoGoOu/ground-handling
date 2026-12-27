@@ -7,6 +7,7 @@ import { LABOUR } from "./limits";
 import { cheapestMatching } from "./matching";
 import type { Slot } from "./slots";
 import type { Daypart } from "./settings";
+import { finish, type Steps } from "./steps";
 
 // The names of the places (docs/tervek/beosztas-keszito.md, "A beosztás
 // elkészítése"): day by day a weighted matching of people and places. The hard
@@ -187,7 +188,10 @@ export interface NamesInput {
 }
 
 /** Names for every place of the period, day by day in order. */
-export function assignNames({ first, last, slots, people, settings }: NamesInput): NamedSlot[] {
+export const assignNames = (input: NamesInput): NamedSlot[] => finish(nameSteps(input));
+
+/** The same in steps, one for each day: the caller may let others run between them. */
+export function* nameSteps({ first, last, slots, people, settings }: NamesInput): Steps<NamedSlot[]> {
   const days = daysFrom(first, last);
   const states = new Map<string, State>();
   for (const person of [...people].sort((a, b) => (a.id < b.id ? -1 : 1))) {
@@ -224,6 +228,7 @@ export function assignNames({ first, last, slots, people, settings }: NamesInput
 
   const result: NamedSlot[] = [];
   for (const day of days) {
+    yield;
     const list = slots.get(day) ?? [];
     const open = list.filter((slot) => !slot.personId);
     const candidates = [...states.values()];

@@ -144,6 +144,28 @@ function improve(start: PlanWindow[][], settings: PlanningSettings, staffing?: S
     return { busyMinutes: busy / MINUTE_MS, shiftMinutes: shift / MINUTE_MS, idleMinutes: (shift - busy) / MINUTE_MS };
   }
 
+  // A step changes two positions only, so what was found out about the others
+  // holds for the next step: by position, then by the window out and the window in.
+  const width = all.length + 1;
+  const keyOf = (remove: number | null, add: number | null) => (remove === null ? 0 : remove + 1) * width + (add === null ? 0 : add + 1);
+  const knownStats = positions.map(() => new Map<number, PositionStats>());
+  const knownFits = positions.map(() => new Map<number, boolean>());
+  function changedStats(position: number, remove: number | null, add: number | null): PositionStats {
+    const key = keyOf(remove, add);
+    let found = knownStats[position].get(key);
+    if (!found) knownStats[position].set(key, (found = statsWith(positions[position], remove, add)));
+    return found;
+  }
+  function changedFits(position: number, remove: number | null, add: number | null): boolean {
+    const key = keyOf(remove, add);
+    let found = knownFits[position].get(key);
+    if (found === undefined) {
+      found = fits(windowsOf(positions[position], remove, add).map((i) => all[i]), settings);
+      knownFits[position].set(key, found);
+    }
+    return found;
+  }
+
   const windowsOf = (position: readonly number[], remove: number | null, add: number | null) =>
     [...position.filter((i) => i !== remove), ...(add === null ? [] : [add])].sort((a, b) => a - b);
   const stats = positions.map((p) => statsWith(p, null, null));
@@ -164,8 +186,8 @@ function improve(start: PlanWindow[][], settings: PlanningSettings, staffing?: S
     const candidates: Candidate[] = [];
     const changed = [...stats];
     const consider = (from: number, to: number, x: number, y: number | null) => {
-      changed[from] = statsWith(positions[from], x, y);
-      changed[to] = statsWith(positions[to], y, x);
+      changed[from] = changedStats(from, x, y);
+      changed[to] = changedStats(to, y, x);
       const score = scoreOf(changed);
       changed[from] = stats[from];
       changed[to] = stats[to];
@@ -188,10 +210,9 @@ function improve(start: PlanWindow[][], settings: PlanningSettings, staffing?: S
     order.sort((a, b) => compareScores(a.c.score, b.c.score) || a.i - b.i);
     let applied = false;
     for (const { c } of order) {
+      if (!changedFits(c.from, c.x, c.y) || !changedFits(c.to, c.y, c.x)) continue;
       const newFrom = windowsOf(positions[c.from], c.x, c.y);
       const newTo = windowsOf(positions[c.to], c.y, c.x);
-      const asWindows = (p: number[]) => p.map((i) => all[i]);
-      if (!fits(asWindows(newFrom), settings) || !fits(asWindows(newTo), settings)) continue;
       if (
         staffing &&
         deficiencyOf(positions.map((p, i) => (i === c.from ? newFrom : i === c.to ? newTo : p))) > currentDeficiency
@@ -202,6 +223,10 @@ function improve(start: PlanWindow[][], settings: PlanningSettings, staffing?: S
       positions[c.to] = newTo;
       stats[c.from] = statsWith(newFrom, null, null);
       stats[c.to] = statsWith(newTo, null, null);
+      for (const changedPosition of [c.from, c.to]) {
+        knownStats[changedPosition].clear();
+        knownFits[changedPosition].clear();
+      }
       applied = true;
       break;
     }

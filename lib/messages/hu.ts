@@ -1799,6 +1799,11 @@ export const hu = {
       recordNote: "Kitalált személyzet: generált rekord",
       fileNote: "Kitalált személyzet: a fájlból beolvasva",
       leaveNote: "Kitalált személyzet: véletlen szabadságkérés",
+      trainingNote: "Kitalált személyzet: a TRN nap után megújítva",
+    },
+    simulation: {
+      recorded: "Szimuláció: {count} képzési rekord a TRN napok után.",
+      failed: "Szimuláció: a TRN napok képzési rekordja nem sikerült; egy óra múlva újra próbálja.",
     },
     command: {
       usage:

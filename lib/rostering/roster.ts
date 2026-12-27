@@ -2,11 +2,12 @@ import type { PlanWindow } from "@/lib/planning/input";
 import { busyMinutes } from "@/lib/planning/position";
 import type { PlanningSettings } from "@/lib/planning/settings";
 import { addDays } from "@/lib/time";
-import { assignNames, fixedShifts, type NamedSlot, type RosterPerson, type SkippedFixed } from "./assign";
+import { fixedShifts, nameSteps, type NamedSlot, type RosterPerson, type SkippedFixed } from "./assign";
 import type { LabourSettings } from "./labour";
 import { LABOUR } from "./limits";
 import type { RosterSettings } from "./settings";
-import { buildSlots, type FixedShift } from "./slots";
+import { slotSteps, type FixedShift } from "./slots";
+import { finish, type Steps } from "./steps";
 import { trainingDays, type Renewal, type TrainingDay, type UnplacedTraining } from "./training";
 
 // The roster of a month (docs/tervek/beosztas-keszito.md, "A beosztás
@@ -38,7 +39,10 @@ export interface Roster {
 /** A person at work half of the shift: a rough count of the people the windows need. */
 const MINUTES_PER_PERSON = LABOUR.fullDayMinutes / 2;
 
-export function makeRoster(input: RosterInput): Roster {
+export const makeRoster = (input: RosterInput): Roster => finish(rosterSteps(input));
+
+/** The same in steps of a day: the caller may let others run between them. */
+export function* rosterSteps(input: RosterInput): Steps<Roster> {
   const { first, last, open, labour } = input;
   const demand = new Map([...input.windows].map(([day, windows]) => [day, windows.reduce((sum, w) => sum + busyMinutes([w]), 0) / MINUTES_PER_PERSON]));
   const training = trainingDays({
@@ -73,7 +77,7 @@ export function makeRoster(input: RosterInput): Roster {
   }
 
   const rotating = people.filter((p) => p.rhythm.kind === "THREE_TWO");
-  const slots = buildSlots({
+  const slots = yield* slotSteps({
     first,
     last,
     windows: input.windows,
@@ -85,6 +89,7 @@ export function makeRoster(input: RosterInput): Roster {
     settings: input.planning,
   });
   for (let day = first; day <= last; day = addDays(day, 1)) if (!open.has(day)) slots.delete(day);
-  return { slots: assignNames({ first, last, slots, people, settings: labour }), training: training.days, unplaced: training.unplaced, skipped };
+  const named = yield* nameSteps({ first, last, slots, people, settings: labour });
+  return { slots: named, training: training.days, unplaced: training.unplaced, skipped };
 }
 
