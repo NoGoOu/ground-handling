@@ -4,13 +4,14 @@
 
 ## Mi készült el
 
+- `docs/tervek/pi-teszt.md` 2. lépése, 1. rész: a kitalált személyzet adatmodellje (a dolgozó beállításai, szabadságkérés, „kitalált” jelölés, jelszó nélküli felhasználó).
 - `docs/tervek/feladat-idovonal.md` 4. lépése: az idővonal a task nézetben (terv és tény) és a sávos nézet új részletezőjében; egy konkrét járat szakaszainak átállítása, naplózva. Ezzel a terv minden lépése kész.
 - Ugyanennek 3. lépése: a szakaszok szerkesztője és a kész szakaszok listája; 2a. lépése: a Ryanair induló sablonja.
 - `docs/tervek/feladat-szabalyok.md` mind a 6 lépése: adatmodell, kiértékelés, újraértékelés, importok, Excel és Admin-felület. Kezelt légitársaság: a Ryanair és a kitalált Demo Fapados.
 
 ## Állapot
 
-- Utolsó kód-commit: `feat: set the segments of one flight's task`.
+- Utolsó kód-commit: `feat: store how people work and their leave requests`.
 - Tesztek: 1056 zöld; tsc, lint és build tiszta. A migrációk a fejlesztői adatbázison lefutottak.
 - A szerkesztőt és az idővonalat böngészőben próbáltam ki, telefonméretben is; valódi telefonon még nem.
 - Az Ikarus-frissítés a valós forrással és Raspberry Pi-n, az előkitöltés a valós mentéssel még nem futott.
@@ -29,6 +30,7 @@
 
 ## Eltérések a leírástól
 
+- A dolgozó beállításai és a szabadságkérés adatmodellje a `docs/tervek/beosztas-keszito.md` 1. lépéséből előrejött, mert a kitalált személyzet betöltéséhez már kell. A felületük, a TRN-kötés, a munkajogi beállítások és az új szünetszabály a Pi-teszt 3. lépésében marad.
 - A szerkesztő helye a Feladatszabályok „Idők” sora, mert a sablon admin felületét a feladatszabályok kiváltották.
 - Másik légitársaságra váltáskor a járat taskjai nem törlődnek és készülnek újra, hanem a szabályok szerint változnak, a kiosztás megmarad.
 - A járatrend-import a nem kezelt légitársaság új járatait hagyja ki; a már bent lévő járatait tovább követi.
@@ -53,4 +55,4 @@
 
 ## Következő lépés
 
-- A `docs/tervek/feladat-idovonal.md` működésének átírása a `docs/spec/`-be (tervezés), aztán `docs/tervek/pi-teszt.md` 2. lépése. A Ryanair szakaszaiból egy sincs mérföldkőhöz kötve, ezért tényleges sáv addig nem látszik, amíg a projekt gazdája össze nem köti őket.
+- `docs/tervek/pi-teszt.md` 2. lépésének további részei: a személyzet-sablon beolvasása, a hiányzó rész generálása, eltávolítás. A tervezésé: a `docs/tervek/feladat-idovonal.md` működésének átírása a `docs/spec/`-be. A Ryanair szakaszaiból egy sincs mérföldkőhöz kötve, ezért tényleges sáv addig nem látszik, amíg a projekt gazdája össze nem köti őket.

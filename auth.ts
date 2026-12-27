@@ -35,7 +35,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           throw new LoginLocked(minutesLeft(until, now));
         }
         const user = await prisma.user.findUnique({ where: { username } });
-        const valid = !!user?.active && (await bcrypt.compare(password, user.passwordHash));
+        // Without a password (the invented staff of the test) there is no signing in.
+        const valid = !!user?.active && !!user.passwordHash && (await bcrypt.compare(password, user.passwordHash));
         await recordLoginAttempt(username, ip, valid ? "SUCCESS" : "FAILURE");
         return valid && user ? { id: user.id, name: user.name } : null;
       },

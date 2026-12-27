@@ -106,7 +106,9 @@ model User {
   id           String   @id @default(cuid())
   name         String
   username     String   @unique
-  passwordHash String
+  /// Null: cannot sign in (the invented staff, docs/tervek/pi-teszt.md,
+  /// "2. Kitalált személyzet").
+  passwordHash String?
   active       Boolean  @default(true)
   teamId       String?
   team         Team?    @relation("TeamMembers", fields: [teamId], references: [id])
@@ -170,9 +172,95 @@ model User {
   faultComments      FaultComment[]       @relation("FaultComments")
   faultEvents        FaultEvent[]         @relation("FaultEvents")
   calendarFeed       CalendarFeed?
+  // The roster maker (docs/tervek/beosztas-keszito.md).
+  workSettings       WorkSettings?
+  leaveRequests      LeaveRequest[]       @relation("LeaveRequests")
+  leaveDecisions     LeaveRequest[]       @relation("LeaveDecisions")
+  /// Invented for the test (docs/tervek/pi-teszt.md, "2. Kitalált személyzet"):
+  /// the remove command takes it away.
+  invented           Boolean              @default(false)
+  /// A demo agent the invented staff switched off; the remove command switches
+  /// it on again.
+  pausedByInvented   Boolean              @default(false)
   /// The station a user starts on (docs/tervek/14-tobb-allomas.md).
   defaultStationId   String?
   defaultStation     Station?             @relation("DefaultStation", fields: [defaultStationId], references: [id])
+}
+
+enum Employment {
+  FULL_TIME
+  PART_TIME
+}
+
+enum WorkRhythm {
+  /// Three working days, two days off.
+  THREE_TWO
+  /// The same days and times every week.
+  FIXED
+}
+
+enum ShiftPreference {
+  MORNING
+  DAYTIME
+  AFTERNOON
+  NIGHT
+}
+
+/// How a person works (docs/tervek/beosztas-keszito.md, "A dolgozó beállításai").
+model WorkSettings {
+  userId      String           @id
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  employment  Employment
+  weeklyHours Int
+  rhythm      WorkRhythm
+  /// The first working day of any cycle; only with THREE_TWO.
+  cycleStart  DateTime?        @db.Date
+  preference  ShiftPreference?
+  note        String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  /// Only with FIXED.
+  fixedDays FixedWorkDay[]
+}
+
+/// A working day of a fixed week, in local time.
+model FixedWorkDay {
+  userId       String
+  settings     WorkSettings @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  /// 1 is Monday, 7 is Sunday.
+  weekday      Int
+  /// Minutes from midnight; an end not after the start is on the next day.
+  startMinutes Int
+  endMinutes   Int
+
+  @@id([userId, weekday])
+}
+
+enum LeaveStatus {
+  REQUESTED
+  APPROVED
+  REJECTED
+}
+
+/// A leave request (docs/tervek/beosztas-keszito.md, "Szabadság").
+model LeaveRequest {
+  id          String      @id @default(cuid())
+  userId      String
+  user        User        @relation("LeaveRequests", fields: [userId], references: [id], onDelete: Cascade)
+  firstDay    DateTime    @db.Date
+  /// Included.
+  lastDay     DateTime    @db.Date
+  note        String?
+  status      LeaveStatus @default(REQUESTED)
+  /// Null while it waits, and when the simulation decided.
+  decidedById String?
+  decidedBy   User?       @relation("LeaveDecisions", fields: [decidedById], references: [id])
+  decidedAt   DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([userId, firstDay])
 }
 
 /// A role is a name plus the permissions ticked for it
@@ -239,6 +327,9 @@ model Team {
   leader    User     @relation("TeamLeader", fields: [leaderId], references: [id])
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  /// Invented for the test (docs/tervek/pi-teszt.md, "2. Kitalált személyzet").
+  invented Boolean @default(false)
 
   members User[] @relation("TeamMembers")
 
@@ -1183,6 +1274,9 @@ model Qualification {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
+  /// Invented for the test (docs/tervek/pi-teszt.md, "2. Kitalált személyzet").
+  invented Boolean @default(false)
+
   trainings        Training[]
   requirements     TaskRequirement[]
   ruleRequirements RuleRequirement[]
@@ -1201,6 +1295,9 @@ model Training {
   passPercent     Int?
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
+
+  /// Invented for the test (docs/tervek/pi-teszt.md, "2. Kitalált személyzet").
+  invented Boolean @default(false)
 
   /// The parts of the training (docs/spec/kepzes.md, "A képzés részei"): theory
   /// closed by an e-exam (it needs the exam and its pass mark), practice with
