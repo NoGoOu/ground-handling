@@ -19,8 +19,7 @@ Minden, ami még a projekt gazdájának döntésére, adatára vagy megerősít�
 - **Éles használat:** céges engedély a valós adatokhoz; szolgáltató és domain a bérelt szerverhez.
 - **Ikarus a Pi-n:** a folyamatos, automatikus lekérés a céges AODB-ből rendben van-e a munkahely szerint. Eléri-e a Pi az otthoni hálózatról a járatlistát sima webes lekéréssel, vagy bejelentkezés, céges VPN is kell hozzá?
 - **Munkajog:** a földi kiszolgálás több műszakos vagy megszakítás nélküli tevékenységnek számít-e (ettől függ, hogy a napi pihenőidő 8 órára csökkenthető-e, és hogy a munkaidőkeret 6 hónapig nyúlhat-e), és mi a vasárnapi rendes munkaidő jogalapja (Mt. 101. §). Munkajogásszal vagy a HR-rel ellenőrizendő; addig az általános, szigorúbb szabály érvényes.
-- **3-2 és a heti 40 óra:** 3-2 ritmusban egy teljes munkaidős ember hetente átlagosan 4,2 napot dolgozik, ehhez átlagosan kb. 9,5 órás műszak kell. Így van ez nálatok, vagy más a műszakhossz, és a különbözet máshogy jön ki?
-- **Részmunkaidősök:** 3-2 ritmusban dolgoznak-e (rövidebb műszakkal), vagy teljes hosszú műszakkal, de kevesebb napon?
+- **Munkaközi szünet:** nálatok beleszámít-e a munkaidőbe (a 40 órába)? A beosztás-készítő óraszámolásához kell.
 - **Fix beosztás:** a fix beosztásúak egy részénél a napok és az idők még helyőrzők a tesztadatban.
 - **A többi légitársaság és feladat ablakai:** egyelőre mindenhol a Ryanair rampás értékei számítanak (20, 25, 60, 20 perc, 60 perc szünet; a projekt gazdája, 2026. december 26.), a HDS-nél és a teherjáratoknál is; később pontosítandó. A legkisebb földi idő a többi légitársaságnál szintén 25 perc (helyőrző).
 - **Jogosítások érvényessége:** hány hónapig érvényes egy légitársasági, egy cargo- és a HDS-jogosítás (most 24 hónap, helyőrző)? Egy TRN nap megújíthat-e több jogosítást együtt?

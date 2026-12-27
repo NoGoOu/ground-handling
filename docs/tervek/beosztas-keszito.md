@@ -19,13 +19,14 @@ A meglévő tervezőre (`docs/spec/tervezo.md`) és a beosztás rétegeire (`doc
 A Munka törvénykönyve (2012. évi I. törvény, Mt.) szerint, kollektív szerződés nélkül.
 
 - **Csak az alapján dolgozunk, amit a törvény szövege mond;** ami a tevékenység besorolásán múlik (több műszakos vagy megszakítás nélküli-e a földi kiszolgálás), az feltevés, és munkajogásszal vagy a HR-rel ellenőrizendő (`docs/nyitott-kerdesek.md`).
+- **Időállapot:** a táblázat a 2026. november 14-i szöveggel összevetve (Nemzeti Jogszabálytár, 2026. december 27.). A törvény módosítása napirenden van, ezért építés előtt és utána évente újra ellenőrizendő. A korlátok a kódban egy helyen állnak, hogy változáskor egyszerre módosuljanak.
 - **Az alapértékek a szigorúbb (általános) szabályt követik.** Ahol a törvény a több műszakos tevékenységnél enyhébbet enged, az beállítás.
 
 | Szabály | Érték | Forrás | Megvalósítás |
 |---|---|---|---|
 | Napi munkaidő | legalább 4 óra (részmunkaidőben kevesebb is), legfeljebb 12 óra | Mt. 99. § (1)–(2) a) | kemény korlát |
 | Heti munkaidő | legfeljebb 48 óra, a munkaidőkeret átlagában | Mt. 99. § (2) b) | kemény korlát, a keret átlagában |
-| Napi pihenőidő | legalább 11 óra; több műszakos vagy megszakítás nélküli tevékenységnél legalább 8 óra | Mt. 104. § (1)–(2) | kemény korlát, alapból 11 óra (beállítás) |
+| Napi pihenőidő | legalább 11 óra; több műszakos vagy megszakítás nélküli tevékenységnél legalább 8 óra, de két egymást követő pihenőidő együtt legalább 22 óra | Mt. 104. § | kemény korlát, alapból 11 óra (beállítás) |
 | Heti pihenőnap | hetente kettő, egyenlőtlenül is beosztható | Mt. 105. § (1) | a keret átlagában ellenőrizve |
 | Egymás utáni munkanapok | egyenlőtlen beosztásnál hat egybefüggő munkanap után legalább egy pihenőnap | Mt. 105. § (2) | kemény korlát (a 3-2 ritmus eleve teljesíti) |
 | Vasárnap | havonta legalább egy pihenőnap vasárnapra esik | Mt. 105. § | kemény korlát |
@@ -33,6 +34,8 @@ A Munka törvénykönyve (2012. évi I. törvény, Mt.) szerint, kollektív szer
 | A beosztás közlése | legalább 168 órával (7 nappal) előre, legalább egy hétre | Mt. 97. § (4) | a 10-éig publikált következő hónap teljesíti |
 | A közölt beosztás módosítása | előre nem látható ok esetén legalább 96 órával előre | Mt. 97. § (5) | figyelmeztetés a valós réteg 96 órán belüli módosításakor |
 | Szabadság | évente 7 munkanapot a dolgozó kérésére kell kiadni, legfeljebb két részletben, ha a kérést legalább 15 nappal előre bejelentette (a munkaviszony első három hónapját kivéve); a kiadás időpontját legalább 15 nappal előre közölni kell | Mt. 122. § (2), (4) | a jóváhagyott szabadság kemény korlát; a 10-éig publikált következő hónap a 15 napot teljesíti |
+| Rendkívüli munkaidő (túlóra) | évente legfeljebb 250 óra | Mt. 109. § | a beosztás-készítő túlórát nem tervez |
+| Munkaszüneti napok | a törvényben felsoroltak, 2026-tól december 24. is (2026. évi LXXII. törvény) | Mt. 102. § | a keret óraszámából kimaradnak; karbantartható lista, az áthelyezett munkanapokkal együtt |
 | Munkaidőkeret | legfeljebb 4 hónap (16 hét); több műszakos, megszakítás nélküli tevékenységnél legfeljebb 6 hónap (26 hét) | Mt. 94. § | a keret hossza beállítás, alapból 1 hónap |
 
 - A szünetszabály a tervezési beállításokban a mostani „20 perc 360 perc fölött” helyett: 20 perc 6 óra fölött, további 25 perc 9 óra fölött, a műszak kezdete után legkorábban 3, legkésőbb 6 órával. Ez a tervező meglévő számolását is érinti (`docs/spec/tervezo.md`, „Pozíció és műszak”, „Tervezési beállítások”).
@@ -53,6 +56,11 @@ A felhasználó adatlapján, az ügynököknél. Az Admin és a Tervező szerkes
   - napközi: 09:00–10:59;
   - délutános: 13:00–15:59;
   - éjszakás: 18:00–19:59.
+- **Műszakhossz** (a projekt gazdája, 2026. december 27.): nincs rögzített hossz; egy műszak annyi, amennyit a munka kíván, a törvény korlátai között.
+  - A műszak a pozíció hossza (`docs/spec/tervezo.md`), legalább 4, legfeljebb 12 óra; részmunkaidősnél 4 óránál rövidebb is lehet.
+  - A beosztás-készítő úgy osztja szét a rövidebb és a hosszabb műszakokat, hogy mindenkinek kijöjjön a keret óraszáma. (3-2 ritmusban teljes munkaidőben ehhez átlagosan kb. 9,5 óra kell.)
+  - A részmunkaidős rövidebb műszakot vagy kevesebb napot kap, amelyikkel kijön az óraszáma.
+  - A keret óraszáma fölé nem tervez. Ha valakinek kevesebb jön ki, a havi áttekintés jelzi a hiányzó órákat; a műszakot emiatt nem nyújtja meg üresen.
 - **Óraszám a keretben:**
   - teljes munkaidőben a keret munkanapjai × 8 óra (általános munkarend szerinti munkanapok, a munkaszüneti napok nélkül);
   - részmunkaidőben arányosan.
@@ -129,8 +137,8 @@ A felhasználó adatlapján, az ügynököknél. Az Admin és a Tervező szerkes
    - a munkajogi beállítások (napi pihenőidő, a keret hossza);
    - az új szünetszabály a tervezési beállításokban;
    - a meglévő működés változatlan.
-2. Munkajogi ellenőrzés tiszta függvényként (`lib/rostering/`): napi és heti munkaidő a keret átlagában, napi pihenőidő, egymás utáni munkanapok, havi vasárnap, szünet. Tesztek a határesetekre (11 óra − 1 perc, 6. és 7. egymás utáni nap, hónap vasárnap nélkül, 12 óra fölötti műszak, óraátállítás éjszakája).
-3. Hozzárendelés tiszta függvényként: kemény korlátok, súlyozott párosítás, 3-2 ritmus, fix beosztás, részmunkaidő, preferencia, óraszám, kötelező éjszakai létszám (hétköznap 2, vasárnap este 3), determinisztikus eredmény, okkal jelölt hiány és eltérés. Tesztek.
+2. Munkajogi ellenőrzés tiszta függvényként (`lib/rostering/`): napi és heti munkaidő a keret átlagában, napi pihenőidő, egymás utáni munkanapok, havi vasárnap, szünet. Tesztek a határesetekre (11 óra − 1 perc, 6. és 7. egymás utáni nap, hónap vasárnap nélkül, 12 óra fölötti műszak, december 24. mint munkaszüneti nap, óraátállítás éjszakája).
+3. Hozzárendelés tiszta függvényként: kemény korlátok, súlyozott párosítás, 3-2 ritmus, fix beosztás, részmunkaidő, preferencia, óraszám, kötelező éjszakai létszám (hétköznap 2, vasárnap este 3), változó műszakhossz és a hiányzó órák jelzése, determinisztikus eredmény, okkal jelölt hiány és eltérés. Tesztek.
 4. TRN nap: a lejárat előtti elhelyezés, a lejárt jogosítás, kötés a képzéshez. Tesztek.
 5. Szabadságkérés (kérés, jóváhagyás, a 7 napos szabály jelzése) és a havi menet: tervezet 1-jén, publikálás 10-éig; a figyelmeztetés a valós réteg 96 órán belüli módosításakor.
 6. Felület:
