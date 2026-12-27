@@ -4,13 +4,13 @@
 
 ## Mi készült el
 
-- `docs/tervek/feladat-idovonal.md` 3. lépése (szerkesztő), 2/4. rész: a Feladatszabályok „Idők” soraiból nyíló idővonal mintajárattal, adatlappal, hozzáadással, visszavonással és mentéssel; telefonról és billentyűzetről is. A húzás még nincs meg.
+- `docs/tervek/feladat-idovonal.md` 3. lépése (szerkesztő), 3/4. rész: a Feladatszabályok „Idők” soraiból nyíló idővonal: húzás, átméretezés, az ablak széle, hozzáadás, adatlap, visszavonás, mentés; telefonról és billentyűzetről is. Hátravan a bontás, az összekötés és a másolás.
 - Ugyanennek 2a. lépése: a Ryanair induló sablonja.
 - `docs/tervek/feladat-szabalyok.md` mind a 6 lépése: adatmodell, kiértékelés, újraértékelés, importok, Excel és Admin-felület. Kezelt légitársaság: a Ryanair és a kitalált Demo Fapados.
 
 ## Állapot
 
-- Utolsó kód-commit: `feat: edit an airline's timeline without dragging`.
+- Utolsó kód-commit: `feat: drag the segments and the windows of a timeline`.
 - Tesztek: 1025 zöld; tsc, lint és build tiszta. A migrációk a fejlesztői adatbázison lefutottak.
 - Az Ikarus-frissítés a valós forrással és Raspberry Pi-n, az előkitöltés a valós mentéssel még nem futott.
 

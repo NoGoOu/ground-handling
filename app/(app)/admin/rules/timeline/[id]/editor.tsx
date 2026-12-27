@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type KeyboardEvent } from "react";
 import { FormField } from "@/components/form-field";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
@@ -23,22 +23,29 @@ import {
 } from "@/lib/timeline/edit";
 import { planSegments } from "@/lib/timeline/segments";
 import { formatClock, parseClock, type TimeForm } from "@/lib/timeline/time-text";
-import type { FlightKind } from "@/lib/turnaround";
+import { addMinutes, diffMinutes, type FlightKind } from "@/lib/turnaround";
 import type { SaveResult } from "./actions";
 import { SegmentSheet, WindowSheet } from "./sheets";
-import { TimelineView } from "./timeline-view";
+import { TimelineView, viewRange } from "./timeline-view";
+import { useDrag, type Drag } from "./use-drag";
 
 const t = messages.timeline;
 const NOON = "12:00";
 /** How far past the split the slider goes. */
 const PAST_SPLIT = 60;
 
+/** What a new segment is made from. */
+interface Element {
+  name: string;
+  color: string | null;
+}
+
 /** Asks before leaving the page with unsaved changes, by a link or by the browser. */
 function useLeaveGuard(dirty: boolean) {
   useEffect(() => {
     if (!dirty) return;
     const onClick = (event: MouseEvent) => {
-      const link = (event.target as Element).closest?.("a[href]");
+      const link = (event.target as HTMLElement).closest?.("a[href]");
       if (link && !window.confirm(t.leave)) {
         event.preventDefault();
         event.stopPropagation();
@@ -72,12 +79,16 @@ export function TimelineEditor({ frame, opened, elements, save }: {
   const [added, setAdded] = useState<string | null>(null);
   const [result, setResult] = useState<SaveResult | null>(null);
   const [saving, startSaving] = useTransition();
+  // While something is dragged: what it would give, and the element in the hand.
+  const [preview, setPreview] = useState<TimelineDraft | null>(null);
+  const [ghost, setGhost] = useState<{ name: string; color: string | null; x: number; y: number } | null>(null);
+  const lane = useRef<HTMLDivElement>(null);
 
   const draft = history.present;
   const dirty = !sameDraft(draft, base);
   useLeaveGuard(dirty);
 
-  const { params, segments } = draft;
+  const { params, segments } = preview ?? draft;
   const arrival = parseClock(arrivalText) ?? parseClock(NOON)!;
   const timeline = sampleTimeline(frame, params, kind, arrival, ground);
   const windows = planSegments(timeline, toDefs(segments));
@@ -88,6 +99,7 @@ export function TimelineEditor({ frame, opened, elements, save }: {
   const shown = windows.flatMap((w) => w.segments.flatMap((s) => [s, ...s.parts]));
 
   const change = (next: TimelineDraft) => {
+    setPreview(null);
     const tidy = arranged(frame, next);
     if (sameDraft(tidy, draft)) return;
     setHistory(commit(history, tidy));
@@ -99,20 +111,56 @@ export function TimelineEditor({ frame, opened, elements, save }: {
     setResult(null);
   };
 
-  const add = (name: string, color: string | null) => {
+  /** The draft with the element at a time, or at the first free one. */
+  const withNew = ({ name, color }: Element, at?: Date) => {
     const [{ window }] = windows;
-    const made = addSegment(segments, { kind, timeline, window, at: firstFree(timeline, window, segments.filter((s) => s.case === kind)), name, color });
+    const own = draft.segments.filter((s) => s.case === kind);
+    return addSegment(draft.segments, { kind, timeline, window, at: at ?? firstFree(timeline, window, own), name, color });
+  };
+  const add = (element: Element, at?: Date) => {
+    const made = withNew(element, at);
     setSegments(made.segments);
     setSelected(made.id);
     setAdded(made.id);
   };
+  /** The time under the pointer; null when it is not over the timeline. */
+  const timeAt = ({ x, y }: Drag): Date | null => {
+    const box = lane.current?.getBoundingClientRect();
+    if (!box || x < box.left || x > box.right || y < box.top || y > box.bottom) return null;
+    const { start, end } = viewRange(windows);
+    return addMinutes(start, Math.round(((x - box.left) / box.width) * diffMinutes(end, start)));
+  };
+  const palette = useDrag<Element>({
+    onMove: (element, drag) => {
+      const at = timeAt(drag);
+      setGhost({ ...element, x: drag.x, y: drag.y });
+      setPreview(at && { params, segments: withNew(element, at).segments });
+    },
+    onDrop: (element, drag) => {
+      const at = timeAt(drag);
+      setGhost(null);
+      setPreview(null);
+      if (at) add(element, at);
+    },
+    onCancel: () => {
+      setGhost(null);
+      setPreview(null);
+    },
+  });
+  const paletteButton = (element: Element) => ({
+    type: "button" as const,
+    ...palette.bind,
+    // A finger scrolls the page from here; it adds with a tap.
+    onPointerDown: (event: React.PointerEvent) => event.pointerType !== "touch" && palette.start(event, element),
+    onClick: () => add(element),
+  });
   const remove = (id: string) => {
     setSegments(removeSegment(segments, id));
     setSelected(null);
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if ((event.target as Element).closest("input, select, textarea")) return;
+    if ((event.target as HTMLElement).closest("input, select, textarea")) return;
     if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
     const key = event.key.toLowerCase();
     if (key === "z" || key === "y") {
@@ -165,13 +213,15 @@ export function TimelineEditor({ frame, opened, elements, save }: {
       <TimelineView
         timeline={timeline}
         windows={windows}
-        segments={segments}
+        draft={{ params, segments }}
+        lane={lane}
         form={form}
         selected={current?.id ?? null}
         added={added}
         readOnly={split}
         onSelect={setSelected}
-        onSegments={setSegments}
+        onPreview={setPreview}
+        onChange={change}
         onRemove={remove}
       >
         {current && (
@@ -194,19 +244,19 @@ export function TimelineEditor({ frame, opened, elements, save }: {
       {!split && (
         <section className="flex flex-col gap-2">
           <h2 className="text-base font-semibold">{t.add}</h2>
+          <p className="text-sm text-neutral-600">{t.addHint}</p>
           <div className="flex flex-wrap gap-2">
             {elements.map((element) => (
               <button
                 key={element.id}
-                type="button"
-                onClick={() => add(element.name, element.color)}
+                {...paletteButton({ name: element.name, color: element.color })}
                 className="rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900 hover:brightness-95"
                 style={{ backgroundColor: element.color }}
               >
                 {element.name}
               </button>
             ))}
-            <button type="button" onClick={() => add(t.newName, null)} className="btn btn-secondary border-dashed">
+            <button {...paletteButton({ name: t.newName, color: null })} className="btn btn-secondary border-dashed">
               {t.addEmpty}
             </button>
           </div>
@@ -234,6 +284,15 @@ export function TimelineEditor({ frame, opened, elements, save }: {
           </div>
         )}
       </div>
+      {ghost && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed z-50 -translate-x-2 -translate-y-1/2 rounded-md border border-neutral-400 bg-white px-3 py-2 text-sm shadow-lg"
+          style={{ left: ghost.x, top: ghost.y, backgroundColor: ghost.color ?? undefined }}
+        >
+          {ghost.name}
+        </div>
+      )}
       <p className="text-xs text-neutral-500">{fmt(t.sampleNote, { arrival: formatClock(arrival) })}</p>
     </div>
   );

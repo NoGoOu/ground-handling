@@ -1411,6 +1411,7 @@ export const hu = {
     reversed: "Ennél a földi időnél a vége a kezdete elé kerülne, ezért nulla hosszú: {names}",
     outside: "Kilóg az ablakból, ezért az ablak szélén levágva látszik: {names}",
     add: "Szakasz hozzáadása",
+    addHint: "Koppints rá, és az első szabad helyre kerül, vagy húzd a helyére az idővonalon. A felvett sávok közepe áthelyezi, a széle átméretezi őket; az ablak széle is húzható.",
     addEmpty: "+ Üres szakasz",
     newName: "Új szakasz",
     sides: { start: "Kezdet", end: "Vég" },

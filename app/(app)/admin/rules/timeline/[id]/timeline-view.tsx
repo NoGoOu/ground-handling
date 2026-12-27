@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
-import { limitDrag, moveSegment, resizeSegment } from "@/lib/timeline/edit";
+import { canMove, limitDrag, moveEdge, moveSegment, resizeSegment, type Side, type TimelineDraft } from "@/lib/timeline/edit";
 import { rulerTicks } from "@/lib/timeline/ruler";
 import type { PlannedSegment, WindowSegments } from "@/lib/timeline/segments";
 import type { SourceSegment } from "@/lib/timeline/source";
 import { formatClock, formatSpan, type TimeForm } from "@/lib/timeline/time-text";
-import { addMinutes, type Timeline } from "@/lib/turnaround";
+import { addMinutes, type OccupancyWindow, type TimeWindow, type Timeline } from "@/lib/turnaround";
+import { useDrag, type Drag } from "./use-drag";
 
 const t = messages.timeline;
 const DEFAULT_COLOR = "#bae6fd";
@@ -16,24 +17,64 @@ const DEFAULT_COLOR = "#bae6fd";
 const MARGIN_MINUTES = 5;
 const LABEL = "w-28 shrink-0 sm:w-44";
 
+/** The time the view covers. */
+export function viewRange(windows: readonly { window: TimeWindow }[]): TimeWindow {
+  return { start: addMinutes(windows[0].window.start, -MARGIN_MINUTES), end: addMinutes(windows[windows.length - 1].window.end, MARGIN_MINUTES) };
+}
+
+/** What a drag started on: everything as it was then, since the view already shows where it is. */
+interface Held {
+  draft: TimelineDraft;
+  timeline: Timeline;
+  window: OccupancyWindow;
+  range: TimeWindow;
+  minutesPerPixel: number;
+  /** Null for the window itself. */
+  segment: SourceSegment | null;
+  grip: Side | "body";
+}
+
+/** Where an end can be taken; it reaches out, so that a short bar has a middle too. */
+function Grip({ side }: { side: Side }) {
+  return (
+    <span
+      data-grip={side}
+      aria-hidden="true"
+      className={`absolute inset-y-0 z-10 flex w-4 cursor-ew-resize touch-pan-y items-center pointer-coarse:w-6 ${side === "start" ? "right-full -mr-1 justify-end" : "left-full -ml-1"}`}
+    >
+      <span className="pointer-events-none h-1/2 w-1 rounded-full bg-neutral-500" />
+    </span>
+  );
+}
+
+const gripOf = (target: EventTarget): Side | "body" => ((target as HTMLElement).dataset.grip as Side | undefined) ?? "body";
+
 /** The windows of the sample flight, and a row for each segment. */
-export function TimelineView({ timeline, windows, segments, form, selected, added, readOnly, onSelect, onSegments, onRemove, children }: {
+export function TimelineView({ timeline, windows, draft, lane, form, selected, added, readOnly, onSelect, onPreview, onChange, onRemove, children }: {
   timeline: Timeline;
   windows: readonly WindowSegments[];
-  segments: readonly SourceSegment[];
+  draft: TimelineDraft;
+  /** The part of the view the times are measured on. */
+  lane: RefObject<HTMLDivElement | null>;
   form: TimeForm;
   selected: string | null;
   /** The segment added last: it is brought into view. */
   added: string | null;
   readOnly: boolean;
   onSelect: (id: string | null) => void;
-  onSegments: (segments: SourceSegment[]) => void;
+  /** What a drag would give; null when it is given up. */
+  onPreview: (draft: TimelineDraft | null) => void;
+  onChange: (draft: TimelineDraft) => void;
   onRemove: (id: string) => void;
   /** Shown under the row of the selected segment. */
   children?: ReactNode;
 }) {
-  const start = addMinutes(windows[0].window.start, -MARGIN_MINUTES);
-  const end = addMinutes(windows[windows.length - 1].window.end, MARGIN_MINUTES);
+  const { segments } = draft;
+  // During a drag the view only grows: it would run away from under the pointer.
+  const [frozen, setFrozen] = useState<TimeWindow | null>(null);
+  const range = viewRange(windows);
+  const start = frozen && frozen.start < range.start ? frozen.start : range.start;
+  const end = frozen && frozen.end > range.end ? frozen.end : range.end;
   const percent = (time: Date) => ((+time - +start) / (+end - +start)) * 100;
   const span = (range: { start: Date; end: Date }) => ({ left: `${percent(range.start)}%`, width: `${percent(range.end) - percent(range.start)}%` });
   const byId = new Map(segments.map((s) => [s.id, s]));
@@ -50,6 +91,33 @@ export function TimelineView({ timeline, windows, segments, form, selected, adde
     if (added) focusBar(added);
   }, [added]);
 
+  const dragged = ({ draft: from, timeline, window, segment, grip, minutesPerPixel }: Held, { dx }: Drag): TimelineDraft => {
+    const minutes = dx * minutesPerPixel;
+    if (!segment) return grip === "body" ? from : { ...from, params: moveEdge(from.params, window.part, grip, minutes) };
+    const limited = limitDrag(timeline, window, segment, grip, minutes);
+    return { ...from, segments: grip === "body" ? moveSegment(from.segments, segment.id, limited) : resizeSegment(from.segments, segment.id, grip, limited) };
+  };
+  const { start: grab, bind } = useDrag<Held>({
+    onMove: (held, drag) => {
+      setFrozen(held.range);
+      onPreview(dragged(held, drag));
+    },
+    onDrop: (held, drag) => {
+      setFrozen(null);
+      onChange(dragged(held, drag));
+    },
+    onCancel: () => {
+      setFrozen(null);
+      onPreview(null);
+    },
+  });
+  const onPointerDown = (event: React.PointerEvent, window: OccupancyWindow, segment: SourceSegment | null) => {
+    const grip = gripOf(event.target);
+    const width = lane.current?.getBoundingClientRect().width;
+    if (readOnly || !width || (segment ? grip === "body" && !canMove(segment) : grip === "body")) return;
+    grab(event, { draft, timeline, window, range, minutesPerPixel: (+end - +start) / 60_000 / width, segment, grip });
+  };
+
   const onKeyDown = (event: KeyboardEvent, segment: SourceSegment, window: WindowSegments["window"]) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
@@ -63,7 +131,7 @@ export function TimelineView({ timeline, windows, segments, form, selected, adde
       const minutes = limitDrag(timeline, window, segment, event.shiftKey ? "end" : "body", event.key === "ArrowLeft" ? -1 : 1);
       refocus.current = segment.id;
       onSelect(segment.id);
-      onSegments(event.shiftKey ? resizeSegment(segments, segment.id, "end", minutes) : moveSegment(segments, segment.id, minutes));
+      onChange({ ...draft, segments: event.shiftKey ? resizeSegment(segments, segment.id, "end", minutes) : moveSegment(segments, segment.id, minutes) });
     } else if (event.key === "Delete") {
       event.preventDefault();
       onRemove(segment.id);
@@ -108,13 +176,18 @@ export function TimelineView({ timeline, windows, segments, form, selected, adde
               aria-disabled={readOnly}
               aria-label={fmt(t.barLabel, { name: planned.name, time: text })}
               title={`${planned.name} · ${text}`}
+              {...bind}
+              onPointerDown={(event) => onPointerDown(event, window, segment)}
               onClick={() => !readOnly && onSelect(planned.id)}
               onKeyDown={(event) => onKeyDown(event, segment, window)}
               style={{ ...span(planned), backgroundColor: planned.color ?? DEFAULT_COLOR }}
               className={`absolute inset-y-1.5 min-w-1 scroll-my-24 rounded border outline-none focus-visible:ring-2 focus-visible:ring-sky-600 ${
                 chosen ? "border-2 border-sky-700" : flagged ? "border-2 border-dashed border-orange-500" : "border-neutral-400"
-              } ${readOnly ? "" : "cursor-pointer"}`}
-            />
+              } ${readOnly ? "" : canMove(segment) ? "cursor-grab touch-pan-y active:cursor-grabbing" : "cursor-pointer"}`}
+            >
+              {!readOnly && !segment.start.milestoneCode && <Grip side="start" />}
+              {!readOnly && !segment.end.milestoneCode && <Grip side="end" />}
+            </div>
           </div>
         </div>
         {chosen && <div className="relative z-20 pb-3">{children}</div>}
@@ -128,7 +201,7 @@ export function TimelineView({ timeline, windows, segments, form, selected, adde
         {/* The ruler and the anchors, behind the rows. */}
         <div className="pointer-events-none absolute inset-0 flex">
           <div className={LABEL} />
-          <div className="relative flex-1">
+          <div ref={lane} className="relative flex-1">
             {ticks.map(({ at, label }) => (
               <div key={+at} className="absolute inset-y-0 w-px bg-neutral-100" style={{ left: `${percent(at)}%` }}>
                 <span className="absolute top-5 -translate-x-1/2 text-[10px] whitespace-nowrap text-neutral-500">{label}</span>
@@ -155,11 +228,17 @@ export function TimelineView({ timeline, windows, segments, form, selected, adde
                 <div
                   key={window.part}
                   title={`${formatClock(window.start)}–${formatClock(window.end)}`}
+                  {...bind}
+                  onPointerDown={(event) => onPointerDown(event, window, null)}
                   style={span(window)}
-                  className="absolute inset-y-1.5 flex items-center justify-between overflow-hidden rounded bg-neutral-700 px-1.5 text-[11px] text-white"
+                  className="absolute inset-y-1.5 rounded bg-neutral-700 text-[11px] text-white"
                 >
-                  <span>{formatClock(window.start)}</span>
-                  <span>{formatClock(window.end)}</span>
+                  <div className="flex h-full items-center justify-between overflow-hidden px-1.5">
+                    <span>{formatClock(window.start)}</span>
+                    <span>{formatClock(window.end)}</span>
+                  </div>
+                  {!readOnly && <Grip side="start" />}
+                  {!readOnly && <Grip side="end" />}
                 </div>
               ))}
             </div>
