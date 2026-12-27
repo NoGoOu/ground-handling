@@ -1,0 +1,275 @@
+"use client";
+
+import { useEffect, useState, useTransition, type KeyboardEvent } from "react";
+import { FormField } from "@/components/form-field";
+import { messages } from "@/lib/messages";
+import { fmt } from "@/lib/messages/format";
+import {
+  addSegment,
+  arranged,
+  casesOf,
+  commit,
+  firstFree,
+  historyOf,
+  redo,
+  removeSegment,
+  sameDraft,
+  sampleTimeline,
+  splitGroundMinutes,
+  toDefs,
+  undo,
+  type TimelineDraft,
+  type TimelineFrame,
+} from "@/lib/timeline/edit";
+import { planSegments } from "@/lib/timeline/segments";
+import { formatClock, parseClock, type TimeForm } from "@/lib/timeline/time-text";
+import type { FlightKind } from "@/lib/turnaround";
+import type { SaveResult } from "./actions";
+import { SegmentSheet, WindowSheet } from "./sheets";
+import { TimelineView } from "./timeline-view";
+
+const t = messages.timeline;
+const NOON = "12:00";
+/** How far past the split the slider goes. */
+const PAST_SPLIT = 60;
+
+/** Asks before leaving the page with unsaved changes, by a link or by the browser. */
+function useLeaveGuard(dirty: boolean) {
+  useEffect(() => {
+    if (!dirty) return;
+    const onClick = (event: MouseEvent) => {
+      const link = (event.target as Element).closest?.("a[href]");
+      if (link && !window.confirm(t.leave)) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    const onUnload = (event: BeforeUnloadEvent) => event.preventDefault();
+    document.addEventListener("click", onClick, true);
+    window.addEventListener("beforeunload", onUnload);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("beforeunload", onUnload);
+    };
+  }, [dirty]);
+}
+
+export function TimelineEditor({ frame, opened, elements, save }: {
+  frame: TimelineFrame;
+  opened: TimelineDraft;
+  elements: readonly { id: string; name: string; color: string }[];
+  save: (base: TimelineDraft, draft: TimelineDraft) => Promise<SaveResult>;
+}) {
+  const cases = casesOf(frame.parts);
+  // What the database has: the draft the page opened with, then the last one saved.
+  const [base, setBase] = useState(opened);
+  const [history, setHistory] = useState(() => historyOf(opened));
+  const [kind, setKind] = useState<FlightKind>(cases[0]);
+  const [arrivalText, setArrivalText] = useState(NOON);
+  const [ground, setGround] = useState(opened.params.minTurnaroundMinutes);
+  const [form, setForm] = useState<TimeForm>("relative");
+  const [selected, setSelected] = useState<string | null>(null);
+  const [added, setAdded] = useState<string | null>(null);
+  const [result, setResult] = useState<SaveResult | null>(null);
+  const [saving, startSaving] = useTransition();
+
+  const draft = history.present;
+  const dirty = !sameDraft(draft, base);
+  useLeaveGuard(dirty);
+
+  const { params, segments } = draft;
+  const arrival = parseClock(arrivalText) ?? parseClock(NOON)!;
+  const timeline = sampleTimeline(frame, params, kind, arrival, ground);
+  const windows = planSegments(timeline, toDefs(segments));
+  // A long turnaround shows the segments of the other two cases: they are edited there.
+  const split = windows.length > 1;
+  const current = split ? null : (segments.find((s) => s.id === selected && s.case === kind) ?? null);
+  const splitAt = splitGroundMinutes(params);
+  const shown = windows.flatMap((w) => w.segments.flatMap((s) => [s, ...s.parts]));
+
+  const change = (next: TimelineDraft) => {
+    const tidy = arranged(frame, next);
+    if (sameDraft(tidy, draft)) return;
+    setHistory(commit(history, tidy));
+    setResult(null);
+  };
+  const setSegments = (next: TimelineDraft["segments"]) => change({ params, segments: next });
+  const step = (move: typeof undo) => {
+    setHistory(move(history));
+    setResult(null);
+  };
+
+  const add = (name: string, color: string | null) => {
+    const [{ window }] = windows;
+    const made = addSegment(segments, { kind, timeline, window, at: firstFree(timeline, window, segments.filter((s) => s.case === kind)), name, color });
+    setSegments(made.segments);
+    setSelected(made.id);
+    setAdded(made.id);
+  };
+  const remove = (id: string) => {
+    setSegments(removeSegment(segments, id));
+    setSelected(null);
+  };
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if ((event.target as Element).closest("input, select, textarea")) return;
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+    const key = event.key.toLowerCase();
+    if (key === "z" || key === "y") {
+      event.preventDefault();
+      step(key === "y" || event.shiftKey ? redo : undo);
+    }
+  };
+
+  const onSave = () =>
+    startSaving(async () => {
+      const saved = draft;
+      const outcome = await save(base, saved);
+      setResult(outcome);
+      if (outcome.ok) setBase(saved);
+    });
+
+  return (
+    <div onKeyDown={onKeyDown} className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-end gap-x-6 gap-y-3 rounded-xl border border-neutral-200 bg-white p-4">
+        {cases.length > 1 && (
+          <Choice label={t.caseLabel} value={kind} options={cases.map((c) => ({ value: c, label: t.cases[c] }))} onChange={setKind} />
+        )}
+        <Choice
+          label={t.formLabel}
+          value={form}
+          options={(["relative", "clock"] as const).map((f) => ({ value: f, label: t.forms[f] }))}
+          onChange={setForm}
+        />
+        <div className="w-28">
+          <FormField label={t.sampleArrival} error={parseClock(arrivalText) ? undefined : t.errors.clock}>
+            <input value={arrivalText} onChange={(event) => setArrivalText(event.target.value)} className="input" inputMode="numeric" />
+          </FormField>
+        </div>
+        {kind === "TURNAROUND" && (
+          <div className="min-w-56 flex-1">
+            <FormField label={fmt(t.ground, { minutes: ground })} hint={fmt(split ? t.isSplit : t.splitsAt, { minutes: splitAt })}>
+              <input
+                type="range"
+                min={params.minTurnaroundMinutes}
+                max={Math.max(splitAt, params.minTurnaroundMinutes) + PAST_SPLIT}
+                value={ground}
+                onChange={(event) => setGround(Number(event.target.value))}
+                className="h-10 w-full accent-sky-700"
+              />
+            </FormField>
+          </div>
+        )}
+      </div>
+
+      <TimelineView
+        timeline={timeline}
+        windows={windows}
+        segments={segments}
+        form={form}
+        selected={current?.id ?? null}
+        added={added}
+        readOnly={split}
+        onSelect={setSelected}
+        onSegments={setSegments}
+        onRemove={remove}
+      >
+        {current && (
+          <SegmentSheet
+            key={current.id}
+            segment={current}
+            timeline={timeline}
+            form={form}
+            onSegments={setSegments}
+            segments={segments}
+            onRemove={() => remove(current.id)}
+            onClose={() => setSelected(null)}
+          />
+        )}
+      </TimelineView>
+      {split && <p className="text-sm text-neutral-700">{t.splitNote}</p>}
+      <Warnings names={shown.filter((s) => s.reversed).map((s) => s.name)} text={t.reversed} />
+      <Warnings names={shown.filter((s) => s.outside && !s.reversed).map((s) => s.name)} text={t.outside} />
+
+      {!split && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-base font-semibold">{t.add}</h2>
+          <div className="flex flex-wrap gap-2">
+            {elements.map((element) => (
+              <button
+                key={element.id}
+                type="button"
+                onClick={() => add(element.name, element.color)}
+                className="rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900 hover:brightness-95"
+                style={{ backgroundColor: element.color }}
+              >
+                {element.name}
+              </button>
+            ))}
+            <button type="button" onClick={() => add(t.newName, null)} className="btn btn-secondary border-dashed">
+              {t.addEmpty}
+            </button>
+          </div>
+        </section>
+      )}
+
+      <WindowSheet params={params} kinds={cases} kind={split ? null : kind} onChange={(next) => change({ params: next, segments })} />
+
+      <div className="sticky bottom-0 z-30 flex flex-wrap items-center gap-2 border-t border-neutral-200 bg-white py-3">
+        <button type="button" onClick={onSave} disabled={!dirty || saving} className="btn btn-primary">
+          {saving ? messages.form.saving : messages.form.save}
+        </button>
+        <button type="button" onClick={() => step(undo)} disabled={history.past.length === 0 || saving} className="btn btn-secondary">
+          {t.undo}
+        </button>
+        <button type="button" onClick={() => step(redo)} disabled={history.future.length === 0 || saving} className="btn btn-secondary">
+          {t.redo}
+        </button>
+        <span className="text-sm text-neutral-600">{dirty ? t.unsaved : (result?.ok && result.text) || t.unchanged}</span>
+        {result && !result.ok && (
+          <div role="alert" className="w-full text-sm font-medium text-red-700">
+            {result.problems.map((problem) => (
+              <p key={problem}>{problem}</p>
+            ))}
+          </div>
+        )}
+      </div>
+      <p className="text-xs text-neutral-500">{fmt(t.sampleNote, { arrival: formatClock(arrival) })}</p>
+    </div>
+  );
+}
+
+function Choice<T extends string>({ label, value, options, onChange }: {
+  label: string;
+  value: T;
+  options: readonly { value: T; label: string }[];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="text-sm font-medium text-neutral-700">{label}</span>
+      <div role="group" aria-label={label} className="inline-flex overflow-hidden rounded-md border border-neutral-300">
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={option.value === value}
+            onClick={() => onChange(option.value)}
+            className={`px-3 py-2 text-sm ${option.value === value ? "bg-sky-700 text-white" : "bg-white text-neutral-800 hover:bg-neutral-50"}`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Warnings({ names, text }: { names: readonly string[]; text: string }) {
+  if (names.length === 0) return null;
+  return (
+    <p role="status" className="rounded-md bg-orange-50 px-3 py-2 text-sm text-orange-800">
+      ⚠ {fmt(text, { names: names.join(", ") })}
+    </p>
+  );
+}

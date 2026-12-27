@@ -13,7 +13,7 @@ export interface NavLink {
 export function NavLinks({ links }: { links: NavLink[] }) {
   const pathname = usePathname();
   return (
-    <nav className="flex items-center gap-1 text-sm">
+    <nav className="flex flex-wrap items-center gap-1 text-sm">
       {links.map(({ href, label, badge }) => {
         const active = pathname === href || pathname.startsWith(`${href}/`);
         return (

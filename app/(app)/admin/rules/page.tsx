@@ -35,6 +35,7 @@ function Rows({ sheet, rows }: { sheet: EditableSheet; rows: readonly object[] }
       <table className="w-full text-left text-sm">
         <thead className="border-b border-neutral-200 bg-neutral-50 text-xs text-neutral-600">
           <tr>
+            {sheet === "times" && <th className="px-3 py-2" />}
             {columns.map((column) => (
               <th key={column.key} className="px-3 py-2">
                 {column.header}
@@ -47,6 +48,13 @@ function Rows({ sheet, rows }: { sheet: EditableSheet; rows: readonly object[] }
             const cells = cellsOf(sheet, row);
             return (
               <tr key={refOf(sheet, row)} className={(row as { active?: boolean }).active === false ? "text-neutral-400" : undefined}>
+                {sheet === "times" && (
+                  <td className="px-3 py-2">
+                    <Link href={`/admin/rules/timeline/${refOf(sheet, row)}`} aria-label={`${messages.timeline.title}: ${keyOf(sheet, row)}`} className="btn btn-secondary px-2 py-1">
+                      {messages.timeline.title}
+                    </Link>
+                  </td>
+                )}
                 {columns.map((column) => (
                   <td key={column.key} className="px-3 py-2 whitespace-nowrap">
                     {column.key === name ? (

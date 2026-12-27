@@ -1,12 +1,15 @@
 import { messages } from "@/lib/messages";
 import { addMinutes, diffMinutes, type Anchor, type Timeline } from "@/lib/turnaround";
 import { anchorTime } from "./segments";
-import type { SourceEnd } from "./source";
+import type { SourceEnd, SourceSegment } from "./source";
 
 // The time of a segment's end as text (docs/tervek/feladat-idovonal.md,
 // "Szakaszok", relative and absolute time): "É+10" from the anchor, or "12:10"
 // on the clock of the sample flight. The sample's times are plain clock times,
 // kept as UTC. Pure.
+
+/** From the anchor, or on the clock. */
+export type TimeForm = "relative" | "clock";
 
 const LETTERS = messages.timeline.anchorLetters;
 const DAY = 24 * 60;
@@ -50,6 +53,12 @@ export function parseEnd(text: string, anchor: Anchor, timeline: Timeline): Sour
 }
 
 /** The end as shown, in one of the two forms. */
-export function formatEnd(timeline: Timeline, { anchor, offsetMinutes }: SourceEnd, form: "relative" | "clock"): string {
+export function formatEnd(timeline: Timeline, { anchor, offsetMinutes }: SourceEnd, form: TimeForm): string {
   return form === "relative" ? formatRelative(anchor, offsetMinutes) : formatClock(addMinutes(anchorTime(timeline, anchor), offsetMinutes));
+}
+
+/** Both ends; on the clock as they are shown, an end set by a milestone always at its time. */
+export function formatSpan(timeline: Timeline, segment: SourceSegment, shown: { start: Date; end: Date }, form: TimeForm): string {
+  const side = (key: "start" | "end") => (form === "clock" || segment[key].milestoneCode ? formatClock(shown[key]) : formatEnd(timeline, segment[key], form));
+  return `${side("start")} → ${side("end")}`;
 }
