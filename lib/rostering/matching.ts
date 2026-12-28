@@ -1,4 +1,4 @@
-// The weighted matching of a day (docs/tervek/beosztas-keszito.md, "A beosztás
+// The weighted matching of a day (docs/spec/beosztas-keszito.md, "A beosztás
 // elkészítése"): the Hungarian method on a rows × columns cost table. Pure and
 // deterministic: the same table always gives the same matching.
 

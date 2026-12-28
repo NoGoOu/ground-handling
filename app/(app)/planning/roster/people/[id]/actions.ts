@@ -10,7 +10,7 @@ import { parseWorker, WORKER_FIELDS, type WorkerFormInput } from "@/lib/validati
 
 export type WorkerFormState = FormState<WorkerFormInput>;
 
-/** The working time of an agent (docs/tervek/beosztas-keszito.md, "A dolgozó beállításai"). */
+/** The working time of an agent (docs/spec/beosztas-keszito.md, "A dolgozó beállításai"). */
 export async function saveWorkerAction(userId: string, _previous: WorkerFormState, formData: FormData): Promise<WorkerFormState> {
   const actor = await getCurrentUser();
   if (!actor || !canPlan(actor)) return { message: messages.errors.forbidden };

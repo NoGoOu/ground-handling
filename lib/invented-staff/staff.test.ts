@@ -10,7 +10,7 @@ import { CYCLE_DAYS, FAMILY_NAMES, inventedPeople, inventedRecord, STAFF_SIZE, S
 import { planStaff, type CurrentStaff } from "./plan";
 import { parseDay, parseTime, readStaff, staffProblemText, STAFF_COLUMNS, type StaffSheet } from "./sheets";
 
-// The invented staff (docs/tervek/pi-teszt.md, "2. Kitalált személyzet"). The
+// The invented staff (docs/spec/kitalalt-szemelyzet.md). The
 // samples are made up.
 
 const t = messages.inventedStaff;

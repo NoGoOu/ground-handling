@@ -6,7 +6,7 @@ import { readTables, type SheetGrid, type TableProblem } from "@/lib/sheets/read
 import { parseLocalDate } from "@/lib/time";
 
 // The sheets of the staff workbook (docs/sablonok/szemelyzet.xlsx,
-// docs/tervek/pi-teszt.md, "2. Kitalált személyzet"). Pure.
+// docs/spec/kitalalt-szemelyzet.md). Pure.
 
 const t = messages.inventedStaff;
 const h = t.headers;

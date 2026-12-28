@@ -3,7 +3,7 @@ import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 import { requiredTime, travelMinutes } from "@/lib/validation/shift";
 
-// The form of an ad hoc task (docs/tervek/adhoc-feladatok.md, "Az ad hoc feladat").
+// The form of an ad hoc task (docs/spec/adhoc-feladatok.md, "Az ad hoc feladat").
 
 const e = messages.adHoc.errors;
 

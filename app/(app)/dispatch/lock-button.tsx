@@ -7,7 +7,7 @@ import { setLock } from "./actions";
 
 const t = messages.dispatch.lock;
 
-/** The padlock next to an assignment (docs/tervek/pi-teszt.md, "Mihez nyúlhat"); `label` names the part when there are two. */
+/** The padlock next to an assignment (docs/spec/kioszto.md, "Mihez nyúlhat"); `label` names the part when there are two. */
 export function LockButton({ boxId, adHoc = false, locked, label, withText = false }: { boxId: string; adHoc?: boolean; locked: boolean; label?: string; withText?: boolean }) {
   const [result, action, pending] = useActionState(setLock.bind(null, boxId, adHoc, !locked), null);
   const text = locked ? t.open : t.close;

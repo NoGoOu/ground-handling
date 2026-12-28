@@ -6,7 +6,7 @@ import { fillCycles, fillNames, fillTeams, FULL_TIME_HOURS, inventedQualificatio
 import { STAFF_SHEETS, type FixedDay, type QualificationRow, type StaffProblem, type StaffRead, type StaffSheet } from "./sheets";
 
 // What the staff will be: the workbook checked, and what it leaves empty made
-// up (docs/tervek/pi-teszt.md, "2. Kitalált személyzet"). Pure.
+// up (docs/spec/kitalalt-szemelyzet.md). Pure.
 
 const t = messages.inventedStaff;
 const e = t.errors;

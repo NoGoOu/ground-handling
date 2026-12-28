@@ -5,7 +5,7 @@ import { LABOUR } from "@/lib/rostering/limits";
 import { DAYPARTS, type Daypart, type RosterSettings } from "@/lib/rostering/settings";
 import { parseLocalDate } from "@/lib/time";
 
-// The forms of the roster maker (docs/tervek/beosztas-keszito.md, "A dolgozó
+// The forms of the roster maker (docs/spec/beosztas-keszito.md, "A dolgozó
 // beállításai", "Munkajogi keretek").
 
 const w = messages.rosterMaker.worker.errors;

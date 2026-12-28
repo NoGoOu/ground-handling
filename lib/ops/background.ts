@@ -7,10 +7,10 @@ import { fmt } from "@/lib/messages/format";
 import { inventedStaffAllowed } from "@/lib/ops/config";
 
 // What the app does on its own: every few minutes it looks whether the monthly
-// run of the roster maker has something to do (docs/tervek/beosztas-keszito.md,
+// run of the roster maker has something to do (docs/spec/beosztas-keszito.md,
 // "A beosztás elkészítése"), and in the test modes the simulation of the
-// invented staff (docs/tervek/pi-teszt.md, "2. Kitalált személyzet"); the
-// automatic dispatcher (docs/tervek/pi-teszt.md, "Mikor fut"). What is
+// invented staff (docs/spec/kitalalt-szemelyzet.md); the
+// automatic dispatcher (docs/spec/kioszto.md, "Mikor fut"). What is
 // done is in the database, so a restart makes up for what was missed and does
 // nothing twice. The log has counts only.
 

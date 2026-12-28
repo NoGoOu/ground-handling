@@ -390,7 +390,7 @@ export async function saveDraftShifts(planId: string, note: (day: string, number
   const replaced = days.filter((d) => draft.savedDays.includes(dayText(d.date))).map((d) => d.id);
 
   // The days planned here are the planner's from now on: they replace the shifts
-  // of the roster maker, all but its TRN days (docs/tervek/beosztas-keszito.md,
+  // of the roster maker, all but its TRN days (docs/spec/beosztas-keszito.md,
   // "A beosztás elkészítése").
   const planned = [...new Set(draft.shifts.map((s) => s.day))];
   const replacedRoster: Prisma.ShiftWhereInput = {

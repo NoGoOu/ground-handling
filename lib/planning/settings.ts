@@ -2,7 +2,7 @@ import { LABOUR } from "@/lib/rostering/limits";
 
 // The planner's rules (docs/spec/tervezo.md, "Tervezési beállítások"); the
 // shift lengths and the breaks are those of the labour code
-// (docs/tervek/beosztas-keszito.md, "Munkajogi keretek"). A plan day keeps a
+// (docs/spec/beosztas-keszito.md, "Munkajogi keretek"). A plan day keeps a
 // copy from its calculation.
 
 export interface PlanningSettings {

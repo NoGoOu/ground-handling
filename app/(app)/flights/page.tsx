@@ -70,7 +70,7 @@ export default async function FlightsPage(props: PageProps<"/flights">) {
   const [tasks, withoutTask, adHoc, dispatching] = await Promise.all([
     listTaskViewsForDay(date),
     listFlightsWithoutTask(date),
-    // The day's work without a flight (docs/tervek/adhoc-feladatok.md, "Hol látszik").
+    // The day's work without a flight (docs/spec/adhoc-feladatok.md, "Hol látszik").
     canOpenAdHoc(user) ? listAdHocTasks(localDayRange(date)) : null,
     getDispatchState(),
   ]);

@@ -13,8 +13,7 @@ import { inventedStaffAllowed } from "@/lib/ops/config";
 import { gridsOf } from "@/lib/sheets/workbook";
 import { toLocalDate } from "@/lib/time";
 
-// The invented staff of the test (docs/tervek/pi-teszt.md, "2. Kitalált
-// személyzet"):
+// The invented staff of the test (docs/spec/kitalalt-szemelyzet.md):
 //   npx tsx scripts/invented-staff.ts load [--file <kitöltött .xlsx a repón kívül>] [--apply] [--user <név>]
 //   npx tsx scripts/invented-staff.ts remove [--apply]
 // Without a file the whole staff is made up. Without --apply it is a dry run: the problems and the counts, and nothing written.

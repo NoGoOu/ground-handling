@@ -18,7 +18,7 @@ import { giveBack, runNow, switchMonthly } from "./actions";
 import { DAYPART_COLORS, LEAVE_COLOR, OFF_RHYTHM, OverviewTable, TRAINING_COLOR } from "./overview-table";
 import { RunButton } from "./run-button";
 
-// The monthly overview of the roster maker (docs/tervek/beosztas-keszito.md, "Felület").
+// The monthly overview of the roster maker (docs/spec/beosztas-keszito.md, "Felület").
 
 const t = messages.rosterMaker;
 const reasonText = (reason: string) => ({ ...t.blockers, ...t.rules })[reason as Blocker] ?? reason;

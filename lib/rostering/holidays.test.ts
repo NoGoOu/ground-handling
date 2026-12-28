@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { easterSunday, generalWorkdays, isGeneralWorkday, statutoryHolidays, type CalendarDayKind } from "@/lib/rostering/holidays";
 
-// The general working order (docs/tervek/beosztas-keszito.md, "Munkajogi keretek").
+// The general working order (docs/spec/beosztas-keszito.md, "Munkajogi keretek").
 
 const none = new Map<string, CalendarDayKind>();
 

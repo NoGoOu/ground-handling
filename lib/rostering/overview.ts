@@ -5,7 +5,7 @@ import { checkRoster, frameMinutes, leaveMinutes, workMinutesOf, type LabourProb
 import type { Daypart } from "./settings";
 
 // The row of a person in the monthly overview
-// (docs/tervek/beosztas-keszito.md, "Felület"). Pure.
+// (docs/spec/beosztas-keszito.md, "Felület"). Pure.
 
 export interface OverviewPerson {
   partTime: boolean;

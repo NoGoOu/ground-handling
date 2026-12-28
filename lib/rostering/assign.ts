@@ -9,7 +9,7 @@ import type { Slot } from "./slots";
 import type { Daypart } from "./settings";
 import { finish, type Steps } from "./steps";
 
-// The names of the places (docs/tervek/beosztas-keszito.md, "A beosztás
+// The names of the places (docs/spec/beosztas-keszito.md, "A beosztás
 // elkészítése"): day by day a weighted matching of people and places. The hard
 // limits forbid a pair; the rest is a cost, in the order of the plan: the 3-2
 // rhythm, the hours of the frame, the preferred part of the day; then the
@@ -100,7 +100,7 @@ function mostWorkdays(days: readonly string[], leaveDays: ReadonlySet<string>): 
 
 /**
  * The shifts of the fixed workers in the period
- * (docs/tervek/beosztas-keszito.md, "A dolgozó beállításai"): their own days
+ * (docs/spec/beosztas-keszito.md, "A dolgozó beállításai"): their own days
  * but the leave and the days that are taken, until the hours run out, so the
  * days left out are at the end.
  */

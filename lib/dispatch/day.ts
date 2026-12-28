@@ -2,7 +2,7 @@ import { addDays, localParts, localToUtc, parseLocalDate, toLocalDate } from "@/
 import type { TimeWindow } from "@/lib/turnaround";
 import { DISPATCH } from "./limits";
 
-// The day of the dispatcher (docs/tervek/pi-teszt.md, "Mikor fut"): from 03:00
+// The day of the dispatcher (docs/spec/kioszto.md, "Mikor fut"): from 03:00
 // to 03:00 of the next day, Budapest time.
 
 function dayStart(day: string): Date {

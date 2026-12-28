@@ -29,7 +29,7 @@ export async function listPublicationsInRange(
     select: { id: true, startDate: true, endDate: true, publishedAt: true, publishedBy: { select: { name: true } } },
     orderBy: { startDate: "asc" },
   });
-  // Without a person it was the monthly run (docs/tervek/beosztas-keszito.md, "A beosztás elkészítése").
+  // Without a person it was the monthly run (docs/spec/beosztas-keszito.md, "A beosztás elkészítése").
   return rows.map((row) => ({ ...row, publishedBy: row.publishedBy ?? { name: messages.rosterMaker.system } }));
 }
 

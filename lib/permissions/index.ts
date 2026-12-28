@@ -228,12 +228,12 @@ export function rosterVisibleUserIds(actor: Actor): string[] | null {
 // Thin, readable wrappers over `can`. They check permissions, never role names.
 export const canManageFlights = (actor: Actor) => can(actor, "FLIGHT_MANAGE");
 export const canImportSchedule = (actor: Actor) => can(actor, "SCHEDULE_IMPORT");
-/** Creating, changing and deleting ad hoc tasks (docs/tervek/adhoc-feladatok.md, "Ki hozhatja létre"). */
+/** Creating, changing and deleting ad hoc tasks (docs/spec/adhoc-feladatok.md, "Ki hozhatja létre"). */
 export const canManageAdHoc = (actor: Actor) => can(actor, "AD_HOC_MANAGE");
 /** The list of the day: who makes them and who assigns them. */
 export const canOpenAdHoc = (actor: Actor) => can(actor, "AD_HOC_MANAGE") || can(actor, "TASK_ASSIGN");
 export const canAssignTasks = (actor: Actor) => can(actor, "TASK_ASSIGN");
-/** The automatic dispatcher: whoever assigns tasks, and the admin who switches it (docs/tervek/pi-teszt.md, "Napló és felület"). */
+/** The automatic dispatcher: whoever assigns tasks, and the admin who switches it (docs/spec/kioszto.md, "Napló és felület"). */
 export const canOpenDispatch = (actor: Actor) => can(actor, "TASK_ASSIGN") || can(actor, "SETTINGS_MANAGE");
 export const canViewOwnTasks = (actor: Actor) => can(actor, "TASK_VIEW");
 export const canViewBoard = (actor: Actor) => can(actor, "BOARD_VIEW");
@@ -391,13 +391,13 @@ const ROUTE_PERMISSIONS: [prefix: string, permissions: Permission[]][] = [
   ["/admin", ["USER_MANAGE", "ROLE_MANAGE", "TEAM_MANAGE", "AIRLINE_MANAGE", "SETTINGS_MANAGE", "MESSAGING_SETTINGS"]],
   ["/messages", ["MESSAGE_RECORD"]],
   ["/flights", ["FLIGHT_MANAGE"]],
-  // Work not tied to a flight (docs/tervek/adhoc-feladatok.md, "Hol látszik").
+  // Work not tied to a flight (docs/spec/adhoc-feladatok.md, "Hol látszik").
   ["/ad-hoc/new", ["AD_HOC_MANAGE"]],
   ["/ad-hoc", ["AD_HOC_MANAGE", "TASK_ASSIGN"]],
   ["/dispatch", ["TASK_ASSIGN", "SETTINGS_MANAGE"]],
   ["/import", ["SCHEDULE_IMPORT"]],
   ["/planning/settings", ["PLANNING"]],
-  // The roster maker and the leave requests (docs/tervek/beosztas-keszito.md, "Felület").
+  // The roster maker and the leave requests (docs/spec/beosztas-keszito.md, "Felület").
   ["/planning/roster", ["PLANNING"]],
   ["/planning/leave", ["PLANNING"]],
   ["/training/exams", ["EXAM_EDIT"]],

@@ -1,4 +1,4 @@
-// The limits of the Hungarian Labour Code (docs/tervek/beosztas-keszito.md,
+// The limits of the Hungarian Labour Code (docs/spec/beosztas-keszito.md,
 // "Munkajogi keretek"), all in this one place, so a change of the law is one
 // change here. Minutes, hours and days as named. Checked against the text in
 // force on 14 November 2026; to be checked again every year.

@@ -9,7 +9,7 @@ import { DEFAULT_PLANNING_SETTINGS } from "@/lib/planning/settings";
 import type { PlanWindow } from "@/lib/planning/input";
 import { addDays, formatTime, parseLocalDateTime, toLocalDate } from "@/lib/time";
 
-// The roster maker (docs/tervek/beosztas-keszito.md, "A beosztás elkészítése").
+// The roster maker (docs/spec/beosztas-keszito.md, "A beosztás elkészítése").
 // Every person and flight is made up.
 
 const settings = { dailyRestMinutes: 660, breakIsWork: true };

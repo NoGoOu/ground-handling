@@ -1,6 +1,6 @@
 import { addDays, parseLocalDate, weekdayIndex } from "@/lib/time";
 
-// The general working order (docs/tervek/beosztas-keszito.md, "Munkajogi
+// The general working order (docs/spec/beosztas-keszito.md, "Munkajogi
 // keretek"): the holidays of the law (Mt. 102. § (1)), and the kept list of
 // the days that differ, such as the workdays moved by the yearly decree. Days
 // are "YYYY-MM-DD"; pure functions.

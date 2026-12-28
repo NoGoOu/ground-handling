@@ -8,7 +8,7 @@
 // not count, so a pairing it made can still change: an estimate from Ikarus,
 // and an actual time on a part it knows by its AODB id. Anything from a message
 // leaves a log entry, so it still counts. Nor does an assignment the automatic
-// dispatcher may still move (docs/tervek/pi-teszt.md, "Hogyan oszt ki",
+// dispatcher may still move (docs/spec/kioszto.md, "Hogyan oszt ki",
 // "Gépcsere"): not locked, and not yet begun.
 
 export interface OperationalFacts {

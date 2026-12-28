@@ -78,7 +78,7 @@ export function needsBreak(windows: readonly PlanWindow[], settings: PlanningSet
 }
 
 /**
- * The break the plan marks (docs/tervek/beosztas-keszito.md, "Munkajogi
+ * The break the plan marks (docs/spec/beosztas-keszito.md, "Munkajogi
  * keretek"): of the gaps where the break fits and may start in time, the one
  * nearest the middle of the shift (the earlier one on a tie). A long shift
  * needs more: that fits in the same gap, or a second, later gap is marked too.

@@ -6,7 +6,7 @@ import { decideLeave } from "@/lib/data/leave";
 import { messages } from "@/lib/messages";
 import { canPlan } from "@/lib/permissions";
 
-/** The planner's decision (docs/tervek/beosztas-keszito.md, "Szabadság"); it can be changed later. */
+/** The planner's decision (docs/spec/beosztas-keszito.md, "Szabadság"); it can be changed later. */
 export async function decideLeaveAction(id: string, approve: boolean): Promise<ActionResult> {
   return runAction(async () => {
     const actor = await actionUser(canPlan);

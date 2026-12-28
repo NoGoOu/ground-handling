@@ -1,5 +1,4 @@
-// The values of the dispatcher (docs/tervek/pi-teszt.md, "3. Automatikus
-// kiosztó"); most are placeholders (docs/nyitott-kerdesek.md, "Helyőrző
+// The values of the dispatcher (docs/spec/kioszto.md); most are placeholders (docs/nyitott-kerdesek.md, "Helyőrző
 // értékek"). Percentages are whole numbers.
 
 export const DISPATCH = {

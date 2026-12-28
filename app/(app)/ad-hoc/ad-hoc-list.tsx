@@ -10,7 +10,7 @@ import { formatTimeOnDay } from "@/lib/time";
 const t = messages.adHoc;
 const c = t.columns;
 
-/** The ad hoc tasks of a day (docs/tervek/adhoc-feladatok.md, "Hol látszik"); a place without an agent stands out. */
+/** The ad hoc tasks of a day (docs/spec/adhoc-feladatok.md, "Hol látszik"); a place without an agent stands out. */
 export function AdHocList({ tasks, day, open }: { tasks: readonly AdHocTaskView[]; day: string; /** What the automatic dispatcher left with nobody. */ open: readonly OpenWindow[] }) {
   const reasons = new Map(open.map((window) => [window.windowId, window.reason]));
   const places = tasks.flatMap((task) => task.places);

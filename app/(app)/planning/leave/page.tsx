@@ -9,7 +9,7 @@ import { requireCapability } from "@/lib/session";
 import { formatDateTime, formatDayShort, toLocalDate } from "@/lib/time";
 import { decideLeaveAction } from "./actions";
 
-// The leave requests (docs/tervek/beosztas-keszito.md, "Szabadság").
+// The leave requests (docs/spec/beosztas-keszito.md, "Szabadság").
 
 const l = messages.leave;
 const t = l.planner;

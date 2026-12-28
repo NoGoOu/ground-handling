@@ -3,7 +3,7 @@ import { addDays, toLocalDate } from "@/lib/time";
 import { atMinutes } from "./daypart";
 import { LABOUR } from "./limits";
 
-// The monthly run (docs/tervek/beosztas-keszito.md, "A beosztás elkészítése"):
+// The monthly run (docs/spec/beosztas-keszito.md, "A beosztás elkészítése"):
 // the next month's draft on the 1st and its publication on the 10th, at 03:00
 // local time (placeholders). What was missed while the app did not run is made
 // up for at the next look. Pure functions.

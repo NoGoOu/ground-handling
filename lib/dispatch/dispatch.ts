@@ -8,15 +8,15 @@ import { coveredMinutes, dutyBlocks, minutesOf, spreadOf, targetOf, usefulMinute
 import { dispatchDayOf, dispatchRange } from "./day";
 import { DISPATCH } from "./limits";
 
-// The dispatcher (docs/tervek/pi-teszt.md, "3. Automatikus kiosztó"): gives the
+// The dispatcher (docs/spec/kioszto.md): gives the
 // windows of the day to the agents of the actual roster. Pure and
 // deterministic: the data layer loads the day and writes the changes.
 //
-// 1. What it may not touch stays (docs/tervek/pi-teszt.md, "Mihez nyúlhat").
+// 1. What it may not touch stays (docs/spec/kioszto.md, "Mihez nyúlhat").
 // 2. Of its own assignments, in time order, the ones in conflict are released.
 // 3. The free windows go, in time order, to the candidate furthest behind.
 // 4. The shifts are evened out: freely in the daily run, by the conditions of
-//    docs/tervek/pi-teszt.md, "Lefedettség: az igazságos elosztás mércéje" during the day.
+//    docs/spec/kioszto.md, "Lefedettség: az igazságos elosztás mércéje" during the day.
 
 const MINUTE_MS = 60_000;
 

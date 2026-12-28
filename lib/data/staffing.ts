@@ -68,7 +68,7 @@ export async function loadStaffing(start: string, end: string, { draft }: { draf
 
   // Every task of every task type, whatever its status and assignment; a
   // cancelled part and a task with nothing to do have no window. An ad hoc task
-  // counts once for each person (docs/tervek/adhoc-feladatok.md, "Hol látszik").
+  // counts once for each person (docs/spec/adhoc-feladatok.md, "Hol látszik").
   const windows = demandWindows([
     ...tasks.map((task) => ({ taskType: task.taskType.code, windows: task.timeline.shape.windows })),
     ...adHoc.flatMap((task) => task.places.map(() => ({ taskType: task.taskType.code, windows: [task.window] }))),

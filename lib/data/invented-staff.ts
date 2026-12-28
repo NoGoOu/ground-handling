@@ -13,8 +13,7 @@ import { agentQualifications, type QualificationStatus } from "@/lib/qualificati
 import { BUD_STATION_ID } from "@/lib/stations";
 import { getSettings } from "@/lib/settings";
 
-// The database side of the invented staff (docs/tervek/pi-teszt.md, "2.
-// Kitalált személyzet"), for scripts/invented-staff.ts. Never in production:
+// The database side of the invented staff (docs/spec/kitalalt-szemelyzet.md), for scripts/invented-staff.ts. Never in production:
 // the script refuses there.
 
 type Tx = Prisma.TransactionClient;

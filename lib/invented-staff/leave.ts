@@ -3,7 +3,7 @@ import { addDays } from "@/lib/time";
 import { between, randomOf } from "./random";
 
 // Leave the simulation asks for in the name of the invented staff
-// (docs/tervek/pi-teszt.md, "2. Kitalált személyzet"). A person's month always
+// (docs/spec/kitalalt-szemelyzet.md). A person's month always
 // comes out the same, whenever it is made. Every number is a placeholder. Pure.
 
 export interface Leave {
@@ -51,7 +51,7 @@ export function leaveOfMonth(code: string, month: string): Leave[] {
   return leave.sort((a, b) => a.firstDay.localeCompare(b.firstDay));
 }
 
-/** How many months ahead leave is made: the roster is made for the next month (docs/tervek/beosztas-keszito.md, "A beosztás elkészítése"). */
+/** How many months ahead leave is made: the roster is made for the next month (docs/spec/beosztas-keszito.md, "A beosztás elkészítése"). */
 export const LEAVE_MONTHS = 3;
 
 /** The months after the one of the day. */

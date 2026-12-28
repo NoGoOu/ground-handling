@@ -101,7 +101,7 @@ async function main() {
     // others are the seed's.
     await tx.airport.deleteMany({ where: { station: null } });
     await tx.plan.deleteMany();
-    // The ad hoc tasks (docs/tervek/adhoc-feladatok.md) point at users and task types.
+    // The ad hoc tasks (docs/spec/adhoc-feladatok.md) point at users and task types.
     await tx.adHocTask.deleteMany();
     // The sign-in log (docs/spec/uzemeltetes.md, "Biztonság") goes with the users.
     await tx.loginAttempt.deleteMany();

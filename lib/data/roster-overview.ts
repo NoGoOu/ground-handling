@@ -14,7 +14,7 @@ import type { Daypart } from "@/lib/rostering/settings";
 import { BUD_STATION_ID } from "@/lib/stations";
 import { addDays } from "@/lib/time";
 
-// The monthly overview of the roster maker (docs/tervek/beosztas-keszito.md, "Felület").
+// The monthly overview of the roster maker (docs/spec/beosztas-keszito.md, "Felület").
 
 export interface OverviewCell {
   start: Date;

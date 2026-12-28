@@ -42,7 +42,7 @@ export default async function MyRosterPage(props: PageProps<"/agent/roster">) {
     listOwnLeave(user.id, today),
     listAdHocTasks(week, user.id),
   ]);
-  // The own ad hoc tasks on the day they start (docs/tervek/adhoc-feladatok.md, "Hol látszik").
+  // The own ad hoc tasks on the day they start (docs/spec/adhoc-feladatok.md, "Hol látszik").
   const adHocOn = (day: string) =>
     adHoc
       .filter((task) => toLocalDate(task.start) === day)
@@ -73,7 +73,7 @@ export default async function MyRosterPage(props: PageProps<"/agent/roster">) {
         ))}
       </ul>
 
-      {/* Leave (docs/tervek/beosztas-keszito.md, "Szabadság"); agents are the users who belong to a team. */}
+      {/* Leave (docs/spec/beosztas-keszito.md, "Szabadság"); agents are the users who belong to a team. */}
       {user.teamId && (
         <section className="flex flex-col gap-3 rounded-xl border border-neutral-200 bg-white p-4">
           <div>

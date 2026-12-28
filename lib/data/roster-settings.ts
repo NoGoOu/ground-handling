@@ -5,7 +5,7 @@ import { DEFAULT_ROSTER_SETTINGS, type RosterSettings } from "@/lib/rostering/se
 import { BUD_STATION_ID } from "@/lib/stations";
 import type { WorkerData } from "@/lib/validation/roster-maker";
 
-// The settings of the roster maker (docs/tervek/beosztas-keszito.md); the
+// The settings of the roster maker (docs/spec/beosztas-keszito.md); the
 // station is BUD for now (docs/tervek/14-tobb-allomas.md).
 
 export interface RosterSwitch {

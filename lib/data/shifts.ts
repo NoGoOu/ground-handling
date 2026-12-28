@@ -8,7 +8,7 @@ import { addDays, localDayRange, toLocalDate } from "@/lib/time";
 // The roster lives in three layers (docs/spec/beosztas.md, "Beosztás rétegei").
 // A shift has no start and end of its own: they come from its segments.
 
-/** The trainings of a segment, by name (docs/tervek/beosztas-keszito.md, "TRN nap a lejáró jogosításhoz"). */
+/** The trainings of a segment, by name (docs/spec/beosztas-keszito.md, "TRN nap a lejáró jogosításhoz"). */
 const SEGMENT_TRAININGS = {
   select: { training: { select: { id: true, name: true } } },
   orderBy: { training: { name: "asc" } },

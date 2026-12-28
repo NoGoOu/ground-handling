@@ -20,8 +20,7 @@ import { BUD_STATION_ID } from "@/lib/stations";
 import { addDays, localDayRange, toLocalDate } from "@/lib/time";
 import type { TimeWindow } from "@/lib/turnaround";
 
-// The database side of the automatic dispatcher (docs/tervek/pi-teszt.md, "3.
-// Automatikus kiosztó"): loads the day, lets the pure part decide
+// The database side of the automatic dispatcher (docs/spec/kioszto.md): loads the day, lets the pure part decide
 // (lib/dispatch), and writes what is still as it was loaded.
 
 /** A round that has not ended for so long was cut off, e.g. by a restart. */
@@ -120,7 +119,7 @@ async function loadDay(day: string): Promise<LoadedDay> {
   return { input: { windows, practice, duties, agents, qualified, settings }, boxes };
 }
 
-/** The coverage of the day's shifts (docs/tervek/pi-teszt.md, "Lefedettség: az igazságos elosztás mércéje"). */
+/** The coverage of the day's shifts (docs/spec/kioszto.md, "Lefedettség: az igazságos elosztás mércéje"). */
 export async function getDayCoverage(day: string, now = new Date()): Promise<DayCoverage> {
   return coverageOf(day, await loadDay(day), now);
 }

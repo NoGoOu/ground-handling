@@ -18,7 +18,7 @@ import { parseLocalDateTime, toLocalDate } from "@/lib/time";
 import { AD_HOC_FIELDS, adHocSchema, type AdHocFormInput } from "@/lib/validation/adhoc";
 import { fieldErrors, formValues, type FormState } from "@/lib/validation/form";
 
-// Ad hoc tasks (docs/tervek/adhoc-feladatok.md, "Ki hozhatja létre").
+// Ad hoc tasks (docs/spec/adhoc-feladatok.md, "Ki hozhatja létre").
 
 const t = messages.adHoc;
 
@@ -44,7 +44,7 @@ export async function createAdHoc(_previous: AdHocFormState, formData: FormData)
   }
   const id = await createAdHocTask(parsed.data, user.id);
   if (id === "reference") return { message: t.errors.reference, values };
-  // Given out at once (docs/tervek/pi-teszt.md, "Mikor fut"), without holding up the page.
+  // Given out at once (docs/spec/kioszto.md, "Mikor fut"), without holding up the page.
   after(dispatchNow);
   redirect(`/ad-hoc/${id}`);
 }

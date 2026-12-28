@@ -20,7 +20,7 @@ export type ConflictKind = "OVERLAP" | "BLOCK" | "OUTSIDE_SHIFT" | "SAME_FLIGHT"
 export interface BoardTask {
   id: string;
   /**
-   * The ad hoc task whose place this is (docs/tervek/adhoc-feladatok.md); its
+   * The ad hoc task whose place this is (docs/spec/adhoc-feladatok.md); its
    * name and location stand for the flight and the stand.
    */
   adHocId?: string;
@@ -41,7 +41,7 @@ export interface BoardTask {
   /** As assigned; on a quick turnaround the arrival agent covers both parts. */
   departureAgentId: string | null;
   windows: OccupancyWindow[];
-  /** What the automatic dispatcher leaves alone (docs/tervek/pi-teszt.md, "Mihez nyúlhat"). */
+  /** What the automatic dispatcher leaves alone (docs/spec/kioszto.md, "Mihez nyúlhat"). */
   locks?: PartLocks;
   /**
    * The trainees next to the agents, as stored (docs/spec/kepzes.md, "On the

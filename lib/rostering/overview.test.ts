@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { shiftAt } from "@/lib/rostering/daypart";
 import { summarize, type OverviewPerson } from "@/lib/rostering/overview";
 
-// The monthly overview (docs/tervek/beosztas-keszito.md, "Felület").
+// The monthly overview (docs/spec/beosztas-keszito.md, "Felület").
 
 const settings = { dailyRestMinutes: 660, breakIsWork: true };
 const person: OverviewPerson = { partTime: false, weeklyHours: 40, rhythm: { kind: "THREE_TWO", cycleStart: "2027-02-01" }, preference: "NIGHT", leaveDays: new Set(["2027-02-11", "2027-02-13"]) };

@@ -1,4 +1,4 @@
-// The lock of an assignment (docs/tervek/pi-teszt.md, "Mihez nyúlhat"): what is
+// The lock of an assignment (docs/spec/kioszto.md, "Mihez nyúlhat"): what is
 // assigned by hand locks itself, what is cleared by hand is the dispatcher's
 // again. Pure.
 

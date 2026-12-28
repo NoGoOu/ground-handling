@@ -5,7 +5,7 @@ import { fmt } from "@/lib/messages/format";
 import type { Daypart } from "@/lib/rostering/settings";
 import { formatTime, formatTimeOnDay, weekdayIndex } from "@/lib/time";
 
-// Person × day (docs/tervek/beosztas-keszito.md, "Felület"): the shifts
+// Person × day (docs/spec/beosztas-keszito.md, "Felület"): the shifts
 // coloured by the part of the day, with the TRN days, the leave and what
 // differs from the rhythm marked.
 

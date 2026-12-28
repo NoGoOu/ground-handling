@@ -9,8 +9,8 @@ import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 import { canAssignTask, canAssignTasks, canManageSettings, placeAssignment } from "@/lib/permissions";
 
-// The automatic dispatcher (docs/tervek/pi-teszt.md, "Napló és felület") and
-// the locks of the assignments (docs/tervek/pi-teszt.md, "Mihez nyúlhat").
+// The automatic dispatcher (docs/spec/kioszto.md, "Napló és felület") and
+// the locks of the assignments (docs/spec/kioszto.md, "Mihez nyúlhat").
 
 const t = messages.dispatch;
 

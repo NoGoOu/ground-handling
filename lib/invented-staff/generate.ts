@@ -7,8 +7,7 @@ import type { CurrentStaff, StaffRecord } from "./plan";
 import { between, randomOf } from "./random";
 import type { FixedDay, PersonRow, QualificationRow, StaffRead } from "./sheets";
 
-// What the staff workbook leaves empty, made up (docs/tervek/pi-teszt.md,
-// "2. Kitalált személyzet"). The same input gives the same people. Pure.
+// What the staff workbook leaves empty, made up (docs/spec/kitalalt-szemelyzet.md). The same input gives the same people. Pure.
 
 const t = messages.inventedStaff;
 

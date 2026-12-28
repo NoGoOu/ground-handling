@@ -92,7 +92,7 @@ async function loadShift(shiftId: string) {
 /**
  * Saves the shift with its segment, so the agent sees when it changed. A draft
  * changed by hand is the planner's: the roster maker leaves its days alone
- * (docs/tervek/beosztas-keszito.md, "A beosztás elkészítése").
+ * (docs/spec/beosztas-keszito.md, "A beosztás elkészítése").
  */
 async function changeShift(
   tx: Prisma.TransactionClient,

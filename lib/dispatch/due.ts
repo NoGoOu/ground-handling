@@ -1,7 +1,7 @@
 import { dispatchDayOf } from "./day";
 import { DISPATCH } from "./limits";
 
-// When the dispatcher runs on its own (docs/tervek/pi-teszt.md, "Mikor fut").
+// When the dispatcher runs on its own (docs/spec/kioszto.md, "Mikor fut").
 // Pure; what ran is in the database, so a restart makes up for a missed run.
 
 export interface DispatchState {

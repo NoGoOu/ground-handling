@@ -166,7 +166,7 @@ describe("break", () => {
   });
 });
 
-describe("the break of the labour code (docs/tervek/beosztas-keszito.md, \"Munkajogi keretek\")", () => {
+describe("the break of the labour code (docs/spec/beosztas-keszito.md, \"Munkajogi keretek\")", () => {
   const law = { ...DEFAULT_PLANNING_SETTINGS, minShiftMinutes: 0 };
   const gap = (from: number, to: number) => ({ start: w("x", from, to).start, end: w("x", from, to).end });
 

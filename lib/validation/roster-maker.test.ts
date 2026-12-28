@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { minimumField, parseRosterSettings, parseWorker, WORKER_FIELDS, type WorkerFormInput } from "@/lib/validation/roster-maker";
 
-// The forms of the roster maker (docs/tervek/beosztas-keszito.md, "A dolgozó beállításai").
+// The forms of the roster maker (docs/spec/beosztas-keszito.md, "A dolgozó beállításai").
 
 const form = (values: Partial<WorkerFormInput>) => ({ ...Object.fromEntries(WORKER_FIELDS.map((key) => [key, ""])), employment: "FULL_TIME", weeklyHours: "40", rhythm: "THREE_TWO", cycleStart: "2027-01-01", ...values }) as WorkerFormInput;
 const errorsOf = (values: Partial<WorkerFormInput>) => {

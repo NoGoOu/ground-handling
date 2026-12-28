@@ -3,7 +3,7 @@ import { LABOUR } from "./limits";
 import { DAYPARTS, type Daypart } from "./settings";
 
 // The parts of the day by the start of the shift
-// (docs/tervek/beosztas-keszito.md, "A dolgozó beállításai"). A shift may start
+// (docs/spec/beosztas-keszito.md, "A dolgozó beállításai"). A shift may start
 // at any time; it counts to the part whose band is nearest to its start.
 
 const HOUR = 60;
@@ -19,7 +19,7 @@ export const DAYPART_BANDS: Record<Daypart, { from: number; to: number }> = {
 
 /**
  * The shift of a place nobody's flights ask for: 19:00–07:00 at night
- * (docs/tervek/beosztas-keszito.md, "A beosztás elkészítése"); in the other
+ * (docs/spec/beosztas-keszito.md, "A beosztás elkészítése"); in the other
  * parts eight hours from the start of the band (placeholder).
  */
 export const DEFAULT_SHIFTS: Record<Daypart, { start: number; minutes: number }> = {

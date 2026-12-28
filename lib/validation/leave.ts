@@ -4,7 +4,7 @@ import { fmt } from "@/lib/messages/format";
 import { daysBetween } from "@/lib/qualifications";
 import { parseLocalDate } from "@/lib/time";
 
-// The leave request of an agent (docs/tervek/beosztas-keszito.md, "Szabadság").
+// The leave request of an agent (docs/spec/beosztas-keszito.md, "Szabadság").
 
 const e = messages.leave.errors;
 const MAX_LEAVE_DAYS = 92;

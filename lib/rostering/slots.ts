@@ -12,7 +12,7 @@ import { lengthOf } from "./labour";
 import { DAYPARTS, type Daypart, type RosterSettings } from "./settings";
 import { finish, type Steps } from "./steps";
 
-// The places of a day before anyone is named (docs/tervek/beosztas-keszito.md,
+// The places of a day before anyone is named (docs/spec/beosztas-keszito.md,
 // "A beosztás elkészítése"). Pure functions.
 //
 // 1. The fixed workers work their own times, whatever the flights; the night
@@ -189,7 +189,7 @@ export function* slotSteps(input: SlotInput): Steps<Map<string, Slot[]>> {
 
 /**
  * The windows of a day taken from an earlier day of the same weekday
- * (docs/tervek/beosztas-keszito.md, "A beosztás elkészítése"): the same
+ * (docs/spec/beosztas-keszito.md, "A beosztás elkészítése"): the same
  * wall-clock times, some days later.
  */
 export function moveWindows(windows: readonly PlanWindow[], days: number): PlanWindow[] {

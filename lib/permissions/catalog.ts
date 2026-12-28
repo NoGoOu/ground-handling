@@ -28,7 +28,7 @@ export const PERMISSIONS = {
   TASK_RECORD: { label: "Mérföldkő rögzítése", scoped: true, group: "Taskok" },
   TASK_STATUS: { label: "Task státuszának váltása", scoped: true, group: "Taskok" },
   TASK_ASSIGN: { label: "Task kiosztása", scoped: true, group: "Taskok" },
-  // Work not tied to a flight (docs/tervek/adhoc-feladatok.md, "Ki hozhatja létre").
+  // Work not tied to a flight (docs/spec/adhoc-feladatok.md, "Ki hozhatja létre").
   AD_HOC_MANAGE: { label: "Ad hoc feladat létrehozása", scoped: false, group: "Taskok" },
   FLIGHT_MANAGE: { label: "Járatok kezelése", scoped: false, group: "Járatok" },
   SCHEDULE_IMPORT: { label: "Járatrend importálása", scoped: false, group: "Járatok" },

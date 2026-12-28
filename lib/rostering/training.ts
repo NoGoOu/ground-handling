@@ -4,7 +4,7 @@ import { isRhythmDay, type RosterPerson } from "./assign";
 import { shiftAt } from "./daypart";
 import { blockersOf, workMinutesOf, type LabourSettings, type WorkShift } from "./labour";
 
-// The TRN days (docs/tervek/beosztas-keszito.md, "TRN nap a lejáró
+// The TRN days (docs/spec/beosztas-keszito.md, "TRN nap a lejáró
 // jogosításhoz"): before a qualification runs out, a day of training in the
 // roster. Pure functions; the values are placeholders.
 

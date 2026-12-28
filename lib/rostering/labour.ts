@@ -2,7 +2,7 @@ import { addDays, weekdayIndex } from "@/lib/time";
 import { generalWorkdays, isGeneralWorkday, type CalendarDays } from "./holidays";
 import { LABOUR } from "./limits";
 
-// The check of a roster against the labour code (docs/tervek/beosztas-keszito.md,
+// The check of a roster against the labour code (docs/spec/beosztas-keszito.md,
 // "Munkajogi keretek"). Pure functions; the limits are in limits.ts, the break
 // inside a shift is a rule of the position (lib/planning/position.ts).
 //
@@ -176,7 +176,7 @@ export function frameMinutes(first: string, last: string, weeklyHours: number, c
 }
 
 /**
- * What the leave counts in the frame (docs/tervek/beosztas-keszito.md,
+ * What the leave counts in the frame (docs/spec/beosztas-keszito.md,
  * "Szabadság"): each of its days that is a workday in the general working
  * order, with the daily working time.
  */

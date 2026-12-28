@@ -201,7 +201,7 @@ export interface TaskView {
   /** As assigned; on a quick turnaround the arrival agent does this part instead. */
   departureAgent: PersonRef | null;
   effectiveDepartureAgent: PersonRef | null;
-  /** The automatic dispatcher leaves the part alone (docs/tervek/pi-teszt.md, "Mihez nyúlhat"). */
+  /** The automatic dispatcher leaves the part alone (docs/spec/kioszto.md, "Mihez nyúlhat"). */
   locks: PartLocks;
   params: TemplateParams;
   milestones: MilestoneDef[];

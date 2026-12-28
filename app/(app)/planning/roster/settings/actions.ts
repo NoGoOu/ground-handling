@@ -9,7 +9,7 @@ import { getCurrentUser } from "@/lib/session";
 import { fieldErrors, formValues, type FormState } from "@/lib/validation/form";
 import { calendarDaySchema, parseRosterSettings } from "@/lib/validation/roster-maker";
 
-// The settings of the roster maker (docs/tervek/beosztas-keszito.md,
+// The settings of the roster maker (docs/spec/beosztas-keszito.md,
 // "Munkajogi keretek", "A beosztás elkészítése").
 
 export async function saveSettingsAction(_previous: FormState, formData: FormData): Promise<FormState> {

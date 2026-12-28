@@ -315,7 +315,7 @@ export async function applyTaskRules(tx: Db, flightIds: readonly string[], known
 }
 
 /**
- * Per flight, the qualifications that save it a task (docs/tervek/pi-teszt.md,
+ * Per flight, the qualifications that save it a task (docs/spec/kioszto.md,
  * "Hogyan oszt ki", "Jogosítástól függő task"): without one of these the
  * primary task's agent needs somebody else for it. Only flights with any.
  */

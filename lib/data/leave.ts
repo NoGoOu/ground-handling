@@ -6,7 +6,7 @@ import { prisma } from "@/lib/db";
 import { ownRightRequests } from "@/lib/rostering/leave";
 import { toLocalDate } from "@/lib/time";
 
-// Leave requests (docs/tervek/beosztas-keszito.md, "Szabadság").
+// Leave requests (docs/spec/beosztas-keszito.md, "Szabadság").
 
 export interface LeaveView {
   id: string;

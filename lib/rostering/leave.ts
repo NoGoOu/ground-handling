@@ -3,7 +3,7 @@ import { addDays } from "@/lib/time";
 import { generalWorkdays, type CalendarDays } from "./holidays";
 import { LABOUR } from "./limits";
 
-// Leave requests and the labour code (docs/tervek/beosztas-keszito.md,
+// Leave requests and the labour code (docs/spec/beosztas-keszito.md,
 // "Szabadság"): seven workdays a year go when the worker asks. Pure functions.
 
 export interface LeaveItem {

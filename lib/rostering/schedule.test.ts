@@ -4,7 +4,7 @@ import { daysOfLeaves, ownRightRequests, type LeaveItem } from "@/lib/rostering/
 import { changeTooLate, dueSteps, dueTimes, monthRange, nextStep, publishTooLate } from "@/lib/rostering/schedule";
 import { parseLocalDateTime } from "@/lib/time";
 
-// The monthly run and the leave (docs/tervek/beosztas-keszito.md, "A beosztás
+// The monthly run and the leave (docs/spec/beosztas-keszito.md, "A beosztás
 // elkészítése", "Szabadság").
 
 const at = (text: string) => parseLocalDateTime(text)!;

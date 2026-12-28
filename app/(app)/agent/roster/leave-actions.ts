@@ -12,7 +12,7 @@ import { LEAVE_FIELDS, leaveSchema, type LeaveFormInput } from "@/lib/validation
 
 export type LeaveFormState = FormState<LeaveFormInput>;
 
-/** An agent asks for leave for themselves (docs/tervek/beosztas-keszito.md, "Szabadság"). */
+/** An agent asks for leave for themselves (docs/spec/beosztas-keszito.md, "Szabadság"). */
 export async function requestLeaveAction(_previous: LeaveFormState, formData: FormData): Promise<LeaveFormState> {
   const user = await getCurrentUser();
   if (!user || !user.teamId || !canViewRosterOf(user, user.id)) return { message: messages.errors.forbidden };

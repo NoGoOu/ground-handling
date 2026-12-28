@@ -21,7 +21,7 @@ import { getSettings } from "@/lib/settings";
 import { BUD_STATION_ID } from "@/lib/stations";
 import { addDays, localDayRange, toLocalDate } from "@/lib/time";
 
-// The database side of the roster maker (docs/tervek/beosztas-keszito.md). The
+// The database side of the roster maker (docs/spec/beosztas-keszito.md). The
 // calculation is pure (lib/rostering); this file loads, saves and runs it.
 
 /** How many weeks back a day with flights is looked for, to stand for a day to come. */
@@ -135,7 +135,7 @@ export async function approvedLeave(first: string, last: string): Promise<Map<st
 
 /**
  * The windows the places of each day are made from
- * (docs/tervek/beosztas-keszito.md, "A beosztás elkészítése"): the day's own
+ * (docs/spec/beosztas-keszito.md, "A beosztás elkészítése"): the day's own
  * flights when the schedule import has them, else the latest day of the same
  * weekday that is over and had flights.
  */
@@ -369,7 +369,7 @@ async function saveRoster(
         const shiftId = randomUUID();
         const segmentId = randomUUID();
         shifts.push({ id: shiftId, userId, layer: "DRAFT", rosterDayId: idOf.get(shift.day)! });
-        // The training is a block of the daily assignment (docs/tervek/beosztas-keszito.md, "TRN nap a lejáró jogosításhoz").
+        // The training is a block of the daily assignment (docs/spec/beosztas-keszito.md, "TRN nap a lejáró jogosításhoz").
         segments.push({ id: segmentId, shiftId, start: shift.start, end: shift.end, segmentTypeId, createBlock: trainingIds !== null });
         for (const trainingId of trainingIds ?? []) links.push({ segmentId, trainingId });
       };

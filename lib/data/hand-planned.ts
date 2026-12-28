@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db";
 import { BUD_STATION_ID } from "@/lib/stations";
 import { localDayRange, toLocalDate } from "@/lib/time";
 
-// The days whose draft the planner took over (docs/tervek/beosztas-keszito.md,
+// The days whose draft the planner took over (docs/spec/beosztas-keszito.md,
 // "A beosztás elkészítése"): the roster maker leaves them alone.
 
 const keyOf = (day: string) => ({ stationId: BUD_STATION_ID, date: dayValue(day) });

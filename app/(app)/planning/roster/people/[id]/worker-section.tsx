@@ -7,7 +7,7 @@ import { WorkerForm } from "./worker-form";
 
 const t = messages.rosterMaker.worker;
 
-/** The working time of an agent, on their admin page and in the planner's area (docs/tervek/beosztas-keszito.md, "A dolgozó beállításai"). */
+/** The working time of an agent, on their admin page and in the planner's area (docs/spec/beosztas-keszito.md, "A dolgozó beállításai"). */
 export async function WorkerSection({ userId }: { userId: string }) {
   const worker = await getWorker(userId);
   const empty = Object.fromEntries(WORKER_FIELDS.map((key) => [key, ""])) as WorkerFormInput;

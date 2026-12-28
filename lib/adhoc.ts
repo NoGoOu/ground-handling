@@ -1,7 +1,7 @@
 import type { AdHocMoment, TaskStatus } from "@/generated/prisma/enums";
 import type { OccupancyWindow } from "@/lib/turnaround";
 
-// Tasks not tied to a flight (docs/tervek/adhoc-feladatok.md, "Az ad hoc
+// Tasks not tied to a flight (docs/spec/adhoc-feladatok.md, "Az ad hoc
 // feladat"). Pure functions.
 
 const MINUTE_MS = 60_000;

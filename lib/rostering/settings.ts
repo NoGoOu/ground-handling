@@ -1,7 +1,7 @@
 import type { ShiftPreference } from "@/generated/prisma/enums";
 import { LABOUR } from "./limits";
 
-// The settings of the roster maker (docs/tervek/beosztas-keszito.md,
+// The settings of the roster maker (docs/spec/beosztas-keszito.md,
 // "Munkajogi keretek", "A beosztás elkészítése").
 
 /** A part of the day, by the start of the shift. */

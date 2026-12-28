@@ -11,7 +11,7 @@ import { canPlan, canPublishRoster } from "@/lib/permissions";
 import { publishTooLate } from "@/lib/rostering/schedule";
 import { parseLocalDate } from "@/lib/time";
 
-// The roster maker (docs/tervek/beosztas-keszito.md, "Felület").
+// The roster maker (docs/spec/beosztas-keszito.md, "Felület").
 
 const t = messages.rosterMaker;
 

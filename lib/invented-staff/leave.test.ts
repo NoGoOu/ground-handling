@@ -3,7 +3,7 @@ import { daysBetween } from "@/lib/qualifications";
 import { addDays } from "@/lib/time";
 import { APPROVED_SHARE, LEAVE_DAYS_PER_MONTH, leaveMonths, leaveOfMonth, monthFactor } from "./leave";
 
-// Random leave of the invented staff (docs/tervek/pi-teszt.md, "2. Kitalált személyzet").
+// Random leave of the invented staff (docs/spec/kitalalt-szemelyzet.md).
 
 const people = Array.from({ length: 400 }, (_, i) => `K-${i}`);
 const months = Array.from({ length: 12 }, (_, i) => `2027-${String(i + 1).padStart(2, "0")}`);

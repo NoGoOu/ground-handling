@@ -15,7 +15,7 @@ import {
 } from "@/lib/rostering/labour";
 import { addDays, parseLocalDateTime } from "@/lib/time";
 
-// The labour code (docs/tervek/beosztas-keszito.md, "Munkajogi keretek").
+// The labour code (docs/spec/beosztas-keszito.md, "Munkajogi keretek").
 
 const settings = { dailyRestMinutes: 660, breakIsWork: true };
 const none = new Map<string, CalendarDayKind>();

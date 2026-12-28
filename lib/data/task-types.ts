@@ -8,7 +8,7 @@ export const BASE_TASK_TYPE = { name: "Alap", code: "ALAP" } as const;
 
 /**
  * The base task type of the tasks not tied to a flight
- * (docs/tervek/adhoc-feladatok.md, "Az ad hoc feladat"). It may be renamed, so
+ * (docs/spec/adhoc-feladatok.md, "Az ad hoc feladat"). It may be renamed, so
  * its fixed id tells it; the migration and the seed make it. The rules of the
  * flights do not offer it.
  */

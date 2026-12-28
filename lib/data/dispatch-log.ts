@@ -6,7 +6,7 @@ import { flightLabel } from "@/lib/flight";
 import { BUD_STATION_ID } from "@/lib/stations";
 import type { Part } from "@/lib/turnaround";
 
-// The log of the automatic dispatcher (docs/tervek/pi-teszt.md, "Napló és
+// The log of the automatic dispatcher (docs/spec/kioszto.md, "Napló és
 // felület"), and what a new pairing of the flights does to its assignments.
 
 export type DispatchLogEntry = Omit<Prisma.DispatchLogCreateManyInput, "stationId" | "day">;
@@ -19,7 +19,7 @@ export async function writeDispatchLog(tx: Db, entries: readonly DispatchLogEntr
 
 /**
  * Before the Ikarus refresh takes a leg away from a flight, or deletes the
- * flight (docs/tervek/pi-teszt.md, "Hogyan oszt ki", "Gépcsere"): the
+ * flight (docs/spec/kioszto.md, "Hogyan oszt ki", "Gépcsere"): the
  * dispatcher's own assignment on it ends, and is given out anew in its next
  * round. A flight with a locked or started one is not paired anew at all.
  */

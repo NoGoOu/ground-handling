@@ -137,7 +137,7 @@ export function ownRosterDays<S extends DayShift>(
 
 /**
  * What a segment is called: its type, with the trainings held in it
- * (docs/tervek/beosztas-keszito.md, "TRN nap a lejáró jogosításhoz").
+ * (docs/spec/beosztas-keszito.md, "TRN nap a lejáró jogosításhoz").
  */
 export function segmentLabel(typeName: string, trainings: readonly { name: string }[] = []): string {
   return trainings.length > 0 ? `${typeName}: ${trainings.map((t) => t.name).join(", ")}` : typeName;

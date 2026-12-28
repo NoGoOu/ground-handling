@@ -7,8 +7,7 @@ import { messages } from "@/lib/messages";
 import { defaultValidUntil } from "@/lib/qualifications";
 import { toLocalDate } from "@/lib/time";
 
-// The simulation in the name of the invented staff (docs/tervek/pi-teszt.md,
-// "2. Kitalált személyzet"): after a TRN day a passed training record is made,
+// The simulation in the name of the invented staff (docs/spec/kitalalt-szemelyzet.md): after a TRN day a passed training record is made,
 // so the qualification is renewed. With real people the coordinator records it.
 
 /** Makes the records of the trainings that are over; returns how many. Running it again makes none twice. */

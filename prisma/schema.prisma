@@ -113,8 +113,7 @@ model User {
   id           String   @id @default(cuid())
   name         String
   username     String   @unique
-  /// Null: cannot sign in (the invented staff, docs/tervek/pi-teszt.md,
-  /// "2. Kitalált személyzet").
+  /// Null: cannot sign in (the invented staff, docs/spec/kitalalt-szemelyzet.md).
   passwordHash String?
   active       Boolean  @default(true)
   teamId       String?
@@ -181,11 +180,11 @@ model User {
   faultComments      FaultComment[]       @relation("FaultComments")
   faultEvents        FaultEvent[]         @relation("FaultEvents")
   calendarFeed       CalendarFeed?
-  // The roster maker (docs/tervek/beosztas-keszito.md).
+  // The roster maker (docs/spec/beosztas-keszito.md).
   workSettings       WorkSettings?
   leaveRequests      LeaveRequest[]       @relation("LeaveRequests")
   leaveDecisions     LeaveRequest[]       @relation("LeaveDecisions")
-  // Work not tied to a flight (docs/tervek/adhoc-feladatok.md).
+  // Work not tied to a flight (docs/spec/adhoc-feladatok.md).
   adHocCreated       AdHocTask[]          @relation("AdHocCreated")
   adHocPlaces        AdHocPlace[]
   adHocRecorded      AdHocRecord[]        @relation("AdHocRecorded")
@@ -193,10 +192,10 @@ model User {
   adHocEvents        AdHocEvent[]         @relation("AdHocEvents")
   adHocTakenFrom     AdHocEvent[]         @relation("AdHocTakenFrom")
   adHocGivenTo       AdHocEvent[]         @relation("AdHocGivenTo")
-  // The automatic dispatcher (docs/tervek/pi-teszt.md, "3. Automatikus kiosztó").
+  // The automatic dispatcher (docs/spec/kioszto.md).
   dispatchTaken      DispatchLog[]        @relation("DispatchTakenFrom")
   dispatchGiven      DispatchLog[]        @relation("DispatchGivenTo")
-  /// Invented for the test (docs/tervek/pi-teszt.md, "2. Kitalált személyzet"):
+  /// Invented for the test (docs/spec/kitalalt-szemelyzet.md):
   /// the remove command takes it away.
   invented           Boolean              @default(false)
   /// A demo agent the invented staff switched off; the remove command switches
@@ -226,7 +225,7 @@ enum ShiftPreference {
   NIGHT
 }
 
-/// How a person works (docs/tervek/beosztas-keszito.md, "A dolgozó beállításai").
+/// How a person works (docs/spec/beosztas-keszito.md, "A dolgozó beállításai").
 model WorkSettings {
   userId      String           @id
   user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -263,7 +262,7 @@ enum LeaveStatus {
   REJECTED
 }
 
-/// A leave request (docs/tervek/beosztas-keszito.md, "Szabadság").
+/// A leave request (docs/spec/beosztas-keszito.md, "Szabadság").
 model LeaveRequest {
   id          String      @id @default(cuid())
   userId      String
@@ -348,7 +347,7 @@ model Team {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  /// Invented for the test (docs/tervek/pi-teszt.md, "2. Kitalált személyzet").
+  /// Invented for the test (docs/spec/kitalalt-szemelyzet.md).
   invented Boolean @default(false)
 
   members User[] @relation("TeamMembers")
@@ -454,7 +453,7 @@ model ShiftSegment {
   /// Travel to and from the segment, in minutes; the block is widened by these.
   travelBeforeMinutes Int                    @default(0)
   travelAfterMinutes  Int                    @default(0)
-  /// The trainings held in it (docs/tervek/beosztas-keszito.md, "TRN nap a lejáró jogosításhoz").
+  /// The trainings held in it (docs/spec/beosztas-keszito.md, "TRN nap a lejáró jogosításhoz").
   trainings           ShiftSegmentTraining[]
   createdAt           DateTime               @default(now())
   updatedAt           DateTime               @updatedAt
@@ -474,7 +473,7 @@ model ShiftSegmentTraining {
   @@index([trainingId])
 }
 
-/// The settings of the roster maker (docs/tervek/beosztas-keszito.md,
+/// The settings of the roster maker (docs/spec/beosztas-keszito.md,
 /// "Munkajogi keretek"), one row per station. The limits of the law are in the
 /// code (lib/rostering/limits.ts).
 model RosterSetting {
@@ -485,7 +484,7 @@ model RosterSetting {
   dailyRestMinutes Int       @default(660)
   /// The length of the frame of the hours, in months.
   frameMonths      Int       @default(1)
-  /// The monthly run (docs/tervek/beosztas-keszito.md, "A beosztás
+  /// The monthly run (docs/spec/beosztas-keszito.md, "A beosztás
   /// elkészítése"): off until switched on; only what falls due after that is made.
   enabled          Boolean   @default(false)
   enabledAt        DateTime?
@@ -497,7 +496,7 @@ model RosterSetting {
 }
 
 /// The fewest people who start in a part of the day, by weekday
-/// (docs/tervek/beosztas-keszito.md, "A beosztás elkészítése").
+/// (docs/spec/beosztas-keszito.md, "A beosztás elkészítése").
 model DaypartMinimum {
   stationId String
   station   Station         @relation(fields: [stationId], references: [id])
@@ -509,7 +508,7 @@ model DaypartMinimum {
   @@id([stationId, weekday, daypart])
 }
 
-/// A month the roster maker has made (docs/tervek/beosztas-keszito.md, "A
+/// A month the roster maker has made (docs/spec/beosztas-keszito.md, "A
 /// beosztás elkészítése").
 model RosterMonth {
   id          String    @id @default(cuid())
@@ -1112,7 +1111,7 @@ model Task {
   departureAgentId String?
   departureAgent   User?              @relation("DepartureAgent", fields: [departureAgentId], references: [id])
   /// Set by hand, or locked: the automatic dispatcher leaves it alone, also when
-  /// empty (docs/tervek/pi-teszt.md, "Mihez nyúlhat").
+  /// empty (docs/spec/kioszto.md, "Mihez nyúlhat").
   arrivalLocked    Boolean            @default(false)
   departureLocked  Boolean            @default(false)
   /// Template parameters and milestone definitions frozen when the task is completed.
@@ -1195,7 +1194,7 @@ enum EstimateSource {
   IKARUS
 }
 
-/// Work not tied to a flight (docs/tervek/adhoc-feladatok.md, "Az ad hoc
+/// Work not tied to a flight (docs/spec/adhoc-feladatok.md, "Az ad hoc
 /// feladat"). It has no template and no milestones, so it is apart from Task;
 /// the two meet at the occupancy window.
 model AdHocTask {
@@ -1300,7 +1299,7 @@ enum AdHocEventKind {
   ASSIGNED
 }
 
-/// The log (docs/tervek/adhoc-feladatok.md, "Ki hozhatja létre").
+/// The log (docs/spec/adhoc-feladatok.md, "Ki hozhatja létre").
 model AdHocEvent {
   id          String         @id @default(cuid())
   taskId      String
@@ -1322,8 +1321,7 @@ model AdHocEvent {
   @@index([taskId, createdAt])
 }
 
-/// The automatic dispatcher (docs/tervek/pi-teszt.md, "3. Automatikus
-/// kiosztó"): off until switched on.
+/// The automatic dispatcher (docs/spec/kioszto.md): off until switched on.
 model DispatchSetting {
   stationId    String    @id
   station      Station   @relation(fields: [stationId], references: [id])
@@ -1354,7 +1352,7 @@ enum DispatchReason {
   PAIRING
 }
 
-/// What the dispatcher did (docs/tervek/pi-teszt.md, "Napló és felület").
+/// What the dispatcher did (docs/spec/kioszto.md, "Napló és felület").
 model DispatchLog {
   id          String         @id @default(cuid())
   stationId   String
@@ -1526,7 +1524,7 @@ model PlanningSetting {
   breakMinutes           Int          @default(20)
   /// A shift longer than this needs a break.
   breakAfterMinutes      Int          @default(360)
-  /// A longer shift needs more; when the break may start (docs/tervek/beosztas-keszito.md, "Munkajogi keretek").
+  /// A longer shift needs more; when the break may start (docs/spec/beosztas-keszito.md, "Munkajogi keretek").
   extraBreakMinutes      Int          @default(25)
   extraBreakAfterMinutes Int          @default(540)
   breakEarliestMinutes   Int          @default(180)
@@ -1637,7 +1635,7 @@ model Qualification {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  /// Invented for the test (docs/tervek/pi-teszt.md, "2. Kitalált személyzet").
+  /// Invented for the test (docs/spec/kitalalt-szemelyzet.md).
   invented Boolean @default(false)
 
   trainings        Training[]
@@ -1660,7 +1658,7 @@ model Training {
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 
-  /// Invented for the test (docs/tervek/pi-teszt.md, "2. Kitalált személyzet").
+  /// Invented for the test (docs/spec/kitalalt-szemelyzet.md).
   invented Boolean @default(false)
 
   /// The parts of the training (docs/spec/kepzes.md, "A képzés részei"): theory

@@ -4,7 +4,7 @@ import { availableWindows } from "@/lib/staffing/roster";
 import type { TimeWindow } from "@/lib/turnaround";
 import { DISPATCH } from "./limits";
 
-// The coverage of the shifts (docs/tervek/pi-teszt.md, "Lefedettség: az
+// The coverage of the shifts (docs/spec/kioszto.md, "Lefedettség: az
 // igazságos elosztás mércéje"). Pure functions; ratios are 0..1, the spread is
 // in percentage points.
 

@@ -40,7 +40,7 @@ export function PlaceState({ place, viewer, day }: { place: AdHocPlaceView; view
   );
 }
 
-/** The agent's own place among their tasks (docs/tervek/adhoc-feladatok.md, "Hol látszik"). */
+/** The agent's own place among their tasks (docs/spec/adhoc-feladatok.md, "Hol látszik"). */
 export function OwnPlaceCard({ task, place, viewer, day }: { task: AdHocTaskView; place: AdHocPlaceView; viewer: Actor; day: string }) {
   return (
     <li className="flex flex-col gap-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">

@@ -9,7 +9,7 @@ import { DEFAULT_ROSTER_SETTINGS } from "@/lib/rostering/settings";
 import { trainingDays, trainingGroups, type Renewal } from "@/lib/rostering/training";
 import { addDays, formatTime } from "@/lib/time";
 
-// The TRN days (docs/tervek/beosztas-keszito.md, "TRN nap a lejáró jogosításhoz").
+// The TRN days (docs/spec/beosztas-keszito.md, "TRN nap a lejáró jogosításhoz").
 
 const settings = { dailyRestMinutes: 660, breakIsWork: true };
 const all = Array.from({ length: 31 }, (_, i) => addDays("2027-01-01", i));

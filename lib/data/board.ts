@@ -37,7 +37,7 @@ export function toBoardTask(task: TaskView): BoardTask {
   };
 }
 
-/** One box for each person of an ad hoc task (docs/tervek/adhoc-feladatok.md, "Hol látszik"). */
+/** One box for each person of an ad hoc task (docs/spec/adhoc-feladatok.md, "Hol látszik"). */
 export const toAdHocBoxes = (task: AdHocTaskView): BoardTask[] =>
   task.places.map((place) => ({
     id: place.id,

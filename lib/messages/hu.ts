@@ -1870,7 +1870,7 @@ export const hu = {
       empty: "Nincs egy kész elem sem.",
     },
   },
-  // The invented staff of the test (docs/tervek/pi-teszt.md, "2. Kitalált személyzet").
+  // The invented staff of the test (docs/spec/kitalalt-szemelyzet.md).
   inventedStaff: {
     sheets: {
       people: "Személyzet",

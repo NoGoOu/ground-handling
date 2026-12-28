@@ -10,7 +10,7 @@ import { slotSteps, type FixedShift } from "./slots";
 import { finish, type Steps } from "./steps";
 import { trainingDays, type Renewal, type TrainingDay, type UnplacedTraining } from "./training";
 
-// The roster of a month (docs/tervek/beosztas-keszito.md, "A beosztás
+// The roster of a month (docs/spec/beosztas-keszito.md, "A beosztás
 // elkészítése"): the TRN days first, then the fixed workers, then the places
 // and the names. Pure and deterministic; the data layer loads and saves.
 

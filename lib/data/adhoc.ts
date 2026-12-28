@@ -7,7 +7,7 @@ import { truncateToMinute, windowsOverlap, type OccupancyWindow, type TimeWindow
 import type { AdHocInput } from "@/lib/validation/adhoc";
 import { MAX_TRAVEL_MINUTES } from "@/lib/validation/shift";
 
-// Data side of the tasks not tied to a flight (docs/tervek/adhoc-feladatok.md).
+// Data side of the tasks not tied to a flight (docs/spec/adhoc-feladatok.md).
 // The rules are pure (lib/adhoc); this file loads and saves. A deleted task is
 // never listed.
 
@@ -226,7 +226,7 @@ export async function assignAdHocPlace(placeId: string, agentId: string | null, 
   });
 }
 
-/** Whether the automatic dispatcher leaves the place alone (docs/tervek/pi-teszt.md, "Mihez nyúlhat"). */
+/** Whether the automatic dispatcher leaves the place alone (docs/spec/kioszto.md, "Mihez nyúlhat"). */
 export async function setAdHocLock(placeId: string, locked: boolean): Promise<void> {
   await prisma.adHocPlace.update({ where: { id: placeId }, data: { locked } });
 }
