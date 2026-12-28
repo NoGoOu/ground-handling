@@ -13,7 +13,7 @@
 
 ## Állapot
 
-- Utolsó kód-commit: `feat: swap for open parts, spread training days, withdraw leave requests`.
+- Utolsó kód-commit: `fix: leave no copy of the database after a restore test`.
 - Tesztek: 1219 zöld; tsc, lint és build tiszta. Az új migráció (`dispatch_swap`) a fejlesztői adatbázison lefutott.
 - Az Ikarus-frissítés a valós forrással, az előkitöltés a valós mentéssel, a szerkesztő és a zárolás hosszú érintése valódi telefonon még nem futott. Az adatbázisos részekre nincs automatikus teszt, csak kézi próba.
 

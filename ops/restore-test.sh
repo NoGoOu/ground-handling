@@ -17,7 +17,8 @@ NAME="$(basename "$NAME")"
 [ -f "$BACKUPS/$NAME" ] || { echo "Nincs ilyen mentés: $BACKUPS/$NAME" >&2; exit 1; }
 
 CONTAINER="gh-restore-test-$$"
-cleanup() { docker rm -f "$CONTAINER" >/dev/null 2>&1 || true; }
+# -v: its volume too, or a copy of the database would stay behind after every run.
+cleanup() { docker rm -fv "$CONTAINER" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 
 echo "== Próba-visszaállítás: $NAME, egy ideiglenes, üres adatbázisba"
