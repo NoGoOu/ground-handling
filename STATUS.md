@@ -10,11 +10,13 @@
   - TRN nap csak az általános munkarend munkanapjára kerül, naponta legfeljebb 6 emberrel, a legrégebben lejárt kerül előre.
   - A dolgozó a „Beosztásom” oldalon visszavonhatja az el nem bírált szabadságkérését.
   - A taskra mutató link csak annak látszik, aki megnyithatja (képzési folyamat, járatlista, sávos nézet).
+- 3. lépése folyamatban: az ASUS-on a rendszer fut, valós járatok és személyzet még nincs benne.
+- Javítva: a felhasználónév kisbetűvel tárolódik, de a belépés eddig megkülönböztette a nagybetűt.
 
 ## Állapot
 
-- Utolsó kód-commit: `feat: a flight's task may make room for an ad hoc one`.
-- Tesztek: 1219 zöld; tsc, lint és build tiszta. Az új migráció (`dispatch_swap`) a fejlesztői adatbázison lefutott.
+- Utolsó kód-commit: `fix: the user name at sign-in in any letters`.
+- Tesztek: 1220 zöld; tsc, lint és build tiszta. Az új migráció (`dispatch_swap`) a fejlesztői adatbázison lefutott.
 - Az Ikarus-frissítés a valós forrással, az előkitöltés a valós mentéssel, a szerkesztő és a zárolás hosszú érintése valódi telefonon még nem futott. Az adatbázisos részekre nincs automatikus teszt, csak kézi próba.
 
 ## Eltérések a leírástól

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fieldErrors } from "@/lib/validation/form";
-import { editUserSchema, newUserSchema } from "@/lib/validation/user";
+import { editUserSchema, newUserSchema, usernameText } from "@/lib/validation/user";
 
 const input = {
   name: " Teszt Elek ",
@@ -34,5 +34,12 @@ describe("user form validation", () => {
     expect(editUserSchema.parse({ ...input, password: "" }).password).toBeNull();
     expect(editUserSchema.parse(input).password).toBe("titkos123");
     expect(editUserSchema.safeParse({ ...input, password: "short" }).success).toBe(false);
+  });
+});
+
+describe("the user name at sign-in", () => {
+  it("is read as it is stored, whatever letters it is typed with", () => {
+    const stored = newUserSchema.shape.username.parse("Bela.Teszt");
+    for (const typed of ["bela.teszt", "Bela.Teszt", " BELA.TESZT "]) expect(usernameText.parse(typed)).toBe(stored);
   });
 });

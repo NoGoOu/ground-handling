@@ -9,6 +9,7 @@ import { fmt } from "@/lib/messages/format";
 import { canAccessPath, homePathFor } from "@/lib/permissions";
 import { safeCallbackPath } from "@/lib/safe-redirect";
 import { loadUser } from "@/lib/session";
+import { usernameText } from "@/lib/validation/user";
 
 export interface LoginState {
   error?: string;
@@ -17,7 +18,7 @@ export interface LoginState {
 /** The requested page if the user may open it, otherwise their home page. */
 async function targetFor(username: unknown, requested: string): Promise<string> {
   if (typeof username !== "string") return "/";
-  const found = await prisma.user.findUnique({ where: { username: username.trim() }, select: { id: true } });
+  const found = await prisma.user.findUnique({ where: { username: usernameText.parse(username) }, select: { id: true } });
   const user = found ? await loadUser(found.id) : null;
   if (!user) return "/";
   const { pathname } = new URL(requested, "http://localhost");

@@ -7,9 +7,10 @@ import { LoginLocked } from "@/lib/auth-errors";
 import { recentLoginAttempts, recordLoginAttempt } from "@/lib/data/login-attempts";
 import { prisma } from "@/lib/db";
 import { clientIp, loginLockedUntil, minutesLeft } from "@/lib/ops/rate-limit";
+import { usernameText } from "@/lib/validation/user";
 
 const credentialsSchema = z.object({
-  username: z.string().trim().min(1),
+  username: usernameText.min(1),
   password: z.string().min(1),
 });
 

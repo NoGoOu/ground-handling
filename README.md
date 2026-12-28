@@ -464,14 +464,16 @@ A „rendszergazdaként” jelölt parancsokhoz: Start → `PowerShell` → jobb
 git clone https://github.com/NoGoOu/ground-handling.git C:\ground-handling
 cd C:\ground-handling
 copy .env.laptop.example .env
-ops\laptop.cmd secrets
+cmd /c "ops\laptop.cmd secrets >> .env"
 notepad .env
 ```
+
+Ezt és minden későbbi `ops\laptop.cmd` parancsot **sima**, nem rendszergazdai PowerShellből futtasd, különben a Git jogosultsági hibát adhat. A `secrets` sort csak egyszer futtasd.
 
 A `.env`-ben:
 
 - `DATA_DIR`: egy új mappa a **külön merevlemezen**, perjellel írva, pl. `D:/ground-handling-adatok`. Almappái maguktól létrejönnek: `mentes` (a napi mentések), `ikarus` (a pillanatképek), `betoltes` (ide tedd a betöltendő fájlokat).
-- `AUTH_SECRET` és `POSTGRES_PASSWORD`: a `secrets` parancs két sora. A `POSTGRES_PASSWORD` az első indítás után nem változtatható meg itt.
+- `AUTH_SECRET` és `POSTGRES_PASSWORD`: a `secrets` parancs a fájl végére írta mindkettőt, nincs velük teendő. A `POSTGRES_PASSWORD` az első indítás után nem változtatható meg itt.
 - `IKARUS_URL`: **egyelőre maradjon üres.** A frissítés addig csendben vár.
 
 A kitöltött `.env` titok: ne kerüljön a repóba, és tarts róla másolatot biztonságos helyen (pl. jelszókezelőben). Ezután:
@@ -480,7 +482,7 @@ A kitöltött `.env` titok: ne kerüljön a repóba, és tarts róla másolatot 
 ops\laptop.cmd update
 ```
 
-Az első futás letölti az alaprendszereket, és felépíti az alkalmazást; ez hosszabb, mint a későbbi frissítések. A végén: „Kész: a(z) … verzió fut”. Az alkalmazás címe a gépen `http://localhost:3000`, a telefonodról az otthoni Wi-Fin `http://<a laptop helyi címe>:3000`. HTTPS nincs, ezért olyan jelszót adj meg, amelyet máshol nem használsz.
+Az első futás letölti az alaprendszereket, és felépíti az alkalmazást; ez hosszabb, mint a későbbi frissítések. A végén: „Kész: a(z) … verzió fut”. Az alkalmazás címe a gépen `http://localhost:3000`, a telefonodról az otthoni Wi-Fin `http://<a laptop helyi címe>:3000`. A `http://`-t is írd be, különben a telefon böngészője `https`-sel próbálkozhat, és hibát jelez. HTTPS nincs, ezért olyan jelszót adj meg, amelyet máshol nem használsz.
 
 ### 4. Első feltöltés
 
