@@ -21,7 +21,6 @@ Minden, ami még a projekt gazdájának döntésére, adatára vagy megerősít�
 - **Munkajog:** a földi kiszolgálás több műszakos vagy megszakítás nélküli tevékenységnek számít-e (ettől függ, hogy a napi pihenőidő 8 órára csökkenthető-e, és hogy a munkaidőkeret 6 hónapig nyúlhat-e), és mi a vasárnapi rendes munkaidő jogalapja (Mt. 101. §). Munkajogásszal vagy a HR-rel ellenőrizendő; addig az általános, szigorúbb szabály érvényes.
 - **Munkaközi szünet:** nálatok beleszámít-e a munkaidőbe (a 40 órába)? A beosztás-készítő óraszámolásához kell.
 - **Fix beosztás munkaszüneti napon:** dolgoznak-e ilyenkor? Most a saját rendjük szerint igen.
-- **Kevés munka csak a Ryanairrel:** a próbában a 3-2-esek az óraszámuk kb. 30%-át kapták. Bejöjjön-e a többi légitársaság is a tesztbe?
 - **Fix beosztás:** a fix beosztásúak egy részénél a napok és az idők még helyőrzők a tesztadatban.
 - **A többi légitársaság és feladat ablakai:** egyelőre mindenhol a Ryanair rampás értékei számítanak (20, 25, 60, 20 perc, 60 perc szünet; a projekt gazdája, 2026. december 26.), a HDS-nél és a teherjáratoknál is; később pontosítandó. A legkisebb földi idő a többi légitársaságnál szintén 25 perc (helyőrző).
 - **Jogosítások érvényessége:** hány hónapig érvényes egy légitársasági, egy cargo- és a HDS-jogosítás (most 24 hónap, helyőrző)? Egy TRN nap megújíthat-e több jogosítást együtt?

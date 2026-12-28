@@ -5,7 +5,7 @@ Melyik járathoz milyen taskok kellenek, milyen időkkel és milyen jogosításs
 ## Adatok
 
 - **Légitársaság:**
-  - **kezeljük-e:** igen, nem, csak utas, csak teher. A nem kezelt járat az importokból nem kerül be (`docs/spec/jaratrend-import.md`). Egyelőre csak a Ryanair (FR) és a kitalált demo légitársaság kezelt (a projekt gazdája, 2026. december 26.);
+  - **kezeljük-e:** igen, nem, csak utas, csak teher. A nem kezelt járat az importokból nem kerül be (`docs/spec/jaratrend-import.md`). A folyamatos tesztben azok kezeltek, amelyekhez a projekt gazdájának listáin jogosítás tartozik (2026. december 28.); a kitöltött Excel a repóba nem kerül. Fájl nélkül csak a Ryanair (FR) és a kitalált demo légitársaság kezelt;
   - **jelleg:** utas, teher vagy vegyes. Vegyesnél a géptípus dönt; ismeretlen géptípussal a járat utasjáratnak számít (helyőrző);
   - **alapból kezelt részek:** mindkettő, csak érkezés vagy csak indulás.
 - **Állóhely-tábla:** állóhely-kód, hidas-e. Az állóhely a járaton szabad szöveg; amelyik kód nincs a táblában, az ismeretlen.
