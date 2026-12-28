@@ -6,15 +6,15 @@
 #   ops/restore-test.sh                                  # a legújabb mentés
 #   ops/restore-test.sh backup-20261002-033000.tar.gz
 set -euo pipefail
-cd "$(dirname "$0")/.."
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
 NAME="${1:-}"
 if [ -z "$NAME" ]; then
-  NAME="$(ls -1t backups/backup-*.tar.gz 2>/dev/null | head -1 | xargs -r basename)"
-  [ -n "$NAME" ] || { echo "Nincs mentés a backups könyvtárban." >&2; exit 1; }
+  NAME="$(latest_backup)"
+  [ -n "$NAME" ] || { echo "Nincs mentés itt: $BACKUPS" >&2; exit 1; }
 fi
 NAME="$(basename "$NAME")"
-[ -f "backups/$NAME" ] || { echo "Nincs ilyen mentés: backups/$NAME" >&2; exit 1; }
+[ -f "$BACKUPS/$NAME" ] || { echo "Nincs ilyen mentés: $BACKUPS/$NAME" >&2; exit 1; }
 
 CONTAINER="gh-restore-test-$$"
 cleanup() { docker rm -f "$CONTAINER" >/dev/null 2>&1 || true; }
@@ -23,7 +23,7 @@ trap cleanup EXIT
 echo "== Próba-visszaállítás: $NAME, egy ideiglenes, üres adatbázisba"
 docker run -d --name "$CONTAINER" \
   -e POSTGRES_USER=ground_handling -e POSTGRES_PASSWORD=restore-test -e POSTGRES_DB=ground_handling \
-  -v "$(pwd)/backups:/backups:ro" postgres:17-alpine >/dev/null
+  -v "$BACKUPS:/backups:ro" postgres:17-alpine >/dev/null
 
 # The image starts a temporary server first; wait for the real one.
 for _ in $(seq 1 60); do

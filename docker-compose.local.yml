@@ -1,0 +1,60 @@
+# The continuous test on the owner's own laptop (docs/spec/uzemeltetes.md,
+# "Üzemmódok"): real flights, invented staff, no demo data, no domain and no
+# HTTPS. The settings come from ".env" next to this file (see
+# .env.laptop.example); ops/laptop.cmd starts and updates it. What it shares
+# with production is in docker-compose.base.yml.
+#
+# Only the app's port is open, for the home network; never forward it on the
+# router, as there is real flight data in it.
+
+name: ground-handling-laptop
+
+services:
+  db:
+    extends: { file: docker-compose.base.yml, service: db }
+
+  app:
+    extends: { file: docker-compose.base.yml, service: app }
+    image: ground-handling-laptop
+    environment:
+      APP_ENV: local-test
+    volumes:
+      - ${DATA_DIR:?DATA_DIR is missing from .env}/mentes:/backups:ro
+      # The files to load: the filled-in workbooks and an older Ikarus backup.
+      - ${DATA_DIR}/betoltes:/adat
+    ports:
+      - "${APP_PORT:-3000}:3000"
+
+  # The continuous Ikarus refresh (docs/spec/jaratrend-import.md, "Folyamatos
+  # frissítés"), from the app's image; it waits until IKARUS_URL is given.
+  ikarus:
+    image: ground-handling-laptop
+    pull_policy: never
+    command: ["node", "--import", "tsx", "scripts/ikarus-refresh.ts", "--wait"]
+    init: true
+    restart: unless-stopped
+    environment:
+      APP_ENV: local-test
+      DATABASE_URL: postgresql://ground_handling:${POSTGRES_PASSWORD}@db:5432/ground_handling
+      IKARUS_URL: ${IKARUS_URL:-}
+      IKARUS_DIR: /ikarus
+    volumes:
+      - ${DATA_DIR}/ikarus:/ikarus
+    # The app makes the tables when it starts.
+    depends_on:
+      app:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  backup:
+    extends: { file: docker-compose.base.yml, service: backup }
+    volumes:
+      - ${DATA_DIR}/mentes:/backups
+
+volumes:
+  db-data:
+  uploads:

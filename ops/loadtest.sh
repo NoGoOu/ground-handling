@@ -9,11 +9,10 @@
 # mellett nem fut. Pontosabb eredményhez a terhelőt egy másik gépről futtasd,
 # lásd a README „Terhelési próba” részét.
 set -euo pipefail
-cd "$(dirname "$0")/.."
-COMPOSE=(docker compose -f docker-compose.prod.yml)
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 AGENTS="${1:-200}"
 shift || true
-URL="${LOADTEST_URL:-$(grep -E '^APP_PUBLIC_URL=' .env | cut -d= -f2- | tr -d '"')}"
+URL="${LOADTEST_URL:-$(env_value APP_PUBLIC_URL)}"
 
 echo "== Próbaadatok létrehozása ($AGENTS ügynök)"
 OUT="$("${COMPOSE[@]}" exec -T app npx tsx scripts/loadtest-data.ts create --agents "$AGENTS" < /dev/null)"

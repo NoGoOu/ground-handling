@@ -14,21 +14,24 @@ import { formatDateTime } from "@/lib/time";
 
 // The continuous Ikarus refresh (docs/spec/jaratrend-import.md, "Folyamatos
 // frissítés"), a process of its own beside the app:
-//   npx tsx scripts/ikarus-refresh.ts [--once]
+//   npx tsx scripts/ikarus-refresh.ts [--once | --wait]
 // The address of the source (IKARUS_URL) and the folder of the snapshots
 // (IKARUS_DIR, outside the repository) come from .env. Every few minutes it
 // fetches the flight list, keeps it as a snapshot and writes what changed. The
-// log has counts and kinds of errors only.
+// log has counts and kinds of errors only. With --wait (its own container,
+// docker-compose.local.yml) a missing address is no error: it only makes the
+// folder, and waits to be started again with the address.
 
 const t = messages.ikarus.refresh;
 const REPOSITORY = path.resolve(import.meta.dirname, "..");
 
 const log = (text: string) => console.log(`${formatDateTime(new Date())}  ${text}`);
 
-function settings(): { url: URL; dir: string } {
+function settings(wait: boolean): { url: URL | null; dir: string } {
   if (!ikarusAllowed(process.env)) throw new Error(messages.ikarus.refused);
   const url = sourceUrl(process.env.IKARUS_URL);
-  if (!url) throw new Error(t.noUrl);
+  // A mistyped address is an error in any case.
+  if (!url && !(wait && !process.env.IKARUS_URL?.trim())) throw new Error(t.noUrl);
   const dir = process.env.IKARUS_DIR?.trim();
   if (!dir) throw new Error(t.noDir);
   const opened = openFolder(dir, REPOSITORY);
@@ -85,7 +88,7 @@ async function round(url: URL, dir: string, state: LegState): Promise<boolean> {
 }
 
 async function main() {
-  const { url, dir } = settings();
+  const { url, dir } = settings(process.argv.includes("--wait"));
   const once = process.argv.includes("--once");
   let stopping = false;
   let wake = () => {};
@@ -94,6 +97,15 @@ async function main() {
       stopping = true;
       wake();
     });
+  }
+
+  if (!url) {
+    log(t.waiting);
+    // Something must keep the process alive until it is stopped.
+    const alive = setInterval(() => {}, 60 * 60_000);
+    await new Promise<void>((resolve) => (wake = resolve));
+    clearInterval(alive);
+    return;
   }
 
   const state = readBack(dir, new Date());

@@ -2997,8 +2997,8 @@ export const hu = {
       version: "Futó verzió: {version}",
       unknownVersion: "ismeretlen (nem az éles építés)",
       backupOk: "Legutóbbi sikeres mentés: {time} ({name}, {size}).",
-      backupOld: "Figyelem: a legutóbbi sikeres mentés régebbi 2 napnál: {time} ({name}). Nézd meg a mentés naplóját: docker compose -f docker-compose.prod.yml logs backup",
-      backupNone: "Figyelem: még nincs sikeres mentés. Készíts egyet: ops/backup.sh",
+      backupOld: "Figyelem: a legutóbbi sikeres mentés régebbi 2 napnál: {time} ({name}). Nézd meg a mentés naplóját (README, „Mentés”)",
+      backupNone: "Figyelem: még nincs sikeres mentés. Készíts egyet (README, „Mentés”).",
       backupUnconfigured: "A mentés ezen a szerveren nincs beállítva (csak az éles telepítésben fut).",
       backupSizes: "A mentések mérete: {total} (adatbázis-csomagok: {db}, fájltár: {files}).",
       disk: "{disk}: {used}% foglalt, {free} szabad ({total}).",
@@ -3079,6 +3079,7 @@ export const hu = {
     // The continuous refresh (docs/spec/jaratrend-import.md, "Folyamatos frissítés").
     refresh: {
       noUrl: "Az IKARUS_URL hiányzik vagy nem webcím (.env).",
+      waiting: "Nincs megadva a járatlista címe (IKARUS_URL a .env-ben): a frissítés vár, a címmel újra el kell indítani.",
       noDir: "Az IKARUS_DIR hiányzik (.env): a pillanatképek mappája, a repón kívül.",
       insideRepo: "Az IKARUS_DIR nem lehet a repóban: adj meg egy mappát a repón kívül.",
       notOwn: "Az IKARUS_DIR mappában már van más. A frissítésnek saját, üres mappa kell, mert a régi pillanatképeket törli belőle; a meglévő mentést a scripts/ikarus-import.ts olvassa be.",

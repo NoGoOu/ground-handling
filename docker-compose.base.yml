@@ -1,0 +1,77 @@
+# What the production server (docker-compose.prod.yml) and the owner's laptop
+# (docker-compose.local.yml) have in common; both extend these services and add
+# their own settings. Not to be started on its own.
+
+# Every service keeps at most 5 × 10 MB of logs, so the disk does not fill up.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ground_handling
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is missing from .env}
+      POSTGRES_DB: ground_handling
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ground_handling -d ground_handling"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: *logging
+
+  app:
+    build:
+      context: .
+      args:
+        # The running version, shown on the admin page and by /api/health.
+        APP_COMMIT: ${APP_COMMIT:-unknown}
+        APP_BUILD_DATE: ${APP_BUILD_DATE:-unknown}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://ground_handling:${POSTGRES_PASSWORD}@db:5432/ground_handling
+      # Also given on its own, so the start can check it.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      AUTH_SECRET: ${AUTH_SECRET:-}
+      AUTH_TRUST_HOST: "true"
+      UPLOAD_DIR: /app/uploads
+      # The app only reads the backups, to show the latest on the admin page.
+      BACKUP_DIR: /backups
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "docker/healthcheck.mjs"]
+      interval: 30s
+      timeout: 10s
+      start_period: 90s
+      retries: 3
+    logging: *logging
+
+  # The daily backup of the database and the uploaded files into /backups
+  # (docs/spec/uzemeltetes.md, "Mentés és visszaállítás"); also the manual
+  # backup and the restore run here.
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    command: ["sh", "/backup/run.sh"]
+    environment:
+      TZ: Europe/Budapest
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_TIME: ${BACKUP_TIME:-03:30}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    volumes:
+      - ./docker/backup:/backup:ro
+      - uploads:/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    logging: *logging

@@ -3,6 +3,18 @@
 .claude
 node_modules
 generated
-.env
 *.tsbuildinfo
 uploads
+# Nothing private may get into the image: settings, backups, filled-in
+# workbooks and Ikarus snapshots, should any of them lie in this folder.
+**/.env*
+backups
+mentes
+betoltes
+ikarus
+**/*.dump
+**/*.tar.gz
+**/aodb_*.json
+**/*.xlsx
+!docs/sablonok/*.xlsx
+!tests/fixtures/**/*.xlsx

@@ -6,9 +6,13 @@
 # Ha az állapotellenőrzés hibát ad, megáll, és leírja, hogyan lehet
 # visszaállni az előző verzióra és a frissítés előtti mentésre.
 set -euo pipefail
-cd "$(dirname "$0")/.."
-COMPOSE=(docker compose -f docker-compose.prod.yml)
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 FORCE="${1:-}"
+
+# Typed by hand after going back, when the scripts are the previous version's;
+# in PowerShell a setting cannot stand before the command.
+REBUILD="${COMPOSE[*]} up -d --build"
+[ -n "$EXT" ] && REBUILD="APP_COMMIT=$(git rev-parse --short HEAD) $REBUILD"
 
 running_commit() {
   # The commit the running app reports, or nothing.
@@ -17,13 +21,15 @@ running_commit() {
     2>/dev/null || true
 }
 
+# In a function, so that all of it is read before the download changes this file.
+main() {
 PREVIOUS="$(git rev-parse --short HEAD)"
 BACKUP=""
 
 echo "== 1. Mentés a frissítés előtt"
 if [ -n "$("${COMPOSE[@]}" ps -q --status running backup 2>/dev/null)" ]; then
   bash ops/backup.sh before-update
-  BACKUP="$(ls -1t backups/backup-*.tar.gz | head -1 | xargs basename)"
+  BACKUP="$(latest_backup)"
 else
   echo "Még nem fut a rendszer (első indítás?): a mentés kimarad."
 fi
@@ -35,7 +41,7 @@ if ! git pull --ff-only; then
 fi
 NEW="$(git rev-parse --short HEAD)"
 if [ "$NEW" = "$PREVIOUS" ] && [ "$FORCE" != "--force" ] && [ "$(running_commit)" = "$NEW" ]; then
-  echo "Már ez a verzió fut ($NEW); nincs teendő. Újraépítés: ops/update.sh --force"
+  echo "Már ez a verzió fut ($NEW); nincs teendő. Újraépítés: ${RUN}update${EXT} --force"
   exit 0
 fi
 
@@ -61,17 +67,19 @@ cat >&2 <<EOF
 
 A FRISSÍTÉS NEM SIKERÜLT: az alkalmazás 5 perc alatt sem lett egészséges a(z) $NEW verzióval.
 A hiba oka a naplóban:
-  docker compose -f docker-compose.prod.yml logs app --tail 100
+  ${COMPOSE[*]} logs app --tail 100
 
 Visszaállás az előző verzióra ($PREVIOUS):
   git reset --hard $PREVIOUS
-  APP_COMMIT=$PREVIOUS docker compose -f docker-compose.prod.yml up -d --build
+  $REBUILD
 EOF
 if [ -n "$BACKUP" ]; then
   cat >&2 <<EOF
 Ha az új verzió migrációja már lefutott, az adatbázist is vissza kell állítani
 a frissítés előtti mentésre (ehhez az előző verziónak kell futnia):
-  ops/restore.sh $BACKUP
+  ${RUN}restore${EXT} $BACKUP
 EOF
 fi
 exit 1
+}
+main
