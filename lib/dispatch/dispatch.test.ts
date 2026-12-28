@@ -182,8 +182,9 @@ describe("a swap for a window with no candidate", () => {
     expect(result.open).toEqual([{ windowId: "x", reason: "NO_CANDIDATE" }]);
   });
 
-  it("a flight's task does not make room for an ad hoc one, an ad hoc one does", () => {
-    expect(run(windows({}, { adHoc: true }), duties, { qualified, ...round("07:00") }).owner).toEqual({ a: "anna", x: null });
+  it("a flight's task makes room for an ad hoc one only when somebody else takes it at once", () => {
+    expect(run(windows({}, { adHoc: true }), duties, { qualified, ...round("07:00") }).owner).toEqual({ a: "bela", x: "anna" });
+    expect(run(windows({}, { adHoc: true }), [duties[0]], { qualified, ...round("07:00") }).owner).toEqual({ a: "anna", x: null });
     expect(run(windows({ adHoc: true }, { adHoc: true }), duties, { qualified, ...round("07:00") }).owner).toEqual({ a: "bela", x: "anna" });
   });
 });

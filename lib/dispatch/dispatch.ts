@@ -260,8 +260,8 @@ export function dispatch(input: DispatchInput): DispatchResult {
     let best: { agent: AgentState; moved: DispatchWindow; to: AgentState; lacking: number; behind: number } | null = null;
     for (const agent of agents.values()) {
       for (const moved of [...agent.windows].sort(byTime)) {
-        // A flight's task does not make room for an ad hoc one (docs/spec/kioszto.md, "Hogyan oszt ki").
-        if (!mayMove.has(moved.id) || (window.adHoc && !moved.adHoc) || !isCandidate(without(agent, moved), window)) continue;
+        if (!mayMove.has(moved.id) || !isCandidate(without(agent, moved), window)) continue;
+        // Only what somebody else takes at once, so a flight's task is never lost to an ad hoc one.
         const target = candidatesFor(moved).find((other) => other.agent !== agent);
         if (!target) continue;
         const lacking = lacks(agent.id, window.prefers, window) + target.lacking;

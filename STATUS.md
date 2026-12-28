@@ -6,14 +6,14 @@
 
 - `docs/tervek/szerver.md` 1. lépése: `docker-compose.local.yml` négy szolgáltatással, a közös részek a `docker-compose.base.yml`-ben, és egyetlen parancs: `ops\laptop.cmd`. 2. lépése: README, „Szerver a saját laptopon”. Külön példányban, kitalált járatlistával kipróbálva: telepítés, betöltés, frissítés, mentés, visszaállítás, átköltözés.
 - 4. lépése, finomítások:
-  - Kiosztó: ha egy részre nincs jelölt, egy saját kiosztás áthelyezésével szabadít fel embert, a naplóban „csere” okkal. Egy szimulált napon 49 járattal 7, 98 járattal 13 csere volt; zárolt vagy elkezdett részhez nem nyúlt, a reggel kiosztatlan részek száma 2-ről 1-re, illetve 5-ről 3-ra csökkent.
+  - Kiosztó: ha egy részre nincs jelölt, egy saját kiosztás áthelyezésével szabadít fel embert, a naplóban „csere” okkal. Ad hoc feladatért járatos taskot is mozgathat, ha azt más azonnal átveszi (a projekt gazdájának döntése, 2026. december 28.). Egy szimulált napon 49 járattal 7, 98 járattal 13 csere volt; zárolt vagy elkezdett részhez nem nyúlt, a reggel kiosztatlan részek száma 2-ről 1-re, illetve 5-ről 3-ra csökkent.
   - TRN nap csak az általános munkarend munkanapjára kerül, naponta legfeljebb 6 emberrel, a legrégebben lejárt kerül előre.
   - A dolgozó a „Beosztásom” oldalon visszavonhatja az el nem bírált szabadságkérését.
   - A taskra mutató link csak annak látszik, aki megnyithatja (képzési folyamat, járatlista, sávos nézet).
 
 ## Állapot
 
-- Utolsó kód-commit: `fix: leave no copy of the database after a restore test`.
+- Utolsó kód-commit: `feat: a flight's task may make room for an ad hoc one`.
 - Tesztek: 1219 zöld; tsc, lint és build tiszta. Az új migráció (`dispatch_swap`) a fejlesztői adatbázison lefutott.
 - Az Ikarus-frissítés a valós forrással, az előkitöltés a valós mentéssel, a szerkesztő és a zárolás hosszú érintése valódi telefonon még nem futott. Az adatbázisos részekre nincs automatikus teszt, csak kézi próba.
 
@@ -23,11 +23,12 @@
 - A visszaállítás idejére a laptopon az Ikarus-frissítés is leáll. Leállt Dockernél a parancsok azonnal megállnak.
 - A Windows a Wi-Fit gyakran nyilvános hálózatnak veszi, és a Docker tűzfalszabálya is oda szólhat; a README ezt külön lépésben szűkíti.
 - A napi 6 fős korlátba minden TRN nap beleszámít, nem csak a lejártaké. A visszavont szabadságkérés törlődik, nincs külön állapota.
+- A `docs/spec/kioszto.md` „Sürgős ad hoc feladatért járatos taskot nem vesz el” mondata pontosítandó: elveheti, ha a járatos taskot más azonnal átveszi.
 - A már lefutott migrációk megjegyzései a régi `docs/tervek/` fájlokra mutatnak; lefutott migráció nem módosítható.
 
 ## Kérdések a tervezéshez
 
-- A csere ad hoc feladatért járatos taskot nem mozgat, csak másik ad hoc feladatot (a `kioszto.md` „Sürgős ad hoc feladatért járatos taskot nem vesz el” mondata alapján). Jó így, vagy mozgathatja, ha a járatos taskot más azonnal átveszi?
+- nincs új
 
 ## Következő lépés
 
