@@ -421,6 +421,152 @@ docker compose -f docker-compose.prod.yml exec app npx tsx scripts/loadtest-data
 | Fogy a lemez (piros figyelmeztetés az admin oldalon) | `df -h`, `docker system df`; a frissítések után megmaradt régi image-ek: `docker image prune -f`; a mentések megőrzése: `BACKUP_KEEP_DAYS`. |
 | Az építés megszakad (kevés memória) | Swap (1. lépés), vagy nagyobb szerver. |
 
+## Szerver a saját laptopon
+
+Ez a fejezet egy otthoni Windows 11-es laptopra telepíti a folyamatos tesztet, éjjel-nappali futásra: valós, 5 percenként frissülő járatok, kitalált személyzet, demo adat nélkül (helyi teszt mód). A `docker-compose.local.yml` négy szolgáltatást futtat: adatbázis, alkalmazás, Ikarus-frissítés és napi mentés. Domain és HTTPS nincs, ezért **csak az otthoni hálózatról legyen elérhető**: a routeren ne állíts be port-továbbítást, mert valós járatadat van benne. Valós forrást csak a munkahelyed engedélyével köss be.
+
+Minden parancs PowerShellből fut, a repó mappájából. A parancsok listája: `ops\laptop.cmd`.
+
+### 1. A Windows beállításai
+
+A „rendszergazdaként” jelölt parancsokhoz: Start → `PowerShell` → jobb gomb → „Futtatás rendszergazdaként”.
+
+1. **Ne aludjon el.** A laptop maradjon töltőn. Rendszergazdaként (az utolsó kettő a lehajtott fedélre vonatkozik):
+
+   ```powershell
+   powercfg /change standby-timeout-ac 0
+   powercfg /change hibernate-timeout-ac 0
+   powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 0
+   powercfg /setactive SCHEME_CURRENT
+   ```
+
+   Lehajtott fedéllel figyeld az első napokban, nem melegszik-e túl.
+2. **Újraindulás után.** A Docker Desktop a Windows-bejelentkezéskor indul, előtte nem: áramszünet vagy frissítés után be kell jelentkezni a gépen, addig az alkalmazás nem megy. Ezt automatikus bejelentkezés váltja ki (a Microsoft [Autologon](https://learn.microsoft.com/sysinternals/downloads/autologon) eszközével). **A kockázata:** aki hozzáfér a géphez, jelszó nélkül bejut a Windowsba, és mindenbe, ami ott be van jelentkezve. Csak akkor állítsd be, ha a gép biztonságos helyen van.
+3. **Windows Update.** Gépház → Windows Update → Speciális beállítások: az aktív órák legyenek a legtágabbak (18 óra), és kapcsold be az értesítést az újraindításról. A magától újraindulás kikapcsolása (Pro kiadás): `gpedit.msc` → Számítógép konfigurációja → Felügyeleti sablonok → Windows-összetevők → Windows Update → Örökölt házirendek → „Nincs automatikus újraindítás bejelentkezett felhasználóval az automatikus frissítések ütemezett telepítésekor”: Engedélyezve. A frissítések utáni újraindítást így neked kell elvégezned, lehetőleg havonta.
+4. **Állandó helyi cím.** A router felületén rendelj állandó címet a laptophoz (DHCP-foglalás, „address reservation”), pl. `192.168.1.50`. A mostani cím: `ipconfig`, „IPv4-cím”.
+
+### 2. A programok
+
+1. [Git for Windows](https://git-scm.com/download/win) és [Docker Desktop](https://www.docker.com/products/docker-desktop/), az alapbeállításokkal. A Docker Desktopban: Settings → General → „Start Docker Desktop when you sign in to your computer” bekapcsolva.
+2. **Tűzfal.** Az alkalmazás portja csak otthoni (magán) hálózaton legyen nyitva. A Windows az új Wi-Fit gyakran nyilvánosnak veszi, és a Docker első indításakor kért engedély is oda szólhat. Rendszergazdaként, a Docker első indítása után (vezetékes kapcsolatnál a `Wi-Fi` helyére annak a neve kerül, `Get-NetConnectionProfile` írja ki):
+
+   ```powershell
+   Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Private
+   Set-NetFirewallRule -DisplayName "com.docker.backend.exe" -Profile Private
+   New-NetFirewallRule -DisplayName "Ground Handling" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow -Profile Private
+   ```
+
+   Ellenőrzés: a `Get-NetFirewallRule -DisplayName "com.docker.backend.exe" | Select-Object Action, Profile` minden sora `Allow` és `Private`. Ha `Block` is van köztük, azt a szabályt töröld (Windows Defender tűzfal → Bejövő szabályok), mert a tiltás az erősebb.
+
+### 3. Telepítés
+
+```powershell
+git clone https://github.com/NoGoOu/ground-handling.git C:\ground-handling
+cd C:\ground-handling
+copy .env.laptop.example .env
+ops\laptop.cmd secrets
+notepad .env
+```
+
+A `.env`-ben:
+
+- `DATA_DIR`: egy új mappa a **külön merevlemezen**, perjellel írva, pl. `D:/ground-handling-adatok`. Almappái maguktól létrejönnek: `mentes` (a napi mentések), `ikarus` (a pillanatképek), `betoltes` (ide tedd a betöltendő fájlokat).
+- `AUTH_SECRET` és `POSTGRES_PASSWORD`: a `secrets` parancs két sora. A `POSTGRES_PASSWORD` az első indítás után nem változtatható meg itt.
+- `IKARUS_URL`: **egyelőre maradjon üres.** A frissítés addig csendben vár.
+
+A kitöltött `.env` titok: ne kerüljön a repóba, és tarts róla másolatot biztonságos helyen (pl. jelszókezelőben). Ezután:
+
+```powershell
+ops\laptop.cmd update
+```
+
+Az első futás letölti az alaprendszereket, és felépíti az alkalmazást; ez hosszabb, mint a későbbi frissítések. A végén: „Kész: a(z) … verzió fut”. Az alkalmazás címe a gépen `http://localhost:3000`, a telefonodról az otthoni Wi-Fin `http://<a laptop helyi címe>:3000`. HTTPS nincs, ezért olyan jelszót adj meg, amelyet máshol nem használsz.
+
+### 4. Első feltöltés
+
+A betöltendő fájlok a `DATA_DIR` `betoltes` mappájába kerülnek; a konténer ezt `/adat` néven látja. Sorrendben:
+
+1. **Az első admin:** `ops\laptop.cmd admin`
+2. **A korábbi Ikarus-mentés**, ha megvan: a napi mappákat másold a `betoltes\ikarus-mentes` mappába. Előbb próbafuttatás, aztán írás:
+
+   ```powershell
+   ops\laptop.cmd run ikarus-import --dir /adat/ikarus-mentes
+   ops\laptop.cmd run ikarus-import --dir /adat/ikarus-mentes --apply
+   ```
+
+   Utána az **utolsó 5 napi mappát** másold át az `ikarus` mappába is, még az `IKARUS_URL` megadása előtt. Enélkül a frissítés nem ismeri a már megérkezett gépeket, és az indulásukat külön járatnak veszi.
+3. **A folyamatos frissítés:** írd be a címet a `.env` `IKARUS_URL` sorába, majd `ops\laptop.cmd start`. Az első kör eredménye (csak darabszámok): `ops\laptop.cmd logs ikarus`. Az állapota az `Admin` oldalon is látszik. A Ryanair (FR) magától létrejön, és a járatai taskot kapnak.
+4. **A személyzet:** a kitöltött sablon a `betoltes` mappába, majd próbafuttatás és írás (részletek: „Kitalált személyzet” lent):
+
+   ```powershell
+   ops\laptop.cmd run invented-staff load --file /adat/szemelyzet.xlsx
+   ops\laptop.cmd run invented-staff load --file /adat/szemelyzet.xlsx --apply
+   ```
+
+5. **A légitársaság-sablon**, ha kitöltötted: `Admin` → `Feladatszabályok`. Csak a személyzet után, mert annak a jogosításkódjaira hivatkozik.
+6. **A beosztás:** a tervezésből nyíló `Havi beosztás` oldalon készítsd el a hónapot („Futtatás most”), nézd át, publikáld, majd kapcsold be a havi menetet.
+7. **A kiosztó:** az `Automatikus kiosztás` oldalon kapcsold be.
+
+### 5. Mindennapi használat
+
+| Mit | Parancs |
+|---|---|
+| Frissítés az új verzióra (mentéssel, állapotellenőrzéssel) | `ops\laptop.cmd update` |
+| Mi fut, milyen állapotban | `ops\laptop.cmd status` |
+| Naplók | `ops\laptop.cmd logs app` (vagy `ikarus`, `db`, `backup`) |
+| Indítás, a `.env` módosítása után is | `ops\laptop.cmd start` |
+| Leállítás; az adatok megmaradnak | `ops\laptop.cmd stop` |
+| Mentés most | `ops\laptop.cmd backup` |
+
+- A frissítés, a mentés és a visszaállítás ugyanazokat a szkripteket futtatja, mint az éles szerver; a részletes menetük az „Éles üzemeltetés” fejezetben van („Frissítés”, „Mentés”, „Visszaállítás”).
+- Minden szolgáltatás magától újraindul, ha leáll, és a Docker indulásakor is. A `stop` után csak a `start` indítja el.
+- Minden frissítés új image-et épít; a régiek helyét időnként a `docker image prune -f` szabadítja fel.
+
+### 6. Mentés és visszaállítás
+
+A napi mentés 03:30-kor készül a `DATA_DIR` `mentes` mappájába, 14 napig megőrizve. Ha a gép akkor nem futott, kézzel készíts egyet. A külön merevlemez a rendszerlemez hibájától véd, a gép elvesztésétől nem, ezért **hetente másold át az új laptopodra is**. Oszd meg a `mentes` mappát csak olvasásra a saját felhasználódnak (jobb gomb → Tulajdonságok → Megosztás), majd az új laptopon:
+
+```powershell
+robocopy \\<az ASUS neve>\mentes C:\ground-handling-mentesek /E /XO
+```
+
+A parancs csak az új fájlokat másolja, és nem töröl. A `mentes` mappát mindig egészben másold: a feltöltött fájlok a `files` almappájában vannak.
+
+Visszaállítás, és havonta egy próba, amely az éles adatokhoz nem nyúl:
+
+```powershell
+ops\laptop.cmd restore
+ops\laptop.cmd restore backup-20270105-033000.tar.gz
+ops\laptop.cmd restore-test
+```
+
+Az első parancs a mentéseket listázza. A visszaállítás megerősítést kér, előtte a mostani állapotról is mentést készít, és a végéig az Ikarus-frissítés is áll. Ami a mentés óta történt, elvész; a járatokat a következő kör pótolja.
+
+### 7. Átköltözés másik gépre
+
+Ha az ASUS nem indul el, a mentésből egy másik gépen is elindítható minden:
+
+1. Az új gépen: 1–3. lépés, a régi `.env` másolatával (a `DATA_DIR` az új gép mappája legyen). Az `IKARUS_URL` sort most hagyd üresen.
+2. Másold a mentéseket az új `DATA_DIR` `mentes` mappájába, és ha megvan, a régi `ikarus` mappa tartalmát az új `ikarus` mappába.
+3. `ops\laptop.cmd restore <a legújabb mentés>`. Az admin, a személyzet, a járatok és a beosztás visszajön; külön betölteni semmit sem kell.
+4. Írd be az `IKARUS_URL`-t, majd `ops\laptop.cmd start`.
+
+Két gép egyszerre ne fusson ugyanazzal a forrással. Ha az ASUS mégis elindul, ott előbb `ops\laptop.cmd stop`.
+
+### 8. Elérés otthonon kívülről (nem kötelező)
+
+A [Tailscale](https://tailscale.com/download) titkosított magánhálózatot ad a saját eszközeid közé, port-továbbítás nélkül. Telepítsd a laptopra és a telefonodra, ugyanazzal a fiókkal; az alkalmazás címe ekkor `http://<a laptop Tailscale-címe>:3000` (a `100.`-zal kezdődő cím). A fiókodat kétlépcsős belépéssel védd, és a „Funnel” funkciót ne kapcsold be, mert az az internet felé is megnyitná.
+
+### Ha valami nem megy
+
+| Jelenség | Teendő |
+|---|---|
+| „A Docker nem fut” | Indítsd el a Docker Desktopot, és várd meg, amíg a bal alsó sarokban „Engine running” látszik. |
+| Az alkalmazás nem indul | `ops\laptop.cmd logs app`: megnevezi a hiányzó vagy hibás beállítást. Javítás után `ops\laptop.cmd start`. |
+| A telefonról nem érhető el, a laptopon igen | Ugyanazon az otthoni Wi-Fin van-e (nem a vendéghálózaton); a 2. lépés tűzfal-ellenőrzése. |
+| Az Ikarus-frissítés figyelmeztet | `ops\laptop.cmd logs ikarus`: a hiba fajtája. A következő kör magától újrapróbálja. |
+| A pillanatképek mappáját nem fogadja el | Az `ikarus` mappában más is volt, mielőtt a frissítés először elindult. Ürítsd ki, indítsd el üresen, és csak utána másolj bele. |
+
 ## Fejlesztés
 
 Követelmény: Node.js 24 és Docker (az adatbázishoz).
@@ -494,7 +640,7 @@ Hiba esetén a következő körben újrapróbálja. Újraindítás után az utol
 
 ### Helyi teszt mód
 
-Az `APP_ENV=local-test` a folyamatos teszt üzemmódja a saját gépeden: valós járatok, demo adat és demo jelszavak nélkül. Saját `AUTH_SECRET` és `POSTGRES_PASSWORD` kell hozzá, domain és HTTPS nem; az első admint a `scripts/create-admin.ts` hozza létre. Csak az otthoni hálózatról legyen elérhető, mert valós járatadat van benne. Ismeretlen `APP_ENV` értékkel a konténer nem indul el.
+Az `APP_ENV=local-test` a folyamatos teszt üzemmódja a saját gépeden: valós járatok, demo adat és demo jelszavak nélkül. Saját `AUTH_SECRET` és `POSTGRES_PASSWORD` kell hozzá, domain és HTTPS nem; az első admint a `scripts/create-admin.ts` hozza létre. Csak az otthoni hálózatról legyen elérhető, mert valós járatadat van benne. Folyamatos futtatás külön gépen, a frissítéssel és a mentéssel együtt: „Szerver a saját laptopon”. Ismeretlen `APP_ENV` értékkel a konténer nem indul el.
 
 ### Kitalált személyzet
 
@@ -537,7 +683,7 @@ npx tsx scripts/invented-staff.ts remove --apply
 | `lib/adhoc.ts` | Az ad hoc feladatok számításai: foglaltsági ablak, a helyek, a „Kezdés”/„Kész” lépései; tiszta függvények tesztekkel |
 | `lib/roster.ts` | Beosztás-segédfüggvények: publikált napok, a publikált és a valós réteg eltérései, az ügynök napjai a módosulás idejével |
 | `lib/ops/` | Üzemeltetés: az éles beállítások ellenőrzése, az első admin, a belépési korlát és a kéréskorlátok, a mentések állapota, a lemez figyelése, a futó verzió, a terhelési próba segédfüggvényei; tesztekkel |
-| `ops/`, `docker/` | Az éles szerver szkriptjei (frissítés, mentés, visszaállítás, próba-visszaállítás, terhelési próba); a konténerek indító, mentő és állapotellenőrző szkriptjei, a Caddyfile |
+| `ops/`, `docker/` | Az éles szerver és a saját laptop (`ops/laptop.cmd`) szkriptjei (frissítés, mentés, visszaállítás, próba-visszaállítás, terhelési próba); a konténerek indító, mentő és állapotellenőrző szkriptjei, a Caddyfile |
 | `lib/calendar/` | A beosztás naptárként: az .ics szöveg (RFC 5545: sortördelés, escape, UTC, fejléc), az események a műszakokból, a letöltés és a feliratkozás időszaka, a nyilvános cím; tiszta függvények tesztekkel |
 | `lib/task-rules/` | Feladatszabályok: melyik járathoz milyen taskok kellenek, a szabály és a légitársaság idői együtt, és mi változik egy járat taskjain újraértékeléskor; tiszta függvények tesztekkel |
 | `lib/task-types.ts` | Feladattípusok: ugyanannak az embernek két taskja egy járaton |

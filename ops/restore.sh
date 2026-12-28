@@ -26,6 +26,7 @@ fi
 echo "FIGYELEM: a mostani adatbázis és a feltöltött fájlok helyére a(z) $NAME tartalma kerül."
 echo "Ami a mentés óta történt, elvész (előtte a mostani állapotról mentés készül)."
 read -r -p "A folytatáshoz írd be: VISSZAÁLLÍT  > " ANSWER
+ANSWER="${ANSWER%$'\r'}"
 # A keyboard, or a console, without the accents is no obstacle.
 if [ "$ANSWER" != "VISSZAÁLLÍT" ] && [ "$ANSWER" != "VISSZAALLIT" ]; then
   echo "Megszakítva, semmi sem változott."
