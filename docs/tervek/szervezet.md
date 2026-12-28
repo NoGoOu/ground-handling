@@ -1,6 +1,6 @@
 # Terv: szervezeti felépítés – részlegek, vezetők, koordinátorok
 
-**Állapot:** elfogadásra vár. A projekt gazdájának rajza alapján (2026. december 27.). A Pi-teszt után épül, a 14. mérföldkő 2. lépése előtt, a szokásos terv-jóváhagyással. **Egyelőre csak a Load Control (LC) részleggel foglalkozunk**; a többi részleget a felépítés lehetővé teszi, de az oldalaik és a feladataik nem részei ennek a tervnek.
+**Állapot:** elfogadásra vár. A projekt gazdájának rajza alapján (2026. december 27.). A szerver után épül (`docs/tervek/szerver.md`), a 14. mérföldkő 2. lépése előtt, a szokásos terv-jóváhagyással. **Egyelőre csak a Load Control (LC) részleggel foglalkozunk**; a többi részleget a felépítés lehetővé teszi, de az oldalaik és a feladataik nem részei ennek a tervnek.
 
 **Cél:** a mostani egyszintű csapatok (`docs/spec/jogosultsag.md`, „Csapatok”) fölé több szint kerüljön: egy vezető a saját részlegét lássa és kezelje, a többit ne.
 

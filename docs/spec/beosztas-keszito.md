@@ -110,7 +110,7 @@ A felhasználó adatlapján, az ügynököknél, és a havi áttekintésből. Az
 - A TRN nap egy nem operatív, blokként megjelenő műszakrész (`docs/spec/beosztas.md`), alapból 09:00–17:00 (helyőrző). A munkaidőbe beleszámít, a ritmusban munkanap.
 - A TRN rész a képzéshez vagy képzésekhez kötődik, amelyek a jogosításokat adják; a „Beosztásom” és a naptár a képzés nevét mutatja.
 - **Tervezéskor** a TRN nap másnapjától a megújuló jogosítás érvényesnek számít, a rekord nélkül is.
-- A TRN nap után a képzési rekordot továbbra is a koordinátor rögzíti (`docs/spec/kepzes.md`). A Pi-tesztben ezt a szimuláció teszi meg (`docs/tervek/pi-teszt.md`).
+- A TRN nap után a képzési rekordot továbbra is a koordinátor rögzíti (`docs/spec/kepzes.md`). A folyamatos tesztben ezt a szimuláció teszi meg (`docs/spec/kitalalt-szemelyzet.md`).
 
 ## Felület
 

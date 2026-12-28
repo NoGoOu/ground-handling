@@ -1,6 +1,6 @@
 # Ground Handling App
 
-*Verzió: 73 · 2026. december 27.*
+*Verzió: 74 · 2026. december 28.*
 
 Nyílt forráskódú webalkalmazás repülőtéri földi kiszolgálás (ground handling) szervezésére. Minden járatfordulóhoz feladattípusonként egy task tartozik, benne mérföldkövekkel, amelyeknek van tervezett és tényleges időpontja. A mérföldkövek légitársaságonként testreszabható sablonokból jönnek. A hozzáférés szerepkör alapú. A projekt gazdája a földi kiszolgálásban dolgozik, a domain-szabályok az ő gyakorlatából jönnek, és az alkalmazást ő üzemelteti.
 
@@ -39,6 +39,7 @@ Minden tény egyetlen helyen van leírva; máshol csak hivatkozás áll rá.
 | `docs/spec/jogosultsag.md` | szerepkörök, jogosultsági rendszer, hatókör, felhasználók, csapatok |
 | `docs/spec/beosztas.md` | a beosztás rétegei, műszakok és részeik, blokk, sávos nézet, kiosztás és ütközés, „Beosztásom”, naptár |
 | `docs/spec/beosztas-keszito.md` | automatikus havi beosztás: munkajogi keretek, a dolgozó beállításai, szabadság, TRN nap |
+| `docs/spec/kitalalt-szemelyzet.md` | a folyamatos teszt kitalált nevű emberei |
 | `docs/spec/kioszto.md` | automatikus kiosztó: mikor fut, mihez nyúlhat, zárolás, lefedettség, napló |
 | `docs/spec/adhoc-feladatok.md` | napközbeni, járathoz nem kötött feladatok |
 | `docs/spec/tervezo.md` | tervezői nézet: automatikus beosztás, pozíciók, a terv, kiosztás átvétele |
@@ -71,7 +72,7 @@ Kód írása előtt olvasd el az érintett leírást. A leírások a mostani, eg
 
 **Most épül, ebben a sorrendben** (mindegyik a szokásos terv-jóváhagyással):
 
-1. Folyamatos teszt valós járatokkal egy Raspberry Pi-n (kitalált személyzet, automatikus kiosztó): `docs/tervek/pi-teszt.md`, az 1–6. lépése kész. Most a 6a. lépése (finomítások), majd a 7. (a Pi) jön
+1. A szerver a projekt gazdájának régi laptopján: folyamatos teszt valós járatokkal, kitalált személyzettel: `docs/tervek/szerver.md`
 2. Szervezeti felépítés – részlegek, vezetők, koordinátorok; egyelőre csak a Load Control: `docs/tervek/szervezet.md`
 3. Rögzítések – csak hozzáfűzés: `docs/tervek/rogzites-hozzafuzes.md`
 4. Megfelelés az uniós földi kiszolgálási rendeletnek ((EU) 2025/20, 2028. március 27-től): `docs/tervek/megfeleles-2025-20.md`

@@ -17,7 +17,7 @@ Minden, ami még a projekt gazdájának döntésére, adatára vagy megerősít�
 - **OJT-követelmény:** a valós értékek képzésenként.
 - **Licenc:** milyen nyílt forráskódú licenc alatt jelenjen meg a projekt?
 - **Éles használat:** céges engedély a valós adatokhoz; szolgáltató és domain a bérelt szerverhez.
-- **Ikarus a Pi-n:** a folyamatos, automatikus lekérés a céges AODB-ből rendben van-e a munkahely szerint. Eléri-e a Pi az otthoni hálózatról a járatlistát sima webes lekéréssel, vagy bejelentkezés, céges VPN is kell hozzá?
+- **Ikarus otthonról:** a folyamatos, automatikus lekérés a céges AODB-ből rendben van-e a munkahely szerint. Eléri-e a szerver az otthoni hálózatról a járatlistát sima webes lekéréssel, vagy bejelentkezés, céges VPN is kell hozzá?
 - **Munkajog:** a földi kiszolgálás több műszakos vagy megszakítás nélküli tevékenységnek számít-e (ettől függ, hogy a napi pihenőidő 8 órára csökkenthető-e, és hogy a munkaidőkeret 6 hónapig nyúlhat-e), és mi a vasárnapi rendes munkaidő jogalapja (Mt. 101. §). Munkajogásszal vagy a HR-rel ellenőrizendő; addig az általános, szigorúbb szabály érvényes.
 - **Munkaközi szünet:** nálatok beleszámít-e a munkaidőbe (a 40 órába)? A beosztás-készítő óraszámolásához kell.
 - **Fix beosztás munkaszüneti napon:** dolgoznak-e ilyenkor? Most a saját rendjük szerint igen.
@@ -29,7 +29,6 @@ Minden, ami még a projekt gazdájának döntésére, adatára vagy megerősít�
 - **Híd nélküli állóhelyek:** a „220-as sor” a 220–227, a „270-es sor” a 270–279 (a mentés szerint)? A többi állóhely (pl. 37B, 9LB, 70B–78A, A1, L0–L3, a 100-as és 190-es területek, C1–C4, CL) hidas-e? Most az ismeretlen állóhely hidasnak számít.
 - **Teherjárat:** mi dönti el, hogy egy járat teherjárat: a légitársaság, vagy vegyes légitársaságnál (pl. TK, QR, CA, CZ, ET) a géptípus? A teherjárat két embere két rampás, mindkét részen (érkezés és indulás)?
 - **HDS:** a HDS task a forduló mindkét részére kell, vagy csak az egyikre? Milyen mérföldkövei vannak (a FedEx rampásának készletébe is ezek kerülnek)?
-- **A Pi memóriája:** a Pi 4 2, 4 vagy 8 GB-os? 2 GB-on az alkalmazás és az adatbázis együtt valószínűleg nem fér el.
 
 ## Helyőrző értékek
 
@@ -47,11 +46,11 @@ Ezek az értékek működnek, de valós adat alapján megerősítendők. Az ért
 | A belépési kísérletek, a fogadó API és a naptárvégpont kéréskorlátja; a mentések megőrzése; a „régi mentés” és a lemez figyelmeztetési küszöbe; a képkicsinyítés mérete és minősége; a terhelési próba célja | `docs/spec/uzemeltetes.md` |
 | Az Ikarus-import fordulópárosításának 24 órás határa | `docs/spec/jaratrend-import.md` |
 | Folyamatos Ikarus-frissítés: 5 perces kör, 30 másodperces lekérési korlát, 2 napig visszamenőleges írás, 4 nap a memóriában, 60 napos megőrzés, figyelmeztetés 30 perc után | `docs/spec/jaratrend-import.md`, „Folyamatos frissítés” |
-| Pi-teszt: a frissítés és a napközbeni kiosztás gyakorisága (5 perc), a pillanatképek megőrzése, a „régi lekérés” küszöbe, a véletlen szabadságkérések gyakorisága | `docs/tervek/pi-teszt.md` |
+| Folyamatos teszt: a frissítés és a napközbeni kiosztás gyakorisága (5 perc), a pillanatképek megőrzése, a „régi lekérés” küszöbe, a véletlen szabadságkérések gyakorisága | `docs/spec/kitalalt-szemelyzet.md`, `docs/spec/kioszto.md` |
 | Feladatszabályok: az ismeretlen állóhely hidasnak számít; a teher-géptípusok és a teher- és vegyes légitársaságok listája (becslés az Ikarus-mentésből) | `docs/spec/feladat-szabalyok.md`; a listák az előkitöltött légitársaság-sablonban (nem a repóban) |
 | Feladatszabályok: vegyes légitársaságnál az ismeretlen géptípus utasjárat; hosszú fordulónál a két ügynök egyikének hiányzó jogosítása is hiánynak számít | `docs/spec/feladat-szabalyok.md` |
 | Az idővonal kész elemeinek színei, és az új szakasz 10 perces hossza | `docs/spec/feladat-idovonal.md`, „Szerkesztő” |
-| Kitalált személyzet: a generált jogosítások aránya (80% érvényes, 8% hamarosan lejár, 6% lejárt, 6% hiányzik; a projekt gazdájának fájlja mellett nem számít), a szabadságkérések 90%-a jóváhagyott, havi 2 nap, nyáron és decemberben több | `docs/tervek/pi-teszt.md`, „2. Kitalált személyzet” |
+| Kitalált személyzet: a generált jogosítások aránya (80% érvényes, 8% hamarosan lejár, 6% lejárt, 6% hiányzik; a projekt gazdájának fájlja mellett nem számít), a szabadságkérések 90%-a jóváhagyott, havi 2 nap, nyáron és decemberben több | `docs/spec/kitalalt-szemelyzet.md` |
 | A Ryanair-szakaszok belső határai (a rajzról becsülve) | `docs/spec/feladat-idovonal.md`, „Ryanair induló sablonja” |
 | Lefedettség és kiegyenlítés: a napközbeni kiegyenlítés küszöbe (15 százalékpont), a legkorábbi mozgatható rész (30 perc múlva kezdődik), a túlterhelt (90%) és az üresjárat (30%) határa | `docs/spec/kioszto.md`, „Lefedettség: az igazságos elosztás mércéje” |
 | Megfelelés: a tartalék csomag gyakorisága (30 perc) és időtávja (12 óra), a havi mentések száma (12) | `docs/tervek/megfeleles-2025-20.md`, 7. rész |
