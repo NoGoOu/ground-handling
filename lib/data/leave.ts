@@ -81,6 +81,12 @@ export async function requestLeave(userId: string, leave: { firstDay: string; la
   );
 }
 
+/** The agent takes back an own request; false when it is not there or has been decided, which only the planner changes. */
+export async function withdrawLeave(id: string, userId: string): Promise<boolean> {
+  const { count } = await prisma.leaveRequest.deleteMany({ where: { id, userId, status: "REQUESTED" } });
+  return count > 0;
+}
+
 export interface PlannerLeave extends LeaveView {
   agent: { id: string; name: string };
   /** The days of it the agent has a shift on; actual on a published day, draft on another. */

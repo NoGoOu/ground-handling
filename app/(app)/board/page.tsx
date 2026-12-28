@@ -5,7 +5,7 @@ import { getBoardForDay } from "@/lib/data/board";
 import { getDayCoverage, getDispatchState } from "@/lib/data/dispatch";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
-import { canAssignTasks, canOpenAdHoc, canOpenDispatch, canViewBoard } from "@/lib/permissions";
+import { canAssignTasks, canOpenAdHoc, canOpenDispatch, canViewBoard, canViewTask } from "@/lib/permissions";
 import { dateParam } from "@/lib/search-params";
 import { requireCapability } from "@/lib/session";
 import { localDayRange, toLocalDate } from "@/lib/time";
@@ -25,6 +25,14 @@ export default async function BoardPage(props: PageProps<"/board">) {
   const allWindows = [...board.unassigned, ...board.lanes.flatMap((lane) => [...lane.boxes, ...lane.shifts])];
   const window = boardRange(localDayRange(date), allWindows);
   const range = { startMs: window.start.getTime(), endMs: window.end.getTime() };
+  // The stored agents are on the boxes; a quick turnaround has one box.
+  const openTasks = new Set(
+    [...Map.groupBy([...board.unassigned, ...board.lanes.flatMap((lane) => lane.boxes)], (box) => box.taskId)].flatMap(([taskId, boxes]) => {
+      const [arrival = null, departure = null] = boxes.flatMap((box) => (box.agentId && !box.ojt ? [box.agentId] : []));
+      const trainee = boxes.some((box) => box.ojt && box.agentId === user.id) ? user.id : null;
+      return canViewTask(user, { arrivalAgentId: arrival, departureAgentId: departure, type: null, arrivalTraineeId: trainee }) ? [taskId] : [];
+    }),
+  );
   const hasAnything = board.lanes.length > 0 || board.unassigned.length > 0;
 
   return (
@@ -56,6 +64,7 @@ export default async function BoardPage(props: PageProps<"/board">) {
           day={date}
           canAssign={canAssignTasks(user)}
           openAdHoc={canOpenAdHoc(user)}
+          openTasks={openTasks}
           coverage={coverage?.duties ?? null}
           action={assignBox.bind(null, date)}
         />

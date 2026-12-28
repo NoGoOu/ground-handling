@@ -2,6 +2,7 @@ import { daysBetween } from "@/lib/qualifications";
 import { addDays } from "@/lib/time";
 import { isRhythmDay, type RosterPerson } from "./assign";
 import { shiftAt } from "./daypart";
+import { isGeneralWorkday, type CalendarDays } from "./holidays";
 import { blockersOf, workMinutesOf, type LabourSettings, type WorkShift } from "./labour";
 
 // The TRN days (docs/spec/beosztas-keszito.md, "TRN nap a lejáró
@@ -13,6 +14,8 @@ export const TRAINING_DAY = {
   daysBefore: 7,
   /** Qualifications that end within this many days of the first one share its day. */
   groupDays: 30,
+  /** At most this many people are at training on a day. */
+  maxPeople: 6,
   /** 09:00–17:00. */
   start: 9 * 60,
   end: 17 * 60,
@@ -90,7 +93,12 @@ function daysToTry(
   return [...good, ...days.filter((day) => day > lastGood)];
 }
 
-/** The TRN days of everyone; people in the order of their id, a day the busier the more are already at training on it. */
+/**
+ * The TRN days of everyone, on general workdays only; what expired, or expires,
+ * the earliest comes first. A day is the busier the more are already at
+ * training on it, and it is full at `TRAINING_DAY.maxPeople`, with the days
+ * already in the roster.
+ */
 export function trainingDays(input: {
   people: readonly RosterPerson[];
   renewalsOf: (personId: string) => readonly Renewal[];
@@ -99,36 +107,52 @@ export function trainingDays(input: {
   warningDays: number;
   /** About how many people the flights of the day need. */
   demand: (day: string) => number;
+  calendar: CalendarDays;
   settings: LabourSettings;
 }): { days: TrainingDay[]; unplaced: UnplacedTraining[] } {
-  const { period, warningDays, settings } = input;
+  const { warningDays, settings } = input;
+  const period = { ...input.period, open: new Set([...input.period.open].filter((day) => isGeneralWorkday(day, input.calendar))) };
   const days: TrainingDay[] = [];
   const unplaced: UnplacedTraining[] = [];
   const away = new Map<string, number>();
+  const goesAway = (day: string) => away.set(day, (away.get(day) ?? 0) + 1);
+  for (const person of input.people) for (const day of person.trainingDays) goesAway(day);
   const demand = (day: string) => input.demand(day) + (away.get(day) ?? 0);
-  for (const person of [...input.people].sort((a, b) => (a.id < b.id ? -1 : 1))) {
+  const plans = input.people.map((person) => {
     const shifts = [...person.committed];
-    let minutes = shifts.filter((s) => s.day >= period.first && s.day <= period.last).reduce((sum, s) => sum + workMinutesOf(s, settings), 0);
-    for (const group of trainingGroups(input.renewalsOf(person.id), period, warningDays)) {
-      const trainingIds = [...new Set(group.map((r) => r.trainingId))].sort();
-      const found = daysToTry(group, person, period, warningDays, demand)
-        .map((day) => shiftAt(day, TRAINING_DAY.start, TRAINING_DAY.end))
-        .find(
-          (shift) =>
-            !person.leaveDays.has(shift.day) &&
-            !shifts.some((s) => s.day === shift.day) &&
-            minutes + workMinutesOf(shift, settings) <= person.targetMinutes &&
-            blockersOf(shift, shifts, settings, person.partTime).length === 0,
-        );
-      if (!found) {
-        unplaced.push({ personId: person.id, trainingIds, validUntil: group[0].validUntil });
-        continue;
-      }
-      shifts.push(found);
-      minutes += workMinutesOf(found, settings);
-      away.set(found.day, (away.get(found.day) ?? 0) + 1);
-      days.push({ personId: person.id, shift: found, trainingIds, qualificationIds: group.map((r) => r.qualificationId).sort(), offRhythm: !isRhythmDay(person.rhythm, found.day) });
+    const inPeriod = shifts.filter((s) => s.day >= period.first && s.day <= period.last);
+    return { person, shifts, minutes: inPeriod.reduce((sum, s) => sum + workMinutesOf(s, settings), 0) };
+  });
+  const due = plans
+    .flatMap((plan) =>
+      trainingGroups(input.renewalsOf(plan.person.id), period, warningDays).map((group) => ({
+        plan,
+        group,
+        validUntil: group.map((r) => r.validUntil).reduce((a, b) => (b < a ? b : a)),
+      })),
+    )
+    .sort((a, b) => (a.validUntil !== b.validUntil ? (a.validUntil < b.validUntil ? -1 : 1) : a.plan.person.id < b.plan.person.id ? -1 : 1));
+  for (const { plan, group, validUntil } of due) {
+    const { person, shifts } = plan;
+    const trainingIds = [...new Set(group.map((r) => r.trainingId))].sort();
+    const found = daysToTry(group, person, period, warningDays, demand)
+      .map((day) => shiftAt(day, TRAINING_DAY.start, TRAINING_DAY.end))
+      .find(
+        (shift) =>
+          (away.get(shift.day) ?? 0) < TRAINING_DAY.maxPeople &&
+          !person.leaveDays.has(shift.day) &&
+          !shifts.some((s) => s.day === shift.day) &&
+          plan.minutes + workMinutesOf(shift, settings) <= person.targetMinutes &&
+          blockersOf(shift, shifts, settings, person.partTime).length === 0,
+      );
+    if (!found) {
+      unplaced.push({ personId: person.id, trainingIds, validUntil });
+      continue;
     }
+    shifts.push(found);
+    plan.minutes += workMinutesOf(found, settings);
+    goesAway(found.day);
+    days.push({ personId: person.id, shift: found, trainingIds, qualificationIds: group.map((r) => r.qualificationId).sort(), offRhythm: !isRhythmDay(person.rhythm, found.day) });
   }
   return { days, unplaced };
 }

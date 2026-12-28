@@ -3,6 +3,7 @@ import { busyMinutes } from "@/lib/planning/position";
 import type { PlanningSettings } from "@/lib/planning/settings";
 import { addDays } from "@/lib/time";
 import { fixedShifts, nameSteps, type NamedSlot, type RosterPerson, type SkippedFixed } from "./assign";
+import type { CalendarDays } from "./holidays";
 import type { LabourSettings } from "./labour";
 import { LABOUR } from "./limits";
 import type { RosterSettings } from "./settings";
@@ -27,6 +28,8 @@ export interface RosterInput {
   labour: LabourSettings;
   planning: PlanningSettings;
   warningDays: number;
+  /** The exceptions of the general working order. */
+  calendar: CalendarDays;
 }
 
 export interface Roster {
@@ -51,6 +54,7 @@ export function* rosterSteps(input: RosterInput): Steps<Roster> {
     period: { first, last, open },
     warningDays: input.warningDays,
     demand: (day) => demand.get(day) ?? 0,
+    calendar: input.calendar,
     settings: labour,
   });
   const people = input.people.map((person) => {

@@ -172,8 +172,9 @@ function coverageOf(day: string, { input: { windows, duties, settings } }: Loade
 }
 
 /** For the log. Evening out within the daily run is part of it: a part may still be moved once during the day. */
-function reasonOf({ reason }: DispatchResult["changes"][number], mode: DispatchInput["mode"]): { reason: DispatchReason; detail?: Prisma.InputJsonValue } {
+function reasonOf({ reason }: DispatchResult["changes"][number], boxes: LoadedDay["boxes"], mode: DispatchInput["mode"]): { reason: DispatchReason; detail?: Prisma.InputJsonValue } {
   if (reason.kind === "CONFLICT") return { reason: "CONFLICT", detail: { conflicts: reason.conflicts } };
+  if (reason.kind === "SWAP") return { reason: "SWAP", detail: { for: labelOf(boxes.get(reason.windowId)!) } };
   if (mode === "DAILY" && reason.kind !== "SURPLUS") return { reason: "DAILY" };
   return reason.kind === "BALANCE" ? { reason: "BALANCE", detail: { before: reason.before, after: reason.after } } : { reason: reason.kind };
 }
@@ -191,7 +192,7 @@ async function writeChanges(result: DispatchResult, { boxes, input }: LoadedDay,
         windowStart: box.start,
         fromAgentId: change.from,
         toAgentId: change.to,
-        ...reasonOf(change, mode),
+        ...reasonOf(change, boxes, mode),
       });
 
       const places = result.changes.filter((change) => windows.get(change.windowId)!.adHoc);

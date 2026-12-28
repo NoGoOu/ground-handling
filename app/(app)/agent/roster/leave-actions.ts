@@ -1,7 +1,8 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { requestLeave } from "@/lib/data/leave";
+import { ActionError, actionUser, runAction, type ActionResult } from "@/lib/action";
+import { requestLeave, withdrawLeave } from "@/lib/data/leave";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 import { canViewRosterOf } from "@/lib/permissions";
@@ -23,4 +24,13 @@ export async function requestLeaveAction(_previous: LeaveFormState, formData: Fo
   if (clash) return { message: fmt(messages.leave.errors.overlap, clash), values };
   refresh();
   return { notice: messages.leave.sent };
+}
+
+/** Taking back an own request that waits for the planner's decision. */
+export async function withdrawLeaveAction(id: string): Promise<ActionResult> {
+  return runAction(async () => {
+    const user = await actionUser((u) => canViewRosterOf(u, u.id));
+    if (!(await withdrawLeave(id, user.id))) throw new ActionError(messages.leave.errors.decided);
+    refresh();
+  });
 }

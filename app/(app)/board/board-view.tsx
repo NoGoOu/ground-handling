@@ -30,6 +30,7 @@ function TaskBox({
   box,
   range,
   day,
+  canOpen,
   draggable,
   opened,
   marked,
@@ -40,6 +41,7 @@ function TaskBox({
   box: BoardBox;
   range: Range;
   day: string;
+  canOpen: boolean;
   draggable: boolean;
   opened: boolean;
   onOpen: (box: BoardBox) => void;
@@ -66,13 +68,13 @@ function TaskBox({
 
   return (
     <Link
-      href={box.adHocId ? `/ad-hoc/${box.adHocId}` : `/tasks/${box.taskId}`}
+      href={!canOpen ? `/board?date=${day}` : box.adHocId ? `/ad-hoc/${box.adHocId}` : `/tasks/${box.taskId}`}
       title={title}
       aria-label={title}
       aria-expanded={opened}
       draggable={draggable}
       // A plain click opens the details; the address still leads to the task,
-      // e.g. on a new tab.
+      // e.g. on a new tab; to the board itself when the viewer may not open it.
       onClick={(event: MouseEvent) => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
@@ -176,6 +178,7 @@ function Lane({
   onDragStart,
   onDrop,
   onLock,
+  canOpen,
   coverage,
 }: {
   label: string;
@@ -199,6 +202,7 @@ function Lane({
   onDrop: (agentId: string, boxId: string) => void;
   /** Null when there are no locks to set. */
   onLock: ((box: BoardBox) => void) | null;
+  canOpen: (box: BoardBox) => boolean;
   coverage?: readonly DutyCoverage[];
 }) {
   const [over, setOver] = useState(false);
@@ -248,7 +252,7 @@ function Lane({
             <Block key={block.id} block={block} range={range} day={day} />
           ))}
           {boxes.map((box) => (
-            <TaskBox key={box.id} box={box} range={range} day={day} draggable={canAssign} opened={opened === box.id} onOpen={onOpen} onDragStart={onDragStart} onLock={onLock} marked={marked} />
+            <TaskBox key={box.id} box={box} canOpen={canOpen(box)} range={range} day={day} draggable={canAssign} opened={opened === box.id} onOpen={onOpen} onDragStart={onDragStart} onLock={onLock} marked={marked} />
           ))}
           {boxes.length === 0 && !blocks?.length && emptyText && (
             <span className="absolute inset-0 flex items-center justify-center text-xs text-neutral-500">
@@ -270,6 +274,7 @@ export function BoardView({
   day,
   canAssign,
   openAdHoc,
+  openTasks,
   coverage,
   action,
 }: {
@@ -280,6 +285,8 @@ export function BoardView({
   canAssign: boolean;
   /** Whether the pages of the ad hoc tasks are open to the viewer. */
   openAdHoc: boolean;
+  /** The tasks whose page is open to the viewer. */
+  openTasks: ReadonlySet<string>;
   /** Of the shifts; null while the automatic dispatcher is not used, and then no locks show either. */
   coverage: readonly DutyCoverage[] | null;
   action: Action;
@@ -289,6 +296,7 @@ export function BoardView({
   const [opened, setOpened] = useState<string | null>(null);
   const [locking, startLock] = useTransition();
   const [lockResult, setLockResult] = useState<ActionResult | null>(null);
+  const canOpen = (box: BoardBox) => (box.adHocId ? openAdHoc : openTasks.has(box.taskId));
   const onOpen = (box: BoardBox) => setOpened(box.id === opened ? null : box.id);
   // From the board, so that a new assignment shows in the details too.
   const shown = [{ agent: null, boxes: board.unassigned }, ...board.lanes].flatMap(({ agent, boxes }) => boxes.map((box) => ({ box, agent }))).find(({ box }) => box.id === opened);
@@ -371,6 +379,7 @@ export function BoardView({
             onOpen={onOpen}
             onDragStart={onDragStart}
             onDrop={onDrop}
+            canOpen={canOpen}
           />
 
           {board.lanes.map((lane) => (
@@ -393,6 +402,7 @@ export function BoardView({
               onOpen={onOpen}
               onDragStart={onDragStart}
               onDrop={onDrop}
+              canOpen={canOpen}
             />
           ))}
         </div>

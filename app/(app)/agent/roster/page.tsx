@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { RosterDayCard } from "@/components/roster-day";
 import { LeaveBadge } from "@/components/leave-badge";
+import { RowButton } from "@/components/row-button";
 import { WeekNav } from "@/components/week-nav";
 import { publicBaseUrl } from "@/lib/calendar/public-url";
 import { MAX_DOWNLOAD_DAYS } from "@/lib/calendar/roster";
@@ -17,7 +18,7 @@ import { requireCapability } from "@/lib/session";
 import { addDays, formatDateTime, formatDayShort, formatTimeOnDay, localDayRange, startOfWeek, toLocalDate } from "@/lib/time";
 import { createFeedAction, revokeFeedAction } from "./actions";
 import { CalendarPanel } from "./calendar-panel";
-import { requestLeaveAction } from "./leave-actions";
+import { requestLeaveAction, withdrawLeaveAction } from "./leave-actions";
 import { LeaveForm } from "./leave-form";
 
 // "Beosztásom" (docs/spec/beosztas.md, "Az ügynök saját beosztása és a
@@ -89,6 +90,7 @@ export default async function MyRosterPage(props: PageProps<"/agent/roster">) {
                   <span className="font-medium tabular-nums">{fmt(l.period, { first: request.firstDay, last: request.lastDay })}</span>
                   <LeaveBadge status={request.status} ownRight={request.ownRight} />
                   {request.note && <span className="text-neutral-600">{request.note}</span>}
+                  {request.status === "REQUESTED" && <RowButton action={withdrawLeaveAction.bind(null, request.id)} label={l.withdraw} confirm={l.confirmWithdraw} />}
                 </li>
               ))}
             </ul>

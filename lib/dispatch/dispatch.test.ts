@@ -152,6 +152,42 @@ describe("what it may not touch", () => {
   });
 });
 
+describe("a swap for a window with no candidate", () => {
+  // Only Anna may do "x", but she has "a", which Bela could do too.
+  const duties = [duty("anna", "06:00", "14:00"), duty("bela", "06:00", "14:00")];
+  const qualified = (agentId: string) => agentId === "anna";
+  const windows = (a: Partial<DispatchWindow> = {}, x: Partial<DispatchWindow> = {}) => [window("a", "08:00", "09:00", { agentId: "anna", ...a }), window("x", "08:30", "09:30", { requires: ["q"], ...x })];
+
+  it("moves one assignment, with its own reason", () => {
+    const result = run(windows(), duties, { qualified, ...round("07:00") });
+    expect(result.owner).toEqual({ a: "bela", x: "anna" });
+    expect([result.reasonOf("a"), result.reasonOf("x")]).toEqual([{ kind: "SWAP", windowId: "x" }, { kind: "OPEN" }]);
+    expect(result.open).toEqual([]);
+    expect(run(windows(), duties, { qualified }).owner).toEqual({ a: "bela", x: "anna" });
+  });
+
+  it("not what is locked, tied or begun, nor what starts within 30 minutes", () => {
+    const stays = { a: "anna", x: null };
+    for (const more of [{ locked: true }, { held: true }, { started: true }]) expect(run(windows(more), duties, { qualified, ...round("07:00") }).owner).toEqual(stays);
+    expect(run(windows(), duties, { qualified, ...round("07:31") }).owner).toEqual(stays);
+    expect(run(windows(), duties, { qualified, ...round("07:30") }).owner).toEqual({ a: "bela", x: "anna" });
+  });
+
+  it("only when somebody else can take it at once: one step deep", () => {
+    // Bela would have to give up "b" first, which Cili could take.
+    const three = [...windows(), window("b", "08:15", "08:45", { agentId: "bela" })];
+    const cili = duty("cili", "08:15", "08:45");
+    const result = run(three, [...duties, cili], { qualified, ...round("07:00") });
+    expect(result.changes).toEqual([]);
+    expect(result.open).toEqual([{ windowId: "x", reason: "NO_CANDIDATE" }]);
+  });
+
+  it("a flight's task does not make room for an ad hoc one, an ad hoc one does", () => {
+    expect(run(windows({}, { adHoc: true }), duties, { qualified, ...round("07:00") }).owner).toEqual({ a: "anna", x: null });
+    expect(run(windows({ adHoc: true }, { adHoc: true }), duties, { qualified, ...round("07:00") }).owner).toEqual({ a: "bela", x: "anna" });
+  });
+});
+
 describe("order and choice", () => {
   it("the one furthest behind the target gets it; then the name decides", () => {
     const duties = [duty("bela", "06:00", "12:00"), duty("anna", "06:00", "12:00")];

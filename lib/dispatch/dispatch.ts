@@ -15,7 +15,8 @@ import { DISPATCH } from "./limits";
 // 1. What it may not touch stays (docs/spec/kioszto.md, "Mihez nyúlhat").
 // 2. Of its own assignments, in time order, the ones in conflict are released.
 // 3. The free windows go, in time order, to the candidate furthest behind.
-// 4. The shifts are evened out: freely in the daily run, by the conditions of
+// 4. For a window with no candidate one assignment may move, if that frees somebody.
+// 5. The shifts are evened out: freely in the daily run, by the conditions of
 //    docs/spec/kioszto.md, "Lefedettség: az igazságos elosztás mércéje" during the day.
 
 const MINUTE_MS = 60_000;
@@ -69,6 +70,8 @@ export type ChangeReason =
   | { kind: "OPEN" }
   | { kind: "CONFLICT"; conflicts: ConflictKind[] }
   | { kind: "SURPLUS" }
+  /** Moved to free somebody for the other window, which had no candidate. */
+  | { kind: "SWAP"; windowId: string }
   /** The spread of the day before and after, in percentage points. */
   | { kind: "BALANCE"; before: number; after: number };
 
@@ -226,23 +229,58 @@ export function dispatch(input: DispatchInput): DispatchResult {
     const state = agent.duties.find(({ duty }) => windowsOverlap(duty, window));
     return state ? targets.get(state.duty.day)! * state.useful - covered(agent, state) || 0 : 0;
   };
-  for (const window of free.sort(byTime)) {
-    const candidates = [...agents.values()]
+  const candidatesFor = (window: DispatchWindow) =>
+    [...agents.values()]
       .filter((agent) => isCandidate(agent, window))
       .map((agent) => ({ agent, lacking: lacks(agent.id, window.prefers, window), behind: behind(agent, window) }))
       .sort((a, b) => a.lacking - b.lacking || b.behind - a.behind || a.agent.name.localeCompare(b.agent.name, "hu") || (a.agent.id < b.agent.id ? -1 : 1));
-    if (candidates.length === 0) continue;
-    give(window, candidates[0].agent);
+  const giveOut = (window: DispatchWindow, agent: AgentState) => {
+    give(window, agent);
     if (!reasons.has(window.id)) reasons.set(window.id, { kind: mode === "DAILY" ? "DAILY" : "OPEN" });
+  };
+  for (const window of free.sort(byTime)) {
+    const [first] = candidatesFor(window);
+    if (first) giveOut(window, first.agent);
   }
 
-  // --- 4. Balance ---
-  const leadEnd = new Date(now.getTime() + DISPATCH.balanceLeadMinutes * MINUTE_MS);
+  // --- 4. One assignment moved for a window nobody could take ---
+  const leadEnd = new Date(now.getTime() + DISPATCH.moveLeadMinutes * MINUTE_MS);
+  /** During the day what starts soon stays where it is. */
+  const inTime = (window: DispatchWindow) => mode === "DAILY" || window.start >= leadEnd;
+  const without = (agent: AgentState, window: DispatchWindow) => ({ ...agent, windows: agent.windows.filter((other) => other !== window) });
+  const mayMove = new Set([...mine, ...free].filter(inTime).map((window) => window.id));
+  for (const window of free) {
+    if (owner.get(window.id)) continue;
+    // An earlier move may have freed somebody for this one too.
+    const [first] = candidatesFor(window);
+    if (first) {
+      giveOut(window, first.agent);
+      continue;
+    }
+    let best: { agent: AgentState; moved: DispatchWindow; to: AgentState; lacking: number; behind: number } | null = null;
+    for (const agent of agents.values()) {
+      for (const moved of [...agent.windows].sort(byTime)) {
+        // A flight's task does not make room for an ad hoc one (docs/spec/kioszto.md, "Hogyan oszt ki").
+        if (!mayMove.has(moved.id) || (window.adHoc && !moved.adHoc) || !isCandidate(without(agent, moved), window)) continue;
+        const target = candidatesFor(moved).find((other) => other.agent !== agent);
+        if (!target) continue;
+        const lacking = lacks(agent.id, window.prefers, window) + target.lacking;
+        if (!best || lacking < best.lacking || (lacking === best.lacking && target.behind > best.behind)) best = { agent, moved, to: target.agent, lacking, behind: target.behind };
+      }
+    }
+    if (!best) continue;
+    take(best.moved, best.agent);
+    give(best.moved, best.to);
+    if (!reasons.has(best.moved.id)) reasons.set(best.moved.id, { kind: "SWAP", windowId: window.id });
+    giveOut(window, best.agent);
+  }
+
+  // --- 5. Balance ---
   const movable = new Set(
     [...mine, ...free]
       .filter((window) => owner.get(window.id))
       // During the day what this round has just given out is left alone.
-      .filter((window) => mode === "DAILY" || (!reasons.has(window.id) && !window.balanced && window.start >= leadEnd))
+      .filter((window) => mode === "DAILY" || (!reasons.has(window.id) && !window.balanced && inTime(window)))
       .map((window) => window.id),
   );
   const shifts = [...agents.values()]
@@ -275,7 +313,6 @@ export function dispatch(input: DispatchInput): DispatchResult {
       const other = (shift: ShiftState) => shift !== a && shift !== b;
       return [order.find(other), order.findLast(other)].flatMap((shift) => (shift ? [shift.ratio] : []));
     };
-    const without = (agent: AgentState, window: DispatchWindow) => ({ ...agent, windows: agent.windows.filter((other) => other !== window) });
     for (const a of order) {
       const offered = a.agent.windows.filter((window) => movable.has(window.id) && windowsOverlap(a.state.duty, window)).sort(byTime);
       if (offered.length === 0) continue;

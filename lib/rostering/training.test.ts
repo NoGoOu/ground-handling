@@ -3,10 +3,11 @@ import type { PlanWindow } from "@/lib/planning/input";
 import { DEFAULT_PLANNING_SETTINGS } from "@/lib/planning/settings";
 import type { RosterPerson } from "@/lib/rostering/assign";
 import { shiftAt } from "@/lib/rostering/daypart";
+import type { CalendarDays } from "@/lib/rostering/holidays";
 import { checkRoster } from "@/lib/rostering/labour";
 import { makeRoster, type RosterInput } from "@/lib/rostering/roster";
 import { DEFAULT_ROSTER_SETTINGS } from "@/lib/rostering/settings";
-import { trainingDays, trainingGroups, type Renewal } from "@/lib/rostering/training";
+import { trainingDays, trainingGroups, type Renewal, type TrainingDay } from "@/lib/rostering/training";
 import { addDays, formatTime } from "@/lib/time";
 
 // The TRN days (docs/spec/beosztas-keszito.md, "TRN nap a lejáró jogosításhoz").
@@ -29,7 +30,7 @@ const person = (id: string, more: Partial<RosterPerson> = {}): RosterPerson => (
 });
 const renewal = (id: string, validUntil: string, planned: string[] = []): Renewal => ({ qualificationId: id, trainingId: `t-${id}`, validUntil, planned });
 const place = (renewals: Renewal[], more: Partial<RosterPerson> = {}, demand: (day: string) => number = () => 0) =>
-  trainingDays({ people: [person("a", more)], renewalsOf: () => renewals, period, warningDays: 30, demand, settings });
+  trainingDays({ people: [person("a", more)], renewalsOf: () => renewals, period, warningDays: 30, demand, calendar: new Map(), settings });
 
 describe("what is due", () => {
   it("is what cannot wait for the next month", () => {
@@ -61,14 +62,15 @@ describe("the day of the training", () => {
   });
 
   it("is the first possible one for an expired qualification", () => {
-    expect(place([renewal("x", "2026-12-01")]).days[0].shift.day).toBe("2027-01-01");
-    expect(place([renewal("x", "2026-12-01")], { leaveDays: new Set(["2027-01-01", "2027-01-02"]) }).days[0].shift.day).toBe("2027-01-03");
-    const night = shiftAt("2026-12-31", 19 * 60, 7 * 60);
-    expect(place([renewal("x", "2026-12-01")], { committed: [night] }).days[0].shift.day).toBe("2027-01-02");
+    // January 1 is a holiday, then comes a weekend.
+    expect(place([renewal("x", "2026-12-01")]).days[0].shift.day).toBe("2027-01-04");
+    expect(place([renewal("x", "2026-12-01")], { leaveDays: new Set(["2027-01-04", "2027-01-05"]) }).days[0].shift.day).toBe("2027-01-06");
+    const night = shiftAt("2027-01-03", 19 * 60, 7 * 60);
+    expect(place([renewal("x", "2026-12-01")], { committed: [night] }).days[0].shift.day).toBe("2027-01-05");
   });
 
   it("is as soon as possible when it is too late for a good one", () => {
-    expect(place([renewal("x", "2027-01-05")]).days[0].shift.day).toBe("2027-01-01");
+    expect(place([renewal("x", "2027-01-05")]).days[0].shift.day).toBe("2027-01-04");
   });
 
   it("is told when there is none", () => {
@@ -84,9 +86,33 @@ describe("the day of the training", () => {
       period,
       warningDays: 30,
       demand: () => 3,
+      calendar: new Map(),
       settings,
     });
     expect(new Set(days.map((d) => d.shift.day)).size).toBe(3);
+  });
+
+  it("is a workday of the general working order, an exchanged one too", () => {
+    const on = (calendar: CalendarDays) =>
+      trainingDays({ people: [person("a")], renewalsOf: () => [renewal("x", "2026-12-01")], period, warningDays: 30, demand: () => 0, calendar, settings }).days[0].shift.day;
+    expect(on(new Map([["2027-01-02", "WORKDAY"]]))).toBe("2027-01-02");
+    expect(on(new Map([["2027-01-04", "REST_DAY"]]))).toBe("2027-01-05");
+  });
+
+  it("takes at most 6 people a day, the longest expired first", () => {
+    const ids = Array.from({ length: 14 }, (_, i) => String.fromCharCode(97 + i));
+    const until = (id: string) => addDays("2026-12-01", -(id.charCodeAt(0) - 97));
+    const run = (people: RosterPerson[], open = period.open) =>
+      trainingDays({ people, renewalsOf: (id) => (ids.includes(id) ? [renewal("x", until(id))] : []), period: { ...period, open }, warningDays: 30, demand: () => 0, calendar: new Map(), settings });
+    const on = (days: TrainingDay[], day: string) => days.filter((d) => d.shift.day === day).map((d) => d.personId).sort().join("");
+    const { days, unplaced } = run(ids.map((id) => person(id)));
+    expect([on(days, "2027-01-04"), on(days, "2027-01-05"), on(days, "2027-01-06")]).toEqual(["ijklmn", "cdefgh", "ab"]);
+    expect(unplaced).toEqual([]);
+    // Somebody already at training counts; who gets no place is told.
+    const busy = person("z", { trainingDays: new Set(["2027-01-04"]) });
+    const short = run([busy, ...ids.map((id) => person(id))], new Set(["2027-01-04"]));
+    expect(on(short.days, "2027-01-04")).toBe("jklmn");
+    expect(short.unplaced.map((u) => u.personId)).toEqual(["i", "h", "g", "f", "e", "d", "c", "b", "a"]);
   });
 });
 
@@ -106,6 +132,7 @@ describe("the whole month", () => {
     labour: settings,
     planning: DEFAULT_PLANNING_SETTINGS,
     warningDays: 30,
+    calendar: new Map(),
   };
   const roster = makeRoster(input);
 

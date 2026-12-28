@@ -2,19 +2,21 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { OjtMetricsView, Suitability } from "@/components/ojt-metrics";
 import { ProcessSummary } from "@/components/process-summary";
+import { TaskLink } from "@/components/task-link";
 import { listProcessAttempts } from "@/lib/data/attempts";
 import { examinerProblem } from "@/lib/data/exam-access";
 import { listProcessSessions } from "@/lib/data/ojt";
 import { activeCriteria, listExamineeTaskParts, listProcessPracticalExams, readResults } from "@/lib/data/practical";
 import { PRACTICAL_EXAM_LOOKBACK_DAYS } from "@/lib/exams/defaults";
 import { getProcess, listTrainingSheets, ojtRequirementOf } from "@/lib/data/processes";
+import { listTaskViews, taskAssignment } from "@/lib/data/tasks";
 import { readMetrics } from "@/lib/exams/ojt";
 import { failedKnockOuts } from "@/lib/exams/practical";
 import { flightLabel } from "@/lib/flight";
 import { attemptState, formatPoints, percentOf } from "@/lib/exams/scoring";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
-import { canExamine, canManageTraining, canOpenExamAttempt, canRelease, canSeeInternalNotes, canViewProcessOf } from "@/lib/permissions";
+import { canExamine, canManageTraining, canOpenExamAttempt, canRelease, canSeeInternalNotes, canViewProcessOf, canViewTask } from "@/lib/permissions";
 import { requireUser } from "@/lib/session";
 import { formatDateTime, toLocalDate } from "@/lib/time";
 import { openAttemptAction } from "../../attempts/actions";
@@ -45,6 +47,8 @@ export default async function ProcessPage(props: PageProps<"/training/processes/
   const sessions = process.training.practicalPart ? await listProcessSessions(process.id) : [];
   const requirement = ojtRequirementOf(process.training);
   const practicalExams = process.training.practicalPart ? await listProcessPracticalExams(process.id) : [];
+  const tasks = await listTaskViews([...new Set([...sessions, ...practicalExams].map((row) => row.task.id))]);
+  const openable = new Set(tasks.filter((task) => canViewTask(user, taskAssignment(task))).map((task) => task.id));
   // The examiner records it; whether the qualification is valid is checked for the day of the chosen task.
   const examining = running && process.training.practicalPart && canExamine(user);
   const [taskParts, criteria, examinerToday] = examining
@@ -157,13 +161,13 @@ export default async function ProcessPage(props: PageProps<"/training/processes/
                   return (
                     <li key={session.id} className="flex flex-col gap-1 py-2">
                       <span className="flex flex-wrap items-center justify-between gap-2">
-                        <Link href={`/tasks/${session.task.id}`} className="font-medium text-sky-700 hover:underline">
+                        <TaskLink taskId={session.task.id} canOpen={openable.has(session.task.id)} className="font-medium text-sky-700 hover:underline">
                           {fmt(messages.ojt.sessionRow, {
                             flight: `${flightLabel(session.task.flight)} ${session.task.taskType.code}`,
                             part: messages.part[session.part],
                             date: day ? toLocalDate(day) : "–",
                           })}
-                        </Link>
+                        </TaskLink>
                         <span>
                           {session.verdict ? messages.ojt.verdicts[session.verdict] : messages.ojt.waiting}
                           {session.mentor && <> · {fmt(messages.ojt.mentor, { name: session.mentor.name })}</>}
@@ -189,14 +193,14 @@ export default async function ProcessPage(props: PageProps<"/training/processes/
                   return (
                     <li key={exam.id} className="flex flex-col gap-1 py-2">
                       <span className="flex flex-wrap items-center justify-between gap-2">
-                        <Link href={`/tasks/${exam.task.id}`} className="font-medium text-sky-700 hover:underline">
+                        <TaskLink taskId={exam.task.id} canOpen={openable.has(exam.task.id)} className="font-medium text-sky-700 hover:underline">
                           {fmt(x.row, {
                             date: day ? toLocalDate(day) : "–",
                             flight: flightLabel(exam.task.flight),
                             type: exam.task.taskType.code,
                             part: messages.part[exam.part],
                           })}
-                        </Link>
+                        </TaskLink>
                         <span className={`font-semibold ${exam.verdict === "PASS" ? "text-emerald-700" : "text-red-700"}`}>{x.verdicts[exam.verdict]}</span>
                       </span>
                       {failedKnockOuts(readResults(exam.results)).length > 0 && (

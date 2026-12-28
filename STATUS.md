@@ -4,30 +4,32 @@
 
 ## Mi készült el
 
-- `docs/tervek/szerver.md` 1. lépése: `docker-compose.local.yml` (adatbázis, alkalmazás, Ikarus-frissítés, mentés), a közös részek a `docker-compose.base.yml`-ben. Egyetlen parancs az üzemeltetéshez: `ops\laptop.cmd` (frissítés, mentés, visszaállítás, betöltés, naplók), a meglévő szkriptekre építve.
-- Kipróbálva a fejlesztői gépen, külön példányban, kitalált járatlistával: telepítés üres adatbázissal, admin, 63 kitalált ember, 54 járat; a Ryanair létrejött, és minden járata taskot kapott; belépés az otthoni hálózati címen; frissítés új verzióra; mentés, próba-visszaállítás, visszaállítás; a leállított frissítő magától újraindult.
-
-- 2. lépése: README, „Szerver a saját laptopon” (Windows-beállítások, telepítés, első feltöltés, használat, mentés, visszaállítás, átköltözés, Tailscale). Az átköltözés is kipróbálva: új adatmappa, új jelszó, visszaállítás a mentésből.
+- `docs/tervek/szerver.md` 1. lépése: `docker-compose.local.yml` négy szolgáltatással, a közös részek a `docker-compose.base.yml`-ben, és egyetlen parancs: `ops\laptop.cmd`. 2. lépése: README, „Szerver a saját laptopon”. Külön példányban, kitalált járatlistával kipróbálva: telepítés, betöltés, frissítés, mentés, visszaállítás, átköltözés.
+- 4. lépése, finomítások:
+  - Kiosztó: ha egy részre nincs jelölt, egy saját kiosztás áthelyezésével szabadít fel embert, a naplóban „csere” okkal. Egy szimulált napon 49 járattal 7, 98 járattal 13 csere volt; zárolt vagy elkezdett részhez nem nyúlt, a reggel kiosztatlan részek száma 2-ről 1-re, illetve 5-ről 3-ra csökkent.
+  - TRN nap csak az általános munkarend munkanapjára kerül, naponta legfeljebb 6 emberrel, a legrégebben lejárt kerül előre.
+  - A dolgozó a „Beosztásom” oldalon visszavonhatja az el nem bírált szabadságkérését.
+  - A taskra mutató link csak annak látszik, aki megnyithatja (képzési folyamat, járatlista, sávos nézet).
 
 ## Állapot
 
-- Utolsó kód-commit: `docs: how to set up the laptop server`.
-- Tesztek: 1213 zöld, az elkészült image-ben is; tsc, lint és build tiszta.
+- Utolsó kód-commit: `feat: swap for open parts, spread training days, withdraw leave requests`.
+- Tesztek: 1219 zöld; tsc, lint és build tiszta. Az új migráció (`dispatch_swap`) a fejlesztői adatbázison lefutott.
 - Az Ikarus-frissítés a valós forrással, az előkitöltés a valós mentéssel, a szerkesztő és a zárolás hosszú érintése valódi telefonon még nem futott. Az adatbázisos részekre nincs automatikus teszt, csak kézi próba.
 
 ## Eltérések a leírástól
 
-- Az adatok egy közös mappában vannak (`DATA_DIR` a `.env`-ben, a külön merevlemezen): `mentes`, `ikarus` és `betoltes` (a kitöltött Excel-fájlok és a régi Ikarus-mentés helye). A terv csak a mentés és a pillanatképek helyét írta.
-- A Windows a Wi-Fit gyakran nyilvános hálózatnak veszi, és a Docker tűzfalszabálya is oda szólhat; a README ezért külön lépésben szűkíti magánhálózatra.
-- A visszaállítás idejére a laptopon az Ikarus-frissítés is leáll.
-- A frissítés, ha a Docker nem fut, azonnal megáll; korábban mentés nélkül töltötte volna le az új verziót.
+- Az adatok egy közös mappában vannak (`DATA_DIR`): `mentes`, `ikarus`, `betoltes` (a betöltendő fájlok).
+- A visszaállítás idejére a laptopon az Ikarus-frissítés is leáll. Leállt Dockernél a parancsok azonnal megállnak.
+- A Windows a Wi-Fit gyakran nyilvános hálózatnak veszi, és a Docker tűzfalszabálya is oda szólhat; a README ezt külön lépésben szűkíti.
+- A napi 6 fős korlátba minden TRN nap beleszámít, nem csak a lejártaké. A visszavont szabadságkérés törlődik, nincs külön állapota.
 - A már lefutott migrációk megjegyzései a régi `docs/tervek/` fájlokra mutatnak; lefutott migráció nem módosítható.
 
 ## Kérdések a tervezéshez
 
-- nincs új
+- A csere ad hoc feladatért járatos taskot nem mozgat, csak másik ad hoc feladatot (a `kioszto.md` „Sürgős ad hoc feladatért járatos taskot nem vesz el” mondata alapján). Jó így, vagy mozgathatja, ha a járatos taskot más azonnal átveszi?
 
 ## Következő lépés
 
-- `docs/tervek/szerver.md` 4. lépése: finomítások. A 3. lépés (telepítés az ASUS-ra) a projekt gazdájával együtt.
-- A projekt gazdájáé: a légitársaság-sablon kitöltése, és a Ryanair szakaszainak összekötése a mérföldkövekkel (addig nem látszik tényleges sáv).
+- `docs/tervek/szerver.md` 3. lépése: telepítés az ASUS-ra a README szerint, a projekt gazdájával együtt; a valós forrás csak munkahelyi engedéllyel.
+- A projekt gazdájáé: a légitársaság-sablon kitöltése, és a Ryanair szakaszainak összekötése a mérföldkövekkel.

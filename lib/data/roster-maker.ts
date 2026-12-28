@@ -296,6 +296,7 @@ export async function runRosterMaker(month: string, options: { userId: string | 
       labour: settings,
       planning,
       warningDays: expiryWarningDays,
+      calendar,
     }),
   );
   await saveRoster(month, roster, { open, sources, withoutSettings, shiftTypeId: shiftType.id, trainingTypeId: trainingType.id, ...options });

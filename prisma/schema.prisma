@@ -1348,6 +1348,8 @@ enum DispatchReason {
   /// The rules do not ask for the task any more.
   SURPLUS
   BALANCE
+  /// Moved to free somebody for a part with no candidate.
+  SWAP
   /// The Ikarus refresh paired the flight anew.
   PAIRING
 }
@@ -1373,7 +1375,7 @@ model DispatchLog {
   toAgentId   String?
   toAgent     User?          @relation("DispatchGivenTo", fields: [toAgentId], references: [id], onDelete: SetNull)
   reason      DispatchReason
-  /// CONFLICT: the kinds; BALANCE: the spread before and after.
+  /// CONFLICT: the kinds; BALANCE: the spread before and after; SWAP: the part it made room for.
   detail      Json?
   createdAt   DateTime       @default(now())
 

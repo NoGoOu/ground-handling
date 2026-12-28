@@ -11,18 +11,19 @@ import {
   TaskTypeBadge,
   TypeBadge,
 } from "@/components/badges";
+import { TaskLink } from "@/components/task-link";
 import { DateNav } from "@/components/date-nav";
 import { TimeStack } from "@/components/time-stack";
 import { listAdHocTasks } from "@/lib/data/adhoc";
 import { currentSlots } from "@/lib/data/slots";
-import { groupByFlight, listFlightsWithoutTask, listTaskViewsForDay, type TaskView } from "@/lib/data/tasks";
+import { groupByFlight, listFlightsWithoutTask, listTaskViewsForDay, taskAssignment, type TaskView } from "@/lib/data/tasks";
 import { listAgentOptions } from "@/lib/data/users";
 import { flightLabel } from "@/lib/flight";
 import { getDispatchState } from "@/lib/data/dispatch";
 import { isLocked } from "@/lib/dispatch/locks";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
-import { canAssignTasks, canManageAdHoc, canManageFlights, canOpenAdHoc } from "@/lib/permissions";
+import { canAssignTasks, canManageAdHoc, canManageFlights, canOpenAdHoc, canViewTask } from "@/lib/permissions";
 import { dateParam } from "@/lib/search-params";
 import { requireCapability } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
@@ -138,14 +139,15 @@ export default async function FlightsPage(props: PageProps<"/flights">) {
               {flights.map(({ primary, tasks: flightTasks }) => (
                 <tr key={primary.flight.id} className="align-top">
                   <td className="px-3 py-2">
-                    <Link
-                      href={`/tasks/${primary.id}`}
+                    <TaskLink
+                      taskId={primary.id}
+                      canOpen={canViewTask(user, taskAssignment(primary))}
                       className={`font-semibold text-sky-700 hover:underline ${
                         primary.flight.arrivalCancelled && primary.flight.departureCancelled ? "line-through" : ""
                       }`}
                     >
                       {flightLabel(primary.flight)}
-                    </Link>
+                    </TaskLink>
                     <div className="text-xs text-neutral-500">{primary.flight.airline.name}</div>
                     <div className="mt-1 flex flex-wrap gap-1">
                       <LateBadge late={primary.late} />
@@ -191,12 +193,12 @@ export default async function FlightsPage(props: PageProps<"/flights">) {
                     <ul className="flex flex-col gap-2">
                       {flightTasks.map((task) => (
                         <li key={task.id} className="flex flex-wrap items-start gap-2">
-                          <Link href={`/tasks/${task.id}`} title={t.openTask} className="flex flex-wrap items-center gap-1">
+                          <TaskLink taskId={task.id} canOpen={canViewTask(user, taskAssignment(task))} title={t.openTask} className="flex flex-wrap items-center gap-1">
                             <TaskTypeBadge taskType={task.taskType} />
                             <TypeBadge type={task.timeline.shape.type} kind={task.timeline.activeKind ?? task.timeline.kind} />
                             <StatusBadge status={task.status} />
                             <SurplusBadge surplus={task.surplus} />
-                          </Link>
+                          </TaskLink>
                           <AgentsCell task={task} agents={agents} withLocks={dispatching.inUse && canAssignTasks(user)} />
                         </li>
                       ))}

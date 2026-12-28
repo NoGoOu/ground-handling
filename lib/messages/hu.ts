@@ -352,6 +352,7 @@ export const hu = {
       CONFLICT: "ütközés: {list}",
       SURPLUS: "a task már nem kell",
       BALANCE: "kiegyenlítés: a különbség {before} → {after} százalékpont",
+      SWAP: "csere, hogy jusson ember ide: {label}",
       PAIRING: "gépcsere: a forduló átrendeződött",
     },
     lock: {
@@ -446,12 +447,14 @@ export const hu = {
   },
   leave: {
     title: "Szabadság",
-    hint: "A kérésről a tervező dönt. A következő hónap beosztása a hónap végéig beérkezett kérésekkel készül.",
+    hint: "A kérésről a tervező dönt; addig visszavonhatod. A következő hónap beosztása a hónap végéig beérkezett kérésekkel készül.",
     firstDay: "Első nap",
     lastDay: "Utolsó nap",
     note: "Megjegyzés",
     submit: "Szabadság kérése",
     sent: "A kérés elküldve.",
+    withdraw: "Visszavonás",
+    confirmWithdraw: "Biztosan visszavonod ezt a kérést?",
     none: "Nincs kérésed.",
     period: "{first} – {last}",
     statuses: { REQUESTED: "Kért", APPROVED: "Jóváhagyott", REJECTED: "Elutasított" },
@@ -465,6 +468,7 @@ export const hu = {
       note: "A megjegyzés legfeljebb 200 karakter.",
       overlap: "Erre az időszakra már van kérésed: {first} – {last}.",
       notFound: "A kérés nem található.",
+      decided: "A kérést már elbírálták, ezért csak a tervező módosíthatja.",
     },
     planner: {
       title: "Szabadságkérések",

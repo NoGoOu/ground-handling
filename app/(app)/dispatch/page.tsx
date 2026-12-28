@@ -21,10 +21,10 @@ const card = "flex flex-col gap-2 rounded-xl border border-neutral-200 bg-white 
 type LogRow = Awaited<ReturnType<typeof listDispatchLog>>[number];
 
 function reasonText({ reason, detail }: LogRow): string {
-  const data = (detail ?? {}) as { conflicts?: ConflictKind[]; before?: number; after?: number };
+  const data = (detail ?? {}) as { conflicts?: ConflictKind[]; before?: number; after?: number; for?: string };
   if (reason === "CONFLICT" && data.conflicts) return fmt(t.reasons.CONFLICT, { list: data.conflicts.map((kind) => messages.board.conflicts[kind]).join(", ") });
   if (reason === "BALANCE") return fmt(t.reasons.BALANCE, { before: Math.round(data.before ?? 0), after: Math.round(data.after ?? 0) });
-  return fmt(t.reasons[reason], { list: "" });
+  return fmt(t.reasons[reason], { list: "", label: data.for ?? "" });
 }
 
 export default async function DispatchPage(props: PageProps<"/dispatch">) {
