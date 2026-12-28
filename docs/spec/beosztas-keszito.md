@@ -94,7 +94,7 @@ A felhasználó adatlapján, az ügynököknél, és a havi áttekintésből. Az
 
 ## Szabadság
 
-- **Szabadságkérés:** az ügynök a „Beosztásom” nézetből kér szabadságot (első és utolsó nap, megjegyzés); a tervező jóváhagyja vagy elutasítja. A kérés állapota: kért, jóváhagyott, elutasított.
+- **Szabadságkérés:** az ügynök a „Beosztásom” nézetből kér szabadságot (első és utolsó nap, megjegyzés); a tervező jóváhagyja vagy elutasítja. Amíg nincs elbírálva, az ügynök visszavonhatja, és ettől törlődik; az elbíráltat csak a tervező változtathatja meg. A kérés állapota: kért, jóváhagyott, elutasított.
 - **A következő hónapra** a hónap végéig beérkezett kéréseket veszi figyelembe a beosztás-készítő (az 1-jei tervezetnél); a jóváhagyott szabadság napján az ember nem kap műszakot.
 - **Munkajog:** a dolgozó évente 7 munkanapot a kérésének megfelelő időpontban kaphat, ha legalább 15 nappal előre kéri (Mt. 122. § (2)); a felület jelzi, ha egy kérés ebbe a 7 napba tartozik, és az elutasítás előtt figyelmeztet.
 - **A munkaidőkeretben** a szabadságnak az általános munkarend szerinti munkanapjai számítanak, a napi munkaidővel (teljes munkaidőben 8 óra, részmunkaidőben arányosan); hétvégén és munkaszüneti napon 0. (Feltevés, a HR-rel ellenőrizendő.)
@@ -105,7 +105,8 @@ A felhasználó adatlapján, az ügynököknél, és a havi áttekintésből. Az
 - Ha egy ember jogosítása a tervezett időszakban lejár, a beosztás-készítő TRN napot tesz a beosztásába, hogy a lejárat előtt megújíthassa:
   - a lejárat előtt legalább 7 nappal (helyőrző), a „hamarosan lejár” időszakon belül;
   - ha lehet, a ritmusa szerinti munkanapjára, alacsony létszámigényű napra.
-- A már lejárt jogosításhoz az első tervezhető napra kerül.
+- A már lejárt jogosításhoz az első alkalmas napra kerül.
+- Csak az általános munkarend munkanapjára, és egy napon legfeljebb 6 ember (helyőrző) lehet TRN napon; a legrégebben lejárt kerül előre.
 - **Egy TRN nap több jogosításra:** egy embernek légitársaságonként külön jogosítása van, ezért amelyek 30 napon belül (helyőrző) járnak le egymáshoz képest, azokat egy TRN nap együtt újítja meg.
 - A TRN nap egy nem operatív, blokként megjelenő műszakrész (`docs/spec/beosztas.md`), alapból 09:00–17:00 (helyőrző). A munkaidőbe beleszámít, a ritmusban munkanap.
 - A TRN rész a képzéshez vagy képzésekhez kötődik, amelyek a jogosításokat adják; a „Beosztásom” és a naptár a képzés nevét mutatja.

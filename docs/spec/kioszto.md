@@ -40,6 +40,7 @@ Feloldás után a rész a kiosztóé: a következő körben mozgathatja.
   Ezek a meglévő ütközés- és jogosítás-szabályok (`docs/spec/beosztas.md`, `docs/spec/kepzes.md`). A kiosztó csak ütközésmentes kiosztást csinál; amit ütközés nélkül nem tud kiosztani, kiosztatlanul hagyja, okkal („nincs szabad, jogosult ügynök”).
 - **Sorrend:** az ablakok kezdési idő szerint. Több jelöltnél az kapja, aki a legjobban elmarad a saját célpercétől (lent, „Lefedettség”); döntetlennél a név szerinti sorrend. Az eredmény determinisztikus.
 - **Jogosítástól függő task:** az elsődleges taskra a kiosztó előnyben részesíti azt a jelöltet, akinek megvan a feladatszabály feltételében szereplő jogosítás (pl. HDS), hogy ne kelljen külön task. Ha mégis kell, a kiosztás után a feladatszabályok újraértékelése létrehozza, és a kiosztó ugyanabban a körben kiosztja (`docs/spec/feladat-szabalyok.md`, „Kiértékelés”).
+- **Csere:** ha egy részre nincs jelölt, a kiosztó egy saját, mozgatható kiosztás áthelyezésével szabadít fel valakit, egy lépés mélységben, és csak akkor, ha az áthelyezett részt más ütközés nélkül azonnal átveszi. Napközben csak a legalább 30 perc múlva kezdődő részt mozgatja. A naplóban „csere” okkal szerepel.
 - **Gyors forduló:** egy ablak, mindkét rész ugyanahhoz az ügynökhöz (8. időszámítási szabály).
 - **Stabilitás:**
   - nap közben a kiosztó egy már kiosztott részt akkor mozgat, ha az ütközik (például egy késés miatt átfed az ügynök másik ablakával, vagy kicsúszott a műszakjából), vagy kiegyenlítés miatt, a „Lefedettség” szakasz feltételeivel;
@@ -48,7 +49,7 @@ Feloldás után a rész a kiosztóé: a következő körben mozgathatja.
   - a kiosztó saját, nem zárolt kiosztása nem számít üzemi adatnak: a járat átrendeződik, és a kiosztó ugyanabban a körben újra kiosztja;
   - ha bármelyik érintett rész elkezdődött, van rögzítése, vagy zárolt (kézi) a kiosztása, a párosítás nem változik, és „párosítás változott” jelzés kéri az emberi döntést;
   - az átrendezés a naplóba kerül.
-- **Ad hoc feladatok:** a napközben felvett, járathoz nem kötött feladatokat (`docs/spec/adhoc-feladatok.md`) ugyanígy osztja ki: ablakuk ugyanúgy számít a jelöltekbe, az ütközésbe és a lefedettségbe. A kezdésük után is kioszthatók, amíg tartanak. Sürgős ad hoc feladatért járatos taskot nem vesz el.
+- **Ad hoc feladatok:** a napközben felvett, járathoz nem kötött feladatokat (`docs/spec/adhoc-feladatok.md`) ugyanígy osztja ki: ablakuk ugyanúgy számít a jelöltekbe, az ütközésbe és a lefedettségbe. A kezdésük után is kioszthatók, amíg tartanak. Ad hoc feladatért járatos taskot csak akkor mozgat, ha azt más azonnal átveszi (lásd „Csere”).
 
 ## Lefedettség: az igazságos elosztás mércéje
 

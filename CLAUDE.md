@@ -1,6 +1,6 @@
 # Ground Handling App
 
-*Verzió: 74 · 2026. december 28.*
+*Verzió: 75 · 2026. december 28.*
 
 Nyílt forráskódú webalkalmazás repülőtéri földi kiszolgálás (ground handling) szervezésére. Minden járatfordulóhoz feladattípusonként egy task tartozik, benne mérföldkövekkel, amelyeknek van tervezett és tényleges időpontja. A mérföldkövek légitársaságonként testreszabható sablonokból jönnek. A hozzáférés szerepkör alapú. A projekt gazdája a földi kiszolgálásban dolgozik, a domain-szabályok az ő gyakorlatából jönnek, és az alkalmazást ő üzemelteti.
 
@@ -49,7 +49,7 @@ Minden tény egyetlen helyen van leírva; máshol csak hivatkozás áll rá.
 | `docs/spec/uzenet-formatumok.md` | az üzenetek szövege: formátumok, kódok, szétválasztás, párosítás, ellenőrzések, minták |
 | `docs/spec/kepzes.md` | képzések, jogosítások, követelmények, e-vizsga, OJT, gyakorlati vizsga, kibocsátás |
 | `docs/spec/eszkozok.md` | földi eszközök nyilvántartása, hibajegy |
-| `docs/spec/uzemeltetes.md` | éles telepítés, biztonság, mentés és visszaállítás, frissítés, állapotfigyelés, terhelési próba |
+| `docs/spec/uzemeltetes.md` | éles telepítés, szerver a saját laptopon, biztonság, mentés és visszaállítás, frissítés, állapotfigyelés, terhelési próba |
 
 Kód írása előtt olvasd el az érintett leírást. A leírások a mostani, egyállomásos működést (BUD, Europe/Budapest) írják le.
 

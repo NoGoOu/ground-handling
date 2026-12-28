@@ -22,6 +22,16 @@ Az `APP_ENV` dönti el; ismeretlen értékkel a konténer nem indul el.
 
 - **Helyi teszt mód:** saját `AUTH_SECRET` és adatbázis-jelszó kell hozzá, domain és HTTPS nem. Az első admint az éles mód parancsa hozza létre. Csak az otthoni hálózatról lehet elérhető, port-továbbítás és nyilvános cím nélkül, mert valós járatadat van benne.
 
+## Szerver a saját laptopon
+
+A folyamatos teszt a projekt gazdájának régi laptopján fut (Windows 11, Docker Desktop), helyi teszt módban. A fejlesztés másik gépen folyik. A lépések a README „Szerver a saját laptopon” fejezetében vannak.
+
+- **Összeállítás:** `docker-compose.local.yml`: adatbázis, alkalmazás, Ikarus-frissítés, napi mentés; a közös részek az éles összeállítással a `docker-compose.base.yml`-ben. Csak az alkalmazás portja látszik az otthoni hálózaton.
+- **Egy parancs mindenre:** `ops\laptop.cmd`; ugyanazokat a szkripteket futtatja, mint az éles szerver. Leállt Dockernél azonnal megáll, és megmondja az okát.
+- **Adatok** egy mappában (`DATA_DIR`, a külön merevlemezen): `mentes`, `ikarus`, `betoltes` (a betöltendő fájlok).
+- **Ikarus-frissítés:** a forrás címéig (`IKARUS_URL`) csendben vár. Visszaállítás idejére leáll.
+- **Elérés otthonon kívülről:** csak saját magánhálózaton át (Tailscale), port-továbbítás nélkül.
+
 ## Biztonság
 
 - Csak HTTPS (a HTTP átirányít), HSTS, biztonságos sütik.
