@@ -22,11 +22,6 @@
 
 ## Eltérések a leírástól
 
-- Az adatok egy közös mappában vannak (`DATA_DIR`): `mentes`, `ikarus`, `betoltes` (a betöltendő fájlok).
-- A visszaállítás idejére a laptopon az Ikarus-frissítés is leáll. Leállt Dockernél a parancsok azonnal megállnak.
-- A Windows a Wi-Fit gyakran nyilvános hálózatnak veszi, és a Docker tűzfalszabálya is oda szólhat; a README ezt külön lépésben szűkíti.
-- A napi 6 fős korlátba minden TRN nap beleszámít, nem csak a lejártaké. A visszavont szabadságkérés törlődik, nincs külön állapota.
-- A `docs/spec/kioszto.md` „Sürgős ad hoc feladatért járatos taskot nem vesz el” mondata pontosítandó: elveheti, ha a járatos taskot más azonnal átveszi.
 - A `docs/spec/jaratrend-import.md` („Folyamatos frissítés”) és a `docs/nyitott-kerdesek.md` még a 60 napos törlést írja; ez megszűnt. Egy percen belüli két lekérésből az első marad meg.
 - A kártya számait a frissítés írja az adatbázisba (induláskor és naponta újraszámolja), mert az oldalnak több tízezer fájlt számolni lassú lenne. A kártyán a 80%-os határ a meglévő, közös érték.
 - Az alkalmazás konténere csak olvasásra látja az `ikarus` mappát, hogy egy időszak onnan is beolvasható legyen. A napi mentésben a pillanatképek nincsenek benne.
