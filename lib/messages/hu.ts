@@ -170,6 +170,17 @@ export const hu = {
       never: "Ez a hónap még nem készült el.",
       made: "Elkészült: {time}, {name}.",
     },
+    /** In the test only. */
+    takeBack: {
+      title: "Publikálás visszavonása (csak a tesztben)",
+      hint: "A hónap holnaptól hátralévő, publikált napjai újra tervezhetők lesznek. A mai és a múltbeli nap nem változik, a ma este kezdődő műszak sem. Utána futtasd újra a beosztás-készítőt, nézd át, és publikáld; ezt a hónapot a havi menet már nem publikálja.",
+      none: "A hónapnak holnaptól nincs publikált napja, nincs mit visszavonni.",
+      submit: "Publikálás visszavonása",
+      pending: "Visszavonás…",
+      confirm: "Visszavonod {days} nap publikálását ({first} – {last})? {shifts} műszak törlődik, a kézzel módosítottak is. A törölt műszakok nem állíthatók vissza.",
+      done: "Visszavonva: {days} nap, {shifts} műszak törölve. Most futtasd újra a beosztás-készítőt, nézd át, és publikáld: ezt a hónapot a havi menet már nem publikálja magától.",
+      refused: "A publikált beosztás éles módban zárolt, nem vonható vissza.",
+    },
     table: {
       agent: "Ügynök",
       hours: "Óra",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appMode, configProblems, ikarusAllowed, isProduction, productionConfigProblems, seedAllowed } from "@/lib/ops/config";
+import { appMode, configProblems, ikarusAllowed, isProduction, productionConfigProblems, seedAllowed, takeBackAllowed } from "@/lib/ops/config";
 import { appVersion, formatVersion } from "@/lib/ops/version";
 import { parseFirstAdmin } from "@/lib/ops/first-admin";
 
@@ -103,6 +103,10 @@ describe("the local test mode", () => {
     expect([seedAllowed(local), ikarusAllowed(local)]).toEqual([false, true]);
     expect([seedAllowed(good), ikarusAllowed(good)]).toEqual([false, false]);
     expect([seedAllowed({}), ikarusAllowed({})]).toEqual([true, true]);
+  });
+
+  it("may take back a publication, as in development; production may not", () => {
+    expect([{}, local, good, { APP_ENV: "prod" }].map(takeBackAllowed)).toEqual([true, true, false, false]);
   });
 
   it("is not reached by a typo, and neither is the demo mode", () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CalendarDayKind } from "@/lib/rostering/holidays";
 import { daysOfLeaves, ownRightRequests, type LeaveItem } from "@/lib/rostering/leave";
-import { changeTooLate, dueSteps, dueTimes, monthRange, nextStep, publishTooLate } from "@/lib/rostering/schedule";
+import { changeTooLate, dueSteps, dueTimes, monthRange, nextStep, periodWithout, publishTooLate, takeBackPeriod } from "@/lib/rostering/schedule";
 import { parseLocalDateTime } from "@/lib/time";
 
 // The monthly run and the leave (docs/spec/beosztas-keszito.md, "A beosztás
@@ -85,5 +85,31 @@ describe("the seven days of the worker", () => {
 
   it("lists the days of leaves", () => {
     expect([...daysOfLeaves([{ firstDay: "2027-02-27", lastDay: "2027-03-01" }])]).toEqual(["2027-02-27", "2027-02-28", "2027-03-01"]);
+  });
+});
+
+// docs/tervek/szerver.md, "Publikálás visszavonása a tesztben"
+describe("taking back a publication", () => {
+  const january = { start: "2027-01-04", end: "2027-01-31" };
+  const period = (start: string, end: string) => ({ start, end });
+
+  it("is for the days of the month after today", () => {
+    expect(takeBackPeriod("2027-01", "2027-01-03")).toEqual(january);
+    expect(takeBackPeriod("2027-02", "2027-01-03")).toEqual(period("2027-02-01", "2027-02-28"));
+    expect(takeBackPeriod("2027-01", "2027-01-30")).toEqual(period("2027-01-31", "2027-01-31"));
+    expect(takeBackPeriod("2027-01", "2027-01-31")).toBeNull();
+    expect(takeBackPeriod("2026-12", "2027-01-03")).toBeNull();
+  });
+
+  it("shortens the period to today, or leaves nothing of it", () => {
+    expect(periodWithout(period("2027-01-01", "2027-01-31"), january)).toEqual([period("2027-01-01", "2027-01-03")]);
+    expect(periodWithout(period("2027-01-04", "2027-01-31"), january)).toEqual([]);
+    expect(periodWithout(period("2027-01-10", "2027-01-20"), january)).toEqual([]);
+  });
+
+  it("keeps the days of other months", () => {
+    expect(periodWithout(period("2026-12-15", "2027-02-14"), january)).toEqual([period("2026-12-15", "2027-01-03"), period("2027-02-01", "2027-02-14")]);
+    expect(periodWithout(period("2027-01-20", "2027-02-14"), january)).toEqual([period("2027-02-01", "2027-02-14")]);
+    expect(periodWithout(period("2027-02-01", "2027-02-28"), january)).toEqual([period("2027-02-01", "2027-02-28")]);
   });
 });

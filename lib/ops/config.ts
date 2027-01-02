@@ -130,3 +130,6 @@ export function ikarusAllowed(env: Env): boolean {
 
 /** The invented staff of the test (docs/spec/kitalalt-szemelyzet.md): where the Ikarus import may run. */
 export const inventedStaffAllowed = ikarusAllowed;
+
+/** Taking back a publication (docs/tervek/szerver.md, "Publikálás visszavonása a tesztben"): in production a published roster stays locked. */
+export const takeBackAllowed = ikarusAllowed;

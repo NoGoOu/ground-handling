@@ -1,6 +1,6 @@
 # STATUS
 
-*Frissítve: 2027. január 2. · CLAUDE.md 80. verzió*
+*Frissítve: 2027. január 2. · CLAUDE.md 81. verzió*
 
 ## Mi készült el
 
@@ -11,19 +11,22 @@
   - A dolgozó a „Beosztásom” oldalon visszavonhatja az el nem bírált szabadságkérését.
   - A taskra mutató link csak annak látszik, aki megnyithatja (képzési folyamat, járatlista, sávos nézet).
 - 3a. lépése: minden letöltött pillanatkép megmarad, a lezárt napokéi tömörítve; tárhely és figyelmeztetés az Admin oldalon.
-- 3b. lépése, első fele: a beosztás-készítő a jövőbeli nap mintájának munkaszüneti napot csak akkor vesz, ha a 8 héten belül máskor nem volt járat, vagy ha a tervezett nap maga is az.
-- 3. lépése folyamatban: az ASUS-on a valós forrással fut; hátravan a korábbi Ikarus-mentés és a január újratervezése.
+- 3b. lépése: a „Havi beosztás” oldalon fejlesztői és helyi teszt módban visszavonható a hónap holnaptól hátralévő napjainak publikálása; a beosztás-készítő munkaszüneti napot csak akkor vesz mintának, ha más nincs. Az adatbázis másolatán végigpróbálva: publikálás, kézi módosítás, visszavonás, újrafuttatás, újrapublikálás, éles módú tiltás.
+- 3. lépése folyamatban: az ASUS-on a valós forrással fut, a korábbi Ikarus-mentés is be van olvasva; hátravan a január újratervezése.
 - Javítva: a felhasználónév kisbetűvel tárolódik, de a belépés eddig megkülönböztette a nagybetűt.
 
 ## Állapot
 
-- Utolsó kód-commit: `feat: a holiday stands for another day only when nothing else can`.
-- Tesztek: 1234 zöld; tsc, lint és build tiszta. Az új migráció (`ikarus_snapshots`) a fejlesztői adatbázison lefutott.
+- Utolsó kód-commit: `feat: take back a publication in the test`.
+- Tesztek: 1238 zöld; tsc, lint és build tiszta. Új migráció nincs.
 - Az előkitöltés a valós mentéssel, a szerkesztő és a zárolás hosszú érintése valódi telefonon még nem futott. Az adatbázisos részekre nincs automatikus teszt, csak kézi próba.
 
 ## Eltérések a leírástól
 
 - A mintanapnál az áthelyezett pihenőnap nem számít munkaszüneti napnak; a beállításokban felvett munkaszüneti nap igen, az áthelyezett munkanap nem.
+- A visszavont hónapot a havi menet lezártnak veszi: nemcsak nem publikálja, a tervezetét sem készíti el magától; azt a tervező futtatja.
+- A több hónapra szóló publikálás kettéválik, a többi hónap napjai publikálva maradnak. A visszavont napok kiszámolt helyei is törlődnek, hogy az áttekintés ne mutasson elavult számokat.
+- A kiosztó csak az aktuális napot rendezi, ezért egy későbbi nap kiosztásai nem a következő körben, hanem azon a napon kerülnek sorra (a terv „a következő körben” írja).
 - A már lefutott migrációk megjegyzései a régi `docs/tervek/` fájlokra mutatnak; lefutott migráció nem módosítható.
 
 ## Kérdések a tervezéshez
@@ -32,5 +35,5 @@
 
 ## Következő lépés
 
-- `docs/tervek/szerver.md` 3b. lépésének második fele: a publikálás visszavonása.
+- `docs/tervek/szerver.md` 3c. lépése: a mintanap (16 hét, hiányos nap, a múltbeli járatok újraértékelése). A január visszavonása és újratervezése az ASUS-on csak ezután.
 - A projekt gazdájáé: a légitársaság-sablon kitöltése, és a Ryanair szakaszainak összekötése a mérföldkövekkel.

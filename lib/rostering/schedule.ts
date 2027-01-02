@@ -18,6 +18,28 @@ export function monthRange(month: string): { first: string; last: string } {
   return { first, last: addDays(addMonths(first, 1), -1) };
 }
 
+export interface Period {
+  /** The first and the last day, "YYYY-MM-DD". */
+  start: string;
+  end: string;
+}
+
+/** What is left of a period without the days of another: none, one, or the two sides of it. */
+export function periodWithout(period: Period, taken: Period): Period[] {
+  if (taken.end < period.start || taken.start > period.end) return [period];
+  const left: Period[] = [];
+  if (period.start < taken.start) left.push({ start: period.start, end: addDays(taken.start, -1) });
+  if (period.end > taken.end) left.push({ start: addDays(taken.end, 1), end: period.end });
+  return left;
+}
+
+/** The days of the month whose publication may be taken back: those after today; null when there is none. */
+export function takeBackPeriod(month: string, today: string): Period | null {
+  const { first, last } = monthRange(month);
+  const start = first > today ? first : addDays(today, 1);
+  return start <= last ? { start, end: last } : null;
+}
+
 /** When the month's draft and publication fall due, in the month before it. */
 export function dueTimes(month: string): { draft: Date; publish: Date } {
   const before = monthOf(addMonths(`${month}-01`, -1));
@@ -30,6 +52,7 @@ export interface MonthState {
   drafted: boolean;
   /** By anyone, "Futtatás most" too. */
   made: boolean;
+  /** By the monthly run, or taken back by the planner, who then publishes it again. */
   published: boolean;
 }
 

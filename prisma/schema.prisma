@@ -520,7 +520,8 @@ model RosterMonth {
   /// Null: the monthly run.
   madeById    String?
   madeBy      User?     @relation(fields: [madeById], references: [id], onDelete: SetNull)
-  /// When the monthly run made the draft and published the month.
+  /// When the monthly run made the draft and published the month; the latter also
+  /// when a publication was taken back, as the planner publishes the month then.
   draftedAt   DateTime?
   publishedAt DateTime?
   /// What the run could not do: training without a day, fixed days left out.

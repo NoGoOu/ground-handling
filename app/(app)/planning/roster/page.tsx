@@ -5,8 +5,10 @@ import { RowButton } from "@/components/row-button";
 import { monthStates, type MonthNotes } from "@/lib/data/roster-maker";
 import { loadMonthOverview, type MonthOverview } from "@/lib/data/roster-overview";
 import { getRosterSettings, type RosterSwitch } from "@/lib/data/roster-settings";
+import { takeBackPreview } from "@/lib/data/take-back";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
+import { takeBackAllowed } from "@/lib/ops/config";
 import { canPlan, canPublishRoster } from "@/lib/permissions";
 import { addMonths } from "@/lib/qualifications";
 import { monthOf, monthRange, nextStep, publishTooLate, type MonthState } from "@/lib/rostering/schedule";
@@ -14,7 +16,7 @@ import type { Blocker } from "@/lib/rostering/assign";
 import { DAYPARTS } from "@/lib/rostering/settings";
 import { requireCapability } from "@/lib/session";
 import { addDays, formatDateTime, formatDayShort, formatTime, formatTimeOnDay, parseLocalDate, toLocalDate } from "@/lib/time";
-import { giveBack, runNow, switchMonthly } from "./actions";
+import { giveBack, runNow, switchMonthly, takeBack } from "./actions";
 import { DAYPART_COLORS, LEAVE_COLOR, OFF_RHYTHM, OverviewTable, TRAINING_COLOR } from "./overview-table";
 import { RunButton } from "./run-button";
 
@@ -177,7 +179,14 @@ export default async function RosterMonthPage(props: PageProps<"/planning/roster
   const next = monthOf(addMonths(`${monthOf(today)}-01`, 1));
   const month = typeof value === "string" && /^\d{4}-\d{2}$/.test(value) && parseLocalDate(`${value}-01`) ? value : next;
   const { first, last } = monthRange(month);
-  const [overview, { monthly }, states] = await Promise.all([loadMonthOverview(month), getRosterSettings(), monthStates()]);
+  // Only in the test: in production a published roster stays locked.
+  const mayTakeBack = takeBackAllowed(process.env) && canPublishRoster(user) && last > today;
+  const [overview, { monthly }, states, ahead] = await Promise.all([
+    loadMonthOverview(month),
+    getRosterSettings(),
+    monthStates(),
+    mayTakeBack ? takeBackPreview(month, now) : null,
+  ]);
   const hand = overview.days.filter((day) => day.state === "HAND" && day.day > today);
   // The first day a run would write.
   const firstOpen = overview.days.find((day) => day.day > today && (day.state === "MADE" || day.state === "NONE"))?.day;
@@ -234,6 +243,19 @@ export default async function RosterMonthPage(props: PageProps<"/planning/roster
 
       {canPublishRoster(user) && publishable && last > today && (
         <PublishForm key={`publish ${month}`} action={publishPeriod} defaultStart={first > today ? first : addDays(today, 1)} defaultEnd={last} />
+      )}
+
+      {ahead && (
+        <section className="flex flex-col gap-2 rounded-xl border border-neutral-200 bg-white p-4 text-sm">
+          <h2 className="text-base font-semibold">{t.takeBack.title}</h2>
+          <p className="max-w-3xl text-neutral-600">{ahead.days.length > 0 ? t.takeBack.hint : t.takeBack.none}</p>
+          <RunButton
+            key={`take back ${month}`}
+            action={takeBack.bind(null, month)}
+            labels={t.takeBack}
+            confirm={ahead.days.length > 0 ? fmt(t.takeBack.confirm, { days: ahead.days.length, first: ahead.days[0], last: ahead.days.at(-1)!, shifts: ahead.shifts }) : null}
+          />
+        </section>
       )}
     </div>
   );

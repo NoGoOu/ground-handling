@@ -17,10 +17,12 @@ export async function markHandPlanned(tx: Prisma.TransactionClient, days: Iterab
 }
 
 /** Gives a day back to the roster maker: its next run replaces the whole draft of it. */
-export async function giveBackDay(day: string): Promise<void> {
-  const key = keyOf(day);
-  const { start, end } = localDayRange(day);
-  await prisma.$transaction(async (tx) => {
+export const giveBackDay = (day: string): Promise<void> => prisma.$transaction((tx) => giveBackDays(tx, [day]));
+
+export async function giveBackDays(tx: Prisma.TransactionClient, days: Iterable<string>): Promise<void> {
+  for (const day of days) {
+    const key = keyOf(day);
+    const { start, end } = localDayRange(day);
     const { id } = await tx.rosterDay.upsert({ where: { stationId_date: key }, create: key, update: { handPlanned: false }, select: { id: true } });
     const shifts = await tx.shift.findMany({
       where: { layer: "DRAFT", rosterDayId: null, segments: { some: { start: { gte: start, lt: end } } } },
@@ -29,5 +31,5 @@ export async function giveBackDay(day: string): Promise<void> {
     // A shift belongs to the day its first segment starts on.
     const own = shifts.filter((shift) => toLocalDate(shift.segments[0].start) === day).map((shift) => shift.id);
     await tx.shift.updateMany({ where: { id: { in: own } }, data: { rosterDayId: id, planDayId: null } });
-  });
+  }
 }
