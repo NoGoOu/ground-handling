@@ -36,7 +36,7 @@ Melyik járathoz milyen taskok kellenek, milyen időkkel és milyen jogosításs
   - ha a feltétel újra teljesül, visszaáll.
 - **Járat task nélkül:** a napi lista alján látszik.
 - **A szabály vagy az idők módosítása** csak az el nem kezdett taskokra hat, azonnal. Az elkezdett és a lezárt task a saját sablonjával marad, és az elkezdett elsődleges task elsődleges marad.
-- **Régi járatok:** a szabályok módosítása csak azokat a járatokat értékeli újra, amelyek még nem indultak el, és legfeljebb egy napja voltak esedékesek.
+- **Régi járatok:** a szabályok módosítása csak azokat a járatokat értékeli újra, amelyek még nem indultak el, és legfeljebb egy napja voltak esedékesek. Fejlesztői és helyi teszt módban egy parancs (`scripts/task-rules.ts`) egy megadott naptól minden járatot a mostani szabályokhoz igazít, amelynek nincs elkezdett taskja; alapból próbafuttatás. A múltbeli kiosztás megmarad, az utólag létrejött task kiosztatlan.
 
 ## Beállítás
 

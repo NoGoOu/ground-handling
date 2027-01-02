@@ -52,7 +52,7 @@ Ezek az értékek működnek, de valós adat alapján megerősítendők. Az ért
 | A Ryanair-szakaszok belső határai (a rajzról becsülve) | `docs/spec/feladat-idovonal.md`, „Ryanair induló sablonja” |
 | Lefedettség és kiegyenlítés: a napközbeni kiegyenlítés küszöbe (15 százalékpont), a legkorábbi mozgatható rész (30 perc múlva kezdődik), a túlterhelt (90%) és az üresjárat (30%) határa; a TRN napon lévők napi korlátja (6 fő) | `docs/spec/kioszto.md`, „Lefedettség: az igazságos elosztás mércéje” |
 | Megfelelés: a tartalék csomag gyakorisága (30 perc) és időtávja (12 óra), a havi mentések száma (12) | `docs/tervek/megfeleles-2025-20.md`, 7. rész |
-| Beosztás-készítő: a havi menet dátumai (tervezet 1-jén, publikálás 10-éig, szabadságkérés a hónap végéig), a puha szempontok súlya, a TRN nap ideje (09:00–17:00) és elhelyezése (a lejárat előtt legalább 7 nappal), a munkaidőkeret hossza (1 hónap), a napi pihenőidő (11 óra) | `docs/spec/beosztas-keszito.md` |
+| Beosztás-készítő: a havi menet dátumai (tervezet 1-jén, publikálás 10-éig, szabadságkérés a hónap végéig), a puha szempontok súlya, a TRN nap ideje (09:00–17:00) és elhelyezése (a lejárat előtt legalább 7 nappal), a munkaidőkeret hossza (1 hónap), a napi pihenőidő (11 óra), a mintanap visszatekintése (16 hét) és a hiányos nap határa (60%) | `docs/spec/beosztas-keszito.md` |
 | A terhelési profil és a mentés gyakorisága nagy üzemben | `docs/tervek/15-skalazas.md` |
 
 ## Megerősítendő feltevések

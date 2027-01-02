@@ -60,10 +60,15 @@ A felhasználó adatlapján, az ügynököknél, és a havi áttekintésből. Az
   - minden hónap 1-jén 03:00-kor (helyi idő) a beosztás-készítő elkészíti a következő hónap tervezetét, a hónap végéig beérkezett szabadságkérésekkel;
   - 1-je és 10-e között a tervező átnézheti és módosíthatja a tervezetet, és bármikor publikálhatja;
   - 10-én 03:00-kor, ha még nincs publikálva, a beosztás-készítő publikálja (létrejön a valós réteg is).
-- Így a következő hónap mindig legalább 20 nappal az első napja előtt ki van küldve. Ami kimaradt, mert a rendszer nem futott, azt a következő alkalommal pótolja. A már publikált napokhoz nem nyúl; ami utána változik (pl. később kért szabadság), az a valós rétegben, kézzel módosul.
+- Így a következő hónap mindig legalább 20 nappal az első napja előtt ki van küldve. Ami kimaradt, mert a rendszer nem futott, azt a következő alkalommal pótolja. A már publikált napokhoz nem nyúl (a tesztben a publikálás visszavonható: `docs/spec/beosztas.md`, „Beosztás rétegei”); ami utána változik (pl. később kért szabadság), az a valós rétegben, kézzel módosul.
 - **Pozíciók:**
   - a tervező számolja a nap járataiból (`docs/spec/tervezo.md`);
-  - a jövőbeli napokra még nincs járatlista (az AODB csak a következő órákat mutatja), ezért a legutóbbi olyan azonos napból számol, amelyen volt járat (legfeljebb 8 héttel korábbról), és a járatrend-import, ha van, felülírja;
+  - a jövőbeli napokra még nincs járatlista (az AODB csak a következő órákat mutatja), ezért egy múltbeli azonos nap, a mintanap járataiból számol; a járatrend-import, ha van, felülírja;
+  - **a mintanap** a legutóbbi azonos nap, amelyen volt járat, legfeljebb 16 héttel korábbról (helyőrző), ebben a sorrendben: teljes nap, hiányos nap, munkaszüneti nap. Ha a tervezett nap maga is munkaszüneti nap, a munkaszüneti nap nem szorul hátra;
+    - hiányos a nap, ha a nem törölt járatainak száma a 16 héten belüli legforgalmasabb azonos napénak 60%-a alatt van (helyőrző); ilyen, ha aznap indult a gyűjtés, vagy állt a gép. Az éjszakázó járat mindkét napján számít;
+    - munkaszüneti nap a törvényi és a beállításokban felvett; az áthelyezett pihenőnap nem az;
+    - a mintanap már nem szükséges taskjai nem számítanak;
+    - a havi áttekintésben a nap számánál látszik, melyik napból készült;
   - a nap tényleges járataihoz a kiosztó igazítja a munkát (`docs/spec/kioszto.md`); a hiányt a létszámigény oldal mutatja.
 - **Kötelező létszám az éjszakában** (a projekt gazdája, 2026. december 26.):
   - minden éjszaka 2 ember; a vasárnapról hétfőre virradó éjszakán 3, a DHL-járatok miatt;

@@ -7,6 +7,10 @@ A műszakbeosztás három rétege, a műszakok és részeik, a sávos idősoros 
 - **Tervezet:** a tervező szerkeszti, csak a tervező és az admin látja.
 - **Publikált:** a tervező egy szabadon választott időszakot (kezdő és záró nap, Europe/Budapest) publikál; az időszak tervezetei ekkor publikálttá válnak. A publikált beosztás ezután nem módosítható. Egy nap csak egyszer publikálható.
 - **Valós:** publikáláskor a publikált beosztás másolataként jön létre. Minden későbbi változás (csere, új műszak, átalakított részek) ide kerül; a tervező és a műszakvezető módosíthatja.
+- **Publikálás visszavonása, csak fejlesztői és helyi teszt módban** (`docs/spec/uzemeltetes.md`, „Üzemmódok”): a „Havi beosztás” oldalon, a tervezés és a publikálás jogával, megerősítéssel. Éles módban a szerver is megtagadja.
+  - A választott hónap holnaptól hátralévő napjait érinti. A publikált és a valós műszakjaik törlődnek, a kézzel módosítottak is, és a napok újra a beosztás-készítőéi. A mai, a múltbeli és a más hónapba eső nap nem változik; a műszak a kezdete napjához tartozik.
+  - A visszavont hónapot a havi menet lezártnak veszi: nem készíti el és nem publikálja magától, mindkettőt a tervező teszi meg.
+  - A kiosztó egy későbbi nap kiosztásait azon a napon rendezi.
 - A sávos nézet és a kiosztás mindig a valós rétegből dolgozik.
 - A hónap tervezetét a beosztás-készítő is elkészítheti (`docs/spec/beosztas-keszito.md`); a valós réteg 96 órán belüli módosításakor a felület figyelmeztet.
 
