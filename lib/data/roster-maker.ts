@@ -3,6 +3,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { listPlanningTasks, daysOf, getPlanningSettings, windowsByDay } from "@/lib/data/planning";
 import { listPublicationsInRange, lockRoster, publishRange } from "@/lib/data/publications";
 import { getRosterSettings, loadCalendar } from "@/lib/data/roster-settings";
+import type { TaskView } from "@/lib/data/tasks";
 import { dayText, dayValue, loadQualificationContext, type QualificationContext } from "@/lib/data/training";
 import { prisma } from "@/lib/db";
 import type { PlanWindow } from "@/lib/planning/input";
@@ -16,7 +17,7 @@ import { rosterSteps, type Roster } from "@/lib/rostering/roster";
 import { dueSteps, monthOf, monthRange, type MonthState } from "@/lib/rostering/schedule";
 import { moveWindows } from "@/lib/rostering/slots";
 import type { CalendarDays } from "@/lib/rostering/holidays";
-import { sourceDays } from "@/lib/rostering/source";
+import { flightsPerDay, SOURCE_WEEKS, sourceDays } from "@/lib/rostering/source";
 import { inSteps } from "@/lib/rostering/steps";
 import type { Renewal } from "@/lib/rostering/training";
 import { getSettings } from "@/lib/settings";
@@ -136,15 +137,26 @@ export async function approvedLeave(first: string, last: string): Promise<Map<st
  * The windows the places of each day are made from
  * (docs/spec/beosztas-keszito.md, "A beosztás elkészítése"): the day's own
  * flights when the schedule import has them, else those of the past day that
- * stands for it (lib/rostering/source.ts).
+ * stands for it (lib/rostering/source.ts). Of that day a task that is not
+ * needed any more does not count, whoever had it (docs/tervek/szerver.md, "A
+ * mintanap").
  */
 async function loadWindows(first: string, last: string, today: string, context: QualificationContext, calendar: CalendarDays) {
-  const cache = new Map<string, Promise<PlanWindow[]>>();
-  const windowsOn = (day: string) => {
-    const found = cache.get(day) ?? listPlanningTasks(day, day).then((tasks) => windowsByDay(tasks, [day], context).get(day)!);
-    cache.set(day, found);
+  const windowsOn = async (day: string, keep: (task: TaskView) => boolean = () => true) =>
+    windowsByDay((await listPlanningTasks(day, day)).filter(keep), [day], context).get(day)!;
+  const samples = new Map<string, Promise<PlanWindow[]>>();
+  const sampleOn = (day: string) => {
+    const found = samples.get(day) ?? windowsOn(day, (task) => !task.surplus);
+    samples.set(day, found);
     return found;
   };
+  const past = { gte: localDayRange(addDays(today, -7 * SOURCE_WEEKS)).start, lt: localDayRange(today).start };
+  const flights = flightsPerDay(
+    await prisma.flight.findMany({
+      where: { OR: [{ sta: past }, { std: past }] },
+      select: { sta: true, std: true, arrivalCancelled: true, departureCancelled: true },
+    }),
+  );
   const imported = await prisma.flight.findMany({
     where: {
       source: "IMPORT",
@@ -167,8 +179,8 @@ async function loadWindows(first: string, last: string, today: string, context: 
       continue;
     }
     windows.set(day, []);
-    for (const source of sourceDays(day, today, calendar)) {
-      const found = await windowsOn(source);
+    for (const source of sourceDays(day, today, calendar, flights)) {
+      const found = await sampleOn(source);
       if (found.length === 0) continue;
       windows.set(day, moveWindows(found, daysBetween(source, day)));
       sources.set(day, source);

@@ -12,17 +12,19 @@
   - A taskra mutató link csak annak látszik, aki megnyithatja (képzési folyamat, járatlista, sávos nézet).
 - 3a. lépése: minden letöltött pillanatkép megmarad, a lezárt napokéi tömörítve; tárhely és figyelmeztetés az Admin oldalon.
 - 3b. lépése: a „Havi beosztás” oldalon fejlesztői és helyi teszt módban visszavonható a hónap holnaptól hátralévő napjainak publikálása; a beosztás-készítő munkaszüneti napot csak akkor vesz mintának, ha más nincs. Az adatbázis másolatán végigpróbálva: publikálás, kézi módosítás, visszavonás, újrafuttatás, újrapublikálás, éles módú tiltás.
+- 3c. lépése, első fele: a mintanap 16 hétre visszamenőleg, a hiányos napok a teljesek mögött, a munkaszüneti napok leghátul; a már nem szükséges task a mintába nem számít.
 - 3. lépése folyamatban: az ASUS-on a valós forrással fut, a korábbi Ikarus-mentés is be van olvasva; hátravan a január újratervezése.
 - Javítva: a felhasználónév kisbetűvel tárolódik, de a belépés eddig megkülönböztette a nagybetűt.
 
 ## Állapot
 
-- Utolsó kód-commit: `feat: take back a publication in the test`.
-- Tesztek: 1238 zöld; tsc, lint és build tiszta. Új migráció nincs.
+- Utolsó kód-commit: `feat: an incomplete day stands for another only when no full one does`.
+- Tesztek: 1243 zöld; tsc, lint és build tiszta. Új migráció nincs.
 - Az előkitöltés a valós mentéssel, a szerkesztő és a zárolás hosszú érintése valódi telefonon még nem futott. Az adatbázisos részekre nincs automatikus teszt, csak kézi próba.
 
 ## Eltérések a leírástól
 
+- A mintanapnál a „járatok száma” minden nem törölt járat, a task nélküli is; az éjszakázó járat mindkét napján számít. A legforgalmasabb napba a munkaszüneti nap is beleszámít.
 - A mintanapnál az áthelyezett pihenőnap nem számít munkaszüneti napnak; a beállításokban felvett munkaszüneti nap igen, az áthelyezett munkanap nem.
 - A visszavont hónapot a havi menet lezártnak veszi: nemcsak nem publikálja, a tervezetét sem készíti el magától; azt a tervező futtatja.
 - A több hónapra szóló publikálás kettéválik, a többi hónap napjai publikálva maradnak. A visszavont napok kiszámolt helyei is törlődnek, hogy az áttekintés ne mutasson elavult számokat.
@@ -31,9 +33,9 @@
 
 ## Kérdések a tervezéshez
 
-- nincs új
+- Ha egy szabály az ügynök hiányzó jogosításától függ, a múltbeli, kiosztott napon létrejött plusz task a mintába is beszámít; a `docs/spec/feladat-szabalyok.md` szerint a tervező úgy számol, mintha nem kellene. Kimaradjon a mintából?
 
 ## Következő lépés
 
-- `docs/tervek/szerver.md` 3c. lépése: a mintanap (16 hét, hiányos nap, a múltbeli járatok újraértékelése). A január visszavonása és újratervezése az ASUS-on csak ezután.
+- `docs/tervek/szerver.md` 3c. lépésének második fele: a múltbeli járatok újraértékelése paranccsal. A január visszavonása és újratervezése az ASUS-on csak ezután.
 - A projekt gazdájáé: a légitársaság-sablon kitöltése, és a Ryanair szakaszainak összekötése a mérföldkövekkel.
