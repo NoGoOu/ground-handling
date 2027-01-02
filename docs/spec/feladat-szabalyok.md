@@ -24,6 +24,7 @@ Melyik járathoz milyen taskok kellenek, milyen időkkel és milyen jogosításs
 ## Kiértékelés
 
 - **Mikor kell egy feladattípus:** ha legalább egy aktív szabálya illik a járatra. A létszámot, az elsődlegességet és az értékeket az első illő sor adja, fentről lefelé.
+- **Független érkezés és indulás:** ha egy munka két része nem függ össze (pl. a HDS), két feladattípus kell hozzá, az egyik szabálya csak az érkezési, a másiké csak az indulási részre szól. Így a kettőt külön ember is végezheti, rövid fordulónál is, és a köztük lévő idő nem foglalt.
 - **Létszám:** ennyi task készül ugyanabból a feladattípusból, sorszámmal (pl. RAMP 1, RAMP 2).
 - **Elsődleges task:** járatonként pontosan egy. Ha több illő sor elsődleges, az első számít; ha egy sem, az első task lesz az, és a járat figyelmeztetést kap.
 - **Ismeretlen állóhely:** ha a járatnak nincs állóhelye, vagy nincs a táblában, hidasnak számít (helyőrző; így inkább több task jön létre, mint kevesebb).

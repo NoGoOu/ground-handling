@@ -4,7 +4,7 @@ Minden, ami még a projekt gazdájának döntésére, adatára vagy megerősít�
 
 ## Döntés vagy adat kell
 
-- **Valós sablonok:** mit csinál pontosan egy GOU- és egy HDS-ügynök a járaton, mikortól meddig? Illeszkednek-e rájuk a mostani foglaltsági képletek, vagy más paraméter kell? Amíg ez nincs meg, minden légitársaság a demo sablonnal számol.
+- **Valós mérföldkövek:** milyen mérföldkövei vannak a rampás feladatnak a Ryanairen kívül? Most mindegyik a demo készlettel számol. (Az időket a projekt gazdája megadta, a beolvasott Excelben vannak.)
 - **SITA-átjáró:** melyik átjárón keresztül menjenek ki a Type B üzenetek (most milyen programmal vagy átjárón küldtök)?
 - **Üzenetek, hiányzó minták és jelentések:** a várható indulást jelző (késési, `ED`) MVT, ha van ilyen; az LDM `PAD`, `CRW`, `DHC` és `TB`, a CPM-fejléc `4/1` és a `.TW` sor jelentése (addig nyersen látszanak); a Lufthansa `XOM` és `XCS` kód pontos jelentése; slottörlés és más `TITLE`-ű slotüzenet mintája.
 - **Törlés:** törölhető legyen-e a légitársaság és a sablon? Most nem törölhetők.
@@ -22,12 +22,11 @@ Minden, ami még a projekt gazdájának döntésére, adatára vagy megerősít�
 - **Munkaközi szünet:** nálatok beleszámít-e a munkaidőbe (a 40 órába)? A beosztás-készítő óraszámolásához kell.
 - **Fix beosztás munkaszüneti napon:** dolgoznak-e ilyenkor? Most a saját rendjük szerint igen.
 - **Fix beosztás:** a fix beosztásúak egy részénél a napok és az idők még helyőrzők a tesztadatban.
-- **A többi légitársaság és feladat ablakai:** egyelőre mindenhol a Ryanair rampás értékei számítanak (20, 25, 60, 20 perc, 60 perc szünet; a projekt gazdája, 2026. december 26.), a HDS-nél és a teherjáratoknál is; később pontosítandó. A legkisebb földi idő a többi légitársaságnál szintén 25 perc (helyőrző).
 - **Jogosítások érvényessége:** hány hónapig érvényes egy légitársasági, egy cargo- és a HDS-jogosítás (most 24 hónap, helyőrző)? Egy TRN nap megújíthat-e több jogosítást együtt?
 - **Műszakkezdések:** a napszak-sávok (reggel 4–6, napközi 9–11, délutános 13–16, éjszakás 18–20 kezdés) csak a preferenciát jelentik, vagy minden műszaknak ezekben kell kezdődnie? Most a tervező a pozíciót az első feladat kezdetével indítja, bármikor.
 - **Híd nélküli állóhelyek:** a „220-as sor” a 220–227, a „270-es sor” a 270–279 (a mentés szerint)? A többi állóhely (pl. 37B, 9LB, 70B–78A, A1, L0–L3, a 100-as és 190-es területek, C1–C4, CL) hidas-e? Most az ismeretlen állóhely hidasnak számít.
 - **Teherjárat:** mi dönti el, hogy egy járat teherjárat: a légitársaság, vagy vegyes légitársaságnál (pl. TK, QR, CA, CZ, ET) a géptípus? A teherjárat két embere két rampás, mindkét részen (érkezés és indulás)?
-- **HDS:** a HDS task a forduló mindkét részére kell, vagy csak az egyikre? Milyen mérföldkövei vannak (a FedEx rampásának készletébe is ezek kerülnek)?
+- **HDS:** az érkezés és az indulás két független feladat (a projekt gazdája, 2027. január 2.). Milyen mérföldkövei vannak (a FedEx rampásának készletébe is ezek kerülnek)?
 
 ## Helyőrző értékek
 
