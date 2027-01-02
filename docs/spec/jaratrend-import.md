@@ -154,10 +154,15 @@ A projekt gazdája félóránként menti a repülőtéri AODB járatlistáját a
 ### Folyamatos frissítés
 
 - Külön folyamat az alkalmazás mellett (`scripts/ikarus-refresh.ts`): 5 percenként lekéri a járatlistát, pillanatképként elmenti, és csak a változott járatokat írja. `--once` kapcsolóval egyetlen kört fut.
-- **Beállítás a `.env`-ben:** a forrás címe (`IKARUS_URL`, titok) és a pillanatképek saját mappája a repón kívül (`IKARUS_DIR`). A lekérés sima webes kérés, bejelentkezés nélkül. Más mentés mappáját nem fogadja el, mert a sajátjából a 60 napnál régebbi pillanatképeket törli.
+- **Beállítás a `.env`-ben:** a forrás címe (`IKARUS_URL`, titok) és a pillanatképek saját mappája a repón kívül (`IKARUS_DIR`). A lekérés sima webes kérés, bejelentkezés nélkül. Más mentés mappáját nem fogadja el, mert a sajátjában tömöríti a fájlokat.
+- **Megőrzés:** minden letöltött járatlista megmarad, teljes egészében, a nem kezelt légitársaságokkal együtt; a rendszer magától soha nem töröl. Törölni csak a projekt gazdája töröl, kézzel. Egy percen belüli két lekérésből az első marad meg.
+- **Tömörítés:** a lezárt napok (UTC) pillanatképei egyenként tömörítve állnak (`.json.gz`); az eredeti csak akkor tűnik el, ha a tömörített visszaolvasva azonos vele. Az import, a riport, az előkitöltés és az újraindulás utáni visszaolvasás mindkét formát olvassa.
+- **Tele lemez:** a járatok tovább frissülnek, csak az új pillanatkép marad ki, látható hibával.
+- **Használat tesztadatként:** az import a frissítés mappájából is beolvas egy választott időszakot; a `--from` és a `--to` külön-külön is szűkít. Az alkalmazás ezt a mappát csak olvasásra látja. A pillanatképek a napi mentésben nincsenek benne.
+- **Leállítás:** az `IKARUS_URL` kiürítésével; a megőrzött pillanatképek megmaradnak.
 - **Eredmény:** a lépésenkénti beolvasás ugyanazt adja, mint a pillanatképek egyszerre beolvasása. 2 napra visszamenőleg ír, és 4 nap járatrészeit tartja fejben; újraindítás után ezt a pillanatképekből olvassa vissza.
 - **Hiba esetén** a következő körben újrapróbálja. A napló csak darabszámot és hibafajtát tartalmaz, címet és járatadatot nem.
-- **Állapot az Admin oldalon:** az utolsó siker, az utolsó hiba, és figyelmeztetés, ha 30 percnél régebbi az utolsó siker. Az importnaplóba a körök nem kerülnek.
+- **Állapot az Admin oldalon:** az utolsó siker, az utolsó hiba, és figyelmeztetés, ha 30 percnél régebbi az utolsó siker. Mutatja az első megőrzött napot, a pillanatképek számát és méretét (naponta újraszámolva) és a lemezük telítettségét; figyelmeztet, ha a lemez a közös határ (80%) fölött van, vagy ha a legutóbbi pillanatkép nem mentődött el. Az importnaplóba a körök nem kerülnek.
 - **Átállás korábbi mentésről:** a README írja le.
 
 ### Kiértékelés

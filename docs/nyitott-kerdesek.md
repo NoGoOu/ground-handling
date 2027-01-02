@@ -44,8 +44,8 @@ Ezek az értékek működnek, de valós adat alapján megerősítendők. Az ért
 | A naptár-feliratkozás időablaka és a javasolt frissítési idő | `docs/spec/beosztas.md` |
 | A belépési kísérletek, a fogadó API és a naptárvégpont kéréskorlátja; a mentések megőrzése; a „régi mentés” és a lemez figyelmeztetési küszöbe; a képkicsinyítés mérete és minősége; a terhelési próba célja | `docs/spec/uzemeltetes.md` |
 | Az Ikarus-import fordulópárosításának 24 órás határa | `docs/spec/jaratrend-import.md` |
-| Folyamatos Ikarus-frissítés: 5 perces kör, 30 másodperces lekérési korlát, 2 napig visszamenőleges írás, 4 nap a memóriában, 60 napos megőrzés, figyelmeztetés 30 perc után | `docs/spec/jaratrend-import.md`, „Folyamatos frissítés” |
-| Folyamatos teszt: a frissítés és a napközbeni kiosztás gyakorisága (5 perc), a pillanatképek megőrzése, a „régi lekérés” küszöbe, a véletlen szabadságkérések gyakorisága | `docs/spec/kitalalt-szemelyzet.md`, `docs/spec/kioszto.md` |
+| Folyamatos Ikarus-frissítés: 5 perces kör, 30 másodperces lekérési korlát, 2 napig visszamenőleges írás, 4 nap a memóriában, körönként legfeljebb 60 másodperc tömörítés, figyelmeztetés 30 perc után | `docs/spec/jaratrend-import.md`, „Folyamatos frissítés” |
+| Folyamatos teszt: a frissítés és a napközbeni kiosztás gyakorisága (5 perc), a „régi lekérés” küszöbe, a véletlen szabadságkérések gyakorisága | `docs/spec/kitalalt-szemelyzet.md`, `docs/spec/kioszto.md` |
 | Feladatszabályok: az ismeretlen állóhely hidasnak számít; a teher-géptípusok és a teher- és vegyes légitársaságok listája (becslés az Ikarus-mentésből) | `docs/spec/feladat-szabalyok.md`; a listák az előkitöltött légitársaság-sablonban (nem a repóban) |
 | Feladatszabályok: vegyes légitársaságnál az ismeretlen géptípus utasjárat; hosszú fordulónál a két ügynök egyikének hiányzó jogosítása is hiánynak számít | `docs/spec/feladat-szabalyok.md` |
 | Az idővonal kész elemeinek színei, és az új szakasz 10 perces hossza | `docs/spec/feladat-idovonal.md`, „Szerkesztő” |
