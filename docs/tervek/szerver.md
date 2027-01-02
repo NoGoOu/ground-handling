@@ -41,6 +41,31 @@ A projekt gazdája jelezte (2027. január 2.): az import az `actualTime` mezőt 
 - **A már beírt rossz értékek javítása:** a frissítés mappájának újra beolvasása (`ikarus-import --dir /ikarus --apply`) a folyamatos gyűjtés minden járatán kijavítja az ATA-t és az ATD-t, mert a pillanatképek a teljes rekordot őrzik. Amelyik Ikarusból jött érték az új szabály szerint üres, az törlődik; az üzenetből jött és a kézi érték nem.
 - A tesztek kitalált mintája (`lib/ikarus/sample.fixture.ts`) kapja meg a mezőt, a mező nélküli régi alakra is legyen teszt.
 
+## Jelleg, beállás és törlés az Ikarusból
+
+A projekt gazdája kérte (2027. január 2.): a járat jellegét, a hidas beállást és a törlést a forrás mezőiből vegyük, ne becsüljük. A korábbi, félórás mentésben ezek a mezők nincsenek; ott a mostani szabály marad.
+
+**Jelleg (`flightNature`)**
+
+- `CGO` = teher, `PAX` = utas. Ez erősebb a légitársaság jellegénél és a géptípus-táblánál. Más érték (pl. `FER`, átállító repülés), üres vagy hiányzó mező esetén a mostani szabály dönt (`docs/spec/feladat-szabalyok.md`).
+- Ha az érkezés és az indulás eltér, a teher az erősebb (feltevés).
+- A „csak utas” és a „csak teher” kezelés is ebből dönt az importban.
+
+**Beállás (`boardingMode`)**
+
+- `BRIDGE` és `BRIDGE_SECOND_DOOR` = hidas. Minden más érték (`BUS`, `WALK`, `WALK_CROSS`, `STAIRCASE_BUS`, `REM_BUS`, `VDGS_BUS`, `NO_PAX`, ismeretlen új érték) = híd nélküli. A `CANCEL_DIV` és az üres mező nem mond semmit a beállásról.
+- **Részenként tárolódik:** a csak érkezési részre szóló szabály az érkezés, a csak indulásira szóló az indulás beállását nézi; a mindkét részre szóló akkor hidas, ha legalább az egyik az.
+- **Ha a járaton nincs adat,** sorrendben: az állóhely-tábla; a tárolt járatok beállásainak többsége ugyanazon az állóhelyen; ha ilyen sincs, hidas, mint eddig. Így a korábbi mentés járatai is pontosabb HDS-igényt adnak.
+- Ha a beállás megváltozik, a járat feladatai a meglévő szabály szerint újraértékelődnek.
+
+**Törlés**
+
+- `CANCEL_DIV` beállás vagy `CL` állóhely: az adott rész törölt (`docs/spec/jaratok.md`, a késés és a törlés szabályai). A `CL` nem kerül be állóhelyként.
+- Ha egy későbbi lekérésben a jelölés eltűnik, a törlés visszavonódik, de csak az, amelyet az Ikarus állított. A kézzel vagy üzenetből jött törlést az Ikarus nem vonja vissza.
+- A már törölt járat a mintanapba és a létszámigénybe nem számít, a meglévő szabály szerint.
+
+**A meglévő járatok:** a frissítés mappájának újra beolvasása tölti ki a mezőket, utána a `task-rules reevaluate` parancs igazítja a feladatokat. A tesztek kitalált mintákkal dolgoznak.
+
 ## Lépésterv
 
 1. Kész: összeállítás és parancsok.
@@ -51,5 +76,6 @@ A projekt gazdája jelezte (2027. január 2.): az import az `actualTime` mezőt 
 3c. Kész: a mintanap és a régi járatok újraértékelése. Az ASUS-on hátravan: frissítés, újraértékelés, a január újratervezése.
 3d. A jogosítás hiánya miatti task kihagyása a mintából (fent), teszttel; és a kód megjegyzései, amelyek még erre a tervre mutatnak (`A mintanap`, `Publikálás visszavonása a tesztben`), a `docs/spec/` új helyeire mutassanak. Nem sürgős.
 3e. **Sürgős, ez épül most, a 3d. előtt:** ATA és ATD a blokkidőből (fent), tesztekkel; README.
+3f. **A 3e. után:** jelleg, beállás és törlés az Ikarusból (fent), tesztekkel; README. Utána jön a 3d.
 4. Kész: finomítások (`docs/spec/kioszto.md`, `docs/spec/beosztas-keszito.md`).
 5. Egy hét futás után: a kiosztatlan részek, a lefedettség, a hiányzó órák és a hibák áttekintése; STATUS.md.
