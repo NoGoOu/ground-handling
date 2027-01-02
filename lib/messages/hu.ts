@@ -1886,6 +1886,17 @@ export const hu = {
     },
   },
   // The invented staff of the test (docs/spec/kitalalt-szemelyzet.md).
+  taskRulesCommand: {
+    usage: "Használat: npx tsx scripts/task-rules.ts reevaluate --from ÉÉÉÉ-HH-NN [--apply]",
+    refused: "A múltbeli járatok újraértékelése csak fejlesztői és helyi teszt (APP_ENV=local-test) módban fut.",
+    badDate: "--from: ÉÉÉÉ-HH-NN alakú nap kell.",
+    dryRun: "Próbafuttatás: semmi nem íródott.",
+    applied: "Az újraértékelés kész.",
+    flights: "Újraértékelt járat: {flights}; kimaradt, mert van elkezdett taskja: {started}",
+    tasks: "Task: {created} új, {changed} változik, {restored} újra szükséges, {notNeeded} nem szükséges, {surplus} már nem szükséges, de volt kiosztva",
+    empty: "Task nélkül marad: {count} járat",
+    applyHint: "Íráshoz futtasd újra a --apply kapcsolóval.",
+  },
   inventedStaff: {
     sheets: {
       people: "Személyzet",

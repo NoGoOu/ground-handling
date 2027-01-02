@@ -133,3 +133,6 @@ export const inventedStaffAllowed = ikarusAllowed;
 
 /** Taking back a publication (docs/tervek/szerver.md, "Publikálás visszavonása a tesztben"): in production a published roster stays locked. */
 export const takeBackAllowed = ikarusAllowed;
+
+/** Bringing past flights to the rules as they are now (docs/tervek/szerver.md, "A mintanap"): in production the past stays as it was. */
+export const pastReevaluationAllowed = ikarusAllowed;

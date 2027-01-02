@@ -6,8 +6,9 @@ import { loadQualificationContext } from "@/lib/data/training";
 import { prisma } from "@/lib/db";
 import { taskShortfalls } from "@/lib/qualifications";
 import { evaluateFlight, taskValues, type NeededTask, type TaskValues } from "@/lib/task-rules/evaluate";
+import { addChanges, countChanges, noChanges, type ChangeCounts } from "@/lib/task-rules/changes";
 import { primaryOf, reconcile } from "@/lib/task-rules/reconcile";
-import { toLocalDate } from "@/lib/time";
+import { localDayRange, toLocalDate } from "@/lib/time";
 import { toSegmentDef } from "@/lib/timeline/segments";
 import { toSource, type SourceSegment } from "@/lib/timeline/source";
 import type { MilestoneDef, TemplateParams, TemplateParts } from "@/lib/turnaround";
@@ -346,6 +347,9 @@ const upcoming = (now: Date): Prisma.FlightWhereInput => {
   return { atd: null, OR: [{ sta: from }, { std: from }] };
 };
 
+/** No task of the flight is started: its tasks follow the rules as they are now. */
+const NOT_STARTED = { tasks: { none: { OR: [{ status: { not: "PLANNED" } }, { records: { some: {} } }] } } } satisfies Prisma.FlightWhereInput;
+
 /**
  * After an agent's qualifications change: the flights whose primary task is
  * theirs, when a rule asks about it.
@@ -361,15 +365,59 @@ export async function reevaluateAgentFlights(userId: string, now = new Date()): 
 
 /** After the rules, the times or the tables they look at change: the flights nobody has started yet, of one airline or all. */
 export async function reevaluateUpcoming(airlineId?: string, now = new Date()): Promise<number> {
-  const flights = await prisma.flight.findMany({ where: { ...upcoming(now), ...(airlineId ? { airlineId } : {}), tasks: { none: { OR: [{ status: { not: "PLANNED" } }, { records: { some: {} } }] } } }, select: { id: true }, orderBy: { id: "asc" } });
+  const flights = await prisma.flight.findMany({ where: { ...upcoming(now), ...(airlineId ? { airlineId } : {}), ...NOT_STARTED }, select: { id: true }, orderBy: { id: "asc" } });
   await reevaluate(flights.map((f) => f.id));
   return flights.length;
 }
 
 /** In small transactions, so that a season does not hold up the work on the day. */
-async function reevaluate(flightIds: readonly string[]): Promise<void> {
+async function inBatches(flightIds: readonly string[], work: (tx: Db, batch: string[], book: RuleBook) => Promise<unknown>): Promise<void> {
   const book = await loadRuleBook();
   for (let i = 0; i < flightIds.length; i += 200) {
-    await prisma.$transaction((tx) => applyTaskRules(tx, flightIds.slice(i, i + 200), book), { timeout: 60_000, maxWait: 10_000 });
+    await prisma
+      .$transaction((tx) => work(tx, flightIds.slice(i, i + 200), book), { timeout: 60_000, maxWait: 10_000 })
+      .catch((error: unknown) => {
+        if (!(error instanceof DryRun)) throw error;
+      });
   }
+}
+
+/** Thrown at the end of a batch to take it back. */
+class DryRun extends Error {}
+
+const reevaluate = (flightIds: readonly string[]) => inBatches(flightIds, applyTaskRules);
+
+export interface PastReevaluation {
+  /** The flights looked at, and the ones left alone because a task of theirs is started. */
+  flights: number;
+  started: number;
+  /** Left without a task to show. */
+  empty: number;
+  tasks: ChangeCounts;
+}
+
+/**
+ * Brings every flight from the day on to the rules as they are now, the ones
+ * that are gone too, so that the days that stand for the days to come follow
+ * them (docs/tervek/szerver.md, "A mintanap"). Without `write` each batch is
+ * calculated and taken back.
+ */
+export async function reevaluateFrom(day: string, { write }: { write: boolean }): Promise<PastReevaluation> {
+  const from = { gte: localDayRange(day).start };
+  const since = { OR: [{ sta: from }, { std: from }] } satisfies Prisma.FlightWhereInput;
+  const [flights, all] = await Promise.all([
+    prisma.flight.findMany({ where: { ...since, ...NOT_STARTED }, select: { id: true }, orderBy: { id: "asc" } }),
+    prisma.flight.count({ where: since }),
+  ]);
+  const result: PastReevaluation = { flights: flights.length, started: all - flights.length, empty: 0, tasks: noChanges() };
+  const states = (tx: Db, flightIds: string[]) =>
+    tx.task.findMany({ where: { flightId: { in: flightIds } }, select: { id: true, need: true, isPrimary: true, ruleId: true, templateId: true } });
+  await inBatches(flights.map((f) => f.id), async (tx, batch, book) => {
+    const before = await states(tx, batch);
+    const empty = await applyTaskRules(tx, batch, book);
+    result.tasks = addChanges(result.tasks, countChanges(before, await states(tx, batch)));
+    result.empty += empty.length;
+    if (!write) throw new DryRun();
+  });
+  return result;
 }

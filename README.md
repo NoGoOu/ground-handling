@@ -509,10 +509,20 @@ A betöltendő fájlok a `DATA_DIR` `betoltes` mappájába kerülnek; a konténe
 6. **A beosztás:** a tervezésből nyíló `Havi beosztás` oldalon készítsd el a hónapot („Futtatás most”), nézd át, publikáld, majd kapcsold be a havi menetet.
 7. **A kiosztó:** az `Automatikus kiosztás` oldalon kapcsold be.
 
+**Ha a feladatszabályok változtak**, a már elindult járatok a régi szabály szerinti taskokkal maradnak, és a beosztás-készítő ezekből számolna. Egy parancs a megadott naptól a múltbeli járatokat is a mostani szabályokhoz igazítja. Előbb próbafuttatás, majd mentés és írás:
+
+```powershell
+ops\laptop.cmd run task-rules reevaluate --from 2026-09-28
+ops\laptop.cmd backup
+ops\laptop.cmd run task-rules reevaluate --from 2026-09-28 --apply
+```
+
+Csak darabszámokat ír ki. Kimarad az a járat, amelynek van elkezdett taskja. A múltbeli kiosztás megmarad; az utólag létrejött task kiosztatlan, ezért a múltbeli napok létszámigénye változhat. Éles módban a parancs nem fut.
+
 **Ha egy hónapot újra kell tervezni** (pl. mert a beosztás a járatok beolvasása előtt készült, és napközben üres), a `Havi beosztás` oldalon, a hónapot kiválasztva:
 
 1. `Publikálás visszavonása`: a hónap holnaptól hátralévő napjainak műszakjai törlődnek, a kézzel módosítottak is. A mai és a múltbeli nap, valamint a többi hónap nem változik. Csak fejlesztői és helyi teszt módban van, a tervezés és a publikálás jogával; előtte érdemes menteni (`ops\laptop.cmd backup`).
-2. `Futtatás most`, majd nézd át. A táblázatban a nap száma fölé állva látszik, melyik korábbi nap járataiból készült; munkaszüneti nap csak akkor lesz minta, ha más nincs.
+2. `Futtatás most`, majd nézd át. A táblázatban a nap száma fölé állva látszik, melyik korábbi nap járataiból készült; hiányos járatlistájú vagy munkaszüneti nap csak akkor lesz minta, ha más nincs.
 3. Publikáld. A visszavont hónapot a havi menet magától már nem publikálja.
 
 ### 5. Mindennapi használat
