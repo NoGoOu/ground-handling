@@ -1,6 +1,7 @@
 import { ikarusProfileId, loadLiveStates } from "@/lib/data/ikarus";
 import { loadAirlines, loadExistingFlights, type FlightExtra } from "@/lib/data/imports";
 import { liveChanges, liveData, type IkarusPlan, type LiveState } from "@/lib/ikarus/convert";
+import { MARGIN_DAYS } from "@/lib/ikarus/files";
 import type { Handles } from "@/lib/ikarus/handled";
 import type { IkarusLeg } from "@/lib/ikarus/merge";
 import type { IkarusTurnaround } from "@/lib/ikarus/pairing";
@@ -13,9 +14,6 @@ import { addDays, localDayRange } from "@/lib/time";
 // járatra"), shared by the command (scripts/ikarus-import.ts) and the
 // continuous refresh (lib/data/ikarus-refresh.ts): the plan against the
 // database, and what is written on each flight.
-
-/** The days around the range read too, so turnarounds across its edges pair and departures still in the window count. */
-export const MARGIN_DAYS = 2;
 
 /**
  * Which legs are taken in, by the airlines' settings; an airline not in the

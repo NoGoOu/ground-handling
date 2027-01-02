@@ -22,6 +22,8 @@ services:
       - ${DATA_DIR:?DATA_DIR is missing from .env}/mentes:/backups:ro
       # The files to load: the filled-in workbooks and an older Ikarus backup.
       - ${DATA_DIR}/betoltes:/adat
+      # The snapshots the refresh keeps, to import a period of them; only read here.
+      - ${DATA_DIR}/ikarus:/ikarus:ro
     ports:
       - "${APP_PORT:-3000}:3000"
 

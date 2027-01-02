@@ -1,18 +1,19 @@
 import "dotenv/config";
 import { existsSync, statSync } from "node:fs";
 import { createIkarusAirlines, defaultImportUser, ikarusProfileId, removeIkarusData } from "@/lib/data/ikarus";
-import { extraFor, importCounts, loadHandles, MARGIN_DAYS, prepareImport } from "@/lib/data/ikarus-import";
+import { extraFor, importCounts, loadHandles, prepareImport } from "@/lib/data/ikarus-import";
 import { applyImport, type ImportSummary } from "@/lib/data/imports";
 import { prisma } from "@/lib/db";
 import { planIkarus } from "@/lib/ikarus/convert";
+import { windowAround } from "@/lib/ikarus/files";
 import { handledLegs } from "@/lib/ikarus/handled";
-import { errorCounts, mergeSnapshots } from "@/lib/ikarus/merge";
-import { readSnapshotDir } from "@/lib/ikarus/read";
+import { errorCounts, mergeInOrder } from "@/lib/ikarus/merge";
+import { readSnapshots } from "@/lib/ikarus/read";
 import type { RecordError } from "@/lib/ikarus/snapshot";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 import { ikarusAllowed } from "@/lib/ops/config";
-import { addDays, localDayRange, parseLocalDate, toLocalDate } from "@/lib/time";
+import { parseLocalDate, toLocalDate } from "@/lib/time";
 
 // Real flights from the AODB backup into a development or demo instance
 // (docs/spec/jaratrend-import.md, "Futtatás"):
@@ -44,14 +45,10 @@ async function importBackup() {
   if (from && to && from > to) throw new Error(t.badRange);
   const apply = process.argv.includes("--apply");
 
-  const window =
-    from && to ? { start: localDayRange(addDays(from, -MARGIN_DAYS)).start, end: localDayRange(addDays(to, MARGIN_DAYS)).end } : undefined;
-  const read = readSnapshotDir(dir, window);
-  if (read.snapshots.length === 0) throw new Error(t.noSnapshots);
-  const times = read.snapshots.map((s) => +s.takenAt);
-  const range = { start: from ?? toLocalDate(new Date(Math.min(...times))), end: to ?? toLocalDate(new Date(Math.max(...times))) };
-
-  const merged = mergeSnapshots(read.snapshots);
+  const { snapshots, read } = readSnapshots(dir, windowAround(from, to));
+  const merged = mergeInOrder(snapshots);
+  if (!read.first || !read.last) throw new Error(t.noSnapshots);
+  const range = { start: from ?? toLocalDate(read.first), end: to ?? toLocalDate(read.last) };
   const { legs, skipped } = handledLegs(merged.legs, await loadHandles());
   const plan = planIkarus(legs, range);
   let prepared = await prepareImport(plan, legs, range);
@@ -83,13 +80,13 @@ async function importBackup() {
       missing: 0,
       filteredRows: skipped,
       totalRows: merged.legs.length,
-      snapshots: read.snapshots.length,
+      snapshots: read.count,
     };
     runId = await applyImport({
       userId: user.id,
       diff: prepared.diff,
       profileId,
-      fileName: fmt(t.importFile, { count: read.snapshots.length }),
+      fileName: fmt(t.importFile, { count: read.count }),
       fileSize: read.bytes,
       period: range,
       summary,
@@ -101,7 +98,7 @@ async function importBackup() {
   const lines = [
     runId ? fmt(t.appliedTitle, { run: runId }) : t.dryRunTitle,
     fmt(t.period, range),
-    fmt(t.snapshots, { count: read.snapshots.length, unreadable: read.unreadable.length }),
+    fmt(t.snapshots, { count: read.count, unreadable: read.unreadable }),
     fmt(t.records, { occurrences: merged.occurrences, legs: merged.legs.length, duplicates: plan.duplicates }),
     ...(merged.errors.length > 0
       ? [fmt(t.recordErrors, { list: Object.entries(errors).map(([k, n]) => `${t.recordErrorNames[k as RecordError]}: ${n}`).join(", ") })]

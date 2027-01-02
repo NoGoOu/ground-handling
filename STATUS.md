@@ -1,6 +1,6 @@
 # STATUS
 
-*Frissítve: 2026. december 28. · CLAUDE.md 74. verzió*
+*Frissítve: 2027. január 2. · CLAUDE.md 77. verzió*
 
 ## Mi készült el
 
@@ -10,13 +10,14 @@
   - TRN nap csak az általános munkarend munkanapjára kerül, naponta legfeljebb 6 emberrel, a legrégebben lejárt kerül előre.
   - A dolgozó a „Beosztásom” oldalon visszavonhatja az el nem bírált szabadságkérését.
   - A taskra mutató link csak annak látszik, aki megnyithatja (képzési folyamat, járatlista, sávos nézet).
+- 3a. lépése, első fele: a pillanatképek nem törlődnek; a lezárt napokéi egyenként, visszaolvasva ellenőrzött tömörítést kapnak; az import, a riport, az előkitöltés és a visszaolvasás mindkét formát olvassa. Tele lemeznél a járatok tovább frissülnek.
 - 3. lépése folyamatban: az ASUS-on a rendszer fut, valós járatok és személyzet még nincs benne.
 - Javítva: a felhasználónév kisbetűvel tárolódik, de a belépés eddig megkülönböztette a nagybetűt.
 
 ## Állapot
 
-- Utolsó kód-commit: `fix: the user name at sign-in in any letters`.
-- Tesztek: 1220 zöld; tsc, lint és build tiszta. Az új migráció (`dispatch_swap`) a fejlesztői adatbázison lefutott.
+- Utolsó kód-commit: `feat: keep every Ikarus snapshot, compressed after its day`.
+- Tesztek: 1228 zöld; tsc, lint és build tiszta. Az új migráció (`dispatch_swap`) a fejlesztői adatbázison lefutott.
 - Az Ikarus-frissítés a valós forrással, az előkitöltés a valós mentéssel, a szerkesztő és a zárolás hosszú érintése valódi telefonon még nem futott. Az adatbázisos részekre nincs automatikus teszt, csak kézi próba.
 
 ## Eltérések a leírástól
@@ -26,6 +27,8 @@
 - A Windows a Wi-Fit gyakran nyilvános hálózatnak veszi, és a Docker tűzfalszabálya is oda szólhat; a README ezt külön lépésben szűkíti.
 - A napi 6 fős korlátba minden TRN nap beleszámít, nem csak a lejártaké. A visszavont szabadságkérés törlődik, nincs külön állapota.
 - A `docs/spec/kioszto.md` „Sürgős ad hoc feladatért járatos taskot nem vesz el” mondata pontosítandó: elveheti, ha a járatos taskot más azonnal átveszi.
+- A `docs/spec/jaratrend-import.md` („Folyamatos frissítés”) és a `docs/nyitott-kerdesek.md` még a 60 napos törlést írja; ez megszűnt. Egy percen belüli két lekérésből az első marad meg.
+- A `--from` és a `--to` külön-külön is szűkíti, mely pillanatképeket olvassa az import és a riport (eddig az import csak a kettőt együtt, a riport sehogy).
 - A már lefutott migrációk megjegyzései a régi `docs/tervek/` fájlokra mutatnak; lefutott migráció nem módosítható.
 
 ## Kérdések a tervezéshez
@@ -34,5 +37,5 @@
 
 ## Következő lépés
 
-- `docs/tervek/szerver.md` 3. lépése: telepítés az ASUS-ra a README szerint, a projekt gazdájával együtt; a valós forrás csak munkahelyi engedéllyel.
+- `docs/tervek/szerver.md` 3a. lépésének második fele: a tárhely az Admin oldalon. Utána a 3. lépés: az első feltöltés az ASUS-on; a valós forrás csak munkahelyi engedéllyel.
 - A projekt gazdájáé: a légitársaság-sablon kitöltése, és a Ryanair szakaszainak összekötése a mérföldkövekkel.

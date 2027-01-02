@@ -85,17 +85,22 @@ export function forgetLegsBefore(state: LegState, time: Date): void {
   for (const [key, leg] of state) if (leg.scheduled < time) state.delete(key);
 }
 
-export function mergeSnapshots(snapshots: readonly Snapshot[]): MergeResult {
+/** Every snapshot folded; they come in time order, one by one from the disk, as a long backup need not fit in memory. */
+export function mergeInOrder(snapshots: Iterable<Snapshot>): MergeResult {
   const state: LegState = new Map();
   const errors: MergeError[] = [];
   let occurrences = 0;
-  for (const snapshot of [...snapshots].sort((a, b) => +a.takenAt - +b.takenAt)) {
+  for (const snapshot of snapshots) {
     const folded = foldSnapshot(state, snapshot);
     errors.push(...folded.errors);
     occurrences += folded.occurrences;
   }
   return { legs: legsOf(state), errors, occurrences };
 }
+
+/** The same for snapshots at hand, in any order. */
+export const mergeSnapshots = (snapshots: readonly Snapshot[]): MergeResult =>
+  mergeInOrder([...snapshots].sort((a, b) => +a.takenAt - +b.takenAt));
 
 /** How many errors there were of each kind. */
 export function errorCounts(errors: readonly MergeError[]): Partial<Record<RecordError, number>> {

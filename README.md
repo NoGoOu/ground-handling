@@ -544,7 +544,21 @@ ops\laptop.cmd restore-test
 
 Az első parancs a mentéseket listázza. A visszaállítás megerősítést kér, előtte a mostani állapotról is mentést készít, és a végéig az Ikarus-frissítés is áll. Ami a mentés óta történt, elvész; a járatokat a következő kör pótolja.
 
-### 7. Átköltözés másik gépre
+### 7. A letöltött járatlisták megőrzése
+
+A frissítés minden letöltött járatlistát megőriz a `DATA_DIR` `ikarus` mappájában, napi mappákban, a nem kezelt légitársaságokkal együtt. **Magától soha nem töröl.** A lezárt napok fájljait egyenként tömöríti (`.json.gz`); az eredeti csak akkor tűnik el, ha a tömörített visszaolvasva azonos vele. Ha megtelik a lemez, a járatok tovább frissülnek, csak az új pillanatképek maradnak ki.
+
+- **A napi mentésben nincsenek benne.** Ha a másolatuk is kell, az `ikarus` mappát ugyanúgy oszd meg és másold, mint a `mentes` mappát (6. lépés). A `robocopy` nem töröl, ezért a másolatban egy nap eredeti és tömörített fájlja is ott lehet; ez nem baj, egyszer számítanak.
+- **Egy időszak újra beolvasása**, előbb próbafuttatás, az íráshoz `--apply` a végére:
+
+  ```powershell
+  ops\laptop.cmd run ikarus-import --dir /ikarus --from 2027-01-10 --to 2027-01-16
+  ```
+
+- **Törlés:** csak kézzel, a napi mappák törlésével. Az utolsó 5 napot hagyd meg, mert újraindulás után a frissítés ezekből folytatja.
+- **A gyűjtés leállítása:** ürítsd ki a `.env` `IKARUS_URL` sorát, majd `ops\laptop.cmd start`. A meglévő pillanatképek megmaradnak.
+
+### 8. Átköltözés másik gépre
 
 Ha az ASUS nem indul el, a mentésből egy másik gépen is elindítható minden:
 
@@ -555,7 +569,7 @@ Ha az ASUS nem indul el, a mentésből egy másik gépen is elindítható minden
 
 Két gép egyszerre ne fusson ugyanazzal a forrással. Ha az ASUS mégis elindul, ott előbb `ops\laptop.cmd stop`.
 
-### 8. Elérés otthonon kívülről (nem kötelező)
+### 9. Elérés otthonon kívülről (nem kötelező)
 
 A [Tailscale](https://tailscale.com/download) titkosított magánhálózatot ad a saját eszközeid közé, port-továbbítás nélkül. Telepítsd a laptopra és a telefonodra, ugyanazzal a fiókkal; az alkalmazás címe ekkor `http://<a laptop Tailscale-címe>:3000` (a `100.`-zal kezdődő cím). A fiókodat kétlépcsős belépéssel védd, és a „Funnel” funkciót ne kapcsold be, mert az az internet felé is megnyitná.
 
@@ -600,12 +614,12 @@ A repülőtéri AODB járatlistájának félóránkénti mentéséből valós BU
 
 **Adatvédelem:** a mentés mappája és a riport a repón kívül marad (pl. a repó mellett: `../ikarus-adatok` és `../ikarus-riport`); semmi belőlük nem kerülhet a repóba. A tesztek kitalált mintákkal dolgoznak. A riport csak a repón kívülre írható, a parancs ezt ellenőrzi.
 
-A mappa szerkezete: napi mappák (`ÉÉÉÉ-HH-NN`), bennük félóránként egy fájl (`aodb_ÉÉÉÉHHNN_óóppZ.json`, UTC). Hézag lehet benne.
+A mappa szerkezete: napi mappák (`ÉÉÉÉ-HH-NN`), bennük félóránként egy fájl (`aodb_ÉÉÉÉHHNN_óóppZ.json`, UTC), vagy ennek tömörített változata (`.json.gz`). Hézag lehet benne. A folyamatos frissítés saját mappája ugyanilyen, a parancsok azt is olvassák.
 
 ```bash
 # próbafuttatás: összesítés, semmi nem íródik
 npx tsx scripts/ikarus-import.ts --dir ../ikarus-adatok
-# írás (alapból a teljes mentés; --from/--to ÉÉÉÉ-HH-NN szűkíti; --user: kinek a nevén kerüljön az importnaplóba)
+# írás (alapból a teljes mentés; --from/--to ÉÉÉÉ-HH-NN szűkíti, külön-külön is; --user: kinek a nevén kerüljön az importnaplóba)
 npx tsx scripts/ikarus-import.ts --dir ../ikarus-adatok --apply
 # kiértékelés a repón kívülre: CSV naponként és szöveges összefoglaló
 npx tsx scripts/ikarus-report.ts --dir ../ikarus-adatok --out ../ikarus-riport
@@ -626,7 +640,7 @@ npx tsx scripts/ikarus-import.ts remove
 
 Külön folyamat az alkalmazás mellett: 5 percenként lekéri a járatlistát, pillanatképként elmenti, és csak a változott járatokat írja. Az `Importnapló`-ba nem kerül bejegyzés; az állapota az `Admin` oldalon látszik (utolsó siker, utolsó hiba, figyelmeztetés 30 perc után).
 
-1. A `.env`-ben: `IKARUS_URL` a járatlista címe (titok, a repóba és a naplóba nem kerül), `IKARUS_DIR` a pillanatképek **saját, üres** mappája a repón kívül. A 60 napnál régebbi pillanatképeket a folyamat törli belőle, ezért más mentés mappáját nem fogadja el.
+1. A `.env`-ben: `IKARUS_URL` a járatlista címe (titok, a repóba és a naplóba nem kerül), `IKARUS_DIR` a pillanatképek **saját, üres** mappája a repón kívül. A folyamat minden pillanatképet megőriz, és a lezárt napokét tömöríti benne, ezért más mentés mappáját nem fogadja el.
 2. Kell egy admin felhasználó (demo adat nélkül: `npx tsx scripts/create-admin.ts`).
 3. Ha van korábbi mentésed, egyszer olvasd be a fenti paranccsal, a saját mappájából. Utána futtass egy kört (`--once`), majd másold át a mentés utolsó 5 napi mappáját az `IKARUS_DIR` mappába, és csak ezután indítsd folyamatosra. Enélkül a frissítés nem ismeri a már megérkezett gépeket, és az indulásukat külön járatnak veszi.
 4. Indítás:

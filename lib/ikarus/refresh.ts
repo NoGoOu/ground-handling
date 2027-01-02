@@ -10,8 +10,8 @@ import { forgetLegsBefore, legsOf, type IkarusLeg, type LegState } from "./merge
 
 /** How often the flight list is fetched. */
 export const REFRESH_MINUTES = 5;
-/** The snapshots older than this are deleted from the refresh's own folder. */
-export const KEEP_SNAPSHOT_DAYS = 60;
+/** How long a round may compress older snapshots, so that many of them never hold up the next round. */
+export const COMPRESS_SECONDS = 60;
 /** The admin page warns when the last success is older. */
 export const REFRESH_WARNING_MINUTES = 30;
 

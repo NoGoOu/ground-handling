@@ -44,9 +44,15 @@ function spanOf(records: readonly unknown[]): TimeWindow | null {
  * spans of the snapshots join up, nothing is missing; a gap in the backup
  * longer than the window leaves a hole.
  */
-export function coverageOf(snapshots: readonly Snapshot[]): Coverage {
-  const spans = (pick: (s: Snapshot) => readonly unknown[]) => merge(snapshots.flatMap((s) => spanOf(pick(s)) ?? []));
-  return { arrivals: spans((s) => s.arrivals), departures: spans((s) => s.departures) };
+export function coverageOf(snapshots: Iterable<Snapshot>): Coverage {
+  const arrivals: TimeWindow[] = [];
+  const departures: TimeWindow[] = [];
+  for (const snapshot of snapshots) {
+    const [arrival, departure] = [spanOf(snapshot.arrivals), spanOf(snapshot.departures)];
+    if (arrival) arrivals.push(arrival);
+    if (departure) departures.push(departure);
+  }
+  return { arrivals: merge(arrivals), departures: merge(departures) };
 }
 
 const covers = (windows: readonly TimeWindow[], range: TimeWindow) =>

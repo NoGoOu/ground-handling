@@ -3,10 +3,11 @@ import path from "node:path";
 import { markRefreshError, markRefreshStarted, markRefreshSuccess, writeRound } from "@/lib/data/ikarus-refresh";
 import { prisma } from "@/lib/db";
 import { fetchSnapshot, sourceUrl } from "@/lib/ikarus/fetch";
-import { deleteSnapshotsBefore, openFolder, saveSnapshot } from "@/lib/ikarus/folder";
+import { snapshotName } from "@/lib/ikarus/files";
+import { compressClosedDays, openFolder, saveSnapshot } from "@/lib/ikarus/folder";
 import { foldSnapshot, type LegState } from "@/lib/ikarus/merge";
 import { eachSnapshot } from "@/lib/ikarus/read";
-import { KEEP_SNAPSHOT_DAYS, REFRESH_MINUTES, stateStart, untilNextRound, type RefreshError } from "@/lib/ikarus/refresh";
+import { COMPRESS_SECONDS, REFRESH_MINUTES, stateStart, untilNextRound, type RefreshError } from "@/lib/ikarus/refresh";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 import { ikarusAllowed } from "@/lib/ops/config";
@@ -17,8 +18,8 @@ import { formatDateTime } from "@/lib/time";
 //   npx tsx scripts/ikarus-refresh.ts [--once | --wait]
 // The address of the source (IKARUS_URL) and the folder of the snapshots
 // (IKARUS_DIR, outside the repository) come from .env. Every few minutes it
-// fetches the flight list, keeps it as a snapshot and writes what changed. The
-// log has counts and kinds of errors only. With --wait (its own container,
+// fetches the flight list, keeps it as a snapshot and writes what changed;
+// between two rounds it compresses the snapshots of the closed days. The log has counts and kinds of errors only. With --wait (its own container,
 // docker-compose.local.yml) a missing address is no error: it only makes the
 // folder, and waits to be started again with the address.
 
@@ -59,18 +60,23 @@ async function failed(error: RefreshError, status: number | null = null): Promis
   return false;
 }
 
+/** Keeps the snapshot; when it cannot (the disk is full), the round goes on without it. */
+async function keep(dir: string, takenAt: Date, text: string): Promise<void> {
+  try {
+    saveSnapshot(dir, takenAt, text);
+  } catch {
+    log(t.notKept);
+    await markRefreshError(new Date(), "folder", null).catch(() => undefined);
+  }
+}
+
 /** One round; a failure is noted, and the next round tries again. */
 async function round(url: URL, dir: string, state: LegState): Promise<boolean> {
   // The snapshot's name holds minutes, so the time in memory does too.
   const takenAt = new Date(Math.floor(Date.now() / 60_000) * 60_000);
   const fetched = await fetchSnapshot(url, takenAt);
   if (!fetched.ok) return failed(fetched.error, fetched.status);
-  try {
-    saveSnapshot(dir, takenAt, fetched.text);
-    deleteSnapshotsBefore(dir, new Date(takenAt.getTime() - KEEP_SNAPSHOT_DAYS * 86_400_000));
-  } catch {
-    return failed("folder");
-  }
+  await keep(dir, takenAt, fetched.text);
   foldSnapshot(state, fetched.snapshot);
   try {
     const counts = await writeRound(state, takenAt);
@@ -84,6 +90,20 @@ async function round(url: URL, dir: string, state: LegState): Promise<boolean> {
   } catch {
     // The error's text may quote flights or the database's address.
     return failed("database");
+  }
+}
+
+/** Compresses what the closed days left; true when there is nothing more to do today. */
+async function compress(dir: string, stopping: () => boolean): Promise<boolean> {
+  const end = Date.now() + COMPRESS_SECONDS * 1000;
+  try {
+    const { compressed, failed: left, finished } = await compressClosedDays(dir, new Date(), () => stopping() || Date.now() > end);
+    if (compressed > 0) log(fmt(t.compressed, { count: compressed }));
+    if (left > 0) log(fmt(t.notCompressed, { count: left }));
+    return finished;
+  } catch {
+    log(t.folderUnreadable);
+    return false;
   }
 }
 
@@ -111,10 +131,14 @@ async function main() {
   const state = readBack(dir, new Date());
   if (!once) log(fmt(t.started, { minutes: REFRESH_MINUTES }));
   let marked = false;
+  let compressedOn = "";
   while (!stopping) {
     // The database may still be starting; the mark is tried again each round.
     marked ||= await markRefreshStarted(new Date()).then(() => true, () => false);
     const ok = await round(url, dir, state);
+    // Once a day is enough: only the change of the day makes more to compress.
+    const today = snapshotName(new Date()).folder;
+    if (compressedOn !== today && (await compress(dir, () => stopping))) compressedOn = today;
     if (once) {
       if (!ok) process.exitCode = 1;
       return;

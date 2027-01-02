@@ -5,8 +5,9 @@ import { IKARUS_FLIGHTS } from "@/lib/data/ikarus";
 import { daysOf, getPlanningSettings, windowsByDay } from "@/lib/data/planning";
 import { listTaskViewsForDay, type TaskView } from "@/lib/data/tasks";
 import { prisma } from "@/lib/db";
+import { windowAround } from "@/lib/ikarus/files";
 import { isInside } from "@/lib/ikarus/folder";
-import { readSnapshotDir } from "@/lib/ikarus/read";
+import { readSnapshots } from "@/lib/ikarus/read";
 import { coverageOf, isCompleteDay, reportCsv, reportText, type ReportDay } from "@/lib/ikarus/report";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
@@ -66,14 +67,15 @@ async function main() {
   const ikarus = new Set((await prisma.flight.findMany({ where: IKARUS_FLIGHTS, select: { id: true } })).map((f) => f.id));
   if (ikarus.size === 0) throw new Error(t.noIkarusFlights);
 
-  const { snapshots } = readSnapshotDir(dir);
-  if (snapshots.length === 0) throw new Error(t.noSnapshots);
-  const times = snapshots.map((s) => +s.takenAt);
-  const lastSnapshot = new Date(Math.max(...times));
-  const start = day("from") ?? toLocalDate(new Date(Math.min(...times)));
-  const end = day("to") ?? toLocalDate(lastSnapshot);
-  if (start > end) throw new Error(t.badRange);
+  const [from, to] = [day("from"), day("to")];
+  if (from && to && from > to) throw new Error(t.badRange);
+  const { snapshots, read } = readSnapshots(dir, windowAround(from, to));
   const coverage = coverageOf(snapshots);
+  if (!read.first || !read.last) throw new Error(t.noSnapshots);
+  const lastSnapshot = read.last;
+  const start = from ?? toLocalDate(read.first);
+  const end = to ?? toLocalDate(lastSnapshot);
+  if (start > end) throw new Error(t.badRange);
 
   // The day lists around the period: the planner takes the windows starting
   // on a day (the lists of the day and the next), the demand every window

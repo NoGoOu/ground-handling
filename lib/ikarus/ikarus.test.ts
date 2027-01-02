@@ -36,6 +36,15 @@ describe("files of the backup", () => {
     ]);
   });
 
+  it("takes a compressed file too, but the original when both are there", () => {
+    const names = (...files: string[]) => snapshotFiles([{ name: "2026-10-01", files }]).map((f) => f.file);
+    const plain = "aodb_20261001_2341Z.json";
+    expect(names(`${plain}.gz`)).toEqual([`${plain}.gz`]);
+    expect(names(plain, `${plain}.gz`)).toEqual([plain]);
+    expect(names(`${plain}.gz`, plain)).toEqual([plain]);
+    expect(names(`${plain}.gz.tmp`, `${plain}.tmp`)).toEqual([]);
+  });
+
   it("keeps only the snapshots in the window, and a minute only once", () => {
     const files = snapshotFiles(
       [

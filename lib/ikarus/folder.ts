@@ -1,11 +1,14 @@
-import { existsSync, mkdirSync, readdirSync, renameSync, rmdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { isDayFolder, snapshotName, snapshotTime } from "./files";
+import { gunzipSync, gzipSync } from "node:zlib";
+import { compressedName, isCompressed, snapshotName, snapshotTime } from "./files";
+import { dayFoldersOf } from "./read";
 
 // The refresh's own snapshot folder (docs/spec/jaratrend-import.md, "Folyamatos
 // frissítés"), in the form of the backup (same file, "A mentés formátuma"). It
-// is marked as the refresh's own, because old snapshots are deleted from it: a
-// backup made by something else is never taken over.
+// is marked as the refresh's own, because its files are compressed: a backup
+// made by something else is never taken over. No snapshot is ever deleted from
+// it, only the original of a compressed one, once that reads back the same.
 
 const MARKER = ".ikarus-frissites";
 
@@ -22,32 +25,85 @@ export function openFolder(dir: string, repository: string): "ok" | "insideRepo"
     if (!existsSync(path.join(dir, MARKER)) && readdirSync(dir).length > 0) return "notOwn";
   }
   mkdirSync(dir, { recursive: true });
-  writeFileSync(path.join(dir, MARKER), "");
+  // Only once: with the disk full, a restart must not fail on it.
+  if (!existsSync(path.join(dir, MARKER))) writeFileSync(path.join(dir, MARKER), "");
   return "ok";
 }
 
-/** Writes a snapshot under its day and minute (UTC); under another name first, so that a half-written one is never read. */
-export function saveSnapshot(dir: string, takenAt: Date, text: string): void {
-  const { folder, file } = snapshotName(takenAt);
-  mkdirSync(path.join(dir, folder), { recursive: true });
-  const target = path.join(dir, folder, file);
-  writeFileSync(`${target}.tmp`, text);
-  renameSync(`${target}.tmp`, target);
+/** Written under another name first, so that a half-written file is never read; nothing is left of it when the disk is full. */
+function writeWhole(target: string, content: string | Buffer, check: (written: Buffer) => boolean = () => true): boolean {
+  const temporary = `${target}.tmp`;
+  try {
+    const file = openSync(temporary, "w");
+    try {
+      writeFileSync(file, content);
+      fsyncSync(file);
+    } finally {
+      closeSync(file);
+    }
+    if (!check(readFileSync(temporary))) return false;
+    renameSync(temporary, target);
+    return true;
+  } finally {
+    rmSync(temporary, { force: true });
+  }
 }
 
-/** Deletes the snapshots taken before the given time, and the day folders left empty; nothing else. */
-export function deleteSnapshotsBefore(dir: string, before: Date): number {
-  let deleted = 0;
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (!entry.isDirectory() || !isDayFolder(entry.name)) continue;
-    const folder = path.join(dir, entry.name);
-    for (const file of readdirSync(folder)) {
-      const takenAt = snapshotTime(file);
-      if (!takenAt || takenAt >= before) continue;
-      unlinkSync(path.join(folder, file));
-      deleted++;
-    }
-    if (readdirSync(folder).length === 0) rmdirSync(folder);
+/** Keeps a snapshot under its day and minute (UTC). One kept for the same minute before (the refresh was started again) stays. */
+export function saveSnapshot(dir: string, takenAt: Date, text: string): void {
+  const { folder, file } = snapshotName(takenAt);
+  const target = path.join(dir, folder, file);
+  if (existsSync(target) || existsSync(compressedName(target))) return;
+  mkdirSync(path.join(dir, folder), { recursive: true });
+  writeWhole(target, text);
+}
+
+const holds = (compressed: Buffer, original: Buffer): boolean => {
+  try {
+    return gunzipSync(compressed).equals(original);
+  } catch {
+    return false;
   }
-  return deleted;
+};
+
+/** Compresses one snapshot; the original goes only when the compressed file, read back, is the same. */
+function compressSnapshot(file: string): boolean {
+  const original = readFileSync(file);
+  const target = compressedName(file);
+  // Left from a stop between the last two steps, or not the same: then both stay.
+  const kept = existsSync(target)
+    ? holds(readFileSync(target), original)
+    : writeWhole(target, gzipSync(original), (written) => holds(written, original));
+  if (kept) unlinkSync(file);
+  return kept;
+}
+
+/**
+ * Compresses the plain snapshots of the closed days (UTC), one by one, until
+ * it is told to stop. One that fails keeps its original and is counted; the
+ * next call tries it again.
+ */
+export async function compressClosedDays(
+  dir: string,
+  now: Date,
+  stop: () => boolean = () => false,
+): Promise<{ compressed: number; failed: number; finished: boolean }> {
+  const today = snapshotName(now).folder;
+  const counts = { compressed: 0, failed: 0 };
+  for (const folder of dayFoldersOf(dir)) {
+    if (folder.name >= today) continue;
+    for (const file of folder.files) {
+      if (!snapshotTime(file) || isCompressed(file)) continue;
+      if (stop()) return { ...counts, finished: false };
+      try {
+        if (compressSnapshot(path.join(dir, folder.name, file))) counts.compressed++;
+        else counts.failed++;
+      } catch {
+        counts.failed++;
+      }
+      // Between two files the signals of a stop get through.
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+  }
+  return { ...counts, finished: true };
 }
