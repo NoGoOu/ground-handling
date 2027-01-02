@@ -2,8 +2,10 @@ import { createIkarusAirlines, defaultImportUser, ikarusProfileId } from "@/lib/
 import { extraFor, importCounts, loadHandles, prepareImport } from "@/lib/data/ikarus-import";
 import { applyRefresh } from "@/lib/data/imports";
 import { prisma } from "@/lib/db";
+import type { FolderUsage } from "@/lib/ikarus/folder";
 import type { LegState } from "@/lib/ikarus/merge";
 import { refreshPlan, type RefreshError } from "@/lib/ikarus/refresh";
+import type { DiskUsage } from "@/lib/ops/disk";
 import { BUD_STATION_ID } from "@/lib/stations";
 
 // The database side of the continuous Ikarus refresh
@@ -53,6 +55,18 @@ export async function markRefreshSuccess(lastSuccessAt: Date, counts: RoundCount
 export async function markRefreshError(lastErrorAt: Date, lastError: RefreshError, lastHttpStatus: number | null): Promise<void> {
   const data = { lastErrorAt, lastError, lastHttpStatus };
   await prisma.ikarusRefresh.upsert({ where, create: { ...where, startedAt: lastErrorAt, ...data }, update: data });
+}
+
+/** How the snapshot folder stands; what is not known is left as it was. Only where the refresh has run already. */
+export async function markSnapshots({ missed, usage, disk }: { missed?: boolean; usage: FolderUsage | null; disk: DiskUsage | null }): Promise<void> {
+  await prisma.ikarusRefresh.updateMany({
+    where,
+    data: {
+      snapshotMissed: missed,
+      ...(usage && { firstSnapshotAt: usage.first, snapshotCount: usage.count, snapshotBytes: usage.bytes }),
+      ...(disk && { diskTotalBytes: disk.totalBytes, diskFreeBytes: disk.freeBytes }),
+    },
+  });
 }
 
 /** Null where the refresh never ran. */

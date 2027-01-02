@@ -1,7 +1,8 @@
 import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { stat } from "node:fs/promises";
 import path from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
-import { compressedName, isCompressed, snapshotName, snapshotTime } from "./files";
+import { compressedName, isCompressed, snapshotFiles, snapshotName, snapshotTime } from "./files";
 import { dayFoldersOf } from "./read";
 
 // The refresh's own snapshot folder (docs/spec/jaratrend-import.md, "Folyamatos
@@ -49,13 +50,35 @@ function writeWhole(target: string, content: string | Buffer, check: (written: B
   }
 }
 
-/** Keeps a snapshot under its day and minute (UTC). One kept for the same minute before (the refresh was started again) stays. */
-export function saveSnapshot(dir: string, takenAt: Date, text: string): void {
+/** Keeps a snapshot under its day and minute (UTC). One kept for the same minute before (the refresh was started again) stays. The bytes written. */
+export function saveSnapshot(dir: string, takenAt: Date, text: string): number {
   const { folder, file } = snapshotName(takenAt);
   const target = path.join(dir, folder, file);
-  if (existsSync(target) || existsSync(compressedName(target))) return;
+  if (existsSync(target) || existsSync(compressedName(target))) return 0;
   mkdirSync(path.join(dir, folder), { recursive: true });
-  writeWhole(target, text);
+  const content = Buffer.from(text, "utf8");
+  writeWhole(target, content);
+  return content.length;
+}
+
+/** The snapshots kept in the folder: the first one's time, how many, and their size on the disk. */
+export interface FolderUsage {
+  first: Date | null;
+  count: number;
+  bytes: number;
+}
+
+/** Counts the folder, day by day; null when it was told to stop before the end. */
+export async function measureFolder(dir: string, stop: () => boolean = () => false): Promise<FolderUsage | null> {
+  const usage: FolderUsage = { first: null, count: 0, bytes: 0 };
+  const files = snapshotFiles(dayFoldersOf(dir));
+  // Some at a time: a year of them is a hundred thousand.
+  for (let at = 0; at < files.length; at += 200) {
+    if (stop()) return null;
+    const sizes = await Promise.all(files.slice(at, at + 200).map((file) => stat(path.join(dir, file.folder, file.file)).then((info) => info.size)));
+    usage.bytes += sizes.reduce((sum, size) => sum + size, 0);
+  }
+  return { ...usage, first: files[0]?.takenAt ?? null, count: files.length };
 }
 
 const holds = (compressed: Buffer, original: Buffer): boolean => {

@@ -23,7 +23,8 @@ export function diskUsage(totalBytes: number, freeBytes: number, warningPercent 
   return { totalBytes, freeBytes, usedPercent, warning: usedPercent > warningPercent };
 }
 
-async function measure(dir: string): Promise<DiskUsage | null> {
+/** The disk a folder is on; null when it cannot be read. */
+export async function diskOf(dir: string): Promise<DiskUsage | null> {
   try {
     const info = await statfs(dir);
     return diskUsage(info.blocks * info.bsize, info.bavail * info.bsize);
@@ -38,10 +39,10 @@ async function measure(dir: string): Promise<DiskUsage | null> {
  */
 export async function watchedDisks(): Promise<{ label: "uploads" | "backups"; usage: DiskUsage }[]> {
   const found: { label: "uploads" | "backups"; usage: DiskUsage }[] = [];
-  const uploads = await measure(uploadDir());
+  const uploads = await diskOf(uploadDir());
   if (uploads) found.push({ label: "uploads", usage: uploads });
   const backupDir = process.env.BACKUP_DIR;
-  const backups = backupDir ? await measure(backupDir) : null;
+  const backups = backupDir ? await diskOf(backupDir) : null;
   if (backups && !(uploads && uploads.totalBytes === backups.totalBytes)) found.push({ label: "backups", usage: backups });
   return found;
 }

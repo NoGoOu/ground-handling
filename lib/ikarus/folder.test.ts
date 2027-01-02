@@ -7,7 +7,7 @@ import { gunzipSync, gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { fetchSnapshot, sourceUrl } from "./fetch";
 import { windowAround } from "./files";
-import { compressClosedDays, openFolder, saveSnapshot } from "./folder";
+import { compressClosedDays, measureFolder, openFolder, saveSnapshot } from "./folder";
 import { mergeInOrder } from "./merge";
 import { readSnapshots } from "./read";
 import { sampleRecord, sampleSnapshotText } from "./sample.fixture";
@@ -121,6 +121,29 @@ describe("compressing the closed days", () => {
     expect(await compressClosedDays(dir, NOW)).toEqual({ compressed: 2, failed: 1, finished: true });
     expect(existsSync(path.join(dir, "2026-10-01", names[0]))).toBe(true);
     expect([...readSnapshots(dir).snapshots]).toHaveLength(3);
+  });
+});
+
+describe("counting the folder", () => {
+  it("gives the first snapshot, how many and how big, once for a minute and for snapshots only", async () => {
+    const dir = temp();
+    expect(await measureFolder(dir)).toEqual({ first: null, count: 0, bytes: 0 });
+    expect(saveSnapshot(dir, at("2026-10-01T05:00:00Z"), "árvíz")).toBe(7);
+    expect(saveSnapshot(dir, at("2026-10-01T05:00:30Z"), "árvíz")).toBe(0);
+    saveSnapshot(dir, at("2026-10-02T05:00:00Z"), "{}");
+    writeFileSync(path.join(dir, "2026-10-01", "jegyzet.txt"), "not a snapshot");
+    writeFileSync(path.join(dir, "2026-10-01", "aodb_20261001_0500Z.json.gz"), "left next to its original");
+    expect(await measureFolder(dir)).toEqual({ first: at("2026-10-01T05:00:00Z"), count: 2, bytes: 9 });
+    expect(await measureFolder(dir, () => true)).toBeNull();
+  });
+
+  it("is smaller after the compression, with as many snapshots", async () => {
+    const dir = madeUpFolder(["2026-10-01"]);
+    const before = (await measureFolder(dir))!;
+    await compressClosedDays(dir, at("2026-10-03T12:00:00Z"));
+    const after = (await measureFolder(dir))!;
+    expect([after.first, after.count]).toEqual([before.first, 3]);
+    expect(after.bytes).toBeLessThan(before.bytes);
   });
 });
 

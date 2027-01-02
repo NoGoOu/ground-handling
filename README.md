@@ -548,6 +548,8 @@ Az első parancs a mentéseket listázza. A visszaállítás megerősítést ké
 
 A frissítés minden letöltött járatlistát megőriz a `DATA_DIR` `ikarus` mappájában, napi mappákban, a nem kezelt légitársaságokkal együtt. **Magától soha nem töröl.** A lezárt napok fájljait egyenként tömöríti (`.json.gz`); az eredeti csak akkor tűnik el, ha a tömörített visszaolvasva azonos vele. Ha megtelik a lemez, a járatok tovább frissülnek, csak az új pillanatképek maradnak ki.
 
+Az `Admin` oldal „Ikarus-frissítés” kártyája mutatja az első megőrzött napot, a pillanatképek számát és méretét, és a lemez telítettségét; 80% fölött, vagy ha a legutóbbi pillanatkép nem mentődött el, pirossal figyelmeztet. Kézi törlés után a szám legkésőbb másnap frissül.
+
 - **A napi mentésben nincsenek benne.** Ha a másolatuk is kell, az `ikarus` mappát ugyanúgy oszd meg és másold, mint a `mentes` mappát (6. lépés). A `robocopy` nem töröl, ezért a másolatban egy nap eredeti és tömörített fájlja is ott lehet; ez nem baj, egyszer számítanak.
 - **Egy időszak újra beolvasása**, előbb próbafuttatás, az íráshoz `--apply` a végére:
 
@@ -581,6 +583,7 @@ A [Tailscale](https://tailscale.com/download) titkosított magánhálózatot ad 
 | Az alkalmazás nem indul | `ops\laptop.cmd logs app`: megnevezi a hiányzó vagy hibás beállítást. Javítás után `ops\laptop.cmd start`. |
 | A telefonról nem érhető el, a laptopon igen | Ugyanazon az otthoni Wi-Fin van-e (nem a vendéghálózaton); a 2. lépés tűzfal-ellenőrzése. |
 | Az Ikarus-frissítés figyelmeztet | `ops\laptop.cmd logs ikarus`: a hiba fajtája. A következő kör magától újrapróbálja. |
+| „A legutóbbi pillanatkép nem mentődött el” | Valószínűleg megtelt a `DATA_DIR` lemeze. Szabadíts fel helyet; a következő kör már menti. |
 | A pillanatképek mappáját nem fogadja el | Az `ikarus` mappában más is volt, mielőtt a frissítés először elindult. Ürítsd ki, indítsd el üresen, és csak utána másolj bele. |
 
 ## Fejlesztés
@@ -638,7 +641,7 @@ npx tsx scripts/ikarus-import.ts remove
 
 ### Folyamatos Ikarus-frissítés
 
-Külön folyamat az alkalmazás mellett: 5 percenként lekéri a járatlistát, pillanatképként elmenti, és csak a változott járatokat írja. Az `Importnapló`-ba nem kerül bejegyzés; az állapota az `Admin` oldalon látszik (utolsó siker, utolsó hiba, figyelmeztetés 30 perc után).
+Külön folyamat az alkalmazás mellett: 5 percenként lekéri a járatlistát, pillanatképként elmenti, és csak a változott járatokat írja. Az `Importnapló`-ba nem kerül bejegyzés; az állapota az `Admin` oldalon látszik (utolsó siker, utolsó hiba, figyelmeztetés 30 perc után, a megőrzött pillanatképek és a lemezük).
 
 1. A `.env`-ben: `IKARUS_URL` a járatlista címe (titok, a repóba és a naplóba nem kerül), `IKARUS_DIR` a pillanatképek **saját, üres** mappája a repón kívül. A folyamat minden pillanatképet megőriz, és a lezárt napokét tömöríti benne, ezért más mentés mappáját nem fogadja el.
 2. Kell egy admin felhasználó (demo adat nélkül: `npx tsx scripts/create-admin.ts`).

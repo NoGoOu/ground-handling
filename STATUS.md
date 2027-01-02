@@ -10,14 +10,14 @@
   - TRN nap csak az általános munkarend munkanapjára kerül, naponta legfeljebb 6 emberrel, a legrégebben lejárt kerül előre.
   - A dolgozó a „Beosztásom” oldalon visszavonhatja az el nem bírált szabadságkérését.
   - A taskra mutató link csak annak látszik, aki megnyithatja (képzési folyamat, járatlista, sávos nézet).
-- 3a. lépése, első fele: a pillanatképek nem törlődnek; a lezárt napokéi egyenként, visszaolvasva ellenőrzött tömörítést kapnak; az import, a riport, az előkitöltés és a visszaolvasás mindkét formát olvassa. Tele lemeznél a járatok tovább frissülnek.
+- 3a. lépése: a pillanatképek nem törlődnek; a lezárt napokéi egyenként, visszaolvasva ellenőrzött tömörítést kapnak; az import, a riport, az előkitöltés és a visszaolvasás mindkét formát olvassa. Tele lemeznél a járatok tovább frissülnek. Az Admin oldal kártyája mutatja az első megőrzött napot, a számot, a méretet és a lemez telítettségét, 80% fölött és elmaradt mentésnél figyelmeztet. Kitalált járatlistával, valóban megtelt lemezzel is kipróbálva.
 - 3. lépése folyamatban: az ASUS-on a rendszer fut, valós járatok és személyzet még nincs benne.
 - Javítva: a felhasználónév kisbetűvel tárolódik, de a belépés eddig megkülönböztette a nagybetűt.
 
 ## Állapot
 
-- Utolsó kód-commit: `feat: keep every Ikarus snapshot, compressed after its day`.
-- Tesztek: 1228 zöld; tsc, lint és build tiszta. Az új migráció (`dispatch_swap`) a fejlesztői adatbázison lefutott.
+- Utolsó kód-commit: `feat: the kept Ikarus snapshots and their disk on the admin page`.
+- Tesztek: 1230 zöld; tsc, lint és build tiszta. Az új migráció (`ikarus_snapshots`) a fejlesztői adatbázison lefutott.
 - Az Ikarus-frissítés a valós forrással, az előkitöltés a valós mentéssel, a szerkesztő és a zárolás hosszú érintése valódi telefonon még nem futott. Az adatbázisos részekre nincs automatikus teszt, csak kézi próba.
 
 ## Eltérések a leírástól
@@ -28,6 +28,8 @@
 - A napi 6 fős korlátba minden TRN nap beleszámít, nem csak a lejártaké. A visszavont szabadságkérés törlődik, nincs külön állapota.
 - A `docs/spec/kioszto.md` „Sürgős ad hoc feladatért járatos taskot nem vesz el” mondata pontosítandó: elveheti, ha a járatos taskot más azonnal átveszi.
 - A `docs/spec/jaratrend-import.md` („Folyamatos frissítés”) és a `docs/nyitott-kerdesek.md` még a 60 napos törlést írja; ez megszűnt. Egy percen belüli két lekérésből az első marad meg.
+- A kártya számait a frissítés írja az adatbázisba (induláskor és naponta újraszámolja), mert az oldalnak több tízezer fájlt számolni lassú lenne. A kártyán a 80%-os határ a meglévő, közös érték.
+- Az alkalmazás konténere csak olvasásra látja az `ikarus` mappát, hogy egy időszak onnan is beolvasható legyen. A napi mentésben a pillanatképek nincsenek benne.
 - A `--from` és a `--to` külön-külön is szűkíti, mely pillanatképeket olvassa az import és a riport (eddig az import csak a kettőt együtt, a riport sehogy).
 - A már lefutott migrációk megjegyzései a régi `docs/tervek/` fájlokra mutatnak; lefutott migráció nem módosítható.
 
@@ -37,5 +39,5 @@
 
 ## Következő lépés
 
-- `docs/tervek/szerver.md` 3a. lépésének második fele: a tárhely az Admin oldalon. Utána a 3. lépés: az első feltöltés az ASUS-on; a valós forrás csak munkahelyi engedéllyel.
+- `docs/tervek/szerver.md` 3. lépése: az ASUS frissítése (`ops\laptop.cmd update`), majd az első feltöltés az ASUS-on; a valós forrás csak munkahelyi engedéllyel.
 - A projekt gazdájáé: a légitársaság-sablon kitöltése, és a Ryanair szakaszainak összekötése a mérföldkövekkel.

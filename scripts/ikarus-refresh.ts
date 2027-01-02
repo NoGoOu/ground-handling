@@ -1,16 +1,17 @@
 import "dotenv/config";
 import path from "node:path";
-import { markRefreshError, markRefreshStarted, markRefreshSuccess, writeRound } from "@/lib/data/ikarus-refresh";
+import { markRefreshError, markRefreshStarted, markRefreshSuccess, markSnapshots, writeRound } from "@/lib/data/ikarus-refresh";
 import { prisma } from "@/lib/db";
 import { fetchSnapshot, sourceUrl } from "@/lib/ikarus/fetch";
 import { snapshotName } from "@/lib/ikarus/files";
-import { compressClosedDays, openFolder, saveSnapshot } from "@/lib/ikarus/folder";
+import { compressClosedDays, measureFolder, openFolder, saveSnapshot, type FolderUsage } from "@/lib/ikarus/folder";
 import { foldSnapshot, type LegState } from "@/lib/ikarus/merge";
 import { eachSnapshot } from "@/lib/ikarus/read";
 import { COMPRESS_SECONDS, REFRESH_MINUTES, stateStart, untilNextRound, type RefreshError } from "@/lib/ikarus/refresh";
 import { messages } from "@/lib/messages";
 import { fmt } from "@/lib/messages/format";
 import { ikarusAllowed } from "@/lib/ops/config";
+import { diskOf } from "@/lib/ops/disk";
 import { formatDateTime } from "@/lib/time";
 
 // The continuous Ikarus refresh (docs/spec/jaratrend-import.md, "Folyamatos
@@ -60,14 +61,31 @@ async function failed(error: RefreshError, status: number | null = null): Promis
   return false;
 }
 
+/** The snapshots kept, counted once a day, with each new one added; null until the first count. */
+let usage: FolderUsage | null = null;
+
 /** Keeps the snapshot; when it cannot (the disk is full), the round goes on without it. */
 async function keep(dir: string, takenAt: Date, text: string): Promise<void> {
+  let missed = false;
   try {
-    saveSnapshot(dir, takenAt, text);
+    const bytes = saveSnapshot(dir, takenAt, text);
+    if (usage && bytes > 0) usage = { first: usage.first ?? takenAt, count: usage.count + 1, bytes: usage.bytes + bytes };
   } catch {
+    missed = true;
     log(t.notKept);
     await markRefreshError(new Date(), "folder", null).catch(() => undefined);
   }
+  await markSnapshots({ missed, usage, disk: await diskOf(dir) }).catch(() => undefined);
+}
+
+/** Counts the folder again, for the admin page; what was deleted by hand is then gone from the count too. */
+async function measure(dir: string, stopping: () => boolean): Promise<void> {
+  try {
+    usage = (await measureFolder(dir, stopping)) ?? usage;
+  } catch {
+    log(t.folderUnreadable);
+  }
+  await markSnapshots({ usage, disk: await diskOf(dir) }).catch(() => undefined);
 }
 
 /** One round; a failure is noted, and the next round tries again. */
@@ -121,6 +139,8 @@ async function main() {
 
   if (!url) {
     log(t.waiting);
+    await measure(dir, () => stopping);
+    if (stopping) return;
     // Something must keep the process alive until it is stopped.
     const alive = setInterval(() => {}, 60 * 60_000);
     await new Promise<void>((resolve) => (wake = resolve));
@@ -138,7 +158,10 @@ async function main() {
     const ok = await round(url, dir, state);
     // Once a day is enough: only the change of the day makes more to compress.
     const today = snapshotName(new Date()).folder;
-    if (compressedOn !== today && (await compress(dir, () => stopping))) compressedOn = today;
+    if (compressedOn !== today) {
+      if (await compress(dir, () => stopping)) compressedOn = today;
+      if (!usage || compressedOn === today) await measure(dir, () => stopping);
+    }
     if (once) {
       if (!ok) process.exitCode = 1;
       return;
