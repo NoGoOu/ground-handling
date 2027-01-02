@@ -144,7 +144,7 @@ export const hu = {
     previousMonth: "Előző hónap",
     nextMonth: "Következő hónap",
     intro:
-      "A beosztás-készítő a hónap minden napjára kiszámolja a helyeket az utolsó azonos nap járataiból, és neveket rendel hozzájuk. Ahol a napot kézzel tervezted vagy már publikálva van, ahhoz nem nyúl. Egy cellára kattintva a műszak módosítható.",
+      "A beosztás-készítő a hónap minden napjára kiszámolja a helyeket az utolsó azonos nap járataiból, és neveket rendel hozzájuk. Munkaszüneti napot csak akkor vesz mintának, ha nincs más. Ahol a napot kézzel tervezted vagy már publikálva van, ahhoz nem nyúl. Egy cellára kattintva a műszak módosítható.",
     monthly: {
       title: "Havi menet",
       on: "Bekapcsolva",

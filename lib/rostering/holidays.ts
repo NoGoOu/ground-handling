@@ -50,11 +50,17 @@ export function statutoryHolidays(year: number): string[] {
   ].sort();
 }
 
+/** Whether the day is a holiday; the kept list goes before the law. A rest day moved by the decree is not one. */
+export function isHoliday(day: string, calendar: CalendarDays): boolean {
+  const kind = calendar.get(day);
+  return kind ? kind === "HOLIDAY" : statutoryHolidays(parseLocalDate(day)!.year).includes(day);
+}
+
 /** Whether the day is a workday in the general working order; the kept list goes before the law. */
 export function isGeneralWorkday(day: string, calendar: CalendarDays): boolean {
   const kind = calendar.get(day);
   if (kind) return kind === "WORKDAY";
-  return weekdayIndex(day) < 5 && !statutoryHolidays(parseLocalDate(day)!.year).includes(day);
+  return weekdayIndex(day) < 5 && !isHoliday(day, calendar);
 }
 
 /** The workdays of the general working order from the first day to the last, both included. */

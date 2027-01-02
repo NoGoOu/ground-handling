@@ -1,6 +1,6 @@
 # STATUS
 
-*Frissítve: 2027. január 2. · CLAUDE.md 77. verzió*
+*Frissítve: 2027. január 2. · CLAUDE.md 80. verzió*
 
 ## Mi készült el
 
@@ -10,22 +10,20 @@
   - TRN nap csak az általános munkarend munkanapjára kerül, naponta legfeljebb 6 emberrel, a legrégebben lejárt kerül előre.
   - A dolgozó a „Beosztásom” oldalon visszavonhatja az el nem bírált szabadságkérését.
   - A taskra mutató link csak annak látszik, aki megnyithatja (képzési folyamat, járatlista, sávos nézet).
-- 3a. lépése: a pillanatképek nem törlődnek; a lezárt napokéi egyenként, visszaolvasva ellenőrzött tömörítést kapnak; az import, a riport, az előkitöltés és a visszaolvasás mindkét formát olvassa. Tele lemeznél a járatok tovább frissülnek. Az Admin oldal kártyája mutatja az első megőrzött napot, a számot, a méretet és a lemez telítettségét, 80% fölött és elmaradt mentésnél figyelmeztet. Kitalált járatlistával, valóban megtelt lemezzel is kipróbálva.
-- 3. lépése folyamatban: az ASUS-on a rendszer fut, valós járatok és személyzet még nincs benne.
+- 3a. lépése: minden letöltött pillanatkép megmarad, a lezárt napokéi tömörítve; tárhely és figyelmeztetés az Admin oldalon.
+- 3b. lépése, első fele: a beosztás-készítő a jövőbeli nap mintájának munkaszüneti napot csak akkor vesz, ha a 8 héten belül máskor nem volt járat, vagy ha a tervezett nap maga is az.
+- 3. lépése folyamatban: az ASUS-on a valós forrással fut; hátravan a korábbi Ikarus-mentés és a január újratervezése.
 - Javítva: a felhasználónév kisbetűvel tárolódik, de a belépés eddig megkülönböztette a nagybetűt.
 
 ## Állapot
 
-- Utolsó kód-commit: `feat: the kept Ikarus snapshots and their disk on the admin page`.
-- Tesztek: 1230 zöld; tsc, lint és build tiszta. Az új migráció (`ikarus_snapshots`) a fejlesztői adatbázison lefutott.
-- Az Ikarus-frissítés a valós forrással, az előkitöltés a valós mentéssel, a szerkesztő és a zárolás hosszú érintése valódi telefonon még nem futott. Az adatbázisos részekre nincs automatikus teszt, csak kézi próba.
+- Utolsó kód-commit: `feat: a holiday stands for another day only when nothing else can`.
+- Tesztek: 1234 zöld; tsc, lint és build tiszta. Az új migráció (`ikarus_snapshots`) a fejlesztői adatbázison lefutott.
+- Az előkitöltés a valós mentéssel, a szerkesztő és a zárolás hosszú érintése valódi telefonon még nem futott. Az adatbázisos részekre nincs automatikus teszt, csak kézi próba.
 
 ## Eltérések a leírástól
 
-- A `docs/spec/jaratrend-import.md` („Folyamatos frissítés”) és a `docs/nyitott-kerdesek.md` még a 60 napos törlést írja; ez megszűnt. Egy percen belüli két lekérésből az első marad meg.
-- A kártya számait a frissítés írja az adatbázisba (induláskor és naponta újraszámolja), mert az oldalnak több tízezer fájlt számolni lassú lenne. A kártyán a 80%-os határ a meglévő, közös érték.
-- Az alkalmazás konténere csak olvasásra látja az `ikarus` mappát, hogy egy időszak onnan is beolvasható legyen. A napi mentésben a pillanatképek nincsenek benne.
-- A `--from` és a `--to` külön-külön is szűkíti, mely pillanatképeket olvassa az import és a riport (eddig az import csak a kettőt együtt, a riport sehogy).
+- A mintanapnál az áthelyezett pihenőnap nem számít munkaszüneti napnak; a beállításokban felvett munkaszüneti nap igen, az áthelyezett munkanap nem.
 - A már lefutott migrációk megjegyzései a régi `docs/tervek/` fájlokra mutatnak; lefutott migráció nem módosítható.
 
 ## Kérdések a tervezéshez
@@ -34,5 +32,5 @@
 
 ## Következő lépés
 
-- `docs/tervek/szerver.md` 3. lépése: az ASUS frissítése (`ops\laptop.cmd update`), majd az első feltöltés az ASUS-on; a valós forrás csak munkahelyi engedéllyel.
+- `docs/tervek/szerver.md` 3b. lépésének második fele: a publikálás visszavonása.
 - A projekt gazdájáé: a légitársaság-sablon kitöltése, és a Ryanair szakaszainak összekötése a mérföldkövekkel.

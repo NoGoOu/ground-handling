@@ -15,6 +15,8 @@ import { LABOUR } from "@/lib/rostering/limits";
 import { rosterSteps, type Roster } from "@/lib/rostering/roster";
 import { dueSteps, monthOf, monthRange, type MonthState } from "@/lib/rostering/schedule";
 import { moveWindows } from "@/lib/rostering/slots";
+import type { CalendarDays } from "@/lib/rostering/holidays";
+import { sourceDays } from "@/lib/rostering/source";
 import { inSteps } from "@/lib/rostering/steps";
 import type { Renewal } from "@/lib/rostering/training";
 import { getSettings } from "@/lib/settings";
@@ -23,9 +25,6 @@ import { addDays, localDayRange, toLocalDate } from "@/lib/time";
 
 // The database side of the roster maker (docs/spec/beosztas-keszito.md). The
 // calculation is pure (lib/rostering); this file loads, saves and runs it.
-
-/** How many weeks back a day with flights is looked for, to stand for a day to come. */
-const SOURCE_WEEKS = 8;
 
 /** The segment type of the training days; without it the first active non-operative one. */
 const TRAINING_CODE = "TRN";
@@ -136,10 +135,10 @@ export async function approvedLeave(first: string, last: string): Promise<Map<st
 /**
  * The windows the places of each day are made from
  * (docs/spec/beosztas-keszito.md, "A beosztás elkészítése"): the day's own
- * flights when the schedule import has them, else the latest day of the same
- * weekday that is over and had flights.
+ * flights when the schedule import has them, else those of the past day that
+ * stands for it (lib/rostering/source.ts).
  */
-async function loadWindows(first: string, last: string, today: string, context: QualificationContext) {
+async function loadWindows(first: string, last: string, today: string, context: QualificationContext, calendar: CalendarDays) {
   const cache = new Map<string, Promise<PlanWindow[]>>();
   const windowsOn = (day: string) => {
     const found = cache.get(day) ?? listPlanningTasks(day, day).then((tasks) => windowsByDay(tasks, [day], context).get(day)!);
@@ -167,15 +166,14 @@ async function loadWindows(first: string, last: string, today: string, context: 
       if (own.length > 0) sources.set(day, day);
       continue;
     }
-    // The latest day of the weekday before today.
-    let source = addDays(day, -7 * Math.ceil((daysBetween(today, day) + 1) / 7));
-    let found: PlanWindow[] = [];
-    for (let week = 0; week < SOURCE_WEEKS && found.length === 0; week++) {
-      if (week > 0) source = addDays(source, -7);
-      found = await windowsOn(source);
+    windows.set(day, []);
+    for (const source of sourceDays(day, today, calendar)) {
+      const found = await windowsOn(source);
+      if (found.length === 0) continue;
+      windows.set(day, moveWindows(found, daysBetween(source, day)));
+      sources.set(day, source);
+      break;
     }
-    windows.set(day, moveWindows(found, daysBetween(source, day)));
-    if (found.length > 0) sources.set(day, source);
   }
   return { windows, sources };
 }
@@ -283,7 +281,7 @@ export async function runRosterMaker(month: string, options: { userId: string | 
   }
   if (people.length === 0) throw new RosterRunFailure("noPeople");
 
-  const { windows, sources } = await loadWindows(addDays(first, -1), addDays(last, 1), today, context);
+  const { windows, sources } = await loadWindows(addDays(first, -1), addDays(last, 1), today, context, calendar);
   const roster = await inSteps(
     rosterSteps({
       first,
