@@ -30,6 +30,17 @@ Megépült: `docs/spec/jaratrend-import.md`, „Folyamatos frissítés”.
 
 A beosztás-készítő mintájába (`docs/spec/beosztas-keszito.md`, „A beosztás elkészítése”) az a task se számítson be, amely csak azért jött létre, mert a mintanap ügynökének hiányzott egy jogosítása. A tervezőre ugyanez a szabály érvényes (`docs/spec/feladat-szabalyok.md`, „Kiértékelés”, „Jogosítástól függő feltétel”).
 
+## ATA és ATD a blokkidőből
+
+A projekt gazdája jelezte (2027. január 2.): az import az `actualTime` mezőt veszi ATA-nak és ATD-nek, pedig az a földet érés, illetve a felszállás. A rendszerben az ATA az on-block, az ATD az off-block (`docs/spec/jaratok.md`). Egy lekérésen mérve a felszállás 4–16 perccel (jellemzően kb. 10) az off-block után, a földet érés 3–8 perccel az on-block előtt van.
+
+- **Forrás:** a rekord `blockTime` mezője (`nn.hh.éééé óó:pp`, UTC, nappal együtt), érkezésnél és indulásnál is.
+- **Ha a rekordban van `blockTime` mező, de üres:** nincs ATA, illetve ATD, akkor sem, ha az `actualTime` ki van töltve (a gép leszállt, de még nem állt be).
+- **Ha a rekordban nincs ilyen mező** (a korábbi, félórás mentés): az `actualTime` marad, közelítésként.
+- Ha egyszer megjelent, megmarad, mint eddig; a későbbi, eltérő érték felülírja. Az üzenetből jött ATA és ATD továbbra is erősebb.
+- **A már beírt rossz értékek javítása:** a frissítés mappájának újra beolvasása (`ikarus-import --dir /ikarus --apply`) a folyamatos gyűjtés minden járatán kijavítja az ATA-t és az ATD-t, mert a pillanatképek a teljes rekordot őrzik. Amelyik Ikarusból jött érték az új szabály szerint üres, az törlődik; az üzenetből jött és a kézi érték nem.
+- A tesztek kitalált mintája (`lib/ikarus/sample.fixture.ts`) kapja meg a mezőt, a mező nélküli régi alakra is legyen teszt.
+
 ## Lépésterv
 
 1. Kész: összeállítás és parancsok.
@@ -39,5 +50,6 @@ A beosztás-készítő mintájába (`docs/spec/beosztas-keszito.md`, „A beoszt
 3b. Kész: a publikálás visszavonása a tesztben (`docs/spec/beosztas.md`, „Beosztás rétegei”).
 3c. Kész: a mintanap és a régi járatok újraértékelése. Az ASUS-on hátravan: frissítés, újraértékelés, a január újratervezése.
 3d. A jogosítás hiánya miatti task kihagyása a mintából (fent), teszttel; és a kód megjegyzései, amelyek még erre a tervre mutatnak (`A mintanap`, `Publikálás visszavonása a tesztben`), a `docs/spec/` új helyeire mutassanak. Nem sürgős.
+3e. **Sürgős, ez épül most, a 3d. előtt:** ATA és ATD a blokkidőből (fent), tesztekkel; README.
 4. Kész: finomítások (`docs/spec/kioszto.md`, `docs/spec/beosztas-keszito.md`).
 5. Egy hét futás után: a kiosztatlan részek, a lefedettség, a hiányzó órák és a hibák áttekintése; STATUS.md.
