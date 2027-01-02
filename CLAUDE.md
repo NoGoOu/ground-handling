@@ -1,6 +1,6 @@
 # Ground Handling App
 
-*Verzió: 78 · 2027. január 2.*
+*Verzió: 79 · 2027. január 2.*
 
 Nyílt forráskódú webalkalmazás repülőtéri földi kiszolgálás (ground handling) szervezésére. Minden járatfordulóhoz feladattípusonként egy task tartozik, benne mérföldkövekkel, amelyeknek van tervezett és tényleges időpontja. A mérföldkövek légitársaságonként testreszabható sablonokból jönnek. A hozzáférés szerepkör alapú. A projekt gazdája a földi kiszolgálásban dolgozik, a domain-szabályok az ő gyakorlatából jönnek, és az alkalmazást ő üzemelteti.
 
@@ -68,7 +68,7 @@ Kód írása előtt olvasd el az érintett leírást. A leírások a mostani, eg
 
 ## Ütemterv
 
-**Kész:** MVP (járatok, taskok, rögzítés); jogosultsági rendszer, beosztás, sávos nézet és kiosztás; járatrend-import; tervezői nézet; feladattípusok; képzések és jogosítások; üzenetek és slot; létszámigény; e-vizsga, OJT és kibocsátás; földi eszközök és hibajegy; ügynöki beosztásnézet és naptár; éles üzemeltetés (helyben kipróbálva, valódi szerveren még nem); Ikarus-import; helyi teszt mód és folyamatos Ikarus-frissítés (kitalált adatokkal kipróbálva, valós forrással még nem); a több állomás 1. lépése (az állomás az adatmodellben, minden adat a BUD-é); feladatszabályok; a feladat idővonala és szerkesztője; a kitalált személyzet betöltése; automatikus havi beosztás-készítő; ad hoc feladatok; automatikus kiosztó (kitalált járatokkal kipróbálva).
+**Kész:** MVP (járatok, taskok, rögzítés); jogosultsági rendszer, beosztás, sávos nézet és kiosztás; járatrend-import; tervezői nézet; feladattípusok; képzések és jogosítások; üzenetek és slot; létszámigény; e-vizsga, OJT és kibocsátás; földi eszközök és hibajegy; ügynöki beosztásnézet és naptár; éles üzemeltetés (helyben kipróbálva, valódi szerveren még nem); Ikarus-import; helyi teszt mód és folyamatos Ikarus-frissítés (a valós forrással is fut); a több állomás 1. lépése (az állomás az adatmodellben, minden adat a BUD-é); feladatszabályok; a feladat idővonala és szerkesztője; a kitalált személyzet betöltése; automatikus havi beosztás-készítő; ad hoc feladatok; automatikus kiosztó (kitalált járatokkal kipróbálva).
 
 **Most épül, ebben a sorrendben** (mindegyik a szokásos terv-jóváhagyással):
 
